@@ -758,16 +758,16 @@ function comp(M,ib,c,sw){if(!Object.keys(PB).length)return;const v=voicing(c).rh
 function beatTick(){const e=Math.floor((T-G.beat0)/(BEAT/2));if(e===lastE)return;lastE=e;const ib=((e%8)+8)%8;if(ib%2==0)G.pulse=1;
  if(!ac||G.state=='dying')return;const boss=G.state=='boss';if(boss&&G.boss&&(G.boss.dead||G.boss.fin))return;
  if(ib%2==0&&!(boss&&G.boss.kind=='metro'))tone(ib==0?4186:3520,0,.03,.014,'triangle');
- if(inputNow=='mic')return;
+ if(inputNow=='mic'||opt.music===false)return;
  const f=G.armed||front(),c=f?f.ch:G.last,r=c?c.root:0,root=65.4*2**(r/12),M=G.music,sw=BEAT*.17;
  const third=c&&(c.q=='m'||c.q=='m7'||c.q=='dim')?3:4;
  if(M=='pop'){if(ib%2==0)tone(120,0,.14,.16,'sine',45);if(ib==2||ib==6)noise(0,.08,.07,1800);else if(ib%2)noise(0,.025,.025,7000);if(ib%2==0)tone(root*(ib==4?1.5:1),0,.2,.08,'triangle');}
  else if(M=='blues'){if(ib==0||ib==4)tone(110,0,.16,.15,'sine',45);if(ib==2||ib==6)noise(0,.07,.06,2200);if(ib%2)noise(sw,.025,.025,6500);if(ib%2==0){const w=[0,third,7,9][ib/2];tone(root*2**(w/12),0,.22,.08,'triangle');}}
  else if(M=='jazz'){if(ib==0||ib==3||ib==4||ib==7)tone(5200,ib%2?sw:0,.05,.012,'triangle');if(ib==2||ib==6)noise(0,.03,.02,5000);if(ib%2==0){const w=[0,third,7,10][ib/2];tone(root*2**(w/12),0,.3,.085,'sine');}}
  else if(M=='cine'){if(ib==0)tone(70,0,.5,.2,'sine',35);if(ib==4)tone(90,0,.25,.1,'sine',40);if(ib%2==1)noise(0,.02,.012,8000);if(ib==0)tone(root,0,1.2,.09,'triangle');}
- else if(M=='forest'){if(ib==0)tone(100,0,.3,.12,'sine',45);if(ib%2==1)tone(3136+(ib==3?392:0),0,.06,.008,'sine');if(ib==0||ib==4)tone(root,0,.6,.07,'triangle');}
+ else if(M=='forest'){if(ib==0)tone(100,0,.3,.12,'sine',45);if(ib%2==1)noise(0,.02,.012,7500);if(ib==0||ib==4)tone(root,0,.6,.07,'triangle');}
  else if(M=='peaks'){if(ib==0)tone(110,0,.18,.1,'sine',50);if(ib%2==1)noise(0,.05,.015,6000);if(ib==0||ib==6)tone(root*(ib==6?1.5:1),0,.4,.07,'triangle');}
- if(c&&opt.music!==false)comp(M,ib,c,sw);
+ // backing = bass + light drums only; no piano, so it never clashes with the player's chords
  if(M=='pop'||M=='blues'||M=='jazz'||M=='cine'||M=='forest'||M=='peaks'){}
  else{if(ib==0||ib==4)tone(120,0,.16,.15,'sine',45);if(ib==2||ib==6)noise(0,.06,.05,2500);else if(ib%2)noise(0,.025,.02,7000);if(ib==0||ib==4||ib==6)tone(root,0,ib==6?.18:.32,.08,'triangle');}
 }
@@ -1646,7 +1646,7 @@ SCR.settings=B=>{$('scrT').textContent='Settings';
  B.append(el('label',{class:'chk'},hc,'Show chord hints (notes under each sign, keys light up)'));
  B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'20 chords','about 3 min'],[40,'40 chords','about 6 min'],[80,'80 chords','about 12 min']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();}));
  const mu=el('input',{type:'checkbox'});mu.checked=opt.music!==false;mu.onchange=()=>{opt.music=mu.checked;saveOpt();};
- B.append(el('label',{class:'chk'},mu,'Piano backing music in each world (always off with the microphone)'));
+ B.append(el('label',{class:'chk'},mu,'Backing music: bass and light drums (always off with the microphone)'));
  B.append(el('div',{class:'row'},btn('Take the level test',()=>begin({mode:'place'})),btn('Ask my level again',()=>openScr('onb'))));
  B.append(el('div',{class:'row'},btn('Reset progress',()=>{if(confirm('Delete all stars, records and chord stats on this device?')){for(const k of ['tavi-ch1-prog','tavi-stats'])localStorage.removeItem(k);location.reload();}})));
  B.append(el('p',{class:'note'},'Piano sound: Salamander Grand Piano by Alexander Holm (CC BY 3.0).'));};
