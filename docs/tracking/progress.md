@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 19:55 | content | Story script for chapters 4–7 approved and written down (docs/product/story-ch4-7.md); backlog items B-26 to B-30 to build it | Matan | direct |
 | 2026-12-08 19:21 | release | Round 2 merged and deployed (B-9, B-10, B-11, B-12, B-13, B-15, B-17) | Bar | PR #7 |
 | 2026-12-08 19:30 | feature | App icon: hero face icon, apple-touch-icon, favicons, web app manifest, iOS full-screen tags | Bar | B-17 |
 | 2026-12-08 19:30 | feature | Phones: rotate screen (menus portrait, runs landscape, run pauses while wrong way round); layout.js covers both directions | Bar | B-15 |
