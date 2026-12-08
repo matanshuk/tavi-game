@@ -1118,7 +1118,7 @@ let WIL=null,BEL=null;
 function willowImgs(){if(!WIL&&im.gtree1){const dk=(r,g2,b,l)=>{const v=l*.55;return [v*.5+14,v*.62+18,v*.9+40];},hl=(r,g2,b,l)=>[l*.25+20,l*.62+40,l*.55+70];WIL={dark:remap(im.gtree1,dk),heal:remap(im.gtree1,hl)};WIL.white=toWhite(WIL.dark);}return WIL;}
 function drawWillow(b){const I=willowImgs();if(!I)return;const s=2.5,healed=b.anim=='b_healed',img=healed?I.heal:I.dark,sw=b.anim=='b_swing'?8:b.anim=='b_warn'?3:2,ph=T*(b.anim=='b_swing'?6:1.4);
  const hx=b.anim=='b_hit'&&T-b.at<.3?Math.round(Math.sin(T*60)*3):0;
- const X0=Math.round(b.x-48*s)+hx,Yb=FY+4;
+ const X0=Math.round(b.x-48*s)+hx,Yb=FY+3+Math.round((96-((META.gtree1&&META.gtree1.by)||96))*s);
  shadow(b.x,FY+2,150);
  for(let r=0;r<96;r+=2){const k=1-r/96,off=Math.round(Math.sin(ph+r*.05)*sw*k*k);g.drawImage(img,0,r,96,2,X0+off,Math.round(Yb-(96-r)*s),Math.round(96*s),Math.round(2*s));
   if(b.flash>0){g.globalAlpha=Math.min(.8,b.flash*6);g.drawImage(I.white,0,r,96,2,X0+off,Math.round(Yb-(96-r)*s),Math.round(96*s),Math.round(2*s));g.globalAlpha=1;}}
