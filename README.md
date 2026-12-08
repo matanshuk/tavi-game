@@ -53,10 +53,10 @@ npm test                  # data check, then desktop + phone smoke runs; screens
 
 How we work (when to open a PR, the progress log, backlog and rounds, checks and QA, agents): [WORKFLOW.md](WORKFLOW.md). What has been done: [PROGRESS.md](PROGRESS.md). The steps for a change that goes through a PR:
 
-1. Branch from `main`, edit `src/tavi.tpl.html` (or add assets + a line in `build.py`).
+1. Branch from `dev` (all work happens on `dev`; `main` is the live site), edit `src/tavi.tpl.html` (or add assets + a line in `build.py`).
 2. `python build.py`, test in Chrome, commit **both** the source change and the regenerated `index.html`.
-3. Open a PR (CI builds and runs the smoke test), merge to `main`.
-4. GitHub Pages redeploys from `main` (root) in about a minute.
+3. Open a PR into `dev` (CI builds and runs the tests), merge it.
+4. Go live with `npm run deploy` (fast-forwards `main` to `dev`; GitHub Pages republishes `main` in about a minute).
 
 If two branches both changed `index.html` and git reports a conflict there, don't resolve it by hand: merge the source files, then run `python build.py` and commit the fresh `index.html`.
 
