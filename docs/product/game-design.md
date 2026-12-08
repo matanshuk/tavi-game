@@ -1,6 +1,9 @@
 # Game design
 
-> **What this is:** how the game works today, in plain words, built from the game's data tables in `src/tavi.tpl.html` (`TIERS`, `CHAPTERS`, `PWORLDS`, `FAMOUS`, `BADGES`, `BONUS`, `SPEED_LV`, `PLACE`) and the README. **Who updates it:** Claude, in the same change as any change to the things below. **When it is wrong, the code wins**; fix this file. Gaps are listed as open questions at the bottom.
+> **What it is:** how the game works today, in plain words, built from the game's data tables in `src/tavi.tpl.html` (`TIERS`, `CHAPTERS`, `PWORLDS`, `FAMOUS`, `BADGES`, `BONUS`, `SPEED_LV`, `PLACE`). Why it exists and for whom: [vision.md](vision.md).
+> **Who updates it:** Claude.
+> **When:** in the same change as any change to the things below. When this file is wrong, the code wins; fix this file.
+> **Entry format:** one section per topic, tables for lists. Gaps go under "Open questions" at the bottom.
 
 ## Modes
 
@@ -69,10 +72,6 @@ Everything lives in the player's browser (`localStorage`); there is no server.
 | `tavi-stats` | Per-chord right and wrong counts (weak-chord practice) |
 | `tavi-free` | The last free-practice choices |
 | `tavi-sk` | Test-only flag: automated browsers skip the streak screen unless it is set |
-
-## Build placeholders
-
-`build/build.py` fills four placeholders in the template: `/*IMAGES*/` (sprites, webp), `/*META*/` (frame sizes and bounding boxes), `/*UI*/` (UI kit png), `/*SMP*/` (piano samples). Everything else in the template is hand-written code. The repo map is in [CLAUDE.md](../../CLAUDE.md).
 
 ## Open questions
 

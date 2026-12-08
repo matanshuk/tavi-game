@@ -1,6 +1,6 @@
 # Tavi: how we work and develop
 
-This is the single source for how we work on this repo and how to develop it. Bar and Matan develop only through Claude sessions, so everything a session needs is here. **When we agree on something new about how we work, update this file in the same change.** Dates belong only in the logs (progress, done, QA), not here.
+This is the single source for how we work and develop. Bar and Matan work only through Claude sessions, so everything a session needs is here. **When we agree on something new about how we work, update this file in the same change.** Dates belong only in the logs (progress, done, QA), not here.
 
 > ## ⚠️ Needs Matan (repo admin): one setting
 > **Matan, please do this once:** GitHub → this repo → **Settings → Pages → Build and deployment → Branch: `deploy`, folder `/ (root)` → Save.**
@@ -9,7 +9,7 @@ This is the single source for how we work on this repo and how to develop it. Ba
 
 ## 1. What Tavi is
 
-A pixel-art piano chord adventure: the player plays real chords (MIDI keyboard, microphone or on-screen keys) to bring music back to the world. It is a static page with no server. This repo is the single source of truth: there is one version, the one built here and served at https://matanshuk.github.io/tavi-game/. What the game is and how it plays: [docs/product/vision.md](docs/product/vision.md), [docs/product/game-design.md](docs/product/game-design.md).
+A pixel-art piano chord adventure: a static page with no server (intro and play link in [README.md](README.md)). This repo is the single source of truth: there is one version, the one built here and served at https://matanshuk.github.io/tavi-game/. Why it exists and how it plays: [vision](docs/product/vision.md), [game design](docs/product/game-design.md).
 
 ## 2. Repo map
 
@@ -24,7 +24,8 @@ A pixel-art piano chord adventure: the player plays real chords (MIDI keyboard, 
 | `tests/browser/` | Playwright tests (`visual.js`, `detect.js`, `layout.js`, `play.js`). Screenshots land in `screens/` (git-ignored). |
 | `scripts/deploy.js` | `npm run deploy`: fast-forwards `deploy` (the published branch) to a tested `main`. |
 | `.github/workflows/check.yml` | CI. |
-| `docs/` | Product, tracking and QA docs; map in [docs/README.md](docs/README.md). |
+| `docs/` | Product, tracking and QA docs and credits; map in [README.md](README.md#doc-map). |
+| `README.md`, `LICENSE` | Intro and doc map; license. |
 | `.nojekyll`, `package.json`, `package-lock.json`, `requirements.txt` | Pages config and dependencies. `requirements.txt` pins Pillow. |
 
 ## 3. Build and test
@@ -50,7 +51,7 @@ A pixel-art piano chord adventure: the player plays real chords (MIDI keyboard, 
 - **`main` is where all work happens.** Small changes are pushed straight to `main`; PRs target `main`.
 - **`deploy` is the live site.** GitHub Pages publishes `deploy` (once Matan switches the setting, see the box at the top), so nobody pushes to it by hand. Go live with `npm run deploy` (`--dry-run` to check only). It refuses unless you are on a clean `main` that matches `origin/main`, `deploy` has nothing that `main` lacks, and `npm test` passes (it runs the tests locally); then it fast-forwards `deploy` to `main` and warns if Pages still publishes another branch. Pages republishes in about a minute.
 - **When to deploy:** once at the end of a round, or for a fix to something broken on the live site. Claude deploys at the end of a round when the checks pass, and tells Bar.
-- This is the same model as Bar's other app (work on `main`, publish a `deploy` branch).
+- Same model as Bar's other app: work on `main`, publish a `deploy` branch.
 
 ## 5. Small change or PR
 
@@ -114,20 +115,8 @@ QA cares most about loading time, smoothness, and text fitting its box with padd
 - Game UI text is English.
 - Edit `src/tavi.tpl.html` (and `assets/`, `build/`), never `index.html`.
 - Never commit API keys or tokens (PixelLab, Gemini or anything else). Art generation runs outside this repo with the token kept on the generating machine; only the resulting PNGs come here.
-- In docs, refer to Bar and Matan by name or "they"; dates only in logs.
+- In docs, refer to Bar and Matan by name or "they"; dates only in logs (progress, done, QA).
 
-## 11. Where each kind of information lives
+## 11. Where information lives
 
-| What | Where |
-|---|---|
-| What Tavi is, how to play and build, credits, license | [README.md](README.md) |
-| How we work and develop (this file) | `CLAUDE.md` |
-| Map of the docs | [docs/README.md](docs/README.md) |
-| Concept, audience, goals | [docs/product/vision.md](docs/product/vision.md) |
-| How the game works: modes, chapters, tiers, inputs, saved data | [docs/product/game-design.md](docs/product/game-design.md) |
-| Big things wanted eventually (milestones) | [docs/product/roadmap.md](docs/product/roadmap.md) |
-| Ideas and fixes waiting for a round | [docs/tracking/backlog.md](docs/tracking/backlog.md) |
-| Finished backlog items | [docs/tracking/done.md](docs/tracking/done.md) |
-| Things that work but will cost us later | [docs/tracking/tech-debt.md](docs/tracking/tech-debt.md) |
-| What changed, when, for whom | [docs/tracking/progress.md](docs/tracking/progress.md) |
-| QA findings and the real-device list | [docs/qa/qa.md](docs/qa/qa.md) (screenshots in `docs/qa/shots/`, per-item material in `docs/qa/items/`) |
+The doc map (every doc file, what it holds and when to read it) is in [README.md](README.md#doc-map).

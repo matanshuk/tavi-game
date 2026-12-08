@@ -1,7 +1,8 @@
 # Done
 
 > **What it is:** backlog items that are finished, newest first.
-> **Who updates it:** Claude, when an item lands. **When:** when its PR or commit is merged; the item moves here from [backlog.md](backlog.md) (not deleted) and gets a row in [progress.md](progress.md).
+> **Who updates it:** Claude.
+> **When:** when an item's PR or commit lands; the item moves here from [backlog.md](backlog.md) (not deleted) and gets a row in [progress.md](progress.md).
 > **Entry format:** the original backlog item, marked `[x]`, with the PR or commit and the done date.
 
 <!-- Example:
@@ -10,11 +11,11 @@
 
 - [x] **B-14 · Standardise the repo layout and restructure all `.md` docs** · Bar, 2026-12-08 · **Why:** a clean structure with clear file locations and purposes helps orientation, and the `.md` files are how we keep the game's concept, goals, workflow, progress and ideas. · **Do as its own PR right after round 1 is merged.** · **How:**
   - Layout (use `git mv` to keep history): root keeps only `README.md`, `CLAUDE.md`, `index.html` (Pages), `.nojekyll`, configs; `build/` (build.py, pianokeys.py); `scripts/` (deploy.js); `tests/checks/` (no-browser checks) and `tests/browser/` (smoke, detect, layout, play); update `package.json`, CI, README and every path in the docs.
-  - Docs: `docs/README.md` (map: what each doc is for, when to update it); `docs/product/` (vision.md: concept, audience, goals · game-design.md: modes, chapters, tiers, inputs, detection, scoring, storage · roadmap.md); `docs/process/workflow.md`; `docs/tracking/` (progress.md, backlog.md, done.md, tech-debt.md); `docs/qa/` (qa.md, shots/, items/B-n/).
+  - Docs: a docs map (now in the root README); `docs/product/` (vision.md: concept, audience, goals · game-design.md: modes, chapters, tiers, inputs, detection, scoring, storage · roadmap.md); `docs/process/workflow.md`; `docs/tracking/` (progress.md, backlog.md, done.md, tech-debt.md); `docs/qa/` (qa.md, shots/, items/B-n/).
   - Every doc starts with the same header (what it is, who updates it, when) and one fixed format per entry type (B, T, M, progress row). Rewrite WORKFLOW short and by topic; dates only in logs. CLAUDE.md stays short and points to the new paths.
   - Commit `package-lock.json` and use `npm ci` in CI.
   - Mechanical moves and link fixes: Haiku. Rewrites: Sonnet. `game-design.md` needs reading the game code (most of the tokens); it can be split into its own item if the round is tight.
-  · **Done when:** the tree matches the plan, `npm test` and CI pass, no broken links in the docs (a quick link check), and Bar can find their way around from README → docs/README.md. · **Size:** medium · Bar, 2026-12-08 · **Done 2026-12-08** (restructure PR; CLAUDE.md replaced WORKFLOW.md as the single how-we-work doc)
+  · **Done when:** the tree matches the plan, `npm test` and CI pass, no broken links in the docs (a quick link check), and Bar can find their way around from the README doc map. · **Size:** medium · Bar, 2026-12-08 · **Done 2026-12-08** (restructure PR; CLAUDE.md replaced WORKFLOW.md as the single how-we-work doc)
 
 - [x] **B-16 · CI: time limit and faster browser install** · Found in round 1 (2026-12-08): one CI run hung for 25+ minutes in `npx playwright install --with-deps chromium` and had to be cancelled; a normal run now takes ~8 min, of which ~4.5 min is that install and ~3 min is `npm test`. · **How:** `timeout-minutes: 15` on the job in `.github/workflows/check.yml`; cache the Playwright browsers (`~/.cache/ms-playwright`, keyed on the Playwright version) and install only the missing system deps; `npm ci` with the committed lock file (see B-14). · **Done when:** a hung run stops by itself at 15 min, and a cached run finishes in ~4 min. · **Size:** small (goes through a PR: it touches CI) · Claude, 2026-12-08 · **Done 2026-12-08** (restructure PR; CLAUDE.md replaced WORKFLOW.md as the single how-we-work doc)
 

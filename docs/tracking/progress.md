@@ -1,17 +1,17 @@
 # Progress log
 
-> **What it is:** one row for every bug fix, feature, refactor or other change that lands on `dev`, newest first.
-> **Who updates it:** Claude, in the same commit or PR as the change (see [CLAUDE.md](../../CLAUDE.md), Small change or PR). **When:** every change; a change with no row isn't finished.
+> **What it is:** one row for every bug fix, feature, refactor or other change that lands, newest first. Rows before 2026-12-08 15:16 were filled in from the git history; changes made in Matan's Claude sessions are listed under Matan.
+> **Who updates it:** Claude, in the same commit or PR as the change (see [CLAUDE.md](../../CLAUDE.md), Small change or PR).
+> **When:** every change; a change with no row isn't finished.
 > **Entry format:** a table row `When | Type | What | Who | Ref`.
 > - **When:** date and time it landed, Israel time (`YYYY-MM-DD HH:MM`).
 > - **Type:** `feature` · `bug` · `refactor` · `content` (progressions, story, worlds) · `art` · `sound` · `tests` · `workflow` (docs, process, CI).
 > - **Who:** who asked for it or owns it (Bar or Matan); Claude writes the row but is not the "who".
-> - **Ref:** the PR (`#12`) and the backlog or tech-debt item (B-n, T-n) if there is one. A change pushed straight to `dev` can't hold its own commit hash, so it shows `direct` (find it in `git log` by the time).
->
-> Rows before 2026-12-08 15:16 were filled in from the git history; changes made in Matan's Claude sessions are listed under Matan.
+> - **Ref:** the PR (`#12`) and the backlog or tech-debt item (B-n, T-n) if there is one. A change pushed straight to `main` can't hold its own commit hash, so it shows `direct` (find it in `git log` by the time).
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 18:04 | workflow | Docs reorganised, one purpose per file: README is intro + doc map, new LICENSE and docs/credits.md, docs/README.md removed, vision and game-design de-duplicated, same header block on every tracking doc | Bar | direct |
 | 2026-12-08 17:55 | workflow | Back to the same model as Bar's other app: work on `main`, `npm run deploy` publishes to a `deploy` branch; `dev` removed; CLAUDE.md asks Matan to switch Pages to `deploy` | Bar | #6 |
 | 2026-12-08 17:48 | workflow | Logged B-17 (app icon for Add to Home Screen) | Bar | direct |
 | 2026-12-08 17:43 | workflow | Repo restructured: `build/`, `tests/checks` + `tests/browser`, docs split into product / tracking / qa; CLAUDE.md is now the single how-we-work doc; new README, docs map, vision and game-design; CI: 15 min limit, docs-only skip, `npm ci`, Playwright cache | Bar | #5, B-14, B-16 |

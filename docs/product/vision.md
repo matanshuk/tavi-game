@@ -1,21 +1,24 @@
 # Vision
 
-> **What this is:** the concept, audience and goals of Tavi. **Who updates it:** Bar and Matan decide; Claude writes it down. **When:** when direction changes. Built only from what the repo already says; anything not known is an open question at the bottom.
+> **What it is:** why Tavi exists, for whom, its goals and what makes it different. How the game works is in [game-design.md](game-design.md); what it is and where to play is in the [README](../../README.md).
+> **Who updates it:** Bar and Matan decide; Claude writes it down.
+> **When:** when direction changes.
+> **Entry format:** short prose sections and bullets; anything not known goes into "Open questions" at the bottom. Built only from what the repo already says.
 
-## Concept
+## Why Tavi exists
 
-Tavi is a pixel-art piano chord adventure. The player plays real chords on a MIDI keyboard, a real piano through the microphone, or on-screen keys, to bring music back to the world. Signs show the chords to play; the story, bosses and worlds turn chord practice into a game. It is a static web page with no server, played at https://matanshuk.github.io/tavi-game/.
+Tavi makes learning piano chords feel like playing a game: a pixel-art adventure where playing real chords (on a MIDI keyboard, a real piano through the microphone, or on-screen keys) brings music back to a silent world, so practice feels like play.
 
 ## Who it is for
 
-Learners of piano chords, from people who know no chords (Easy: three-note chords, slow) to those playing jazz chords in every key (Master). A level question and a level test at the start place a new player. How old the players are is not recorded (see open questions).
+Learners of piano chords, from people who know no chords to those playing jazz chords in every key. The game places a new player with a level question and test (levels: [game-design.md](game-design.md)). How old the players are is not recorded (see open questions).
 
 ## Goals
 
 - Teach chords by playing them, with real instruments rather than only tapping.
-- A path from beginner to jazz: three story chapters (major, minor, sus chords), practice worlds from pop to jazz, and four levels.
-- Daily habit: a daily goal, streaks and badges, a daily run on a famous progression, a speed climb.
-- Learn real music: progressions that many well-known songs use (see the progression library).
+- A path from beginner to jazz, so one game keeps a player growing.
+- A daily habit: goals, streaks and badges that bring players back.
+- Learn real music: progressions that many well-known songs use.
 - Play anywhere: phone and desktop browsers, no install.
 
 ## What makes it different
@@ -26,7 +29,7 @@ Learners of piano chords, from people who know no chords (Easy: three-note chord
 
 ## Where it is going
 
-See [roadmap.md](roadmap.md): accounts with progress saved in the cloud (M-1) and multiplayer (M-2). How the game works today: [game-design.md](game-design.md).
+See [roadmap.md](roadmap.md): accounts with progress saved in the cloud (M-1) and multiplayer (M-2).
 
 ## Open questions for Bar and Matan
 
