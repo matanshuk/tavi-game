@@ -244,7 +244,8 @@ input[type=range]::-moz-range-track{background:transparent}
      <button class="card" data-go="settings"><img data-ui="card_settings" alt=""><b>Settings</b><small>Level, tempo, input</small></button>
     </div>
     <p class="note" id="hubInfo"></p>
-    <p class="note" id="midiTxt">A MIDI piano is detected automatically when connected.</p>
+    <p class="note midiNote" id="midiTxt"></p>
+    <button class="ghost midiBtn" id="midiBtn" type="button">Connect MIDI piano</button>
     <div class="warn" id="warn" hidden></div>
    </div>
   </div>
@@ -409,7 +410,40 @@ addEventListener('keydown',e=>{
  const m=KEYMAP[e.code];if(m==null||e.repeat)return;e.preventDefault();press(m,'keys');});
 addEventListener('keyup',e=>{const m=KEYMAP[e.code];if(m!=null)release(m);});
 addEventListener('blur',()=>{releaseAll();if(playing())pause(true);});
-function initMidi(){if(!navigator.requestMIDIAccess)return;navigator.requestMIDIAccess().then(acc=>{const bind=()=>{midiCount=0;for(const i of acc.inputs.values()){midiCount++;i.onmidimessage=onMidi;}$('midiTxt').textContent=midiCount?'MIDI piano connected and takes priority ✓':'A MIDI piano is detected automatically when connected.';};bind();acc.onstatechange=bind;}).catch(()=>{});}
+// MIDI access is requested only when the player asks for it (or already allowed it earlier): Chrome shows a permission prompt for any request.
+let midiState='idle'; // idle | asking | ok | denied | unsupported
+const MIDI_HELP='MIDI is blocked. To allow it, click the lock icon next to the address, open Site settings, set MIDI devices to Allow, then reload.';
+function midiStatus(){
+  let t;
+  if(midiState=='unsupported')t='This browser has no MIDI support. Try Chrome or Edge, or play with Mic or Keys.';
+  else if(midiState=='denied')t=MIDI_HELP;
+  else if(midiState=='asking')t='Your browser will ask to use MIDI devices. Choose Allow.';
+  else if(midiState=='ok')t=midiCount?'MIDI piano connected and takes priority ✓':'MIDI is on. Plug in or switch on your piano and it connects by itself.';
+  else t='Have a MIDI piano? Tap "Connect MIDI piano". Your browser will ask first.';
+  for(const n of document.querySelectorAll('.midiNote'))n.textContent=t;
+  for(const b of document.querySelectorAll('.midiBtn'))b.hidden=midiState=='ok'||midiState=='unsupported';
+}
+function bindMidi(acc){
+  midiCount=0;
+  for(const i of acc.inputs.values()){midiCount++;i.onmidimessage=onMidi;}
+  midiStatus();
+}
+function initMidi(){
+  if(midiState=='asking'||midiState=='ok')return;
+  if(!navigator.requestMIDIAccess){midiState='unsupported';midiStatus();return;}
+  midiState='asking';midiStatus();
+  navigator.requestMIDIAccess().then(acc=>{
+    midiState='ok';
+    bindMidi(acc);
+    acc.onstatechange=()=>bindMidi(acc);
+  }).catch(()=>{midiState='denied';midiStatus();});
+}
+// On load: connect silently only if the player already allowed MIDI on this site (no prompt then).
+function initMidiIfAllowed(){
+  try{
+    navigator.permissions.query({name:'midi'}).then(p=>{if(p.state=='granted')initMidi();}).catch(()=>{});
+  }catch(e){} // some browsers throw on the name 'midi'
+}
 function onMidi(e){const [s,d1,d2]=e.data,c=s&0xf0;if(c==0x90&&d2>0){press(d1,'midi');if(opt.input=='auto'&&inputNow!='demo')inputNow='midi';}else if(c==0x80||(c==0x90&&d2==0))release(d1);else if(c==0xB0&&(d1==120||d1==123))releaseAll();}
 const kb=$('kb'),kbEls=new Map();let hint=new Set();
 const KL={};for(const k in KEYMAP)KL[KEYMAP[k]]=k.replace('Key','').replace('Semicolon',';').replace('Quote',"'");
@@ -1764,6 +1798,7 @@ SCR.settings=B=>{$('scrT').textContent='Settings';
  sl.oninput=()=>{opt.bpm=+sl.value;saveOpt();syncT();};auto.onchange=()=>{opt.bpm=auto.checked?0:TIERS[opt.tier].bpm;saveOpt();syncT();};
  B.append(el('div',{class:'lab'},'Story tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,tv),el('label',{class:'chk'},auto,'Auto: set by the difficulty'));syncT();
  B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto','MIDI or mic'],['mic','Mic','real piano'],['keys','Keys','on screen'],['demo','Demo','just watch']],()=>opt.input,v=>{opt.input=v;saveOpt();},'seg'));
+ const mn=el('p',{class:'note midiNote'}),mb=el('button',{class:'ghost midiBtn',type:'button',on:{click:initMidi}},'Connect MIDI piano');B.append(mn,mb);midiStatus();
  const hc=el('input',{type:'checkbox'});hc.checked=opt.hints;hc.onchange=()=>{opt.hints=hc.checked;saveOpt();};
  B.append(el('label',{class:'chk'},hc,'Show chord hints (notes under each sign, keys light up)'));
  B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'20 chords','about 3 min'],[40,'40 chords','about 6 min'],[80,'80 chords','about 12 min']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();}));
@@ -1781,7 +1816,7 @@ SCR.onb=B=>{$('scrT').textContent='Welcome!';let t=opt.tier;
  L.append(el('button',{class:'card hot',style:'text-align:left',on:{click:()=>begin({mode:'place'})}},el('b',{},'Not sure? Take the 1-minute test'),el('small',{},'Play 12 chords at your own pace. We pick the level for you.')));
  B.append(L,el('p',{class:'note'},'Tip: a MIDI piano is the most accurate. The microphone works with a real piano in Chrome.'));};
 
-initMidi();resize();ready.then(()=>{G.color=.2;});hubInfo();
+$('midiBtn').onclick=initMidi;initMidiIfAllowed();midiStatus();resize();ready.then(()=>{G.color=.2;});hubInfo();
 if(!opt.onb)openScr('onb');
 requestAnimationFrame(frame);
 window.__m={logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
