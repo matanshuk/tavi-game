@@ -12,6 +12,11 @@
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
 | 2026-12-08 22:50 | tests | B-38: iOS shim for the phone tests (mic refused in the 'playback' session, mic and audio only after a tap, AudioContext suspended by rotating or hiding, no Permissions API for mic/MIDI, no Web MIDI, no keyboard); phone, mic-check, layout and smoke tests also run in Playwright WebKit (`npm run test:webkit`, in `npm test` and CI) | Bar | ios-tests, B-38 |
+| 2026-12-08 22:48 | docs | B-43 decided: each same-chord sign needs its own strike | Bar | B-43 |
+| 2026-12-08 22:47 | docs | B-42 (story picture narrower than the text) and B-43 (one strike clears two same-chord signs; decision) logged | Bar | B-42, B-43 |
+| 2026-12-08 22:42 | docs | B-41 logged: mic permission asked again after every app switch (iPhone home-screen app) | Bar | B-41 |
+| 2026-12-08 22:41 | docs | B-40 logged: results title drawn twice | Bar | B-40 |
+| 2026-12-08 22:35 | docs | B-39 logged: on-screen piano too big at stage start on phones | Bar | B-39 |
 | 2026-12-08 22:35 | docs | B-38 logged: iPhone-like automated tests (WebKit + iOS shim); started now at Bar's request | Bar | B-38 |
 | 2026-12-08 22:29 | bug | B-36: mic refused on iPhone without a prompt: iOS audio session was left in 'playback' (from B-22); now 'play-and-record' while the mic is on; clear error messages; version shows patch (v0.3.1) | Bar | B-36 |
 | 2026-12-08 22:27 | docs | B-36 (mic check says blocked without asking, iPhone) and B-37 (no MIDI button on iPhone) logged | Bar | B-36, B-37 |
