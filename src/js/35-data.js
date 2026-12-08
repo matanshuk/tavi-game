@@ -88,3 +88,11 @@ function keyChords(root,minor,sev){
 const PQUAL={maj:'',min:'m',sev:'7',maj7:'maj7',m7:'m7',sus:'sus4',dim:'dim',aug:'aug'};
 const PQN={maj:'Major',min:'Minor',sev:'7',maj7:'maj7',m7:'m7',sus:'sus',dim:'dim',aug:'aug'};
 
+// level test chords: the first six are beginner triads, the rest 7ths, an inversion and a diminished chord
+const PLACE=['C','G','Am','F','Dm','E','G7','Cmaj7','Dm7','C/E','Bdim','A7'];
+// bonus challenges in every chapter, one star each
+const BONUS={clean:{name:'Clean run',desc:'12 chords, one heart',n:12,lives:1,tempo:1,pool:2,gb:[[4],[3],[3]]},fast:{name:'Up-tempo',desc:'16 chords, 20% faster, 3 hearts',n:16,lives:3,tempo:1.2,pool:1,gb:[[4],[3],[2]]},boss:{name:'Boss, one heart',desc:'Beat the boss without a single hit'}};
+// Speed climb: the chord pool gets harder every 12 chords; level 4 is Impossible (altered jazz chords in every key, inversions)
+const SPEED_LV=['triads','all keys + 7ths','jazz 7ths','extended chords','IMPOSSIBLE'];
+function speedPool(lv){const all=q=>[...Array(12).keys()].flatMap(r=>q.map(x=>SP[r]+x));
+ return lv==0?['C','F','G','Am','Dm','Em']:lv==1?['C','F','G','Am','Dm','Em','G7','D','A','E','Bm','C7','Bb','Eb','F#m','D7']:lv==2?all(['maj7','m7','7','m7b5']):lv==3?all(['maj9','m9','9','6','m6','add9','dim7','m7b5']):all(['7b9','7#9','m11','13','maj7#11','mmaj7','aug7','m7b5','dim7']);}

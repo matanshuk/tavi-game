@@ -5,10 +5,6 @@ function walk(pool,k=4,inv){const out=[];let last=G.lastPick;for(let i=0;i<k;i++
 function freePool(c){if(c.src=='weak'){const w=weakList(8);if(w.length>=2)return w.map(n=>n.split('/')[0]);}
  if(c.src=='random'){const roots=c.roots=='all'?[...Array(12).keys()]:[0,2,4,5,7,9,11],q=c.quals.length?c.quals:['maj','min'];const out=[];for(const r of roots)for(const k of q)out.push(SP[r]+PQUAL[k]);return out;}
  return keyChords(c.key||0,!!c.minor,!!c.sev);}
-// Speed climb: the chord pool gets harder every 12 chords; level 4 is Impossible (altered jazz chords in every key, inversions)
-const SPEED_LV=['triads','all keys + 7ths','jazz 7ths','extended chords','IMPOSSIBLE'];
-function speedPool(lv){const all=q=>[...Array(12).keys()].flatMap(r=>q.map(x=>SP[r]+x));
- return lv==0?['C','F','G','Am','Dm','Em']:lv==1?['C','F','G','Am','Dm','Em','G7','D','A','E','Bm','C7','Bb','Eb','F#m','D7']:lv==2?all(['maj7','m7','7','m7b5']):lv==3?all(['maj9','m9','9','6','m6','add9','dim7','m7b5']):all(['7b9','7#9','m11','13','maj7#11','mmaj7','aug7','m7b5','dim7']);}
 function makeRun(cfg){
  const tier=cfg.tier!=null?cfg.tier:opt.tier;
  if(cfg.mode=='story'||cfg.mode=='party'){

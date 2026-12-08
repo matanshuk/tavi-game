@@ -33,10 +33,6 @@ function qBeat(t){return G.beat0+Math.ceil((t-G.beat0)/BEAT-1e-6)*BEAT;}
 let STAGES=[{n:8,v:70,imp:0,flower:.35,gb:[4]},{n:10,v:82,imp:.4,flower:.25,gb:[3]},{n:12,v:92,imp:.45,flower:.2,gb:[3,3,2]}];
 let prog={};try{prog=JSON.parse(localStorage.getItem('tavi-ch1-prog')||'{}');}catch(e){}
 const saveProg=()=>{try{localStorage.setItem('tavi-ch1-prog',JSON.stringify(prog));}catch(e){}};
-// level test chords: the first six are beginner triads, the rest 7ths, an inversion and a diminished chord
-const PLACE=['C','G','Am','F','Dm','E','G7','Cmaj7','Dm7','C/E','Bdim','A7'];
-// bonus challenges in every chapter, one star each
-const BONUS={clean:{name:'Clean run',desc:'12 chords, one heart',n:12,lives:1,tempo:1,pool:2,gb:[[4],[3],[3]]},fast:{name:'Up-tempo',desc:'16 chords, 20% faster, 3 hearts',n:16,lives:3,tempo:1.2,pool:1,gb:[[4],[3],[2]]},boss:{name:'Boss, one heart',desc:'Beat the boss without a single hit'}};
 // ---------- daily log, goal and streak ----------
 function dayRec(d=dayNum()){prog.days=prog.days||{};return prog.days[d]||(prog.days[d]={n:0,ok:0,cpm:0});}
 function logDay(ok){const r=dayRec();r.n++;if(ok)r.ok++;const was=r.n-1<goal()&&r.n>=goal();saveProg();if(was&&typeof popText=='function'){popText('Daily goal reached!',W/2,96,'#7be08a');sfx('stage');buddyGoal();}}

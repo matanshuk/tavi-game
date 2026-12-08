@@ -3,34 +3,18 @@
 // world tables have the shape the code expects. No browser, no build needed.
 // Usage: node tests/checks/check-data.js      (exits 1 and lists the problems if anything is wrong)
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const JSDIR = path.resolve(__dirname, '..', '..', 'src', 'js');
-const SRC = fs.readdirSync(JSDIR).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(JSDIR, f), 'utf8')).join('\n');
+const JS = path.resolve(__dirname, '..', '..', 'src', 'js');
 const BUILD = fs.readFileSync(path.resolve(__dirname, '..', '..', 'build', 'build.py'), 'utf8');
 
-// Cut one top-level declaration out of the template: from "const NAME=" (or "function NAME(") to its end,
-// counting brackets and skipping strings, so the code below runs the game's own definitions.
-function grab(name) {
-  const re = new RegExp('(?:^|[\\s;{}])((?:const|let) ' + name + '\\s*=|function ' + name + '\\s*\\()');
-  const m = re.exec(SRC);
-  if (!m) throw new Error('check-data: cannot find "' + name + '" in src/js (renamed? update tests/checks/check-data.js)');
-  let i = m.index + m[0].indexOf(m[1]), depth = 0, q = null, seen = false;
-  const start = i;
-  for (; i < SRC.length; i++) {
-    const c = SRC[i];
-    if (q) { if (c === '\\') i++; else if (c === q) q = null; continue; }
-    if (c === "'" || c === '"' || c === '`') { q = c; continue; }
-    if ('([{'.includes(c)) { depth++; seen = true; }
-    else if (')]}'.includes(c)) { depth--; if (depth === 0 && m[1].startsWith('function') && c === '}') return SRC.slice(start, i + 1); }
-    else if ((c === ';' || c === '\n') && depth === 0 && seen && !m[1].startsWith('function')) return SRC.slice(start, i);
-    else if (c === ';' && depth === 0 && !m[1].startsWith('function')) return SRC.slice(start, i);
-  }
-  throw new Error('check-data: could not find the end of "' + name + '"');
-}
-
+// The chord engine and the game data live in two pure files (definitions only, nothing runs at load), so they
+// load on their own in an empty context. The names below are what this check needs from them.
 const NAMES = ['LET', 'TYPES', 'RPC', 'pcOf', 'chord', 'SP', 'trans', 'UPG', 'simplify', 'CHAPTERS', 'PWORLDS', 'FAMOUS',
   'keyChords', 'PQUAL', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS'];
-const code = NAMES.map(grab).join(';\n') + ';\n({' + NAMES.join(',') + '})';
-const D = vm.runInNewContext(code, {});
+const code = ['10-chords.js', '35-data.js'].map(f => fs.readFileSync(path.join(JS, f), 'utf8')).join('\n')
+  + '\n;({' + NAMES.join(',') + '})';
+let D;
+try { D = vm.runInNewContext(code, {}, { filename: 'src/js/10-chords.js + 35-data.js' }); }
+catch (e) { console.log('check-data: ' + e.message + ' (a name moved out of 10-chords.js / 35-data.js, or the file now runs DOM or storage code at load; they must stay pure)'); process.exit(1); }
 
 const errs = [];
 const bad = (where, msg) => errs.push(where + ': ' + msg);
