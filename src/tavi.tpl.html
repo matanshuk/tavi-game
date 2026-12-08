@@ -2639,8 +2639,9 @@ SCR.story=B=>{$('scrT').textContent='Story';
  let rq=0;addEventListener('resize',function rs(){if(!mp.isConnected){removeEventListener('resize',rs);return;}cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(mp.clientWidth&&mp.clientWidth!=bw){bw=mp.clientWidth;mapBuild(mp,bw,{H,r0});}placeLabels();});});
  // the scroll hint goes away once the player has scrolled (or when nothing scrolls); on open the map scrolls to where the player is
  const pnl=$('scr').querySelector('.panel');let auto=true;pnl.onscroll=()=>{if(!auto&&pnl.scrollTop>30)hint.hidden=true;};
- requestAnimationFrame(()=>requestAnimationFrame(()=>{const top=mp.getBoundingClientRect().top-pnl.getBoundingClientRect().top+pnl.scrollTop+curY;
-  if(top>pnl.clientHeight-90){pnl.scrollTop=Math.round(top-pnl.clientHeight*.45);}setTimeout(()=>{auto=false;},150);}));};
+ // scroll now and again after two frames (Safari can hold back animation frames for a while)
+ const toHere=()=>{const top=mp.getBoundingClientRect().top-pnl.getBoundingClientRect().top+pnl.scrollTop+curY;if(top>pnl.clientHeight-90)pnl.scrollTop=Math.round(top-pnl.clientHeight*.45);};
+ toHere();requestAnimationFrame(()=>requestAnimationFrame(toHere));setTimeout(()=>{auto=false;},300);};
 SCR.practice=B=>{$('scrT').textContent='Practice';
  const secs=[],my=tdx(opt.tier);// B-1006: easier levels above the player's own worlds, harder ones below, each behind a normal-size button
  for(const lv of [0,1,2]){const tiles=el('div',{class:'tiles'}),mine=lv==my;
