@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 15:54 | workflow | Logged B-10 (tune mic detection threshold with data, after B-2); detection sensitivity added to QA focus areas | Bar | direct |
 | 2026-12-08 15:52 | workflow | Logged B-9 (C recognised but sign not cleared, blocking); QA split into automated checks and interactive passes with 2–3 random focus areas | Bar | direct |
 | 2026-12-08 15:49 | workflow | Logged B-8 (deploy branch, `npm run deploy`; needs Matan to switch the Pages branch) | Bar | direct |
 | 2026-12-08 15:45 | workflow | Logged B-6 (MIDI permission only when the player picks MIDI) and B-7 (fill any screen size without stretching) | Bar | direct |
