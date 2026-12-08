@@ -188,6 +188,7 @@ input[type=range]::-moz-range-track{background:transparent}
 @media (orientation:portrait){.ov{position:fixed;z-index:20}#box{width:100%}#rot.show{display:none!important}#btns{bottom:4px;left:4px;gap:4px}#btns button{min-width:34px!important;min-height:30px!important}#btns button img{width:18px!important;height:18px!important}}
 
 /* PixelLab kit 2 */
+.more[hidden]{display:none}.more{margin-bottom:6px}
 .jmap.long{background:var(--ui-map) center top/100% auto repeat-y;overflow:visible}.jmap.long .nd b{font:7px var(--px);background:rgba(255,240,210,.85);padding:2px 4px}.jmap.long .nd.first b{font-size:8px;color:#7a2a10}
 .jinfo{position:absolute;left:4%;right:4%;z-index:5;background:var(--cream,#fff3dc);border:4px solid #6b3f20;box-shadow:0 6px 0 rgba(20,10,24,.4);padding:10px;display:grid;gap:6px;text-align:left}.jinfo[hidden]{display:none}.jinfo h3{margin:0;font:10px/1.5 var(--px)}.jinfo p{margin:0;font:12px var(--sk)}
 .sech{font:13px var(--px);margin:6px 0 2px;color:#5a2e08}.bigfree{width:100%;min-height:72px;margin-top:12px;display:grid;gap:6px;font-size:15px}.bigfree small{font:9px/1.4 var(--px);opacity:.8}
@@ -1658,7 +1659,9 @@ SCR.story=B=>{$('scrT').textContent='Story';
  const party=el('div',{class:'item'},el('div',{},el('h3',{},'Test: the whole party'),el('p',{},'Minor, diminished and augmented players, the 7 and the sus magnets, all at once.')),el('div',{class:'acts'},btn('Play',()=>begin({mode:'party',how:'play'}))));
  B.append(el('p',{class:'note'},'Difficulty: '+TIERS[opt.tier].name+'. Tap a stop on the map. Test build: every stage is open.'),mp,party);};
 SCR.practice=B=>{$('scrT').textContent='Practice';
- const secs=[];for(const lv of [0,1,2]){const tiles=el('div',{class:'tiles'});secs.push(el('div',{class:'lab'},TIERS[lv].name+' worlds'+(lv==2&&opt.tier>=3?' · Master chords':'')),tiles);
+ const secs=[],my=tdx(opt.tier);for(const lv of [my,...[0,1,2].filter(x=>x!=my)]){const tiles=el('div',{class:'tiles'}),mine=lv==my;
+  if(mine)secs.push(el('div',{class:'lab'},'Your level: '+TIERS[lv].name+' worlds'+(lv==2&&opt.tier>=3?' · Master chords':'')),tiles);
+  else{const box=el('div',{class:'more',hidden:''},tiles),tg=btn('▸ Show '+TIERS[lv].name+' worlds',()=>{box.hidden=!box.hidden;tg.textContent=(box.hidden?'▸ Show ':'▾ Hide ')+TIERS[lv].name+' worlds';});secs.push(tg,box);}
  for(const w of PWORLDS.filter(w=>w.lvl==lv)){const locked=opt.tier<w.lvl,img=el('img',{alt:w.name});w.rec=w.lvl;const wt=w.lvl>=2&&opt.tier>=3?3:w.lvl;
   const play=()=>begin({mode:'practice',world:w.id,len:24});
   const tb=el('div',{class:'tb'},el('b',{},w.name),el('small',{},w.desc),el('span',{class:'lv'},TIERS[wt].name+' · '+TIERS[wt].bpm+' BPM · e.g. '+harden(pick(w.progs).slice(0,4),wt).join(' ')));
