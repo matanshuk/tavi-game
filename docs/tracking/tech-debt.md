@@ -3,7 +3,7 @@
 > **What it is:** things in the code that work but will cost us later: duplication, files everyone edits, manual work. Not urgent.
 > **Who updates it:** Claude adds what it runs into while working and suggests "this is a good moment for T-n" when it fits; Bar and Matan decide.
 > **When:** when debt is found; an approved item becomes a backlog item (B-n), and a handled item is marked ✅.
-> **Entry format:** `T-n · title` · the problem · what it costs today · the fix · **effort** (small = one agent, about an hour; medium = one agent, a few hours; large = several agents or more than one round) · **when it's worth doing**. Numbers are never reused. **Next number: T-5.**
+> **Entry format:** `T-n · title` · the problem · what it costs today · the fix · **effort** (small = one agent, about an hour; medium = one agent, a few hours; large = several agents or more than one round) · **when it's worth doing**. Numbers are never reused. **Next number: Bar T-5, Matan T-1001.**
 
 ## Open
 

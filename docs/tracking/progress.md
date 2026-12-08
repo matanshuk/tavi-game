@@ -13,6 +13,9 @@
 |---|---|---|---|---|
 | 2026-12-08 22:27 | feature | Chapter 4, The Sevenths City: city world (dark with the power out, neon as the meter fills), Seve's power-pole join game, Dimi blackout scene, the Stuck Jukebox boss (records, falling neon signs, ii V I in the last phase), scenes c1-c9; Easy keeps plain dominant 7ths from chapter 4 (`simplify` takes the chapter); data-check rules for the new tables | Matan | B-1001, B-1002 |
 | 2026-12-08 22:11 | art | Story worlds from PixelLab added to the build (city, swamp, volcano, crystal isles: sky, far, mid, props, fg, ambient); story script for chapters 4–7 and backlog B-1001 to B-1005 | Matan | B-1002 to B-1005 |
+| 2026-12-08 22:29 | bug | B-36: mic refused on iPhone without a prompt: iOS audio session was left in 'playback' (from B-22); now 'play-and-record' while the mic is on; clear error messages; version shows patch (v0.3.1) | Bar | B-36 |
+| 2026-12-08 22:27 | docs | B-36 (mic check says blocked without asking, iPhone) and B-37 (no MIDI button on iPhone) logged | Bar | B-36, B-37 |
+| 2026-12-08 22:17 | docs | Working together section in CLAUDE.md: per-person number ranges (Bar 1–999, Matan 1001+), pull before writing, lessons log; note to Matan about B-26..B-30 on Matan's branch | Bar | CLAUDE.md |
 | 2026-12-08 22:07 | release | Round 3 merged and deployed as v0.3 (B-18 to B-28, B-34, noise gate) | Bar | PR #9 |
 | 2026-12-08 22:20 | bug | B-34: results board on a landscape phone is two columns (board left, buttons right), so Play again and Main menu show without scrolling at 844x390, 667x375, 568x320; check added to phone.js | Bar | PR #9, B-34 |
 | 2026-12-08 21:55 | tests | Round 3 interactive QA pass: phone flow with orientation changes (chords still count after each step), overflow scan at 320/375/430; logged B-34 (results board in landscape phone), B-35 | Bar | direct (round-3) |

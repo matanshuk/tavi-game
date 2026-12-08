@@ -402,7 +402,13 @@ const saveOpt=()=>{try{localStorage.setItem('tavi-ch1',JSON.stringify(opt));}cat
 // ---------- audio ----------
 let ac=null,master=null,bus=null,musicBus=null;
 function ensureAudio(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();const c=ac.createDynamicsCompressor();master.connect(c).connect(ac.destination);bus=ac.createGain();bus.connect(master);musicBus=ac.createGain();musicBus.connect(master);applyVol();loadPiano();ac.onstatechange=syncSnd;
- try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}}   // iOS: 'playback' makes Web Audio ignore the silent switch (the mic switches it to play-and-record, see startMic)
+ setSession('playback');}   // iOS: 'playback' makes Web Audio ignore the silent switch; the mic needs 'play-and-record' (startMic / stopMic)
+// iOS audio session: in 'playback' Safari refuses the microphone without even asking, so switch around the mic (B-36)
+function setSession(t){try{if(navigator.audioSession)navigator.audioSession.type=t;}catch(e){}}
+// what to tell the player when the mic can't start
+function micErrText(e){if(e?.message=='nomedia')return 'This browser cannot use a microphone. Choose Keys or Demo in Settings.';
+ if(e?.name=='NotAllowedError')return /iPhone|iPad|iPod/.test(navigator.userAgent)?'The microphone is blocked for this site. In Safari tap "aA" in the address bar, then Website Settings, Microphone: Ask or Allow. Then try again.':'The microphone is blocked for this site. Allow it in the browser (the icon next to the address), then try again.';
+ return 'Could not start the microphone ('+(e?.name||'error')+'). Close other apps using it and try again.';}
 // Volume (B-22): master = everything, music = the backing groove (bass, drums). Both 0 to 1, saved in opt. The groove is routed through musicBus and boosted: measured
 // before the boost it was 14 to 17 dB under a piano chord (RMS .010-.015 against .065), and with the mic only the ticks played (RMS .0005).
 const MUSIC_BOOST=2.5;
@@ -457,8 +463,8 @@ addEventListener('pageshow',wakeAudio);document.addEventListener('visibilitychan
 const det={on:false,ready:false,cal:0,calN:0,chroma:new Float32Array(12),floor:new Float32Array(128),rmsFloor:0,rms:0,rmsAvg:0,onsetT:-9,bass:-1,active:false,best:null,bestSim:0,sims:{}};
 let an=null,fft=null,td=null;const sem=new Float32Array(128),sb=new Float32Array(128),cc=new Float32Array(12);
 let micStream=null;
-function stopMic(){if(!det.on)return;det.on=false;det.ready=false;det.active=false;det.best=null;det.bestSim=0;if(micStream)for(const t of micStream.getTracks())t.stop();micStream=null;an=null;} // releases the microphone (the browser's recording indicator goes off)
-async function startMic(){ensureAudio();if(det.on)return;if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');const st=micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;an.minDecibels=-120;an.maxDecibels=0;src.connect(an);fft=new Float32Array(an.frequencyBinCount);td=new Float32Array(an.fftSize);det.on=true;det.cal=1.2;det.calN=0;det.ready=false;for(const t of st.getTracks())t.onended=syncSnd;wakeAudio();}
+function stopMic(){if(!det.on)return;det.on=false;det.ready=false;det.active=false;det.best=null;det.bestSim=0;if(micStream)for(const t of micStream.getTracks())t.stop();micStream=null;an=null;setSession('playback');} // releases the microphone (the browser's recording indicator goes off)
+async function startMic(){ensureAudio();if(det.on)return;if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');setSession('play-and-record');let st;try{st=micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}catch(e){setSession('playback');throw e;}const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;an.minDecibels=-120;an.maxDecibels=0;src.connect(an);fft=new Float32Array(an.frequencyBinCount);td=new Float32Array(an.fftSize);det.on=true;det.cal=1.2;det.calN=0;det.ready=false;for(const t of st.getTracks())t.onended=syncSnd;wakeAudio();}
 const NOISE_FLAT=.6;// share of semitones that may be lit (0 to 1) before the sound counts as noise, not a chord
 function analyse(dt){
  if(!det.on)return;an.getFloatFrequencyData(fft);an.getFloatTimeDomainData(td);
@@ -497,7 +503,7 @@ const MC_STEPS=[['C','Play a C chord (C, E and G).'],['G7','Play a G7 chord (G, 
 const MC_LISTEN=1500,MC_QUIET=3000;
 const mc={state:'idle',i:0,takes:[],quiet:0,cur:null,t0:0,iv:0,render:null,
  async start(){mc.ownMic=!det.on;mc.takes=[];mc.quiet=0;mc.i=0;mc.state='calib';mc.cur=null;mc.render&&mc.render();
-  try{await startMic();}catch(e){mc.state='error';mc.release();mc.render&&mc.render();return;}
+  try{await startMic();}catch(e){mc.err=e;mc.state='error';mc.release();mc.render&&mc.render();return;}
   clearInterval(mc.iv);mc.iv=setInterval(mc.tick,50);},
  next(){mc.i++;mc.cur=null;mc.state='wait';if(mc.i>=MC_STEPS.length){mc.finish();return;}if(!MC_STEPS[mc.i][0]){mc.state='quiet';mc.t0=performance.now();mc.cur={rms:0};}mc.render&&mc.render();},
  tick(){const now=performance.now(),st=MC_STEPS[mc.i];
@@ -1889,7 +1895,7 @@ async function begin(cfg){
  ensureAudio();try{await ac.resume();}catch(e){}
  if(opt.input=='midi')initMidi();
  inputNow=opt.input=='demo'?'demo':opt.input=='keys'?'keys':opt.input=='midi'?'midi':(opt.input=='auto'&&midiCount>0)?'midi':'mic';
- if(inputNow=='mic'){try{await startMic();}catch(err){if(opt.input=='auto'){inputNow='keys';}else{beginBusy=false;toMenu((err?.name=='NotAllowedError'||err?.message=='nomedia')?'The microphone is blocked here. Open the game in Chrome and allow access, or choose Keys or Demo in Settings.':'Could not start the microphone.');return;}}}
+ if(inputNow=='mic'){try{await startMic();}catch(err){if(opt.input=='auto'){inputNow='keys';}else{beginBusy=false;toMenu(micErrText(err));return;}}}
  loadLate();
  // B-24: the late bundle (practice worlds, bosses) may still be loading: show the loading screen at once instead of leaving the tapped button looking dead
  if(!allLoaded){document.documentElement.classList.add('boot');try{await ready;}finally{document.documentElement.classList.remove('boot');}}
@@ -2112,7 +2118,7 @@ SCR.settings=B=>{$('scrT').textContent='Settings';
   const sync=()=>{row.innerHTML='';const st=mc.state,S=MC_STEPS[mc.i],m=micCfg(),custom=!!opt.mic;res.textContent='';
    if(st=='idle'){tx.textContent=custom?'Mic check done: your piano is tuned in.':'Mic check: tune the microphone to your piano (about 1 minute).';row.append(btn(custom?'Run it again':'Start mic check',mc.start,'go'));if(custom)row.append(btn('Reset to default',mc.reset));}
    else if(st=='calib')tx.textContent='Getting ready. Please stay quiet for a moment...';
-   else if(st=='error'){tx.textContent='The microphone is blocked here. Allow it in your browser, then try again.';row.append(btn('Back',mc.cancel));}
+   else if(st=='error'){tx.textContent=micErrText(mc.err);row.append(btn('Back',mc.cancel));}
    else if(st=='wait'){tx.textContent='Step '+(mc.i+1)+' of '+MC_STEPS.length+': '+S[1];row.append(btn('Cancel',mc.cancel));}
    else if(st=='listen')tx.textContent='Listening...';
    else if(st=='quiet')tx.textContent='Step '+(mc.i+1)+' of '+MC_STEPS.length+': '+S[1];
@@ -2152,7 +2158,7 @@ requestAnimationFrame(frame);
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micCfg,micFit,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micCfg,micErrText,micFit,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>
