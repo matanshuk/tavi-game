@@ -1,12 +1,9 @@
 # Roadmap: what we want eventually, but not yet
 
-> Big directions that aren't ready to work on: they still need decisions, or something else has to exist first. **Nothing here is worked on directly.**
-> - **Each milestone has:** what and why · depends on · open questions · rough order ("not before …"), not dates.
-> - **Starting a milestone:** answer its open questions, break it into backlog items ([backlog.md](backlog.md), B-n) and do them in rounds. Link the items here. Each piece gets its row in [PROGRESS.md](../PROGRESS.md) when it lands.
-> - **When it's done:** mark it ✅ with the date and the items or PRs, and keep it here.
-> - A new idea that's bigger than one round, or that still needs decisions, comes here; a concrete fix or feature goes to the backlog.
->
-> **Milestone numbers** (`M-1`) are never reused. **Next number: M-3.**
+> **What it is:** big directions that aren't ready to work on: they still need decisions, or something else has to exist first. **Nothing here is worked on directly.**
+> **Who updates it:** Claude, when a big idea comes up; Bar and Matan decide. **When:** a new idea bigger than one round, or that still needs decisions, comes here (a concrete fix or feature goes to the [backlog](../tracking/backlog.md)); when a milestone starts or ends.
+> **Entry format:** `M-n · title` with: what and why · depends on · open questions · order ("not before …"), not dates. Numbers are never reused. **Next number: M-3.**
+> **Starting a milestone:** answer its open questions, break it into backlog items (B-n) and do them in rounds; link the items here; each piece gets its row in [progress.md](../tracking/progress.md) when it lands. **When it's done:** mark it ✅ with the date and the items or PRs, and keep it here.
 
 ## Not started
 
@@ -18,7 +15,7 @@
   - Does the game still work without signing in? (Probably yes: play as a guest and sign in to save.)
   - What happens to progress a player already has in their browser when they first sign in: upload it, merge it with the account, ask?
   - Offline play: keep saving locally and sync later?
-  - Hosting: stay on GitHub Pages and call the backend from the page, or move to a host with a build step (related to [T-2](tech-debt.md))?
+  - Hosting: stay on GitHub Pages and call the backend from the page, or move to a host with a build step (related to [T-2](../tracking/tech-debt.md))?
   - Privacy: what we store about players, a privacy note, and whether children play (age rules for accounts).
 - **Order:** first of the two.
 

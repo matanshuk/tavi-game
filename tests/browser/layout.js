@@ -1,6 +1,6 @@
 // Layout check (B-5): visits every HTML screen at phone and desktop sizes and fails when text or elements
 // are out of bounds, text touches the border of its button/panel, or the page scrolls sideways.
-// Usage: node tests/layout.js        (prints screen, width, selector, problem; exit 1 on any problem)
+// Usage: node tests/browser/layout.js        (prints screen, width, selector, problem; exit 1 on any problem)
 const path=require('path');
 const { chromium } = require('playwright');
 const SIZES=[[320,568],[375,667],[430,932],[844,390],[1280,720]];
@@ -87,7 +87,7 @@ function inspect(PAD,ART){
     const ctx=await b.newContext(w<=844?{viewport:{width:w,height:h},isMobile:true,hasTouch:true}:{viewport:{width:w,height:h}});
     await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true}));localStorage.setItem('tavi-sk','1');});
     const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
-    await p.goto('file://'+path.resolve(__dirname,'..','index.html'));await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(500);
+    await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(500);
     for(const [nm,fn] of SCREENS){
       try{await p.evaluate(fn);await p.waitForTimeout(250);
         for(const [sel,msg] of await p.evaluate('('+inspect.toString()+')('+PAD+','+ART+')'))bad.push([nm,w+'x'+h,sel,msg]);}

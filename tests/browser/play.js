@@ -1,15 +1,15 @@
 // Gameplay check (B-9): plays the first signs of chapter 1, stage 1 with injected key presses
 // (on time, early and late in the timing window) and fails when a correctly played sign is not cleared.
-// Usage: node tests/play.js
+// Usage: node tests/browser/play.js
 const path=require('path');
 const { chromium } = require('playwright');
 const RUNS=[['on time (tutorial holds the sign)',{played:false,when:'hero'}],['early (as soon as the sign appears)',{played:true,when:'early'}],['late (just before it reaches the hero)',{played:true,when:'late'}]];
 const SIGNS=4;
-// `node tests/play.js held` runs the B-9 reproduction: C is kept held from one C sign to the next C sign (not part of npm test until the bug is fixed).
+// `node tests/browser/play.js held` runs the B-9 reproduction: C is kept held from one C sign to the next C sign (not part of npm test until the bug is fixed).
 async function held(){
   const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});const p=await b.newPage();
   await p.addInitScript(()=>localStorage.setItem('tavi-ch1',JSON.stringify({input:'keys',tier:0,onb:true})));
-  await p.goto('file://'+path.resolve(__dirname,'..','index.html'));await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'));
+  await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'));
   const r=await p.evaluate(async()=>{__m.opt.input='keys';__m.prog.played=true;await __m.begin({mode:'story',ch:1,how:'play',stage:0});
     let pressed=false,second=null;const t0=performance.now();
     await new Promise(res=>{const iv=setInterval(()=>{const G=__m.G,f=G.obs.filter(o=>o.st=='come').sort((a,b)=>a.x-b.x)[0];
@@ -24,7 +24,7 @@ if(process.argv[2]=='held'){held();return;}
   const p=await b.newPage({viewport:{width:1280,height:720}});
   const errs=[],fails=[];p.on('pageerror',e=>errs.push(String(e)));
   await p.addInitScript(()=>localStorage.setItem('tavi-ch1',JSON.stringify({input:'keys',tier:0,onb:true})));
-  await p.goto('file://'+path.resolve(__dirname,'..','index.html'));
+  await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));
   await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});
   for(const [label,run] of RUNS){
     await p.evaluate(async r=>{__m.toMenu();__m.opt.input='keys';__m.opt.tier=0;__m.prog.played=r.played;await __m.begin({mode:'story',ch:1,how:'play',stage:0});},run);
