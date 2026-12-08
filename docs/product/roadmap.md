@@ -3,7 +3,7 @@
 > **What it is:** big directions that aren't ready to work on: they still need decisions, or something else has to exist first. **Nothing here is worked on directly.**
 > **Who updates it:** Claude, when a big idea comes up; Bar and Matan decide.
 > **When:** a new idea bigger than one round, or that still needs decisions, comes here (a concrete fix or feature goes to the [backlog](../tracking/backlog.md)); when a milestone starts or ends.
-> **Entry format:** `M-n · title` with: what and why · depends on · open questions · order ("not before …"), not dates. Numbers are never reused. **Next number: M-4.**
+> **Entry format:** `M-n · title` with: what and why · depends on · open questions · order ("not before …"), not dates. Numbers are never reused. **Next number: M-6.**
 > **Starting a milestone:** answer its open questions, break it into backlog items (B-n) and do them in rounds; link the items here; each piece gets its row in [progress.md](../tracking/progress.md) when it lands. **When it's done:** mark it ✅ with the date and the items or PRs, and keep it here.
 
 ## Not started
@@ -34,15 +34,34 @@
   - Cheating: on-screen keys and MIDI are easier than the microphone; do scores from different inputs go on the same leaderboard?
 - **Order:** not before M-1 is done.
 
-### M-3 · Detection stats from many players
-- **What and why:** Bar, 2026-12-08: pianos, rooms, phones and playing styles differ, so one fixed detection threshold won't suit everyone. With the mic check (B-10) each player already produces labelled takes (chord asked, what was heard, similarity and loudness, "was it right?"). Sending those numbers from many players lets us see where detection fails and pick better defaults.
-- **Depends on:** B-10 (the mic check that produces the takes); a small server or analytics store (could be shared with M-1, but doesn't need accounts).
+### M-3 · Detection data from many players (central store)
+- **What and why:** Bar, 2026-12-08: pianos (real, digital), speakers, rooms and phones differ, so detection tuned on one setup fails on another. **Today there is no central database**: Tavi is a static page with no server, so nothing a player does reaches us. With the mic check (B-10, B-30) each player produces labelled takes (chord asked, what was heard, scores, loudness, "was it right?"). Collecting those from many players shows where detection fails and lets us pick defaults that suit most setups. B-31 is the stop-gap (testers copy their data by hand).
+- **Depends on:** B-30 (good labelled takes); a small always-on store (a free-tier database or form endpoint; could be shared with M-1, but doesn't need accounts).
 - **Open questions:**
-  - Consent: opt-in only, with a clear note; never audio, only numbers (chroma, loudness, scores, device type).
-  - Where to store it and what it costs (a free tier: a simple database or form endpoint).
-  - Children may play: no personal data, no IDs that track a person.
-  - How we read the data: a script that suggests thresholds per device type.
-- **Order:** after B-10; independent of M-1 and M-2.
+  - **Decided (Bar, 2026-12-08): numbers only, no audio.** Piano sounds can be found in public recordings, so players' audio adds little and is personal data. Note: public recordings are clean studio sound; what varies per player is the phone mic, speaker and room, which the numbers (levels, noise floor, learned corrections, device type) still capture. For our own offline tests we record our own pianos (Bar's, Matan's).
+  - **Idea to revisit (Bar, 2026-12-08):** home videos of people playing covers on YouTube are recorded on phones in real rooms, on many kinds of pianos — close to what our players have. They could serve as a large test set for detection (does it hear the right chords in a known song?). Not explored yet; check copyright and terms of use before using any.
+  - Consent: opt-in, a clear note on what is sent; no personal data, no IDs that track a person (children may play).
+  - Where to store it and what it costs.
+  - How we use it: a script that suggests defaults per device type and flags chords that are often confused.
+- **Order:** after B-30; independent of M-1 and M-2.
+
+### M-4 · Tavi as an app (App Store / Google Play)
+- **What and why:** Bar, 2026-12-08: eventually ship Tavi as an installable app, not only a web page. Among other things it solves rotation: an app can lock the screen to landscape during a stage and portrait in menus, which a website can't do on an iPhone (B-32 only reduces how often players must turn the phone).
+- **Depends on:** nothing technical; a good time is once the game is stable and has players.
+- **Open questions:** (early stage, not explored yet)
+  - How: wrap the web game (e.g. Capacitor) or rebuild natively.
+  - What else it could fix: reliable mic and audio on iPhone, MIDI keyboards on iPhone (Safari has no Web MIDI), offline play, push reminders for streaks.
+  - Cost: developer accounts, store review, keeping web and app in step.
+- **Order:** not soon; after the game is stable.
+
+### M-5 · A central backend (like the math app)
+- **What and why:** Bar, 2026-12-08: Tavi has no server, so we can't see whether anyone plays, where players stop, or how detection does on their pianos. Bar's math app already uses **Supabase** (hosted Postgres with built-in sign-in, free tier) behind a static site. One such backend would serve several needs at once: usage numbers (visits, runs started and finished, where players drop off; anonymous), detection data (M-3), and later accounts and cloud progress (M-1).
+- **Depends on:** nothing; it's the base for M-1 and M-3.
+- **Open questions:**
+  - Same provider as the math app (Supabase) to reuse what Bar knows, or something else.
+  - What we count, with no personal data and children in mind; a short privacy note.
+  - Who owns the account (Bar or Matan) and its keys (never committed, per CLAUDE.md).
+- **Order:** before M-1 and M-3; can start small (usage counts only).
 
 ## In progress
 

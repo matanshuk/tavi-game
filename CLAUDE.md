@@ -76,7 +76,7 @@ A pixel-art piano chord adventure: a static page with no server (intro and play 
 ## 7. Refactors
 
 - **Mini refactors as we go.** When a change touches code that is hard to read, tidy that code in the same change: name a magic number, pull a repeated block into a function, split a giant line, move a data table next to its siblings. Only code the change already touches or sits next to; no change in behaviour (the checks and the smoke test must pass; one that could change how the game plays or sounds gets a QA look); small (if the tidy-up is bigger than the change, log it as tech debt). It gets its own `refactor` row in the progress log, or is named in the feature's row.
-- **The big split of the game file ([T-1](docs/tracking/tech-debt.md)) stays an option, not a plan.** It would block everyone's game work until it's done and costs many tokens; with no active players yet it hurts nobody. Claude keeps it in mind and suggests it when the time is right (before M-1, or when conflicts hurt).
+- **The big split of the game file ([T-1](docs/tracking/tech-debt.md)) is scheduled as B-33, first in round 4** (Bar, 2026-12-08): splitting early makes every later round cheaper (parallel agents, smaller reads, fewer conflicts). Nobody edits the game while it runs.
 
 ## 8. Agents and models
 

@@ -75,8 +75,22 @@ Everything lives in the player's browser (`localStorage`); there is no server.
 
 ## Open questions
 
+- Unlocking stages in order (and when Master unlocks): **not now** (Bar, 2026-12-08). While the game is in development every stage stays open; decide before sharing it widely.
+
 - Scoring: how points, combos and stars are earned is not written down here (stars per stage and the score formula need reading the run code).
 - Exactly when the Master level unlocks (the *Maestro* badge says "unlock the Master level"), and what the three level groups of the practice worlds (0, 1, 2) unlock.
 - The beat and timing rules: how signs are timed to the beat, and the allowed early or late window per level.
 - Stage counts per chapter and what separates stages within a chapter.
 - Detection details beyond the one paragraph above (noise handling, inversions): see the open items in the backlog.
+
+### Discussion: backing music while playing with the microphone (Bar and Matan to decide)
+- **The problem:** with the mic as input, the phone's or computer's speaker plays the game's music into the same mic that listens for chords. Today the backing music is **off in mic mode** (only a soft tick), because in a round-3 test the drums alone made the detector fire often and pushed false chords over the match bar. But a run with no music feels empty, and Bar heard it as "the music is very quiet". With headphones there's no problem, and with MIDI or on-screen keys the music plays normally.
+- **The trade-off:** louder music = better experience but more missed and false chords; no music = reliable detection but a flat experience.
+- **Ideas to weigh:**
+  1. Keep it off in mic mode (today).
+  2. A "Music with mic" switch, off by default, with a note that recognition may suffer; on automatically when headphones are detected, if the browser can tell.
+  3. Mic-safe music: quiet, no drums or hi-hats, only notes of the chord currently asked (so leaking into the mic can't make a *wrong* chord), and ducking (fading out) when a sign is near.
+  4. Echo cancellation: ask the browser to cancel its own output from the mic (`echoCancellation`); needs testing per device, and on some phones it also damages the piano sound.
+  5. Subtract what we play: the game knows exactly which notes it is playing, so the detector can ignore them or lower their weight.
+- **Before deciding:** measure each idea with the detection tests (false chords and missed chords with music on), and try it on a real phone with speakers.
+
