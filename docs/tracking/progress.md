@@ -12,6 +12,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 17:48 | workflow | Logged B-17 (app icon for Add to Home Screen) | Bar | direct |
 | 2026-12-08 17:43 | workflow | Repo restructured: `build/`, `tests/checks` + `tests/browser`, docs split into product / tracking / qa; CLAUDE.md is now the single how-we-work doc; new README, docs map, vision and game-design; CI: 15 min limit, docs-only skip, `npm ci`, Playwright cache | Bar | B-14, B-16 |
 | 2026-12-08 17:27 | workflow | Work moves to `dev`; `main` stays the live site and `npm run deploy` fast-forwards it to a checked `dev` (no admin needed); CI runs on `dev` too | Bar | #4 |
 | 2026-12-08 17:18 | workflow | Logged B-16 (CI time limit, faster browser install); B-11 note: C/E result flips between machines | Bar | direct |
