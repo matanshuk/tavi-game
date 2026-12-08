@@ -1,0 +1,88 @@
+# How we work on Tavi
+
+This is everything we have learned and agreed about how to work on the game, so that anyone joining or coming back (people or Claude sessions) doesn't start from zero. The README says what the repo is and how to build it; this file says how we work on it.
+
+> **Rule:** when we agree on something new about how we work, add it here in the same change.
+
+---
+
+## 1. Where things are written
+
+| What | Where |
+|---|---|
+| What the game is, repo layout, build, test, credits | [`README.md`](README.md) |
+| How we work (this file) | [`WORKFLOW.md`](WORKFLOW.md) |
+| Ideas, fixes and features waiting for the next round | [`docs/backlog.md`](docs/backlog.md) |
+| Backlog items that are done | [`docs/done.md`](docs/done.md) |
+| Things that work but will cost us later | [`docs/tech-debt.md`](docs/tech-debt.md) |
+| Findings from QA passes, and what is left to check on a real device | [`docs/QA.md`](docs/QA.md) |
+| Short rules for Claude sessions | [`CLAUDE.md`](CLAUDE.md) (points here) |
+
+Screenshots or recordings that belong to a backlog item go in `docs/B-12/` (the item's number) and are linked from the item.
+
+## 2. git and deploys
+
+As in the README: branch from `main`, edit `src/tavi.tpl.html` (never `index.html`), run `python build.py`, commit the source and the fresh `index.html` together, open a PR, merge. GitHub Pages republishes `main` in about a minute.
+
+- **One round, one branch, one PR**, so a round's changes are reviewed and land together.
+- **`index.html` conflicts:** never fix them by hand. Merge the source files, run `python build.py`, commit the result.
+- **Build with the pinned Pillow** (`requirements.txt`). A different Pillow version encodes WebP differently and changes all of `index.html` even when nothing changed. A virtual environment keeps the right version apart from anything else on the machine:
+  ```
+  python -m venv .venv
+  .venv\Scripts\pip install -r requirements.txt      (Windows; on Mac/Linux: .venv/bin/pip)
+  .venv\Scripts\python build.py
+  ```
+  Even with the pinned Pillow, a build on Windows compresses some UI PNGs differently from a build on Linux (same pixels, different bytes; see [T-4](docs/tech-debt.md)). If your change doesn't touch the game, don't commit a rebuilt `index.html`.
+
+## 3. Backlog and rounds
+
+- **An idea or small fix that comes up while playing is not done right away.** It goes into [`docs/backlog.md`](docs/backlog.md) as a numbered item: what to change, where (screen and code), how, what counts as done and how to check it, size (small / medium / large), who asked and when.
+- **Every item has a fixed number** (`B-12`) that is never reused, so an agent can be told "do B-12" and read only that item. The next free number is written at the top of the backlog.
+- **Each item must make sense without the chat it came from.** If it needs a decision from the conversation, write the decision into the item.
+- **Work happens in rounds.** When we decide to start, all the chosen items are done together: one branch, one build, one run of the checks, one QA pass, one PR. That saves time and usage, and the game gets tested once as a whole.
+- **A remark is a request to write it down, not to start working.** "I noticed that…" or "did you fix X?" means: log it or answer it. Claude starts work only when asked to ("do it now", "start a round"). If something looks broken in a way that blocks playing, Claude logs it, says why it looks blocking, and asks whether to fix it now.
+- **Done items** are moved to [`docs/done.md`](docs/done.md) with the PR or commit, not deleted.
+
+## 4. Checks and QA
+
+### Automatic checks (every change)
+- **`npm run check`**: the data check ([`tests/check-data.js`](tests/check-data.js)). It reads the chord engine and the game data from the template and checks that every chord the game can ask for, at every tier (simplified for Easy and Medium, moved to all 12 keys for Hard, coloured for Master), is a chord the engine knows. It also checks the shape of the chapter tables, that what a tier teaches is actually asked in that tier, and that every practice world has art in `build.py`. Runs in a second, without a browser or a build.
+- **`npm test`**: the data check, then the Playwright smoke test on desktop and phone. It must end with "no page errors". CI runs it on every PR.
+- **A new kind of data gets a check.** When we add a new table (a chapter, a world list, a new mode), we add a rule for it to `check-data.js` in the same round. Bugs where data is defined but never wired up are easy to miss by playing and cheap to catch by a script.
+
+### QA pass (once per round)
+- **When:** after a round with visible changes (a new screen, a new mode, a layout change). Not for every small change.
+- **How:** Claude starts a background agent (Sonnet, see section 5) that opens the built `index.html` in a browser, plays through what changed and what is near it, and takes screenshots. It checks only what changed and what it touches. Work goes on while it runs.
+- **Where the findings go:** a new section at the top of [`docs/QA.md`](docs/QA.md), with screenshots. Real bugs become backlog items.
+- **The checklist, every QA pass:** phone widths 320, 375 and 430 (portrait and landscape) and desktop:
+  - Nothing spills: chord names on signs, story text, buttons, menus. No sideways scroll, no cut-off text.
+  - Long chord names (`Cmaj7#11`, `G7sus4`, `C/E`) fit on signs and in the on-screen keys.
+  - The on-screen piano doesn't cover the sign the player has to read.
+  - Story dialogs and the results board fit on a small phone.
+  - The game still runs smoothly (no stutter when effects or the boss appear).
+  - A fresh player (empty `localStorage`): first screens, level test, first run. Look for extra screens and states that don't match what the player did.
+
+### What the automatic checks can't see
+The smoke test plays with injected key presses. It can't test the **microphone** or a **MIDI keyboard**, real audio latency, or how it feels on a phone. So every round ends with a short **real-device list** in `docs/QA.md`: what to try on a real piano or keyboard and on a phone (iPhone Safari especially, for audio). An item touching input or sound isn't "done" until someone has played it for real.
+
+## 5. Agents and choosing a model
+
+Every task gets the **cheapest model that does it well**. The strong model is kept for what really needs it.
+
+| Model | When | Examples in this project |
+|---|---|---|
+| **Opus** (strongest, most expensive) | Planning, changes that touch many parts of the game, hard bugs, chord detection and timing, merges that need judgment | The detection engine, the beat clock, a new boss's fight logic, restructuring the template |
+| **Sonnet** (default) | A well-defined feature, content, tests, a bug whose cause is known, QA in the browser | A new practice world, new progressions, story text, a check in `check-data.js`, the QA agent |
+| **Haiku** (cheap and fast) | Mechanical work | Searching the code, running scripts and summing up the output, doc updates, renames |
+
+- **The main chat coordinates, agents do the work.** The main chat decides, splits the round into tasks and checks the results.
+- **Each agent gets a model on purpose.** Claude says which model it uses for each agent and why, in one sentence.
+- **Not too many agents at once:** 2–3 at most, and only one of them on Opus.
+- **Agents mostly can't work in parallel on the game code**, because almost everything is in one file (see [T-1](docs/tech-debt.md)). Parallel agents are fine for work in different files (docs, checks, assets, `build.py`); two agents editing `src/tavi.tpl.html` at the same time will conflict.
+- **Continue a stopped agent** (for example after hitting a limit) instead of starting a new one, which starts from zero again.
+- **The prompt for an agent points to the item, it doesn't copy it:** "Read WORKFLOW.md and do B-4 and B-6 in docs/backlog.md". The details live in the item, where they can be read and fixed before starting. The prompt only adds what isn't in the backlog: decisions from the chat, and what other agents are doing right now (which files not to touch).
+
+## 6. Tech debt
+
+- Anything that works but will cost us later (duplication, a file everyone edits, manual work) goes in [`docs/tech-debt.md`](docs/tech-debt.md) as `T-n`: what the problem is, what it costs today, the fix, the effort, and when it's worth doing.
+- It is **not urgent**. When a good moment comes (for example before a feature that touches the same code), Claude suggests handling the item and says how much effort it is. Someone who owns the project decides; an approved item becomes a backlog item.

@@ -19,7 +19,9 @@ assets/             Every source image and sound the build reads (only files act
   nw/                 Extra chapter-1 art (grey trees, grass patch, healed metronome)
   pl/                 PixelLab UI kits, practice worlds, tree boss, boss fx, streak buddy
   sal/                Salamander Grand Piano samples (small set, mp3)
+tests/check-data.js Data check: every chord the game can ask for, at every tier, is one the chord engine knows (npm run check).
 tests/visual.js     Playwright smoke test: drives a few screens, saves screenshots to screens/, fails on page errors.
+docs/               Backlog, done list, tech debt and QA findings (see WORKFLOW.md).
 .github/workflows/  CI: builds and runs the smoke test on every PR and push to main.
 ```
 
@@ -43,10 +45,13 @@ Pillow is pinned (13.0.0) because WebP encoding can differ between versions; wit
 ```bash
 npm install
 npx playwright install chromium
-npm test                  # desktop + phone smoke runs; screenshots land in screens/ (git-ignored)
+npm run check             # data check only, no browser (about a second)
+npm test                  # data check, then desktop + phone smoke runs; screenshots land in screens/ (git-ignored)
 ```
 
 ## Workflow
+
+How we work (backlog and rounds, checks and QA, agents): [WORKFLOW.md](WORKFLOW.md). The steps for one change:
 
 1. Branch from `main`, edit `src/tavi.tpl.html` (or add assets + a line in `build.py`).
 2. `python build.py`, test in Chrome, commit **both** the source change and the regenerated `index.html`.
