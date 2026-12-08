@@ -31,11 +31,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
-      - name: Install Chromium and system deps
+          key: playwright-${{ runner.os }}-chromium-webkit-${{ steps.pw.outputs.version }}
+      - name: Install Chromium, WebKit (the Safari engine, B-38) and system deps
         if: steps.pwcache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
       - name: Install system deps only (browser cached)
         if: steps.pwcache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+        run: npx playwright install-deps chromium webkit
       - run: npm test
