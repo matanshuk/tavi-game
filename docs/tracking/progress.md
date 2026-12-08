@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 21:13 | docs | B-29 (room-relative mic gate), B-30 (mic check v2, labelled chords), B-31 (copy mic data) logged; M-3 updated (no central store today, audio vs numbers); music-with-mic discussion in game-design | Bar | B-29, B-30, B-31, M-3 |
 | 2026-12-08 20:51 | docs | B-28 logged: no chord recognised after the story text; round 3 started with the whole backlog | Bar | B-28 |
 | 2026-12-08 19:58 | docs | B-27 logged: story scenes ask for portrait mid-run (regression from B-15) | Bar | B-27 |
 | 2026-12-08 19:54 | docs | B-26 logged: version number on screen; backlog next number fixed to B-27 | Bar | B-26 |

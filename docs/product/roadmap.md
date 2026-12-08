@@ -34,15 +34,15 @@
   - Cheating: on-screen keys and MIDI are easier than the microphone; do scores from different inputs go on the same leaderboard?
 - **Order:** not before M-1 is done.
 
-### M-3 · Detection stats from many players
-- **What and why:** Bar, 2026-12-08: pianos, rooms, phones and playing styles differ, so one fixed detection threshold won't suit everyone. With the mic check (B-10) each player already produces labelled takes (chord asked, what was heard, similarity and loudness, "was it right?"). Sending those numbers from many players lets us see where detection fails and pick better defaults.
-- **Depends on:** B-10 (the mic check that produces the takes); a small server or analytics store (could be shared with M-1, but doesn't need accounts).
+### M-3 · Detection data from many players (central store)
+- **What and why:** Bar, 2026-12-08: pianos (real, digital), speakers, rooms and phones differ, so detection tuned on one setup fails on another. **Today there is no central database**: Tavi is a static page with no server, so nothing a player does reaches us. With the mic check (B-10, B-30) each player produces labelled takes (chord asked, what was heard, scores, loudness, "was it right?"). Collecting those from many players shows where detection fails and lets us pick defaults that suit most setups. B-31 is the stop-gap (testers copy their data by hand).
+- **Depends on:** B-30 (good labelled takes); a small always-on store (a free-tier database or form endpoint; could be shared with M-1, but doesn't need accounts).
 - **Open questions:**
-  - Consent: opt-in only, with a clear note; never audio, only numbers (chroma, loudness, scores, device type).
-  - Where to store it and what it costs (a free tier: a simple database or form endpoint).
-  - Children may play: no personal data, no IDs that track a person.
-  - How we read the data: a script that suggests thresholds per device type.
-- **Order:** after B-10; independent of M-1 and M-2.
+  - Numbers only, or also short audio clips? Clips let us re-test new detection offline on real sounds (much more useful for tuning) but are personal data (voices, rooms, children in the background). Suggestion: numbers for everyone who opts in; audio clips only from testers who explicitly agree.
+  - Consent: opt-in, a clear note on what is sent; no personal data, no IDs that track a person (children may play).
+  - Where to store it and what it costs.
+  - How we use it: a script that suggests defaults per device type and flags chords that are often confused.
+- **Order:** after B-30; independent of M-1 and M-2.
 
 ## In progress
 
