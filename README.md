@@ -51,7 +51,7 @@ npm test                  # data check, then desktop + phone smoke runs; screens
 
 ## Workflow
 
-How we work (backlog and rounds, checks and QA, agents): [WORKFLOW.md](WORKFLOW.md). The steps for one change:
+How we work (when to open a PR, the progress log, backlog and rounds, checks and QA, agents): [WORKFLOW.md](WORKFLOW.md). What has been done: [PROGRESS.md](PROGRESS.md). The steps for a change that goes through a PR:
 
 1. Branch from `main`, edit `src/tavi.tpl.html` (or add assets + a line in `build.py`).
 2. `python build.py`, test in Chrome, commit **both** the source change and the regenerated `index.html`.

@@ -12,6 +12,7 @@ This is everything we have learned and agreed about how to work on the game, so 
 |---|---|
 | What the game is, repo layout, build, test, credits | [`README.md`](README.md) |
 | How we work (this file) | [`WORKFLOW.md`](WORKFLOW.md) |
+| What was done, when (date and hour) and for whom: every bug fix, feature and refactor | [`PROGRESS.md`](PROGRESS.md) |
 | Ideas, fixes and features waiting for the next round | [`docs/backlog.md`](docs/backlog.md) |
 | Backlog items that are done | [`docs/done.md`](docs/done.md) |
 | Things that work but will cost us later | [`docs/tech-debt.md`](docs/tech-debt.md) |
@@ -22,9 +23,25 @@ Screenshots or recordings that belong to a backlog item go in `docs/B-12/` (the 
 
 ## 2. git and deploys
 
-As in the README: branch from `main`, edit `src/tavi.tpl.html` (never `index.html`), run `python build.py`, commit the source and the fresh `index.html` together, open a PR, merge. GitHub Pages republishes `main` in about a minute.
+Edit `src/tavi.tpl.html` (never `index.html`), run `python build.py`, commit the source and the fresh `index.html` together. GitHub Pages republishes `main` in about a minute, so whatever lands on `main` is live.
 
-- **One round, one branch, one PR**, so a round's changes are reviewed and land together.
+**Straight to `main`, no PR**, for small changes: docs (`WORKFLOW.md`, backlog, QA, progress log), story text and wording, a new progression or world data, a small bug fix with a known cause. Before pushing: `npm test` passes, then
+```
+git pull --rebase origin main
+git push origin main
+```
+If the rebase hits a conflict, don't overwrite someone else's change; if it isn't clear what's right, ask.
+
+**A branch and a PR** (CI runs `npm test` on it before it's live) for:
+- a round of several backlog items, so they land and get tested together;
+- anything touching chord detection, audio, the beat clock, `build.py`, CI or how the site is published;
+- a new screen, mode, boss or chapter, or a refactor;
+- anything you're unsure about.
+
+Whoever owns the change merges the PR when CI is green; it doesn't need to wait for a second person.
+
+**Every change updates [`PROGRESS.md`](PROGRESS.md)** in the same commit (or in the PR): a new row at the top with the date and hour (Israel time), the type (bug, feature, refactor…), what changed, who asked for it, and the commit, PR or backlog item. With a PR, fill in the PR number and use the time it's merged. A change with no row isn't finished.
+
 - **`index.html` conflicts:** never fix them by hand. Merge the source files, run `python build.py`, commit the result.
 - **Build with the pinned Pillow** (`requirements.txt`). A different Pillow version encodes WebP differently and changes all of `index.html` even when nothing changed. A virtual environment keeps the right version apart from anything else on the machine:
   ```
@@ -39,9 +56,9 @@ As in the README: branch from `main`, edit `src/tavi.tpl.html` (never `index.htm
 - **An idea or small fix that comes up while playing is not done right away.** It goes into [`docs/backlog.md`](docs/backlog.md) as a numbered item: what to change, where (screen and code), how, what counts as done and how to check it, size (small / medium / large), who asked and when.
 - **Every item has a fixed number** (`B-12`) that is never reused, so an agent can be told "do B-12" and read only that item. The next free number is written at the top of the backlog.
 - **Each item must make sense without the chat it came from.** If it needs a decision from the conversation, write the decision into the item.
-- **Work happens in rounds.** When we decide to start, all the chosen items are done together: one branch, one build, one run of the checks, one QA pass, one PR. That saves time and usage, and the game gets tested once as a whole.
+- **Work happens in rounds.** When we decide to start, all the chosen items are done together: one branch, one build, one run of the checks, one QA pass, one PR (see section 2). That saves time and usage, and the game gets tested once as a whole.
 - **A remark is a request to write it down, not to start working.** "I noticed that…" or "did you fix X?" means: log it or answer it. Claude starts work only when asked to ("do it now", "start a round"). If something looks broken in a way that blocks playing, Claude logs it, says why it looks blocking, and asks whether to fix it now.
-- **Done items** are moved to [`docs/done.md`](docs/done.md) with the PR or commit, not deleted.
+- **Done items** are moved to [`docs/done.md`](docs/done.md) with the PR or commit, not deleted, and get a row in [`PROGRESS.md`](PROGRESS.md).
 
 ## 4. Checks and QA
 

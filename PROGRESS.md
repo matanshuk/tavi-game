@@ -1,0 +1,29 @@
+# Progress log
+
+> One line for every bug fix, feature, refactor or other change that lands on `main`. **Newest first:** add a new row just under the table header.
+> - **When:** date and time it landed, Israel time (`YYYY-MM-DD HH:MM`).
+> - **Type:** `feature` · `bug` · `refactor` · `content` (progressions, story, worlds) · `art` · `sound` · `tests` · `workflow` (docs, process, CI).
+> - **Who:** who asked for it or owns it (Bar / Matan). Claude writes the row but is not the "who".
+> - **Ref:** the PR (`#12`) and the backlog / tech-debt item (B-n, T-n) if there is one. A change pushed straight to `main` can't hold its own commit hash, so it shows `direct` (find it in `git log` by the time).
+> - Updating this file is part of every change; it goes in the same commit (see [WORKFLOW.md](WORKFLOW.md#2-git-and-deploys)).
+>
+> Rows before 2026-12-08 15:16 were filled in from the git history; changes made in Matan's Claude sessions are listed under Matan.
+
+| When | Type | What | Who | Ref |
+|---|---|---|---|---|
+| 2026-12-08 15:22 | workflow | Small changes go straight to `main`, PRs only for rounds and bigger or riskier changes; this progress log, updated with every change | Bar | direct |
+| 2026-12-08 15:16 | workflow | WORKFLOW.md, backlog / done / tech-debt / QA docs, and the game-data check (`npm run check`, first step of `npm test`) | Bar | #2 (`7cc5f78`) |
+| 2026-12-08 13:21 | workflow | Full game source, assets, build script, smoke test and README in the repo | Matan | #1 (`2d8b33e`) |
+| 2026-12-08 12:08 | art | PixelLab boss effects (metronome crack, tree sing, new bell sprite) and buddy reactions for each stage | Matan | `30fe93e` |
+| 2026-12-08 12:02 | feature | Tree boss sprites in chapter 2; streak fire buddy (streak screen, follows the hero, grows, freezes, goes out) | Matan | `9d30b6e` |
+| 2026-12-08 11:49 | feature | Practice shows only your level's worlds; the others behind a toggle | Matan | `a39a7a7` |
+| 2026-12-08 11:47 | bug | Signs fit long chord names, spacing guard, readable chapter title | Matan | `5dd8a1e` |
+| 2026-12-08 11:36 | feature | Long journey map, harder boss phases, real piano floor, speed levels, Impossible | Matan | `ed94e5c` |
+| 2026-12-08 11:24 | feature | Real Hard level, Master level, 9 practice worlds, badges | Matan | `e6f4d72` |
+| 2026-12-08 11:00 | bug | Echo Willow boss stands on the ground | Matan | `9346797` |
+| 2026-12-08 10:59 | bug | Countdown digits centred | Matan | `d1f5a2b` |
+| 2026-12-08 10:56 | feature | Centred logo, level choice in Daily and Speed, reset confirmation | Matan | `95f7385` |
+| 2026-12-08 00:21 | sound | Backing music: bass and light drums only, no piano | Matan | `e88e0c2` |
+| 2026-12-08 00:06 | art | PixelLab UI kit 2: dialog box, portraits, results board, hit effects, map, foregrounds | Matan | `828e9de` |
+| 2026-12-07 23:52 | feature | Level test, progress screen, streaks, bonus challenges, real piano sound, phone layout | Matan | `55b72be` |
+| 2026-12-07 23:43 | feature | Tavi web build (first version) | Matan | `d18fa30` |

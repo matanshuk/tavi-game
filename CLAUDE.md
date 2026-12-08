@@ -5,6 +5,8 @@ Read [WORKFLOW.md](WORKFLOW.md): it is how we work on this repo. The short versi
 - This repo is the single source of truth for the game. There is one version only: the one built here and served at https://matanshuk.github.io/tavi-game/.
 - Edit `src/tavi.tpl.html` (and `assets/`, `build.py`, `tools/`), never `index.html` directly. Run `python build.py` with the pinned Pillow from `requirements.txt`, then commit source + `index.html` together.
 - New art: put the PNGs under `assets/` and reference them in `build.py`. Never commit tokens or API keys (PixelLab, Gemini).
+- Small changes (docs, text, data, a small known-cause fix) go straight to `main` after `npm test` and `git pull --rebase`; rounds and bigger or riskier changes (detection, audio, build, CI, new screens or modes, refactors) go through a branch and PR. Details: WORKFLOW.md section 2.
+- Every bug fix, feature, refactor or other change adds a row at the top of `PROGRESS.md` in the same commit: date and hour (Israel time, `node -e "console.log(new Date().toLocaleString('sv-SE',{timeZone:'Asia/Jerusalem'}).slice(0,16))"`; plain `date` gets the time zone wrong on Windows), type, what, who asked (Bar / Matan, not Claude), commit/PR/B-n.
 - Ideas and small fixes go into `docs/backlog.md` as numbered items (B-n) and are done in rounds. A remark or a question ("I noticed…", "did you fix…?") means log it or answer it, not start working, unless asked to do it now.
 - Things that work but will cost us later go into `docs/tech-debt.md` (T-n). Suggest them at a good moment; don't do them unasked.
 - Run `npm test` (data check + Playwright smoke test) before pushing; it must print "data ok" and "no page errors". New kinds of game data get a rule in `tests/check-data.js`.
