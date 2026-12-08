@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 20:51 | docs | B-28 logged: no chord recognised after the story text; round 3 started with the whole backlog | Bar | B-28 |
 | 2026-12-08 19:58 | docs | B-27 logged: story scenes ask for portrait mid-run (regression from B-15) | Bar | B-27 |
 | 2026-12-08 19:54 | docs | B-26 logged: version number on screen; backlog next number fixed to B-27 | Bar | B-26 |
 | 2026-12-08 19:21 | release | Round 2 merged and deployed (B-9, B-10, B-11, B-12, B-13, B-15, B-17) | Bar | PR #7 |
