@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 21:19 | docs | B-32 (fewer rotations: menus in both orientations) and M-4 (Tavi as an app) logged | Bar | B-32, M-4 |
 | 2026-12-08 21:15 | docs | M-3 decided: numbers only, no audio | Bar | M-3 |
 | 2026-12-08 21:13 | docs | B-29 (room-relative mic gate), B-30 (mic check v2, labelled chords), B-31 (copy mic data) logged; M-3 updated (no central store today, audio vs numbers); music-with-mic discussion in game-design | Bar | B-29, B-30, B-31, M-3 |
 | 2026-12-08 20:51 | docs | B-28 logged: no chord recognised after the story text; round 3 started with the whole backlog | Bar | B-28 |

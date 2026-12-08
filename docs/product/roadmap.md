@@ -3,7 +3,7 @@
 > **What it is:** big directions that aren't ready to work on: they still need decisions, or something else has to exist first. **Nothing here is worked on directly.**
 > **Who updates it:** Claude, when a big idea comes up; Bar and Matan decide.
 > **When:** a new idea bigger than one round, or that still needs decisions, comes here (a concrete fix or feature goes to the [backlog](../tracking/backlog.md)); when a milestone starts or ends.
-> **Entry format:** `M-n · title` with: what and why · depends on · open questions · order ("not before …"), not dates. Numbers are never reused. **Next number: M-4.**
+> **Entry format:** `M-n · title` with: what and why · depends on · open questions · order ("not before …"), not dates. Numbers are never reused. **Next number: M-5.**
 > **Starting a milestone:** answer its open questions, break it into backlog items (B-n) and do them in rounds; link the items here; each piece gets its row in [progress.md](../tracking/progress.md) when it lands. **When it's done:** mark it ✅ with the date and the items or PRs, and keep it here.
 
 ## Not started
@@ -44,6 +44,15 @@
   - Where to store it and what it costs.
   - How we use it: a script that suggests defaults per device type and flags chords that are often confused.
 - **Order:** after B-30; independent of M-1 and M-2.
+
+### M-4 · Tavi as an app (App Store / Google Play)
+- **What and why:** Bar, 2026-12-08: eventually ship Tavi as an installable app, not only a web page. Among other things it solves rotation: an app can lock the screen to landscape during a stage and portrait in menus, which a website can't do on an iPhone (B-32 only reduces how often players must turn the phone).
+- **Depends on:** nothing technical; a good time is once the game is stable and has players.
+- **Open questions:** (early stage, not explored yet)
+  - How: wrap the web game (e.g. Capacitor) or rebuild natively.
+  - What else it could fix: reliable mic and audio on iPhone, MIDI keyboards on iPhone (Safari has no Web MIDI), offline play, push reminders for streaks.
+  - Cost: developer accounts, store review, keeping web and app in step.
+- **Order:** not soon; after the game is stable.
 
 ## In progress
 
