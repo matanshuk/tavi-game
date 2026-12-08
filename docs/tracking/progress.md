@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 18:59 | docs | Rounds: items raised during a running round go to the next round unless said otherwise (B-21, B-22 wait for round 3) | Bar | CLAUDE.md |
 | 2026-12-08 18:58 | docs | B-21 (on-screen keys don't play on iPhone) and B-22 (music too quiet, volume slider) logged | Bar | B-21, B-22 |
 | 2026-12-08 18:55 | docs | B-20 logged: no double-tap zoom on phones | Bar | B-20 |
 | 2026-12-08 18:53 | docs | B-19 updated (title position, difficulty only); B-15 changed: phones portrait in menus, landscape in gameplay | Bar | B-15, B-19 |
