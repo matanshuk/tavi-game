@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 22:42 | docs | B-41 logged: mic permission asked again after every app switch (iPhone home-screen app) | Bar | B-41 |
 | 2026-12-08 22:41 | docs | B-40 logged: results title drawn twice | Bar | B-40 |
 | 2026-12-08 22:35 | docs | B-39 logged: on-screen piano too big at stage start on phones | Bar | B-39 |
 | 2026-12-08 22:35 | docs | B-38 logged: iPhone-like automated tests (WebKit + iOS shim); started now at Bar's request | Bar | B-38 |
