@@ -35,6 +35,9 @@ Easy and Medium use simplified chords; Hard moves progressions to other keys; Ma
 | 1 · The Major Meadow | meadow | The Broken Metronome | C F G · with Am Dm Em · 7ths and inversions |
 | 2 · The Minor Forest | forest | The Echo Willow | Am Dm Em · minor and major together · minor 7ths and inversions |
 | 3 · The Sus Peaks | peaks | The Giant Bell | Csus4 to C · sus2 and sus4 · 7sus4 and inversions |
+| 4 · The Sevenths City | city | The Stuck Jukebox | G7 to C · G7 C7 D7, each going home · ii-V-I with m7 and maj7, inversions |
+
+Chapter 4 details: Easy keeps plain dominant 7ths (G7, C7, D7, root position) from this chapter on; chapters 1 to 3 and practice still strip 7ths on Easy. After stage 1, Seve (the flying 7) is stuck in a power pole: he plays a 7th and the player answers with the chord it pulls to; each right answer snaps a cable. Then Dimi cuts the power (scene), and Seve joins: from then on a 7th that resolves home hits twice. The city is dark until the colour meter (NEON) fills. The boss loops a stuck 7th: records fly low and neon signs fall; after 3 defends the core opens and the player finishes the song on the beat (7th, then home); the last phase asks for ii V I. The full script is in [story-ch4-7.md](story-ch4-7.md).
 
 A boss has 6 HP (scaled by level), phases and a sequence the player must play; harder levels shorten the timing window, speed it up and make parts fade.
 

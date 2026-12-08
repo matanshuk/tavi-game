@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 22:27 | feature | Chapter 4, The Sevenths City: city world (dark with the power out, neon as the meter fills), Seve's power-pole join game, Dimi blackout scene, the Stuck Jukebox boss (records, falling neon signs, ii V I in the last phase), scenes c1-c9; Easy keeps plain dominant 7ths from chapter 4 (`simplify` takes the chapter); data-check rules for the new tables | Matan | B-36, B-37 |
 | 2026-12-08 22:11 | art | Story worlds from PixelLab added to the build (city, swamp, volcano, crystal isles: sky, far, mid, props, fg, ambient); story script for chapters 4–7 and backlog B-36 to B-40 | Matan | B-37 to B-40 |
 | 2026-12-08 22:07 | release | Round 3 merged and deployed as v0.3 (B-18 to B-28, B-34, noise gate) | Bar | PR #9 |
 | 2026-12-08 22:20 | bug | B-34: results board on a landscape phone is two columns (board left, buttons right), so Play again and Main menu show without scrolling at 844x390, 667x375, 568x320; check added to phone.js | Bar | PR #9, B-34 |

@@ -27,9 +27,9 @@ function grab(name) {
 }
 
 const NAMES = ['LET', 'TYPES', 'RPC', 'pcOf', 'chord', 'SP', 'trans', 'UPG', 'simplify', 'CHAPTERS', 'PWORLDS', 'FAMOUS',
-  'keyChords', 'PQUAL', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS'];
+  'keyChords', 'PQUAL', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'ST'];
 const code = NAMES.map(grab).join(';\n') + ';\n({' + NAMES.join(',') + '})';
-const D = vm.runInNewContext(code, {});
+const D = vm.runInNewContext(code, { W: 640, H: 360, GY: 294, FY: 306, TX: 170 });
 
 const errs = [];
 const bad = (where, msg) => errs.push(where + ': ' + msg);
@@ -40,8 +40,8 @@ function parses(name, where) {
 }
 // a list of chords as the game will really play it at a tier: simplified for Easy/Medium, moved to every key
 // for Hard and up, and coloured (every UPG option) for Master
-function asPlayed(name, where, tier) {
-  const s = D.simplify(name, tier);
+function asPlayed(name, where, tier, ch) {
+  const s = D.simplify(name, tier, ch);
   if (!parses(s, where + ' (tier ' + tier + ', simplified from "' + name + '")')) return;
   if (tier < 1) return;
   for (let k = 0; k < 12; k++) {
@@ -75,16 +75,61 @@ for (const [n, C] of Object.entries(D.CHAPTERS)) {
       stage.forEach((p, i) => {
         const where = W + '.pools[' + t + '][' + s + '][' + i + ']';
         if (!isProg(p, where, 4)) return;
-        p.forEach(c => { all.add(c); for (let tier = t; tier < (t == 2 ? nTiers : t + 1); tier++) asPlayed(c, where, tier); });
+        p.forEach(c => { all.add(c); for (let tier = t; tier < (t == 2 ? nTiers : t + 1); tier++) asPlayed(c, where, tier, +n); });
       });
     });
     // what a tier teaches (seq) must be something its stages actually ask for
     const seq = (C.seq || [])[t];
     if (isProg(seq, W + '.seq[' + t + ']', 4)) for (const c of seq) if (parses(c, W + '.seq[' + t + ']') && !all.has(c)) bad(W + '.seq[' + t + ']', '"' + c + '" is taught but never asked in pools[' + t + ']');
   });
+  // B-36: Easy keeps plain dominant 7ths from chapter 4 on, and only those; before chapter 4 Easy has no 7ths at all
+  const dom = c => /^[A-G][#b]?7$/.test(c);
+  let easyDom = false;
+  for (const stage of (C.pools || [])[0] || []) for (const p of stage) for (const c of p) {
+    const e = D.simplify(c, 0, +n);
+    if (+n < 4 && /7/.test(e)) bad(W + '.pools[0]', '"' + c + '" is still a 7th on Easy before chapter 4 (' + e + ')');
+    if (+n >= 4 && /7/.test(e) && !dom(e)) bad(W + '.pools[0]', '"' + c + '" becomes "' + e + '" on Easy: only plain dominant 7ths are kept');
+    if (+n >= 4 && dom(e)) easyDom = true;
+  }
+  if (+n >= 4 && !easyDom) bad(W + '.pools[0]', 'chapter 4 and later: Easy must ask for at least one dominant 7th');
+  if (!D.BOSS[C.boss]) bad(W, 'boss "' + C.boss + '" has no entry in BOSS');
+  (C.last || []).forEach((p, t) => { if (isProg(p, W + '.last[' + t + ']', 4)) p.forEach(c => parses(c, W + '.last[' + t + ']')); });
+  if (C.last && C.last.length !== 3) bad(W + '.last', 'expected 3 entries (one per tier)');
+  if (C.join) {
+    if (C.join.length !== 3) bad(W + '.join', 'expected 3 entries (one per tier)');
+    C.join.forEach((chains, t) => {
+      if (!Array.isArray(chains) || !chains.length) return bad(W + '.join[' + t + ']', 'no chains');
+      chains.forEach((ch, i) => {
+        const w = W + '.join[' + t + '][' + i + ']';
+        if (!isProg(ch, w) || ch.length < 2) return bad(w, 'a chain needs a 7th and the chord it goes to');
+        ch.forEach(c => { if (parses(c, w) && t < 2 && D.simplify(c, t, +n) !== c) bad(w, '"' + c + '" would be changed on tier ' + t); });
+        D.poleRounds([ch]).forEach(([a, b]) => {
+          if (!/7/.test(a)) bad(w, 'Seve must call a 7th, found "' + a + '"');
+          if (dom(a) && parses(a, w) && parses(b, w) && (D.chord(a).root + 5) % 12 !== D.chord(b).root) bad(w, a + ' does not go home to ' + b);
+        });
+      });
+    });
+    if (typeof D.joinTxt !== 'function') bad(W, 'joinTxt missing');
+  }
   (C.cage || []).forEach((p, t) => { if (isProg(p, W + '.cage[' + t + ']')) p.forEach(c => parses(c, W + '.cage[' + t + ']')); });
   (C.imp || []).forEach((v, t) => { if (!(v >= 0 && v <= 1)) bad(W + '.imp[' + t + ']', 'expected a chance between 0 and 1, found ' + v); });
   (C.flower || []).forEach((v, t) => { if (!(v >= 0 && v <= 1)) bad(W + '.flower[' + t + ']', 'expected a chance between 0 and 1, found ' + v); });
+}
+
+// ---------- story tables: every chapter has its scenes, speakers and banners ----------
+for (const n of Object.keys(D.CHAPTERS)) {
+  const S = D.ST[n], W = 'ST[' + n + ']';
+  if (!S) { bad(W, 'chapter ' + n + ' has no story table'); continue; }
+  for (const k of ['intro', 'preboss', 'end']) {
+    if (!Array.isArray(S[k]) || !S[k].length) { bad(W + '.' + k, 'no story lines'); continue; }
+    S[k].forEach((l, i) => {
+      if (!D.SCENES[l[0]]) bad(W + '.' + k + '[' + i + ']', 'scene "' + l[0] + '" is not in SCENES');
+      if (typeof l[1] !== 'string' || !(typeof l[2] === 'string' || typeof l[2] === 'function') || !l[2]) bad(W + '.' + k + '[' + i + ']', 'a line needs a speaker and text');
+    });
+  }
+  for (const k of ['meter', 'lose', 'bossLose', 'healed']) if (!S[k]) bad(W, 'missing ' + k);
+  if (!Array.isArray(S.banner) || S.banner.length !== 3) bad(W + '.banner', 'expected 3 stage banners');
+  if (D.CHAPTERS[n].join && !(S.after && S.after[0])) bad(W + '.after', 'the join game needs a story step after stage 1');
 }
 
 // ---------- practice worlds ----------
