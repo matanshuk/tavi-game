@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 22:47 | docs | B-42 (story picture narrower than the text) and B-43 (one strike clears two same-chord signs; decision) logged | Bar | B-42, B-43 |
 | 2026-12-08 22:42 | docs | B-41 logged: mic permission asked again after every app switch (iPhone home-screen app) | Bar | B-41 |
 | 2026-12-08 22:41 | docs | B-40 logged: results title drawn twice | Bar | B-40 |
 | 2026-12-08 22:35 | docs | B-39 logged: on-screen piano too big at stage start on phones | Bar | B-39 |
