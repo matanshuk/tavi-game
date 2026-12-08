@@ -4,11 +4,12 @@
   "scripts": {
     "build": "python build/build.py",
     "check": "node tests/checks/check-data.js && node tests/checks/check-assets.js",
-    "test": "node tests/checks/check-data.js && node tests/checks/check-assets.js && node tests/browser/visual.js && node tests/browser/visual.js m && node tests/browser/detect.js && node tests/browser/layout.js && node tests/browser/play.js && node tests/browser/play.js held && node tests/browser/micCheck.js",
+    "test": "node tests/checks/check-data.js && node tests/checks/check-assets.js && node tests/browser/visual.js && node tests/browser/visual.js m && node tests/browser/detect.js && node tests/browser/layout.js && node tests/browser/play.js && node tests/browser/play.js held && node tests/browser/phone.js && node tests/browser/micCheck.js",
     "deploy": "node scripts/deploy.js",
     "test:detect": "node tests/browser/detect.js",
     "test:layout": "node tests/browser/layout.js",
-    "test:play": "node tests/browser/play.js"
+    "test:play": "node tests/browser/play.js",
+    "test:phone": "node tests/browser/phone.js"
   },
   "devDependencies": {
     "playwright": "^1.50.0"

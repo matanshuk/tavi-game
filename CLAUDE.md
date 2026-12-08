@@ -23,7 +23,7 @@ A pixel-art piano chord adventure: a static page with no server (intro and play 
 | `build/pianokeys.py` | Helper for `build.py` (redraws the piano-key band of the ground strip). |
 | `assets/` | Every source image and sound the build reads (only files actually used): `aa/` PixelLab characters, boss, world, UI, effects · `fx2/` PixelLab fix pass · `nw/` extra chapter-1 art · `pl/` UI kits, practice worlds, tree boss, boss fx, streak buddy · `sal/` Salamander piano samples (mp3). |
 | `tests/checks/` | No-browser checks (`check-data.js`, `check-assets.js`). |
-| `tests/browser/` | Playwright tests (`visual.js`, `detect.js`, `layout.js`, `play.js`). Screenshots land in `screens/` (git-ignored). |
+| `tests/browser/` | Playwright tests (`visual.js`, `detect.js`, `layout.js`, `play.js`, `phone.js`). Screenshots land in `screens/` (git-ignored). |
 | `scripts/deploy.js` | `npm run deploy`: fast-forwards `deploy` (the published branch) to a tested `main`. |
 | `.github/workflows/check.yml` | CI. |
 | `docs/` | Product, tracking and QA docs and credits; map in [README.md](README.md#doc-map). |
@@ -44,7 +44,7 @@ A pixel-art piano chord adventure: a static page with no server (intro and play 
 - **Open the game** by opening `index.html` in Chrome. Microphone and Web MIDI work from `file://` in Chrome and from the Pages URL (HTTPS), not inside sandboxed previews.
 - **Tests** (first time: `npm ci` and `npx playwright install chromium`):
   - `npm run check`: the no-browser checks, about a second. The **data check** reads the chord engine and the game data from the template and verifies that every chord the game can ask for, at every tier (simplified for Easy and Medium, moved to all 12 keys for Hard, coloured for Master), is one the engine knows; the shape of the chapter tables; that what a tier teaches is asked in that tier; that every practice world has art in `build.py`. The **asset check** verifies that every sprite and UI image the code asks for is one `build.py` makes, and that every file under `assets/` is used.
-  - `npm test` (about 3 minutes): the checks, then the Playwright tests: smoke run on desktop and phone (must end with "no page errors"), chord detection with generated audio (`detect.js`), layout at several phone and desktop sizes (`layout.js`), and gameplay timing of the first signs (`play.js`). Run it before pushing.
+  - `npm test` (about 3 minutes): the checks, then the Playwright tests: smoke run on desktop and phone (must end with "no page errors"), chord detection with generated audio (`detect.js`), layout at several phone and desktop sizes (`layout.js`), gameplay timing of the first signs (`play.js`), and a touch-emulated phone with a fake mic: rotate rules, chords after a story scene, a turn and a suspended audio context, three-finger keys, volume sliders (`phone.js`). Run it before pushing.
   - **A new kind of data gets a check.** A new table (a chapter, a world list, a mode) gets a rule in `tests/checks/check-data.js` in the same round: data defined but never wired up is easy to miss by playing and cheap for a script to catch.
   - The tests play with injected key presses. They can't test the **microphone**, a **MIDI keyboard**, real audio latency or how it feels on a phone: see the real-device list in section 9.
 

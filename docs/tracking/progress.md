@@ -11,6 +11,11 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 21:03 | bug | B-27: rotate rule now treats everything inside a stage or boss (story scenes, results board, pause, chord help) as landscape; only menu screens want portrait; `tests/browser/phone.js` covers both turns (touch emulation) | Bar | B-27 |
+| 2026-12-08 21:03 | bug | B-28: audio re-armed after iOS suspends/interrupts it: `AudioContext.resume()` on every tap and when the page returns, mic stream restarted if it ended, and a "Tap to turn the sound on" button while the context is not running; phone.js plays chords from a fake mic after a story scene, a turn and a suspend | Bar | B-28 |
+| 2026-12-08 21:03 | bug | B-21: on-screen keys (and a computer keyboard) now count while the input is Auto/mic (matching used the mic only); phone.js presses the sign's chord with three simultaneous touches | Bar | B-21 |
+| 2026-12-08 21:03 | bug | B-20: `touch-action: manipulation` on every element (no double-tap zoom, pinch and scrolling stay), no long-press callout or tap highlight; keys keep `touch-action: none` | Bar | B-20 |
+| 2026-12-08 21:03 | feature | B-22: backing groove on its own bus and boosted (RMS .010-.015 to .031-.046 against a piano chord at .09), master volume and music volume sliders in Settings (saved, live), mic-mode ticks louder, iOS audio session set to playback (silent switch) | Bar | B-22 |
 | 2026-12-08 20:51 | docs | B-28 logged: no chord recognised after the story text; round 3 started with the whole backlog | Bar | B-28 |
 | 2026-12-08 19:58 | docs | B-27 logged: story scenes ask for portrait mid-run (regression from B-15) | Bar | B-27 |
 | 2026-12-08 19:54 | docs | B-26 logged: version number on screen; backlog next number fixed to B-27 | Bar | B-26 |

@@ -1,0 +1,108 @@
+// Phone check (B-27, B-28, B-21): an iPhone-like browser (touch, mobile, landscape and portrait swaps) with a fake microphone (generated piano audio).
+//  1. B-27: the rotate screen asks for landscape during a stage's story scene, results and pause screens; only menus ask for portrait.
+//  2. B-28: after a story scene and after turning the phone, the chord on the sign is recognised from the mic; when the AudioContext is suspended
+//     (iOS does this) a "Tap to turn the sound on" button shows, and a tap brings the chords back.
+//  3. B-21: three simultaneous touches on the on-screen keys clear the sign while the input is Auto/mic.
+// Usage: node tests/browser/phone.js        (exit 1 on any problem)
+const path=require('path');
+const { chromium } = require('playwright');
+const LAND={width:844,height:390},PORT={width:390,height:844};
+(async()=>{
+  const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{args:['--autoplay-policy=no-user-gesture-required']});
+  const ctx=await b.newContext({viewport:LAND,isMobile:true,hasTouch:true,deviceScaleFactor:2,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'});
+  const p=await ctx.newPage();const errs=[],fails=[];p.on('pageerror',e=>errs.push(String(e)));
+  const fail=m=>{fails.push(m);console.log('FAIL '+m);},ok=m=>console.log('ok   '+m);
+  await p.addInitScript(()=>{
+    localStorage.setItem('tavi-ch1',JSON.stringify({input:'auto',tier:0,onb:true}));
+    const tc=new AudioContext(),dest=tc.createMediaStreamDestination();window.__tc=tc;
+    navigator.mediaDevices.getUserMedia=async()=>dest.stream;
+    let live=[];
+    window.__stop=()=>{for(const s of live){try{s.g.gain.cancelScheduledValues(tc.currentTime);s.g.gain.setTargetAtTime(0,tc.currentTime,.02);s.s.stop(tc.currentTime+.2);}catch(e){}}live=[];};
+    window.__play=(midis,vel)=>{tc.resume();const PB=__m.PB,ks=Object.keys(PB).map(Number);
+      for(const m of midis){let best=ks[0];for(const k of ks)if(Math.abs(m-k)<Math.abs(m-best))best=k;
+        const s=tc.createBufferSource();s.buffer=PB[best];s.playbackRate.value=2**((m-best)/12);const g=tc.createGain();g.gain.value=vel/Math.sqrt(midis.length/3);s.connect(g).connect(dest);s.start();live.push({s,g});}};
+    // the sign in front, as a hand-sized root-position voicing (MIDI notes)
+    window.__front=()=>{const f=__m.G.obs.filter(o=>o.st=='come'&&o.ch).sort((a,c)=>a.x-c.x)[0];if(!f||__m.G.armed!==f)return null;
+      const r=f.ch.pcs[0],base=48+r;return {name:f.ch.name,pcs:f.ch.pcs,midis:[base-12,...f.ch.pcs.map(pc=>base+((pc-r+12)%12))]};};
+  });
+  await p.goto('file://'+(process.env.PAGE||path.resolve(__dirname,'..','..','index.html')));
+  await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});
+  const rot=()=>p.evaluate(()=>{const r=document.getElementById('rot');return r.classList.contains('show')?r.dataset.want:null;});
+  const view=async(v,pause=250)=>{await p.setViewportSize(v);await p.waitForTimeout(pause);};
+  const expectRot=async(label,want)=>{const got=await rot();if(got===want)ok(label+': '+(want?'rotate screen asks for '+want:'no rotate screen'));else fail(label+': rotate screen is '+got+', expected '+want);};
+  if(!await p.evaluate(()=>matchMedia('(pointer:coarse)').matches))fail('touch emulation: (pointer:coarse) does not match');
+
+  // ---- B-27: rotate rules
+  await p.evaluate(async()=>{__m.opt.input='auto';__m.prog.played=true;await __m.begin({mode:'story',ch:1,how:'story'});});
+  if(await p.evaluate(()=>__m.G.state)!='story')fail('story scene did not start');
+  await expectRot('story scene, landscape',null);
+  await view(PORT);await expectRot('story scene, portrait','landscape');
+  await view(LAND);await expectRot('story scene, landscape again',null);
+  // the iPhone sequence: turned upright (as the old rotate screen asked), story ends in portrait, then turned sideways again
+  await view(PORT);
+  await p.evaluate(()=>document.getElementById('sSkip').click());
+  for(let i=0;i<30&&await p.evaluate(()=>__m.G.state)=='story';i++){await p.evaluate(()=>document.getElementById('sSkip').click());await p.waitForTimeout(100);}
+  await p.waitForTimeout(300);
+  let st=await p.evaluate(()=>({s:__m.G.state,paused:__m.G.paused}));
+  if(st.s=='play'&&st.paused)ok('stage started in portrait: paused behind the rotate screen');else fail('stage started in portrait: '+JSON.stringify(st));
+  await expectRot('stage, portrait','landscape');
+  await view(LAND,400);await expectRot('stage, landscape',null);
+  st=await p.evaluate(()=>({s:__m.G.state,paused:__m.G.paused}));
+  if(st.s=='play'&&!st.paused)ok('turning the phone sideways resumed the stage');else fail('after turning sideways: '+JSON.stringify(st));
+
+  // ---- B-28: chords recognised after the story scene and the turning (fake mic)
+  const front=()=>p.waitForFunction(()=>__front(),null,{polling:'raf',timeout:30000}).then(h=>h.jsonValue());
+  const cleared=async(label,act)=>{
+    const f=await front();await act(f);
+    const r=await p.waitForFunction(n=>{const o=__m.G.obs.find(o=>o.ch&&o.ch.name==n&&(o.st=='ok'));return !!o||__m.G.state!='play';},f.name,{timeout:3500}).then(()=>true).catch(()=>false);
+    await p.evaluate(()=>__stop());
+    if(r)ok(label+': '+f.name+' sign cleared');else fail(label+': '+f.name+' played but the sign was not cleared');return r;};
+  await p.waitForFunction(()=>__m.det.on&&__m.det.ready&&Object.keys(__m.PB).length>=15,null,{timeout:20000});
+  await cleared('mic after story and turning',f=>p.evaluate(m=>__play(m,.63),f.midis));
+  await p.waitForTimeout(500);
+  // iOS suspends the AudioContext: a button must show, and a tap must bring the chords back
+  await p.evaluate(()=>__m.ac.suspend());await p.waitForTimeout(400);
+  const btn=await p.evaluate(()=>{const s=document.getElementById('snd');return !s.hidden&&s.getBoundingClientRect().width>0;});
+  if(btn)ok('suspended AudioContext: "Tap to turn the sound on" shows');else fail('suspended AudioContext: no tap-to-resume button');
+  await p.touchscreen.tap(PORT.height/2,60);await p.waitForTimeout(500);
+  const rs=await p.evaluate(()=>({state:__m.ac.state,hidden:document.getElementById('snd').hidden}));
+  if(rs.state=='running'&&rs.hidden)ok('a tap resumed the AudioContext and hid the button');else fail('after the tap: '+JSON.stringify(rs));
+  await p.evaluate(()=>{__m.det.cal=1.2;__m.det.calN=0;__m.det.ready=false;});await p.waitForFunction(()=>__m.det.ready,null,{timeout:5000}).catch(()=>{});
+  await cleared('mic after the AudioContext was resumed',f=>p.evaluate(m=>__play(m,.63),f.midis));
+
+  // ---- B-21: three fingers on the on-screen keys, input Auto/mic, no sound from the mic
+  await p.tap('#bKb');await p.waitForTimeout(400);
+  const inp=await p.evaluate(()=>__m.inputNow);if(inp!='mic')fail('expected the mic input for Auto, got '+inp);
+  const cdp=await ctx.newCDPSession(p);
+  await cleared('three simultaneous touches on the keys (input '+inp+')',async f=>{
+    const pts=await p.evaluate(pcs=>pcs.map(pc=>{const el=document.querySelector('#kb .k[data-m="'+(60+pc)+'"]'),r=el.getBoundingClientRect(),blk=el.classList.contains('b');return {x:r.left+r.width/2,y:blk?r.top+r.height*.4:r.bottom-12};}),f.pcs);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pts.map((t,i)=>({x:t.x,y:t.y,id:i+1}))});
+    await p.waitForTimeout(450);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});});
+
+  // ---- B-20: no double-tap zoom, no long-press callout (computed styles; the zoom itself needs a real iPhone)
+  const ta=await p.evaluate(()=>{const g=s=>{const e=document.querySelector(s);const c=getComputedStyle(e);return c.touchAction+'|'+(c.webkitTouchCallout||'')+'|'+c.userSelect;};return {body:g('body'),btn:g('#bPause'),box:g('#box'),kb:g('#kb')};});
+  for(const k of ['body','btn','box'])if(ta[k].startsWith('manipulation|'))ok('B-20: '+k+' touch-action: manipulation');else fail('B-20: '+k+' touch-action is '+ta[k]);
+  if(!ta.kb.startsWith('none|'))fail('B-20: on-screen keys lost touch-action: none ('+ta.kb+')');
+  if(!ta.body.endsWith('|none'))fail('B-20: text can be selected ('+ta.body+')');
+
+  // ---- B-22: volume sliders change the gain live and are remembered
+  await p.evaluate(()=>{__m.toMenu();__m.openScr('settings');});
+  const vs=await p.evaluate(()=>{const r=[...document.querySelectorAll('#scrB input[type=range]')].filter(x=>/olume/.test(x.getAttribute('aria-label')||''));
+    r[0].value=40;r[0].dispatchEvent(new Event('input'));r[0].dispatchEvent(new Event('change'));r[1].value=60;r[1].dispatchEvent(new Event('input'));r[1].dispatchEvent(new Event('change'));
+    return {n:r.length,master:__m.master.gain.value,saved:JSON.parse(localStorage.getItem('tavi-ch1'))};});
+  if(vs.n==2&&Math.abs(vs.master-.4)<.01&&vs.saved.vol==.4&&vs.saved.musicVol==.6)ok('B-22: master and music sliders change the gain and are saved');else fail('B-22: volume sliders '+JSON.stringify(vs));
+
+  // ---- B-27: menus want portrait, results and pause want landscape
+  await p.evaluate(()=>__m.toMenu());
+  await view(LAND);await expectRot('main menu, landscape','portrait');
+  await view(PORT);await expectRot('main menu, portrait',null);
+  await p.evaluate(async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});__m.G.score=1234;__m.G.stats={ok:30,miss:1};__m.endPanel('1,234');});
+  await p.waitForTimeout(300);await expectRot('results board, portrait','landscape');
+  await view(LAND);await expectRot('results board, landscape',null);
+
+  await b.close();
+  if(errs.length){console.log('page errors:',errs);}
+  if(fails.length||errs.length){console.log('PHONE PROBLEMS:');fails.forEach(f=>console.log('  '+f));process.exit(1);}
+  console.log('phone ok');
+})();
