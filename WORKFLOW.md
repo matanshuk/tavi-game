@@ -24,7 +24,7 @@ Screenshots or recordings that belong to a backlog item go in `docs/B-12/` (the 
 
 ## 2. git and deploys
 
-Edit `src/tavi.tpl.html` (never `index.html`), run `python build.py`, commit the source and the fresh `index.html` together. GitHub Pages republishes `main` in about a minute, so whatever lands on `main` is live.
+Edit `src/tavi.tpl.html` (never `index.html`), run `python build.py`, commit the source and the fresh `index.html` together. **The live site is the `deploy` branch, not `main`** ([B-8](docs/done.md)). Go live with `npm run deploy` (`--dry-run` to check only): it refuses unless you're on a clean `main` that matches `origin/main` and `npm test` passes, then pushes `main` to `deploy`. Deploy once at the end of a round, or for a fix to something broken on the live site; Claude deploys at the end of a round when the checks pass, and tells Bar. Never push to `deploy` by hand. **Until Matan switches Settings → Pages → Branch to `deploy`, Pages still publishes `main`**, so until then every push to `main` is live.
 
 **Straight to `main`, no PR**, for small changes: docs (`WORKFLOW.md`, backlog, QA, progress log), story text and wording, a new progression or world data, a small bug fix with a known cause. Before pushing: `npm test` passes, then
 ```

@@ -4,7 +4,8 @@
   "scripts": {
     "build": "python3 build.py",
     "check": "node tests/check-data.js",
-    "test": "node tests/check-data.js && node tests/visual.js && node tests/visual.js m"
+    "test": "node tests/check-data.js && node tests/visual.js && node tests/visual.js m",
+    "deploy": "node scripts/deploy.js"
   },
   "devDependencies": {
     "playwright": "^1.50.0"
