@@ -73,9 +73,11 @@ Whoever owns the change merges the PR when CI is green; it doesn't need to wait 
 - **When:** after a round with visible changes (a new screen, a new mode, a layout change). Not for every small change.
 - **How:** Claude starts a background agent (Sonnet, see section 5) that opens the built `index.html` in a browser, plays through what changed and what is near it, and takes screenshots. It checks only what changed and what it touches. Work goes on while it runs.
 - **Where the findings go:** a new section at the top of [`docs/QA.md`](docs/QA.md), with screenshots. Real bugs become backlog items.
-- **Focus (Bar, 2026-12-08): how smooth the game feels and how fast it loads.** Every QA pass measures these, not only when something changed.
+- **Focus (Bar, 2026-12-08): how smooth the game feels, how fast it loads, and that all text fits inside its box with room to breathe.** Every QA pass measures these, not only when something changed.
 - **The checklist, every QA pass:** phone widths 320, 375 and 430 (portrait and landscape) and desktop:
-  - Nothing spills: chord names on signs, story text, buttons, menus. No sideways scroll, no cut-off text.
+  - **Nothing out of bounds:** no text or element sticks out of its button, panel or the screen (chord names on signs, story text, buttons, subtitles, menus). No sideways scroll, no cut-off text, no text squeezed into a narrow column.
+  - **Headroom:** text never touches the border of its button, plank or panel; there is visible padding on all sides (Bar, 2026-12-08, [B-5](docs/backlog.md)). Buttons in the same list are the same height.
+  - Check **every screen**, not only the ones that changed, together with the loading and smoothness measurements below (Bar, 2026-12-08).
   - Long chord names (`Cmaj7#11`, `G7sus4`, `C/E`) fit on signs and in the on-screen keys.
   - The on-screen piano doesn't cover the sign the player has to read.
   - Story dialogs and the results board fit on a small phone.

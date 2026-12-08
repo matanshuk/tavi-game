@@ -2,7 +2,7 @@
 
 > Ideas and fixes that come up while playing collect here. **We don't start on them right away.** When we decide to start a round, the chosen items are done together: one branch, one build, one run of the checks, one QA pass, one PR. See [WORKFLOW.md](../WORKFLOW.md#3-backlog-and-rounds).
 >
-> **Every item has a fixed number** (`B-12`) so an agent can be told "do B-12" and read only that item. **Next number: B-5.** A number is never reused.
+> **Every item has a fixed number** (`B-12`) so an agent can be told "do B-12" and read only that item. **Next number: B-6.** A number is never reused.
 >
 > **Every item stands on its own, without the chat it came from:** what to change · where (screen and code) · how · done when (and how to check) · size (small / medium / large) · who asked and when.
 >
@@ -25,3 +25,16 @@
   · **How (to decide in the round):** first measure on the live site as a first-time visitor (empty cache), on a normal connection and a throttled phone connection: time to first paint, time until the menu looks finished, time until it can be played, and screenshots every ~200 ms to see what "ugly" is. Then likely: a small loading screen that is the only thing shown until everything is ready (logo + progress), with the menu revealed at once; fonts preloaded or self-hosted (`font-display: block` or swap only after the loading screen); possibly loading the piano samples after the menu is up, or splitting the base64 data out of `index.html` so it can be cached separately. · **Done when:** a first-time visitor sees only the loading screen and then the finished menu, with no unstyled flashes or font jumps (checked with screenshots over time); the measured times are written in `docs/QA.md` before and after; the menu is ready within the budget in [WORKFLOW.md](../WORKFLOW.md#4-checks-and-qa). · **Size:** medium · Bar, 2026-12-08
 
 - [ ] **B-4 · README lists 3 of the 5 `localStorage` keys** · Where: `README.md`, "Game data lives in the player's browser" · How: the game also uses `tavi-free` and `tavi-sk` (found 2026-12-08 while looking at storage for M-1); add them with one line on what each holds. · Done when: the README lists every key the template reads or writes. · Size: small · Claude, 2026-12-08
+
+- [ ] **B-5 · Text out of bounds and touching borders, across the whole game** · Reported by Bar, 2026-12-08, on the Welcome (level choice) screen: [screenshot](B-5/welcome-overflow.png). **Do in the same round as B-3**, so layout and loading are measured and checked together.
+  - **What the screenshot shows:**
+    - **Out of bounds:** the "Not sure? Take the 1-minute test" button's subtitle ("Play a chord at your own pace, we pick the level for you") is squeezed into a one-word-wide column outside the button's right edge, past the panel's frame. That button is also much taller than the others, and its title wraps onto a second line that touches the frame.
+    - **No headroom:** in "I know some chords" (the selected one) the title fills the button from frame to frame, and its subtitle is cramped on the right. In "New to chords" and "I play chords well" the text sits on the plank's top edge.
+    - The panel shows a horizontal scrollbar at the bottom, so something is wider than the panel.
+  - **Where:** the welcome / level-choice panel and its buttons in `src/tavi.tpl.html` (button styles with title + subtitle), then every other screen.
+  - **How:**
+    1. Fix the welcome screen: subtitle under the title (not beside it) or hidden on narrow widths; buttons the same height; text sized to fit; inner padding so text never touches the art's border (at least ~8 px, or the art's inner edge from the UI-kit 9-slice).
+    2. Then **sweep the whole game** for the same two problems, at 320, 375, 430 (portrait and landscape) and desktop: every menu, settings, map, practice/world picker, daily and speed, progress and badges, streak screen, results board, story dialogs, pause, level test, signs and HUD on the canvas.
+    3. Add an **automatic layout check** to the smoke test, so this doesn't come back: on each screen and width, fail if an element's text is wider or taller than its box (`scrollWidth > clientWidth` / `scrollHeight > clientHeight`), if a child sticks out of its button or panel, if text is closer than the minimum padding to its box's edge, or if the page scrolls sideways. Canvas text (signs, HUD) can't be checked this way: that stays in the QA screenshots.
+  - **Done when:** the welcome screen fits with padding at every width; the sweep's findings are fixed or logged, with before / after screenshots in `docs/QA.md`; the layout check runs in `npm test` and fails on the old welcome screen.
+  - **Size:** medium–large (the sweep and the check are most of it) · Bar, 2026-12-08
