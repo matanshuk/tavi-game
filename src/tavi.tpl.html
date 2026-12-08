@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1a1020">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tavi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Tavi · Piano Chord Adventure</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,8 +73,14 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .k.on.w{background:#8ff0e2}.k.on.b{background:#1fb5a5}
 .k small{font:7px var(--px);opacity:.55;margin-top:4px}.k.b small{color:#ddd}
 .stars{font:28px/1.2 var(--px);color:#e8a317;letter-spacing:6px;text-shadow:2px 2px 0 var(--ink)}
-#rot{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;z-index:9;background:#1a1020;font:12px/1.8 var(--px)}
-@media (orientation:portrait) and (max-width:700px){#rot.show{display:grid}}
+/* rotate screen: phones only (script decides). Menus want portrait, runs and boss fights want landscape. */
+#rot{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;padding:24px;z-index:60;background:#1a1020;color:#fff4dc;font:12px/1.8 var(--px)}
+#rot.show{display:flex}
+#rot .ph{width:56px;height:96px;box-sizing:border-box;border:6px solid #ffc23d;background:#2b1a12;box-shadow:4px 4px 0 #000,inset 0 -10px 0 #1fb5a5;animation:rotTurn 1.8s steps(6) infinite}
+#rot[data-want=landscape] .ph{animation-name:rotTurnL}
+#rot b{display:block;font-size:14px;color:#ffc23d;margin-bottom:6px}
+@keyframes rotTurn{0%,20%{transform:rotate(90deg)}80%,100%{transform:rotate(0)}}
+@keyframes rotTurnL{0%,20%{transform:rotate(0)}80%,100%{transform:rotate(90deg)}}
 
 .panel h2{margin:0;font:clamp(10px,3.2vw,18px)/1.3 var(--px);color:var(--coral);text-shadow:2px 2px 0 var(--ink)}
 .hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -199,7 +213,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .hub{grid-template-columns:repeat(2,minmax(0,1fr))}
 /* phones: menus use the whole screen, bigger touch targets */
 @media (pointer:coarse){#btns button{min-width:52px;min-height:46px}#btns button img{width:30px;height:30px}.item .acts button{min-height:44px}.chipb{min-height:40px}}
-@media (orientation:portrait){.ov{position:fixed;z-index:20}#rot.show{display:none!important}#btns{bottom:4px;left:4px;gap:4px}#btns button{min-width:34px!important;min-height:30px!important}#btns button img{width:18px!important;height:18px!important}}
+@media (orientation:portrait){.ov{position:fixed;z-index:20}#btns{bottom:4px;left:4px;gap:4px}#btns button{min-width:34px!important;min-height:30px!important}#btns button img{width:18px!important;height:18px!important}}
 
 /* PixelLab kit 2 */
 .more[hidden]{display:none}.more{margin-bottom:6px}
@@ -315,17 +329,18 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
     <button class="ghost" id="bMenu">Main menu</button>
    </div>
   </div>
-  <div id="rot">Rotate your phone<br>to landscape</div>
+  <div id="rot" role="alert"><div class="ph"></div><div id="rotT"></div></div>
  </div>
 </div>
 <div id="kb"></div>
 
+<!-- Images and UI kit come from a script next to this page (written by build/build.py): fetched in parallel, cached between visits. -->
+<script src="/*CORE*/"></script>
 <script>
 {
-const IMG={/*IMAGES*/};
-const META=/*META*/;
-const UIK=/*UI*/;
-const SMP=/*SMP*/;// Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0
+const IMG={...TAVI.IMG},META=TAVI.META,UIK=TAVI.UI;
+const BUNDLES=/*BUNDLES*/;// later scripts: practice worlds, bosses and streak buddy (late), then the piano samples (piano; Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0)
+const loadScript=src=>new Promise(res=>{const s=document.createElement('script');s.src=src;s.onload=()=>res(true);s.onerror=()=>res(false);document.head.append(s);});
 const $=id=>document.getElementById(id);
 const cw=$('cw'),ch=$('ch'),h=ch.getContext('2d');let g=cw.getContext('2d');
 g.imageSmoothingEnabled=false;
@@ -359,7 +374,13 @@ function mk(w,hh){const c=document.createElement('canvas');c.width=w;c.height=hh
 function toGrey(img){const c=mk(img.width,img.height),x=c.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const l=a[i]*.3+a[i+1]*.59+a[i+2]*.11,v=l*.78+30;a[i]=v;a[i+1]=v;a[i+2]=v*1.05;}x.putImageData(d,0,0);return c;}
 function toWhite(img){const c=mk(img.width,img.height),x=c.getContext('2d');x.drawImage(img,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return c;}
 const GREY=/^(sky|hills|ground|tree|bush)/;
-const ready=Promise.all(Object.keys(IMG).filter(n=>!/^s\d/.test(n)).map(n=>new Promise(res=>{const i=new Image();i.onload=()=>{im[n]=i;try{if(GREY.test(n))grey[n]=toGrey(i);}catch(e){}res();};i.onerror=()=>{console.warn('image failed',n);res();};i.src=IMG[n];}))).then(()=>{allLoaded=true;});
+const loadImgs=names=>Promise.all(names.filter(n=>!/^s\d/.test(n)).map(n=>new Promise(res=>{const i=new Image();i.onload=()=>{im[n]=i;try{if(GREY.test(n))grey[n]=toGrey(i);}catch(e){}res();};i.onerror=()=>{console.warn('image failed',n);res();};i.src=IMG[n];})));
+// Two stages: coreReady (menu and first world, what the loading screen waits for), then ready = everything (started once the menu shows, or by begin()).
+let coreLoaded=false,lateStarted=false,readyRes;
+const coreReady=loadImgs(Object.keys(IMG)).then(()=>{coreLoaded=true;});
+const ready=new Promise(r=>{readyRes=r;});
+let pianoJs=null;const loadPianoJs=()=>pianoJs||(pianoJs=loadScript(BUNDLES.piano));
+function loadLate(){if(lateStarted)return;lateStarted=true;coreReady.then(()=>loadScript(BUNDLES.late)).then(()=>{Object.assign(IMG,window.TAVI_LATE||{});return loadImgs(Object.keys(window.TAVI_LATE||{}));}).then(()=>{allLoaded=true;readyRes();loadPianoJs();});}
 function wht(n){return white[n]||(white[n]=toWhite(im[n]));}
 
 // ---------- settings ----------
@@ -371,7 +392,7 @@ let ac=null,master=null,bus=null;
 function ensureAudio(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.8;const c=ac.createDynamicsCompressor();master.connect(c).connect(ac.destination);bus=ac.createGain();bus.gain.value=opt.mute?0:1;bus.connect(master);loadPiano();}
 // ---------- real piano: Salamander Grand samples, pitched to the nearest note ----------
 const PB={};let pbLoading=false;const SNOTE={C:0,Ds:3,Fs:6,A:9};
-function loadPiano(){if(pbLoading||!ac)return;pbLoading=true;for(const k in SMP){const m=/^([A-Z]s?)(\d)$/.exec(k);const midi=12*(+m[2]+1)+SNOTE[m[1]];Promise.resolve().then(()=>{const s=atob(SMP[k].split(',')[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return ac.decodeAudioData(u.buffer);}).then(buf=>{PB[midi]=buf;}).catch(()=>{});}}
+function loadPiano(){if(pbLoading||!ac)return;pbLoading=true;loadPianoJs().then(()=>{const SMP=window.TAVI_SMP||{};for(const k in SMP){const m=/^([A-Z]s?)(\d)$/.exec(k);const midi=12*(+m[2]+1)+SNOTE[m[1]];Promise.resolve().then(()=>{const s=atob(SMP[k].split(',')[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return ac.decodeAudioData(u.buffer);}).then(buf=>{PB[midi]=buf;}).catch(()=>{});}});}
 function pianoVoice(m,vel,dt=0,dest){const ks=Object.keys(PB);if(!ks.length)return null;let best=null,bd=99;for(const k of ks){const d=Math.abs(m-k);if(d<bd){bd=d;best=+k;}}
  const t=ac.currentTime+dt,s=ac.createBufferSource();s.buffer=PB[best];s.playbackRate.value=2**((m-best)/12);const e=ac.createGain();e.gain.setValueAtTime(vel*.9,t);s.connect(e).connect(dest||master);s.start(t);return {e,os:[s]};}
 function noteOn(m,vel=.7){const pv=pianoVoice(m,vel);if(pv)return pv;const t=ac.currentTime,f=440*2**((m-69)/12);const o1=ac.createOscillator(),o2=ac.createOscillator();o1.type='triangle';o1.frequency.value=f;o2.type='square';o2.frequency.value=f;const g2=ac.createGain();g2.gain.value=.07;const e=ac.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(vel*.2,t+.005);e.gain.exponentialRampToValueAtTime(vel*.06,t+.35);e.gain.exponentialRampToValueAtTime(.0001,t+2);o1.connect(e);o2.connect(g2).connect(e);e.connect(master);o1.start(t);o2.start(t);o1.stop(t+2.1);o2.stop(t+2.1);return {e,os:[o1,o2]};}
@@ -1382,7 +1403,7 @@ function renderScene(k){const D_=SCENES[k];if(!D_)return '';const c=mk(W,H),x=c.
 const cl=mk(W,H),cx=cl.getContext('2d');cx.imageSmoothingEnabled=false;
 function draw(){
  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#1a1020';g.fillRect(0,0,LW,LH);g.setTransform(1,0,0,1,OX,OY);
- if(!allLoaded)return;
+ if(!coreLoaded)return;
  // directional shake: a kick along the hit, then it settles
  if(G.shake>0){const s=G.shake;const dx=G.sdx?G.sdx*s*(.3+Math.random()*.7)*(Math.floor(T*60)%2?1:-.4):(Math.random()-.5)*s;g.translate(Math.round(dx),Math.round((Math.random()-.5)*s*.5));}
  drawWorld(g,false);
@@ -1569,7 +1590,7 @@ function drawHud(){
   txt(G.banner.a,W/2,Math.round(cy-(L2?10:4)),ts,boss?'#ff8f6b':'#ffc23d',4);txt(L1,W/2,Math.round(cy+(L2?8:14)),8,'#fff4dc',3);if(L2)txt(L2,W/2,Math.round(cy+19),8,'#fff4dc',3);h.globalAlpha=1;}
 }
 function acc(){const n=G.stats.ok+G.stats.miss;return n?Math.round(G.stats.ok/n*100):100;}
-let TS=1;function frame(ts){const dt=Math.min(.05,(ts-last)/1000)*TS;last=ts;try{update(dt);draw();}catch(e){console.error(e);}requestAnimationFrame(frame);}
+let TS=1;function frame(ts){const dt=Math.min(.05,(ts-last)/1000)*TS;last=ts;try{syncRot();update(dt);draw();}catch(e){console.error(e);}requestAnimationFrame(frame);}
 function resize(){
  // Scale is the same as before (play area fits the box, uniform); the canvas covers the whole box, so the rest is filled with scenery, not bars.
  const r=$('box').getBoundingClientRect(),sc=Math.min(r.width/W,r.height/H);if(!(sc>0))return;
@@ -1578,8 +1599,16 @@ function resize(){
  if(cw.width!=LW||cw.height!=LH){cw.width=cl.width=LW;cw.height=cl.height=LH;g.imageSmoothingEnabled=false;cx.imageSmoothingEnabled=false;buildStars();}
  cw.style.width=ch.style.width=LW*sc+'px';cw.style.height=ch.style.height=LH*sc+'px';
  dpr=Math.min(2,devicePixelRatio||1);ch.width=Math.max(1,Math.round(LW*sc*dpr));ch.height=Math.max(1,Math.round(LH*sc*dpr));K=ch.width/LW;
- $('rot').classList.toggle('show',innerHeight>innerWidth);
 }
+// Phones only (touch screen, short side 500 px or less): menus are portrait, runs and boss fights are landscape.
+// When the phone is the wrong way round a full-screen rotate screen shows, and a run pauses until it is turned.
+const coarse=matchMedia('(pointer:coarse)');let rotPaused=false;
+function syncRot(){const phone=coarse.matches&&Math.min(innerWidth,innerHeight)<=500,port=innerHeight>innerWidth,play=playing();
+ const need=phone&&(play?port:!port),r=$('rot'),want=play?'landscape':'portrait';
+ if(r.classList.contains('show')!=need)r.classList.toggle('show',need);
+ if(r.dataset.want!=want){r.dataset.want=want;$('rotT').innerHTML=want=='landscape'?'<b>Turn your phone sideways</b>to play (landscape)':'<b>Turn your phone upright</b>for the menus (portrait)';}
+ if(need&&play&&!G.paused){G.paused=true;rotPaused=true;$('pz').hidden=true;releaseAll();}
+ else if(!need&&rotPaused){rotPaused=false;if(G.paused&&playing())pause(false);}}
 new ResizeObserver(resize).observe($('box'));addEventListener('resize',()=>{resize();if(kb.classList.contains('on'))buildKb();});
 
 // ---------- story ----------
@@ -1684,7 +1713,7 @@ async function begin(cfg){
  if(opt.input=='midi')initMidi();
  inputNow=opt.input=='demo'?'demo':opt.input=='keys'?'keys':opt.input=='midi'?'midi':(opt.input=='auto'&&midiCount>0)?'midi':'mic';
  if(inputNow=='mic'){try{await startMic();}catch(err){if(opt.input=='auto'){inputNow='keys';}else{toMenu((err?.name=='NotAllowedError'||err?.message=='nomedia')?'The microphone is blocked here. Open the game in Chrome and allow access, or choose Keys or Demo in Settings.':'Could not start the microphone.');return;}}}
- await ready;
+ loadLate();await ready;
  for(const id of ['menu','over','scr','pz'])$(id).hidden=true;$('bRetry').textContent='Try again';
  if(cfg.mode!='place')await streakScreen();
  G.lastCfg=cfg;const R_=makeRun(cfg);G.run=R_;setBpm(R_.bpm);G.runT0=performance.now();
@@ -1905,7 +1934,7 @@ SCR.onb=B=>{$('scrT').textContent='Welcome!';let t=opt.tier;
  L.append(el('button',{class:'card lvl hot',on:{click:()=>begin({mode:'place'})}},el('b',{},'Not sure? Take the 1-minute test'),el('small',{},'Play 12 chords at your own pace. We pick the level for you.')));
  B.append(L,el('p',{class:'note'},'Tip: a MIDI piano is the most accurate. The microphone works with a real piano in Chrome.'));};
 
-$('midiBtn').onclick=initMidi;initMidiIfAllowed();midiStatus();resize();ready.then(()=>{G.color=.2;});hubInfo();
+$('midiBtn').onclick=initMidi;initMidiIfAllowed();midiStatus();resize();coreReady.then(()=>{G.color=.2;});hubInfo();
 if(!opt.onb)openScr('onb');
 requestAnimationFrame(frame);
 // Reveal the finished menu at once: images decoded, UI kit decoded, fonts loaded (or a hard timeout, so it never hangs).
@@ -1914,8 +1943,8 @@ requestAnimationFrame(frame);
  const fontsReady=new Promise(res=>{const g=$('gf');if(window.gfOk)res();else{g.addEventListener('load',res);g.addEventListener('error',res);}})
   .then(()=>Promise.all(['9px "Press Start 2P"','12px Silkscreen','bold 12px Silkscreen','600 20px "Pixelify Sans"','700 20px "Pixelify Sans"'].map(f=>document.fonts.load(f).catch(()=>{}))));
  const uiDecoded=Promise.all([...Object.values(UIIMG),...document.querySelectorAll('img[data-ui]')].map(i=>i.decode?i.decode().catch(()=>{}):0));
- const shown=()=>{document.documentElement.classList.remove('boot');};
- Promise.race([Promise.all([ready,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
+ const shown=()=>{document.documentElement.classList.remove('boot');loadLate();};
+ Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
 window.__m={stopMic,micMatch,micCfg,micFit,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};

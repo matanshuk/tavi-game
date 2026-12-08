@@ -144,7 +144,31 @@ for f in sorted(glob.glob(PL+'/ui_kit/*.png'))+sorted(glob.glob(PL+'/ui_kit2/*.p
     b2=io.BytesIO();Image.open(f).convert('RGBA').save(b2,'PNG',optimize=True);UI[os.path.basename(f)[:-4]]='data:image/png;base64,'+base64.b64encode(b2.getvalue()).decode()
 for k,v in REMIX_UI.items():
     b2=io.BytesIO();v.save(b2,'PNG',optimize=True);UI[k]='data:image/png;base64,'+base64.b64encode(b2.getvalue()).decode()
+# Output: index.html (the page, tiny) plus three scripts next to it that the browser fetches in parallel and caches:
+#   tavi-core.js   images and UI kit the menu and the first run need (the boot screen waits for this one)
+#   tavi-late.js   practice worlds, bosses, streak buddy: loaded right after the menu shows
+#   tavi-piano.js  piano samples: loaded after that
+# They are plain scripts that set globals (not fetch/ES modules), so the game still opens from file:// in Chrome.
+import hashlib
+LATE=('w_','wp_','wt_','b_','bf_','bell_','sb')
+core={k:v for k,v in IMG.items() if not k.startswith(LATE)};late={k:v for k,v in IMG.items() if k.startswith(LATE)}
+OUT={}
+def bundle(fn,obj):
+    js='window.%s=%s;'%(obj[0],obj[1]);open(os.path.join(ROOT,fn),'w',encoding='utf-8').write(js)
+    return fn+'?v='+hashlib.md5(js.encode()).hexdigest()[:8],len(js)
+J=lambda d:'{'+','.join('"%s":"%s"'%(k,v) for k,v in d.items())+'}'
+core_src,n1=bundle('tavi-core.js',('TAVI','{IMG:%s,META:%s,UI:%s}'%(J(core),json.dumps(META),json.dumps(UI))))
+late_src,n2=bundle('tavi-late.js',('TAVI_LATE',J(late)))
+smp_src,n3=bundle('tavi-piano.js',('TAVI_SMP',json.dumps(SMP)))
+# App icon (B-17): the hero's face from his idle sprite on the game's teal, scaled with nearest-neighbour so it stays crisp pixel art.
+_f=Image.open(h+'idle_strip.png').convert('RGBA');_f=_f.crop((0,0,_f.width//4,_f.height)).crop((26,14,66,54))
+_ic=Image.new('RGBA',(40,40),(31,181,165,255));_ic.alpha_composite(_f)
+def _icon(sz):# whole-number scale of the 40x40 art, centred on the same teal (so every pixel stays a clean square)
+    k=sz//40;o=Image.new('RGB',(sz,sz),(31,181,165));a=_ic.convert('RGB').resize((40*k,40*k),Image.NEAREST);o.paste(a,((sz-40*k)//2,(sz-40*k)//2));return o
+for fn,sz in (('icon-512.png',512),('icon-192.png',192),('apple-touch-icon.png',180)): _icon(sz).save(os.path.join(ROOT,fn),'PNG',optimize=True)
+for fn,sz in (('favicon-32.png',32),('favicon-16.png',16)): _ic.convert('RGB').resize((sz,sz),Image.LANCZOS).save(os.path.join(ROOT,fn),'PNG',optimize=True)
+json.dump({'name':'Tavi: Piano Chord Adventure','short_name':'Tavi','start_url':'./index.html','scope':'./','display':'standalone','background_color':'#1a1020','theme_color':'#1a1020','icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'any'}]},open(os.path.join(ROOT,'manifest.webmanifest'),'w'),indent=1)
 t=open(os.path.join(ROOT,'src','tavi.tpl.html'),encoding='utf-8').read()
-t=t.replace('/*IMAGES*/',','.join('"%s":"%s"'%(k,v) for k,v in IMG.items())).replace('/*META*/',json.dumps(META)).replace('/*UI*/',json.dumps(UI)).replace('/*SMP*/',json.dumps(SMP))
+t=t.replace('/*CORE*/',core_src).replace('/*BUNDLES*/',json.dumps({'late':late_src,'piano':smp_src}))
 open(os.path.join(ROOT,'index.html'),'w',encoding='utf-8').write(t)
-print(len(t)//1024,'KB')
+print('index.html',len(t)//1024,'KB; core',n1//1024,'KB, late',n2//1024,'KB, piano',n3//1024,'KB')

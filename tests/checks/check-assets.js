@@ -213,6 +213,14 @@ if (require.main === module) {
     if (B.used.has(f) || UNUSED_OK[f]) continue;
     errs.push(f + ': in assets/ but build.py never reads it (use it, delete it, or allow-list it with a reason)');
   }
+  // published files: every file the page links to next to index.html must exist (Pages serves the repo root) and be written by build.py
+  const html = fs.existsSync(path.join(ROOT, 'index.html')) ? read('index.html') : '';
+  const linked = [...html.matchAll(/(?:src|href)="([\w.-]+\.(?:js|png|webmanifest))(?:\?v=\w+)?"/g)].map(m => m[1]);
+  const lateNames = [...html.matchAll(/"(?:late|piano)":"([\w.-]+\.js)/g)].map(m => m[1]);
+  for (const f of new Set([...linked, ...lateNames, 'icon-192.png', 'icon-512.png'])) {
+    if (!fs.existsSync(path.join(ROOT, f))) errs.push('index.html links to ' + f + ' but it is not in the repo root (run build.py and commit it)');
+    else if (!py.includes(f.replace(/\.\w+$/, ''))) errs.push(f + ': linked by index.html but build.py never writes it');
+  }
   for (const f of Object.keys(UNUSED_OK)) if (!fs.existsSync(path.join(ROOT, f))) errs.push('UNUSED_OK lists "' + f + '" which no longer exists');
   if (errs.length) { console.error('check-assets: ' + errs.length + ' problem(s)\n  ' + errs.join('\n  ')); process.exit(1); }
   console.log('check-assets OK: ' + B.sprites.size + ' sprites + ' + B.ui.size + ' UI images made by build.py; every name the template asks for exists; every asset file is used');

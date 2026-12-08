@@ -15,10 +15,10 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -r requirements.txt
       - run: python build/build.py
-      - name: index.html is up to date with src/
+      - name: index.html and generated files are up to date with src/
         run: |
-          if ! git diff --quiet -- index.html; then
-            echo "::warning::index.html differs from a fresh build. Run 'python build/build.py' and commit index.html."
+          if [ -n "$(git status --porcelain -- index.html tavi-*.js icon-*.png apple-touch-icon.png favicon-*.png manifest.webmanifest)" ]; then
+            echo "::warning::index.html or a generated file differs from a fresh build. Run 'python build/build.py' and commit them."
           fi
       - uses: actions/setup-node@v4
         with: { node-version: '22' }

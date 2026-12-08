@@ -11,6 +11,9 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 19:30 | feature | App icon: hero face icon, apple-touch-icon, favicons, web app manifest, iOS full-screen tags | Bar | B-17 |
+| 2026-12-08 19:30 | feature | Phones: rotate screen (menus portrait, runs landscape, run pauses while wrong way round); layout.js covers both directions | Bar | B-15 |
+| 2026-12-08 19:30 | feature | Faster first load: images, worlds/bosses and piano moved out of index.html into cached scripts; menu on Fast 4G 2.2 s to 1.2 s | Bar | B-13 |
 | 2026-12-08 19:00 | docs | B-19: map must scroll up and down only | Bar | B-19 |
 | 2026-12-08 18:59 | docs | Rounds: items raised during a running round go to the next round unless said otherwise (B-21, B-22 wait for round 3) | Bar | CLAUDE.md |
 | 2026-12-08 18:58 | docs | B-21 (on-screen keys don't play on iPhone) and B-22 (music too quiet, volume slider) logged | Bar | B-21, B-22 |

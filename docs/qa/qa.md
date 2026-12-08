@@ -22,6 +22,27 @@ How: browsers and widths, what was played.
 - ...
 -->
 
+## 2026-12-08: round 2, loading (B-13), rotate screen (B-15), app icon (B-17) (branch `round-2`, by the round agent, not a full QA pass)
+
+### B-13 · Load time, Fast 4G (9 Mbit/s, 150 ms), fresh context, 1280x720, local server with gzip, ETag and max-age 600 like Pages (`node tests/browser/load.js`, median of 3 to 5 runs)
+| | first paint | first visit: finished menu | transferred | repeat visit (cached) |
+|---|---|---|---|---|
+| Before (one 2.5 MB `index.html`) | 0.22 s | 2.19 s | 1819 KB | 0.23 s |
+| After (`index.html` 217 KB + `tavi-core.js` 685 KB; late 1364 KB and piano 256 KB load after the menu shows) | 0.21 s | 1.17 s | 620 KB | 0.17 s |
+
+Fonts still come from Google Fonts in both (B-23). The repeat visit here is within the 10 min Pages cache time; after that the browser revalidates (small 304 replies). Slow 3G-like connections now pay only for core before the menu.
+
+### B-15 · Rotate screen
+`tests/browser/layout.js` checks at 320x568, 375x667, 430x932 (phones) and 1024x768, 768x1024, 1280x720 (never shown): menu portrait ok, menu landscape shows "turn upright", run portrait shows "turn sideways" and pauses, turning resumes, leaving the run in portrait shows the menu. Screenshots: `items/B-15/`.
+
+### B-17 · Icon
+`apple-touch-icon.png`, favicons, manifest written by `build.py`. Looked at the 180 px icon only; not tried on a device.
+
+**Still to check on a real device**
+- iPhone Safari: Add to Home Screen shows the hero icon and the name "Tavi" and opens without the address bar; Android Chrome install prompt shows the icon.
+- Phone: turn the phone in the menu and in a run (rotate screen appears, run pauses and resumes, the music and notes behave); on iOS the rotate lock may keep it from rotating at all, check the screen is still usable.
+- Phone on a mobile connection: finished menu time, and that nothing in the first world is missing while the late bundle loads (start a boss or practice world right after the menu shows).
+
 ## 2026-12-08: round 1 (branch `round-1`)
 
 **Focus:** loading (B-3), MIDI prompt (B-6), screen sizes (B-7), text fit (B-5).
