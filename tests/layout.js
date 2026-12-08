@@ -4,7 +4,7 @@
 const path=require('path');
 const { chromium } = require('playwright');
 const SIZES=[[320,568],[375,667],[430,932],[844,390],[1280,720]];
-const PAD=6;// minimum distance between text and the inner (padding-box) edge of its button/panel
+const PAD=6,ART=16;// minimum distance between text and the inner (padding-box) edge of its button/panel
 const SCREENS=[
   ['welcome',()=>__m.openScr('onb')],
   ['menu',()=>__m.toMenu()],
@@ -22,7 +22,7 @@ const SCREENS=[
   ['pause',()=>{__m.toMenu();document.getElementById('pz').hidden=false;}],
 ];
 // runs in the page: returns a list of [selector, problem]
-function inspect(PAD){
+function inspect(PAD,ART){
   const out=[];
   const vis=e=>{if(!e.getClientRects().length)return false;for(let x=e;x&&x!==document.body;x=x.parentElement){const s=getComputedStyle(x);if(x.hidden||s.display=='none'||s.visibility=='hidden')return false;}return true;};
   const name=e=>{let s=e.tagName.toLowerCase();if(e.id)s+='#'+e.id;else if(e.classList.length)s+='.'+[...e.classList].join('.');const t=(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,24);return s+(t?' "'+t+'"':'');};
@@ -47,6 +47,14 @@ function inspect(PAD){
         if(box&&box!==e&&cs.position!='absolute'&&ov.some(x=>x.contains(box))){const b=inner(box),horizOnly=box.matches('.panel,.ov');
           if(r.left<b.l-1||r.right>b.r+1||(!horizOnly&&(r.top<b.t-1||r.bottom>b.b+1)))add(e,'sticks out of '+name(box));}}
     }
+    // squeezed columns: a text block of 3+ lines with under 2 words per line, or whose lines use under 40% of the box width
+    for(const e of all){
+      if(e.closest('.jmap')||!e.parentElement||e.children.length)continue;// leaf text blocks only
+      const tn=[...e.childNodes].filter(c=>c.nodeType==3&&c.textContent.trim());if(!tn.length)continue;
+      const rg=document.createRange();rg.selectNodeContents(e);const rows=new Set([...rg.getClientRects()].filter(q=>q.width>0).map(q=>Math.round(q.top/3)));
+      const words=e.textContent.trim().split(/\s+/).length,box=e.closest(BOX)||e.parentElement,bw=inner(box),avail=bw.r-bw.l,widest=Math.max(...[...rg.getClientRects()].map(q=>q.width));
+      if(rows.size>=3&&(words/rows.size<2||widest<avail*.4))add(e,'text squeezed into a narrow column ('+rows.size+' lines, '+words+' words, widest line '+Math.round(widest)+' of '+Math.round(avail)+' px)');
+    }
     // text must keep PAD px from the inner edge of its button/panel
     const w=document.createTreeWalker(o,NodeFilter.SHOW_TEXT);
     for(let n;n=w.nextNode();){
@@ -55,9 +63,18 @@ function inspect(PAD){
       const rg=document.createRange();rg.selectNodeContents(n);const rs=[...rg.getClientRects()].filter(q=>q.width>0);if(!rs.length)continue;
       const b=inner(box),panel=box.matches('.panel');
       const l=Math.min(...rs.map(q=>q.left)),r=Math.max(...rs.map(q=>q.right)),t=Math.min(...rs.map(q=>q.top)),bt=Math.max(...rs.map(q=>q.bottom));
-      const dl=l-b.l,dr=b.r-r,dt=t-b.t,db=b.b-bt;
-      const bad=[];if(dl<PAD-.5)bad.push('left '+dl.toFixed(1));if(dr<PAD-.5)bad.push('right '+dr.toFixed(1));
+      const bt_=bt,dl=l-b.l,dr=b.r-r,dt=t-b.t,db=b.b-bt;
+      // 9-slice buttons: the corner ornaments reach well inside the border, so wide buttons need ART px more on the left and right
+      const art=box.matches('button')&&getComputedStyle(box).borderImageSource!='none'&&box.getBoundingClientRect().width>=160?ART:0,PX=PAD+art;
+      const bad=[];if(dl<PX-.5)bad.push('left '+dl.toFixed(1)+(art?', art needs '+PX:''));if(dr<PX-.5)bad.push('right '+dr.toFixed(1)+(art?', art needs '+PX:''));
       if(!panel&&dt<PAD-.5)bad.push('top '+dt.toFixed(1));if(!panel&&db<PAD-.5)bad.push('bottom '+db.toFixed(1));
+      // plank art (btn_*_normal.png, 96x32 px, slice 5 stretched into the border width): measured insets of the corner ornaments and the bottom bevel
+      if(box.matches('.lvl')){const R=box.getBoundingClientRect(),bw=parseFloat(getComputedStyle(box).borderLeftWidth),cw=R.width-2*bw,chh=R.height-2*bw,CLR=8;
+        const bb=bt_,lx=bw+7/86*cw+CLR,tp=bw+2/22*chh+CLR,bt=bw+5/22*chh+CLR;
+        if(l-R.left<lx-.5)bad.push('left '+(l-R.left).toFixed(1)+' < ornament '+lx.toFixed(0));
+        if(R.right-r<lx-.5)bad.push('right '+(R.right-r).toFixed(1)+' < ornament '+lx.toFixed(0));
+        if(t-R.top<tp-.5)bad.push('top '+(t-R.top).toFixed(1)+' < '+tp.toFixed(0));
+        if(R.bottom-bb<bt-.5)bad.push('bottom '+(R.bottom-bb).toFixed(1)+' < bevel '+bt.toFixed(0));}
       if(bad.length)add(n.parentElement,'text too close to the edge of '+name(box)+' ('+bad.join(', ')+' px)');
     }
   }
@@ -73,7 +90,7 @@ function inspect(PAD){
     await p.goto('file://'+path.resolve(__dirname,'..','index.html'));await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(500);
     for(const [nm,fn] of SCREENS){
       try{await p.evaluate(fn);await p.waitForTimeout(250);
-        for(const [sel,msg] of await p.evaluate(inspect,PAD))bad.push([nm,w+'x'+h,sel,msg]);}
+        for(const [sel,msg] of await p.evaluate('('+inspect.toString()+')('+PAD+','+ART+')'))bad.push([nm,w+'x'+h,sel,msg]);}
       catch(e){bad.push([nm,w+'x'+h,'-','test error: '+String(e).split('\n')[0]]);}
     }
     await ctx.close();

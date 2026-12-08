@@ -84,7 +84,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .item .acts button{min-height:38px;padding:0 10px;font:8px var(--px)}
 .item.lock{opacity:.55}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .tile{position:relative;display:flex;flex-direction:column;text-align:left;border:4px solid var(--ink);background:#fff;padding:0;cursor:pointer;box-shadow:0 4px 0 var(--ink);color:var(--ink)}
 .tile img{width:100%;aspect-ratio:16/9;display:block;image-rendering:pixelated;border-bottom:3px solid var(--ink);background:#1a1020}
 .tile .tb{padding:6px 8px 8px;display:grid;gap:2px}.tile b{font:10px/1.5 var(--px)}.tile small{font:11px/1.35 var(--sk);opacity:.8}
@@ -175,7 +175,7 @@ input[type=range]::-moz-range-track{background:transparent}
 .card.hot img{grid-row:span 2;width:64px;height:64px}.card.hot b{font-size:clamp(13px,2.4vw,18px)}
 .card:not(.hot) small{display:none}
 /* level choice (welcome): title with the subtitle under it, same height, text left */
-.card.lvl{grid-template-columns:1fr;grid-column:auto;justify-items:start;text-align:left;align-content:center;gap:3px;padding:12px 20px;min-height:72px}
+.card.lvl{grid-template-columns:1fr;grid-column:auto;justify-items:start;text-align:left;align-content:center;gap:3px;padding:18px max(30px,10%) 38px}/* clears the corner ornaments and the bottom bevel of the plank art by 8px */
 .card.lvl b{font-size:clamp(10px,2.6vw,13px);line-height:1.4}
 .card.lvl small{display:block;color:#ffe7b8;opacity:.95}.card.lvl.hot small{color:#5a3010}
 .list.lvls{grid-auto-rows:1fr}
@@ -189,9 +189,11 @@ input[type=range]::-moz-range-track{background:transparent}
 /* text sits above the button's bottom lip */
 /* B-5: every 9-slice button keeps its text >= 6px from the inner edge of the art (padding box), on all four sides */
 .go,.ghost,.seg button,.seg3 button,.chips button,.card{padding:6px 8px}
+.go,.ghost{padding:6px 22px}/* wide buttons: the corner ornaments of the art reach ~16px inside the border */
 .seg button,.seg3 button{padding:6px}
 .chips button{min-height:40px}
-.ghost{min-height:44px;padding:6px 14px}
+.ghost{min-height:44px}
+.seg3.tiers button{padding:6px 22px}
 button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .seg button small,.seg3 button small,.card small{color:inherit}
 .hub{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -205,9 +207,10 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .jinfo{position:absolute;left:4%;right:4%;z-index:5;background:var(--cream,#fff3dc);border:4px solid #6b3f20;box-shadow:0 6px 0 rgba(20,10,24,.4);padding:10px;display:grid;gap:6px;text-align:left}.jinfo[hidden]{display:none}.jinfo h3{margin:0;font:10px/1.5 var(--px)}.jinfo p{margin:0;font:12px var(--sk)}
 .sech{font:13px var(--px);margin:6px 0 2px;color:#5a2e08}.bigfree{width:100%;min-height:72px;margin-top:12px;display:grid;gap:6px;font-size:15px;align-content:center}.bigfree small{font:9px/1.4 var(--px);opacity:.8}
 .imp{color:#fff!important;text-shadow:1px 1px 0 #000;filter:hue-rotate(-40deg) saturate(1.6) brightness(.8)}
-.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg4{grid-template-columns:repeat(2,minmax(0,1fr))}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.bdg{display:grid;justify-items:center;gap:2px;padding:6px;background:rgba(122,74,38,.10);text-align:center;opacity:.55}.bdg.got{opacity:1;background:rgba(255,213,107,.28)}.bdg img{width:32px;height:32px;image-rendering:pixelated}.bdg b{font:7px/1.4 var(--px);color:#5a2e08}.bdg small{font:10px/1.3 var(--sk);color:#6b4a2a}
-@media (max-width:520px){.item{grid-template-columns:1fr}.item .acts{justify-content:flex-start}}
+/* the buttons of a list item sit under its text, so the text never ends up in a narrow column */
+.item{grid-template-columns:minmax(0,1fr)}.item .acts{justify-content:flex-start}
 #oBd h1{line-height:1.25}
 #story .cap{border:0;border-style:solid;border-width:22px 26px;border-image:var(--ui-dlg) 22 26 fill / 22px 26px stretch;background:none;box-shadow:none;color:#3a1e08;margin:0 6px 6px;padding:2px 6px 4px;image-rendering:pixelated;display:flex;gap:12px;align-items:center;min-height:auto}
 #story .cap .tx{flex:1;min-width:0;position:relative}
@@ -236,7 +239,8 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .jmap .nd.lr b{left:auto;right:50%;transform:none}.jmap .nd.ll b{left:50%;transform:none}
 .jmap .dt{position:absolute;width:8px;height:8px;transform:translate(-50%,-50%);image-rendering:pixelated}
 /* phones: 4-5 option rows (input, difficulty) become two columns so the labels and subtitles fit */
-@media (max-width:520px){.seg,.seg4,.seg3.seg4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.seg,.seg4,.seg3.seg4{grid-template-columns:repeat(2,minmax(0,1fr))}.seg3.tiers,.seg3.seg4.tiers{grid-template-columns:1fr}}
+@media (max-width:420px){.row{grid-template-columns:1fr}}
 /* loading screen: the only thing visible until images, UI kit and fonts are ready */
 #boot{display:none}
 html.boot #stage{visibility:hidden}
@@ -1814,7 +1818,7 @@ SCR.chal=B=>{$('scrT').textContent='Challenges';const lvl=f=>el('div',{class:'ac
 SCR.progress=B=>{$('scrT').textContent='Progress';const D=prog.days||{},today=dayNum(),r=D[today]||{n:0,ok:0},sk=streak();
  const bar=(v,max,lab)=>el('div',{class:'pbar'},el('span',{},lab),el('div',{class:'fr'},el('i',{style:'width:'+(Math.min(1,v/max)*83.33).toFixed(2)+'%'})));
  B.append(el('div',{class:'pstat'},el('div',{},el('b',{},sk?('🔥 '+sk):'0'),el('small',{},'day streak')),el('div',{},el('b',{},String(prog.cpmBest||0)),el('small',{},'best chords/min')),
-  el('div',{},el('b',{},String(Object.values(stats).reduce((a,s)=>a+s[0],0))),el('small',{},'chords played right'))));
+  el('div',{},el('b',{},String(Object.values(stats).reduce((a,s)=>a+s[0],0))),el('small',{},'chords right'))));
  B.append(el('div',{class:'lab'},'Today'),bar(r.n,goal(),Math.min(r.n,goal())+' / '+goal()+' chords'+(r.n>=goal()?' ✓ goal reached':'')));
  const days=[];for(let d=today-13;d<=today;d++)days.push([d,D[d]]);const mx=Math.max(goal(),...days.map(x=>x[1]?x[1].n:0));
  const ch=el('div',{class:'pchart'});for(const [d,x] of days){const n=x?x.n:0,acc=x&&x.n?Math.round(x.ok/x.n*100):0;ch.append(el('div',{class:'pcol'+(n>=goal()?' met':''),title:n+' chords · '+acc+'% right'},el('i',{style:'height:'+Math.round(n/mx*100)+'%'}),el('small',{},['S','M','T','W','T','F','S'][new Date((d)*86400000).getUTCDay()])));}
@@ -1829,7 +1833,7 @@ SCR.progress=B=>{$('scrT').textContent='Progress';const D=prog.days||{},today=da
  const bg=prog.badges||{},BG=el('div',{class:'badges'});for(const [id,nm,ds] of BADGES)BG.append(el('div',{class:'bdg'+(bg[id]?' got':''),title:ds},el('img',{src:UIK[bg[id]?(id=='master'||id=='allstars'?'medal_gold':id.startsWith('c')||id.startsWith('combo')?'star_big_full':'medal_silver'):'star_big_empty']||'',alt:''}),el('b',{},nm),el('small',{},ds)));
  B.append(el('div',{class:'lab'},'Badges '+Object.keys(bg).length+' / '+BADGES.length),BG);};
 SCR.settings=B=>{$('scrT').textContent='Settings';
- B.append(el('div',{class:'lab'},'Difficulty'),seg(tiersOpen().map(i=>[i,TIERS[i].name,TIERS[i].desc]),()=>opt.tier,v=>{opt.tier=v;saveOpt();syncT();},tiersOpen().length>3?'seg3 seg4':'seg3'));
+ B.append(el('div',{class:'lab'},'Difficulty'),seg(tiersOpen().map(i=>[i,TIERS[i].name,TIERS[i].desc]),()=>opt.tier,v=>{opt.tier=v;saveOpt();syncT();},tiersOpen().length>3?'seg3 seg4 tiers':'seg3 tiers'));
  if(!prog.master)B.append(el('p',{class:'note'},'🔒 Master: get 3 stars on any Hard run (story, Hard world or daily) to unlock it. '),btn('Test build: unlock Master now',()=>{prog.master=true;saveProg();badge('master');openScr('settings');}));
  const tv=el('span',{}),sl=el('input',{type:'range',min:'50',max:'140',step:'2'}),auto=el('input',{type:'checkbox'});
  const syncT=()=>{auto.checked=!opt.bpm;sl.disabled=!opt.bpm;sl.value=opt.bpm||TIERS[opt.tier].bpm;tv.textContent=(opt.bpm||TIERS[opt.tier].bpm)+' BPM';};
