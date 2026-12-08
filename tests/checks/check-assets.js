@@ -11,6 +11,11 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
+// The game source: page.html, style.css and every src/js/*.js (build.py joins them), as {file, text}.
+function sourceFiles() {
+  const names = ['page.html', 'style.css', ...fs.readdirSync(path.join(ROOT, 'src', 'js')).filter(f => f.endsWith('.js')).sort().map(f => 'js/' + f)];
+  return names.map(n => ({ file: 'src/' + n, text: read('src', n) }));
+}
 
 // Take the check's own parser through a function so the scratch test can feed it modified text.
 function buildNames(py, files) {
@@ -141,10 +146,14 @@ function allAssets(dir = 'assets') {
 
 // Names the template asks for.
 const FAMILY = '(?:h|imp|b|wt|sb\\d*|bf|bell|min|dim|aug|sev|mag|x7[a-k]|fl)_\\w+|x7[a-k]|mag_[rb]';
-function templateAsks(tpl) {
-  const spr = new Map(), ui = new Map();           // name -> first line asking
+function templateAsks(files) {
+  const spr = new Map(), ui = new Map();           // name -> first "file:line" asking
+  for (const f of files) asksIn(f.text, f.file, spr, ui);
+  return { spr, ui };
+}
+function asksIn(tpl, file, spr, ui) {
   const lineOf = i => tpl.slice(0, i).split('\n').length;
-  const add = (m, n, i) => { if (!m.has(n)) m.set(n, lineOf(i)); };
+  const add = (m, n, i) => { if (!m.has(n)) m.set(n, file + ':' + lineOf(i)); };
   let m;
   // im.x, im['x'], META.x, META['x'], IMG.x
   for (const re of [/(?<![\w$.])(?:im|META|IMG)\.([A-Za-z_]\w*)/g, /(?<![\w$.])(?:im|META|IMG)\[\s*'([^']+)'\s*\]/g])
@@ -164,17 +173,17 @@ function templateAsks(tpl) {
   while ((m = fam.exec(tpl))) add(spr, m[1], m.index);
   // AMB table: n:'amb_pop'
   const am = /n:'((?:amb|fg)_\w+)'/g; while ((m = am.exec(tpl))) add(ui, m[1], m.index);
-  return { spr, ui };
 }
 // Words that look like a sprite name or matched an accessor but are not one: JS members, locals, and CSS/DOM words.
 const NOT_SPRITES = new Set([
   // none needed yet; add 'word', // why
 ]);
 
-function check(py, tpl) {
+function check(py, files) {
   const errs = [];
   const B = buildNames(py, null); errs.push(...B.errs);
-  const T = templateAsks(tpl);
+  const T = templateAsks(files);
+  const tpl = files.map(f => f.text).join('\n');
   // runtime-built names, grouped by what builds them (kept here with a reason each)
   const RUNTIME_OK = [
     // '@world' / '@pj' variants are made in the browser from a base sprite, never in build.py
@@ -182,15 +191,15 @@ function check(py, tpl) {
   const cut = n => n.replace(/@.*$/, '');
   for (const [n, line] of T.spr) {
     if (NOT_SPRITES.has(n) || RUNTIME_OK.includes(n)) continue;
-    if (!B.sprites.has(cut(n))) errs.push('src/tavi.tpl.html:' + line + ': sprite "' + n + '" is asked for but build.py never makes it (it would draw nothing)');
+    if (!B.sprites.has(cut(n))) errs.push(line + ': sprite "' + n + '" is asked for but build.py never makes it (it would draw nothing)');
   }
   for (const [n, line] of T.ui) {
-    if (!B.ui.has(n)) errs.push('src/tavi.tpl.html:' + line + ': UI image "' + n + '" is asked for but build.py never makes it (assets/pl/ui_kit*)');
+    if (!B.ui.has(n)) errs.push(line + ': UI image "' + n + '" is asked for but build.py never makes it (assets/pl/ui_kit*)');
   }
   // worlds the template draws must have all three layers
   const tr = /const REMIX=\{([^}]*)\}/.exec(tpl);
   const tplWorlds = new Set(['pop', 'blues', 'jazz']);
-  if (!tr) errs.push('src/tavi.tpl.html: cannot find "const REMIX={" (update tests/checks/check-assets.js)');
+  if (!tr) errs.push('src/js: cannot find "const REMIX={" (update tests/checks/check-assets.js)');
   else for (const w of tr[1].matchAll(/(\w+):\[/g)) tplWorlds.add(w[1]);
   for (const w of tplWorlds) for (const L of ['sky', 'far', 'mid'])
     if (!B.sprites.has('w_' + w + '_' + L)) errs.push('world "' + w + '" is drawn by the template but build.py makes no "w_' + w + '_' + L + '"');
@@ -201,8 +210,8 @@ function check(py, tpl) {
 module.exports = { check, buildNames, templateAsks, allAssets };
 
 if (require.main === module) {
-  const py = read('build', 'build.py'), tpl = read('src', 'tavi.tpl.html');
-  const { errs, B } = check(py, tpl);
+  const py = read('build', 'build.py'), files = sourceFiles();
+  const { errs, B } = check(py, files);
   // asset files nobody reads. Allow-list: 'path' -> reason (keep short)
   const UNUSED_OK = {
     // none today
@@ -226,5 +235,5 @@ if (require.main === module) {
   }
   for (const f of Object.keys(UNUSED_OK)) if (!fs.existsSync(path.join(ROOT, f))) errs.push('UNUSED_OK lists "' + f + '" which no longer exists');
   if (errs.length) { console.error('check-assets: ' + errs.length + ' problem(s)\n  ' + errs.join('\n  ')); process.exit(1); }
-  console.log('check-assets OK: ' + B.sprites.size + ' sprites + ' + B.ui.size + ' UI images made by build.py; every name the template asks for exists; every asset file is used');
+  console.log('check-assets OK: ' + B.sprites.size + ' sprites + ' + B.ui.size + ' UI images made by build.py; every name the game source asks for exists; every asset file is used');
 }
