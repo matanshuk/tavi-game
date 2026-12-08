@@ -10,6 +10,7 @@ const NOAUDIO=ios.engine()=='webkit';
 const PAD=6,ART=16;// minimum distance between text and the inner (padding-box) edge of its button/panel
 const SCREENS=[
   ['welcome',()=>__m.openScr('onb')],
+  ['welcome (level chosen)',()=>{__m.openScr('onb');document.querySelectorAll('#scrB .card.lvl')[0].click();}],
   ['menu',()=>__m.toMenu()],
   ['story map',()=>__m.openScr('story')],
   ['story map info',()=>{__m.openScr('story');document.querySelector('.jmap .nd:not([disabled])').click();}],
@@ -25,6 +26,8 @@ const SCREENS=[
   ['streak',()=>{__m.toMenu();__m.streakScreen();}],
   ['results',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});__m.G.score=12345;__m.G.stats={ok:30,miss:1};__m.endPanel('12,345');}],
   ['story dialog',()=>{__m.toMenu();__m.story([['s2','Kid','Where am I? Everything is grey and quiet here, and I cannot hear a single note anywhere at all.'],['s5','Metronome','Tick. Tock. Nobody plays out of time in my meadow!']],()=>{});}],
+  ['settings over a run',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],len:30,bpm:100});document.getElementById('bSet').click();}],
+  ['settings over a run (restart asked)',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],len:30,bpm:100});document.getElementById('bSet').click();document.querySelector('#scrB .seg3 button[data-v="2"]').click();document.getElementById('bBack').click();}],
   ['pause',()=>{__m.toMenu();document.getElementById('pz').hidden=false;}],
 ];
 // B-18: menu details a plain bounds check can't see. Runs in the page on the menu screen: returns [selector, problem] pairs.
@@ -40,7 +43,8 @@ function menuExtras(){
   const mid=e=>r(e).top+r(e).height/2,bs=r(b).top,ss=r(s).bottom,cy=(bs+ss)/2;
   if(Math.abs(cy-mid(im))>4)out.push(['.card.hot','Story texts are not centred next to the icon ('+Math.round(cy)+' vs '+Math.round(mid(im))+')']);
   if(Math.abs(r(s).top-r(b).bottom)>8)out.push(['.card.hot','gap between "Story" and its subtitle is '+Math.round(r(s).top-r(b).bottom)+'px']);
-  const midi=document.getElementById('midiTxt');if(/browser will ask/i.test(midi.textContent+document.getElementById('menu').textContent))out.push(['#menu','"Your browser will ask" line is still there']);
+  if(/browser will ask/i.test(document.getElementById('menu').textContent))out.push(['#menu','"Your browser will ask" line is still there']);
+  if(document.querySelector('#menu .midiBtn,#menu .midiNote,#midiBtn'))out.push(['#menu','B-1013: the MIDI button must be only in Settings']);
   return out;}
 // B-19: story map details. Runs in the page on the story map: returns [selector, problem] pairs.
 function mapExtras(){
@@ -50,14 +54,36 @@ function mapExtras(){
   const rg=document.createRange();rg.selectNodeContents(T);const tr=rg.getBoundingClientRect();
   if(Math.abs((tr.left+tr.right)/2-cx)>4)out.push(['#scrT','title is not centred on the card ('+Math.round((tr.left+tr.right)/2)+' vs '+Math.round(cx)+')']);
   if(Math.abs((tr.top+tr.bottom)/2-(r(bk).top+r(bk).bottom)/2)>5)out.push(['#scrT','title is not level with the Menu button']);
-  const dots=[...document.querySelectorAll('.jmap .dt')].map(r),pins=[...document.querySelectorAll('.jmap .nd')];
-  for(const nd of pins){const b=nd.querySelector('b'),q=r(b),nm=b.textContent;
-    for(const d of dots)if(q.left<d.right+2&&q.right>d.left-2&&q.top<d.bottom+2&&q.bottom>d.top-2){out.push(['.jmap .nd b','label "'+nm+'" touches the dotted path']);break;}
+  // the road is a list of points the page keeps (.jmap._pts, 13 px half width): a label must not sit on it, cover a pin or leave the map
+  const M=r(document.querySelector('.jmap')),pts=document.querySelector('.jmap')._pts||[],pins=[...document.querySelectorAll('.jmap .nd,.jmap .here')];
+  for(const nd of document.querySelectorAll('.jmap .nd')){const b=nd.querySelector('b'),q=r(b),nm=b.textContent;
+    if(pts.some(([x,y])=>{const px=x+M.left,py=y+M.top,dx=Math.max(q.left-px,0,px-q.right),dy=Math.max(q.top-py,0,py-q.bottom);return dx*dx+dy*dy<11*11;}))out.push(['.jmap .nd b','label "'+nm+'" sits on the road']);
     for(const o of pins)if(o!==nd&&(()=>{const p=r(o);return q.left<p.right&&q.right>p.left&&q.top<p.bottom&&q.bottom>p.top;})()){out.push(['.jmap .nd b','label "'+nm+'" covers another pin']);break;}
-    const m=r(document.querySelector('.jmap'));if(q.left<m.left||q.right>m.right)out.push(['.jmap .nd b','label "'+nm+'" leaves the map']);}
+    if(q.left<M.left||q.right>M.right)out.push(['.jmap .nd b','label "'+nm+'" leaves the map']);}
+  for(const w of document.querySelectorAll('.jmap .wb')){const q=r(w);if(q.left<M.left+4||q.right>M.right-4)out.push(['.jmap .wb','world banner "'+w.textContent+'" leaves the map']);if(w.scrollWidth>w.clientWidth+1)out.push(['.jmap .wb','world banner "'+w.textContent+'" is cut off']);}
   if(panel.scrollWidth>panel.clientWidth+1)out.push(['#scr .panel','scrolls sideways ('+panel.scrollWidth+' > '+panel.clientWidth+')']);
   if(!/^Difficulty: \w+$/.test(document.querySelector('#scrB>.note').textContent))out.push(['#scrB .note','info line should show only the difficulty: "'+document.querySelector('#scrB>.note').textContent+'"']);
   const h=document.querySelector('.scrHint');if(panel.scrollHeight>panel.clientHeight+20&&(!h||h.hidden))out.push(['.scrHint','map scrolls but there is no scroll hint']);
+  return out;}
+// B-1011: the map's structure for a fresh player, a player who beat chapters 1 to 3, and one who beat everything. Runs in the page.
+function mapStructure(state){
+  const out=[],r=e=>e.getBoundingClientRect(),n=state=='fresh'?0:state=='mid'?3:7;
+  __m.prog.ch={};for(let i=1;i<=n;i++)__m.prog.ch[i]={1:{stars:3,best:1}};
+  __m.openScr('story');
+  const mp=document.querySelector('.jmap'),M=r(mp),wb=[...mp.querySelectorAll('.wb')],gates=[...mp.querySelectorAll('.gate')],cl=mp.querySelector('.mcl'),pins=[...mp.querySelectorAll('.nd')],here=mp.querySelector('.here');
+  const bad=m=>out.push(['.jmap',state+': '+m]);
+  if(wb.length!=7)bad('shows '+wb.length+' worlds, expected 7');
+  if(gates.length!=6)bad('has '+gates.length+' gates, expected 6 (one per world boundary)');
+  gates.forEach((g,i)=>{const open=g.classList.contains('open');if(open!=(i<n))bad('gate '+(i+1)+' is '+(open?'open':'closed')+', expected '+(i<n?'open':'closed'));
+    const a=r(wb[i]).bottom,b=r(wb[i+1]).top,y=(r(g).top+r(g).bottom)/2;if(!(y>a&&y<b))bad('gate '+(i+1)+' is not between world '+(i+1)+' and world '+(i+2));});
+  if(n>=7){if(cl)bad('clouds are still there after everything is beaten');if(!mp.querySelector('.fin.done'))bad('the finish is not marked done');}
+  else{if(!cl)bad('no clouds over the worlds not reached');else{const c=r(cl);
+    // the first covered world is the one after the first closed gate; everything from there down is under the clouds, the world the player is in is not
+    pins.forEach((p,i)=>{const w=(i/4|0),y=(r(p).top+r(p).bottom)/2,under=y>c.top+6;if(under!=(w>n))bad('pin '+(i+1)+' (world '+(w+1)+') is '+(under?'under':'free of')+' the clouds, expected '+(w>n?'under':'free of')+' them');});
+    if(c.bottom<M.bottom-8)bad('clouds stop before the end of the map');
+    if(mp.querySelectorAll('.pf').length<2)bad('no drifting cloud puffs');}}
+  if(!here)bad('no marker for the current position');
+  else if(n<7){const h=r(here),p=r(pins[n*4]);if(Math.abs((h.left+h.right)/2-(p.left+p.right)/2)>6||h.bottom>p.top+8)bad('position marker is not on stage 1 of world '+(n+1));}
   return out;}
 // runs in the page: returns a list of [selector, problem]
 function inspect(PAD,ART){
@@ -134,6 +160,12 @@ function inspect(PAD,ART){
         if(nm=='menu')for(const [sel,msg] of await p.evaluate('('+menuExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);}
       catch(e){bad.push([nm,w+'x'+h,'-','test error: '+String(e).split('\n')[0]]);}
     }
+    for(const st of ['fresh','mid','all']){
+      try{await p.evaluate('('+mapStructure.toString()+')("'+st+'")').then(a=>a.forEach(([s,m])=>bad.push(['story map structure',w+'x'+h,s,m])));
+        if(st=='mid'){await p.waitForTimeout(400);const v=await p.evaluate(()=>{const pn=document.querySelector('#scr .panel').getBoundingClientRect(),m=document.querySelector('.jmap .here').getBoundingClientRect();return m.top>=pn.top&&m.bottom<=pn.bottom;});if(!v)bad.push(['story map structure',w+'x'+h,'.jmap .here','position marker is not scrolled into view on open']);}
+        if(st=='all'){const dx=await p.evaluate(()=>{const pn=document.querySelector('#scr .panel');return pn.scrollWidth-pn.clientWidth;});if(dx>1)bad.push(['story map structure',w+'x'+h,'#scr .panel','scrolls sideways with everything beaten']);}}
+      catch(e){bad.push(['story map structure',w+'x'+h,'-','test error: '+String(e).split('\n')[0]]);}}
+    await p.evaluate(()=>{__m.prog.ch={};__m.toMenu();});
     await ctx.close();
   }
   // B-15: on phones the menus are portrait and runs are landscape; the other way round shows the rotate screen (and pauses a run). Desktop and tablets never see it.

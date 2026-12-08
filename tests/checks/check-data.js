@@ -26,10 +26,10 @@ function grab(name) {
   throw new Error('check-data: could not find the end of "' + name + '"');
 }
 
-const NAMES = ['LET', 'TYPES', 'RPC', 'pcOf', 'chord', 'SP', 'trans', 'UPG', 'simplify', 'CHAPTERS', 'PWORLDS', 'FAMOUS',
-  'keyChords', 'PQUAL', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS'];
+const NAMES = ['LET', 'TYPES', 'RPC', 'pcOf', 'chord', 'SP', 'trans', 'UPG', 'simplify', 'CHAPTERS', 'PWORLDS', 'KEYED_LVL', 'keyLabel', 'FAMOUS',
+  'keyChords', 'PQUAL', 'CH', 'invert', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'I_INTRO', 'I_MIRROR', 'I_JOIN', 'I_BOSS', 'I_END', 'V_INTRO', 'V_AFTER', 'V_BOSS', 'V_END', 'V_MISS', 'ST', 'partyFor', 'partyEnd', 'qc', 'resolves', 'BT', 'STATIC_MECH'];
 const code = NAMES.map(grab).join(';\n') + ';\n({' + NAMES.join(',') + '})';
-const D = vm.runInNewContext(code, {});
+const D = vm.runInNewContext(code, { W: 640, H: 360, GY: 294, FY: 306, TX: 170 });
 
 const errs = [];
 const bad = (where, msg) => errs.push(where + ': ' + msg);
@@ -40,8 +40,8 @@ function parses(name, where) {
 }
 // a list of chords as the game will really play it at a tier: simplified for Easy/Medium, moved to every key
 // for Hard and up, and coloured (every UPG option) for Master
-function asPlayed(name, where, tier) {
-  const s = D.simplify(name, tier);
+function asPlayed(name, where, tier, ch) {
+  const s = D.simplify(name, tier, ch);
   if (!parses(s, where + ' (tier ' + tier + ', simplified from "' + name + '")')) return;
   if (tier < 1) return;
   for (let k = 0; k < 12; k++) {
@@ -75,16 +75,78 @@ for (const [n, C] of Object.entries(D.CHAPTERS)) {
       stage.forEach((p, i) => {
         const where = W + '.pools[' + t + '][' + s + '][' + i + ']';
         if (!isProg(p, where, 4)) return;
-        p.forEach(c => { all.add(c); for (let tier = t; tier < (t == 2 ? nTiers : t + 1); tier++) asPlayed(c, where, tier); });
+        p.forEach(c => { all.add(c); for (let tier = t; tier < (t == 2 ? nTiers : t + 1); tier++) asPlayed(c, where, tier, +n); });
       });
     });
     // what a tier teaches (seq) must be something its stages actually ask for
     const seq = (C.seq || [])[t];
     if (isProg(seq, W + '.seq[' + t + ']', 4)) for (const c of seq) if (parses(c, W + '.seq[' + t + ']') && !all.has(c)) bad(W + '.seq[' + t + ']', '"' + c + '" is taught but never asked in pools[' + t + ']');
   });
+  // B-1001: Easy keeps plain dominant 7ths from chapter 4 on, and only those; before chapter 4 Easy has no 7ths at all
+  const dom = c => /^[A-G][#b]?7$/.test(c);
+  let easyDom = false;
+  for (const stage of (C.pools || [])[0] || []) for (const p of stage) for (const c of p) {
+    const e = D.simplify(c, 0, +n);
+    if (+n < 4 && /7/.test(e)) bad(W + '.pools[0]', '"' + c + '" is still a 7th on Easy before chapter 4 (' + e + ')');
+    if (+n >= 4 && /7/.test(e) && !dom(e)) bad(W + '.pools[0]', '"' + c + '" becomes "' + e + '" on Easy: only plain dominant 7ths are kept');
+    if (+n >= 4 && dom(e)) easyDom = true;
+  }
+  if (+n >= 4 && !easyDom) bad(W + '.pools[0]', 'chapter 4 and later: Easy must ask for at least one dominant 7th');
+  if (!D.BOSS[C.boss]) bad(W, 'boss "' + C.boss + '" has no entry in BOSS');
+  (C.last || []).forEach((p, t) => { if (isProg(p, W + '.last[' + t + ']', 4)) p.forEach(c => parses(c, W + '.last[' + t + ']')); });
+  if (C.last && C.last.length !== 3) bad(W + '.last', 'expected 3 entries (one per tier)');
+  if (C.join) {
+    if (C.join.length !== 3) bad(W + '.join', 'expected 3 entries (one per tier)');
+    C.join.forEach((chains, t) => {
+      if (!Array.isArray(chains) || !chains.length) return bad(W + '.join[' + t + ']', 'no chains');
+      chains.forEach((ch, i) => {
+        const w = W + '.join[' + t + '][' + i + ']';
+        if (!isProg(ch, w) || ch.length < 2) return bad(w, 'a chain needs a 7th and the chord it goes to');
+        ch.forEach(c => { if (parses(c, w) && t < 2 && D.simplify(c, t, +n) !== c) bad(w, '"' + c + '" would be changed on tier ' + t); });
+        D.poleRounds([ch]).forEach(([a, b]) => {
+          if (!/7/.test(a)) bad(w, 'Seve must call a 7th, found "' + a + '"');
+          if (dom(a) && parses(a, w) && parses(b, w) && (D.chord(a).root + 5) % 12 !== D.chord(b).root) bad(w, a + ' does not go home to ' + b);
+        });
+      });
+    });
+    if (typeof D.joinTxt !== 'function') bad(W, 'joinTxt missing');
+  }
+  // B-1004: the Auggie game (chapter 6): three chords per tier, each a chord the engine knows and no tier changes it
+  if (C.mirror) {
+    if (C.mirror.length !== 3) bad(W + '.mirror', 'expected 3 entries (one per tier)');
+    C.mirror.forEach((names, t) => {
+      if (!isProg(names, W + '.mirror[' + t + ']')) return;
+      names.forEach(c => { if (parses(c, W + '.mirror[' + t + ']') && t < 2 && D.simplify(c, t, +n) !== c) bad(W + '.mirror[' + t + ']', '"' + c + '" would be changed on tier ' + t); });
+    });
+  }
+  // an aug sign grows a crystal bridge: in a chapter with gaps, every aug chord must be followed (in its progression) by a chord that lands it:
+  // up a fourth, or in place into its 6th or 7th. A progression must not end on one.
+  if (C.gaps && C.pools) C.pools.forEach((tp, t) => tp.forEach((stage, s) => stage.forEach((p, i) => p.forEach((c, k) => {
+    const a = parses(c, 'x') ? D.chord(c) : null;
+    if (!a || a.q !== 'aug') return;
+    const w = W + '.pools[' + t + '][' + s + '][' + i + ']', nx = p[k + 1] && parses(p[k + 1], w) ? D.chord(p[k + 1]) : null;
+    if (!nx) return bad(w, '"' + c + '" is an aug chord at the end of a progression: nothing lands its bridge');
+    if (!(nx.q !== 'aug' && ((a.root + 5) % 12 === nx.root || (a.root === nx.root && (nx.q === '6' || nx.q === '7'))))) bad(w, '"' + c + '" grows a bridge, but "' + p[k + 1] + '" does not land it');
+  }))));
   (C.cage || []).forEach((p, t) => { if (isProg(p, W + '.cage[' + t + ']')) p.forEach(c => parses(c, W + '.cage[' + t + ']')); });
   (C.imp || []).forEach((v, t) => { if (!(v >= 0 && v <= 1)) bad(W + '.imp[' + t + ']', 'expected a chance between 0 and 1, found ' + v); });
   (C.flower || []).forEach((v, t) => { if (!(v >= 0 && v <= 1)) bad(W + '.flower[' + t + ']', 'expected a chance between 0 and 1, found ' + v); });
+}
+
+// ---------- story tables: every chapter has its scenes, speakers and banners ----------
+for (const n of Object.keys(D.CHAPTERS)) {
+  const S = D.ST[n], W = 'ST[' + n + ']';
+  if (!S) { bad(W, 'chapter ' + n + ' has no story table'); continue; }
+  for (const k of ['intro', 'preboss', 'end']) {
+    if (!Array.isArray(S[k]) || !S[k].length) { bad(W + '.' + k, 'no story lines'); continue; }
+    S[k].forEach((l, i) => {
+      if (!D.SCENES[l[0]]) bad(W + '.' + k + '[' + i + ']', 'scene "' + l[0] + '" is not in SCENES');
+      if (typeof l[1] !== 'string' || !(typeof l[2] === 'string' || typeof l[2] === 'function') || !l[2]) bad(W + '.' + k + '[' + i + ']', 'a line needs a speaker and text');
+    });
+  }
+  for (const k of ['meter', 'lose', 'bossLose', 'healed']) if (!S[k]) bad(W, 'missing ' + k);
+  if (!Array.isArray(S.banner) || S.banner.length !== 3) bad(W + '.banner', 'expected 3 stage banners');
+  if ((D.CHAPTERS[n].join || D.CHAPTERS[n].mirror || D.CHAPTERS[n].stageWorlds) && !(S.after && S.after[0])) bad(W + '.after', 'the join game (or the finale cameo) needs a story step after stage 1');
 }
 
 // ---------- practice worlds ----------
@@ -99,7 +161,56 @@ D.PWORLDS.forEach((w, i) => {
   if (w.skin && !painted.has(w.skin) && !remix.has(w.skin)) bad(W, 'skin "' + w.skin + '" has no art in build.py (not in the painted worlds or REMIX)');
   (w.progs || []).forEach((p, j) => { if (isProg(p, W + '.progs[' + j + ']')) p.forEach(c => { for (let t = Math.min(w.lvl, 2); t < nTiers; t++) asPlayed(c, W + '.progs[' + j + ']', t); }); });
   if (!w.progs || !w.progs.length) bad(W, 'no progressions');
+  // B-1007: the top-level worlds play each round in one random key of the 12, at any tier: every chord in every key must exist
+  if (w.lvl >= D.KEYED_LVL) (w.progs || []).forEach((p, j) => p.forEach(c => { for (let k = 0; k < 12; k++) for (const t of [2, 3]) parses(D.trans(D.simplify(c, t), k), W + '.progs[' + j + '] in key ' + D.keyLabel(k) + ' (tier ' + t + ')'); }));
 });
+
+// ---------- B-1003: chapter worlds have art, sinking dim signs always get their step up, Dimi joins from chapter 6 ----------
+for (const [n, C] of Object.entries(D.CHAPTERS)) {
+  const W = 'CHAPTERS[' + n + ']';
+  if (+n >= 4 && C.world && !painted.has(C.world)) bad(W, 'world "' + C.world + '" has no PixelLab art in build.py');
+  if (!C.sink) continue;
+  const isDim = c => /^(dim|dim7|m7b5)$/.test(D.chord(c).q), up = (a, b) => { const x = D.chord(a), y = D.chord(b); return x.q === 'm7b5' ? (x.root + 5) % 12 === y.root && y.q === '7' : (x.root + 1) % 12 === y.root && !isDim(b); };
+  const progs = [];
+  (C.pools || []).forEach((tp, t) => tp.forEach((st, s) => st.forEach((p, i) => progs.push([p, W + '.pools[' + t + '][' + s + '][' + i + ']']))));
+  (C.seq || []).forEach((p, t) => progs.push([p, W + '.seq[' + t + ']']));
+  for (const [p, w] of progs) {
+    if (!Array.isArray(p) || !p.every(c => { try { D.chord(c); return true; } catch (e) { return false; } })) continue;
+    p.forEach((c, k) => { if (!isDim(c)) return; if (k === p.length - 1) bad(w, '"' + c + '" ends the list: a sinking dim sign needs its step up after it'); else if (!up(c, p[k + 1])) bad(w, '"' + c + '" is followed by "' + p[k + 1] + '", which is not its step up'); });
+  }
+  if (!progs.some(([p]) => p.some(c => { try { return isDim(c); } catch (e) { return false; } }))) bad(W, 'sink chapter without any dim chord');
+}
+{
+  const P = n => D.partyFor(n).join(',');
+  if (P(1) !== '' || P(2) !== 'min' || P(5) !== 'min' || P(6) !== 'min,dim' || P(7) !== 'min,dim,aug' || D.partyEnd(6).join(',') !== 'min,dim,aug' || D.partyEnd(5).join(',') !== 'min') bad('partyFor', 'Mino from chapter 2, Dimi from chapter 6, Auggie from chapter 7 (after his game in 6): found ' + [1, 2, 5, 6, 7].map(P).join(' | '));
+}
+
+// ---------- B-1005: the finale (chapter 7): grey copies of earlier lands per stage, the Static boss, its phases and the ending ----------
+{
+  const lands = new Set(['meadow', 'forest', 'peaks']);
+  for (const [n, C] of Object.entries(D.CHAPTERS)) {
+    if (!C.stageWorlds) continue;
+    const W = 'CHAPTERS[' + n + '].stageWorlds';
+    if (!Array.isArray(C.stageWorlds) || C.stageWorlds.length !== 3) { bad(W, 'expected 3 stages, each with two lands'); continue; }
+    C.stageWorlds.forEach((pair, i) => {
+      if (!Array.isArray(pair) || pair.length !== 2) return bad(W + '[' + i + ']', 'expected two lands');
+      pair.forEach(w => { if (!lands.has(w) && !painted.has(w)) bad(W + '[' + i + ']', 'land "' + w + '" has no art (not meadow, forest, peaks or a PixelLab world in build.py)'); });
+    });
+    // the boss plays one phase per pair of lands: a mechanic for each of the four phases the hardest tier plays
+    if (D.STATIC_MECH.length !== 4) bad('STATIC_MECH', 'expected 4 phase mechanics (one per pair of lands), found ' + D.STATIC_MECH.length);
+    D.BT.forEach((bt, t) => { if (bt.ph > D.STATIC_MECH.length) bad('BT[' + t + ']', 'plays ' + bt.ph + ' phases but Static has only ' + D.STATIC_MECH.length); });
+    if (C.boss !== 'static') bad('CHAPTERS[' + n + ']', 'stageWorlds is the finale: boss should be static');
+    // hold and land (phase 3, Medium and Hard): the sequence needs a chord that resolves into the next one, or nothing is ever held
+    (C.seq || []).forEach((p, t) => {
+      if (t < 1 || !Array.isArray(p)) return;
+      if (!p.some((c, k) => k < p.length - 1 && parses(c, 'seq') && parses(p[k + 1], 'seq') && D.resolves(D.chord(c), D.chord(p[k + 1])))) bad('CHAPTERS[' + n + '].seq[' + t + ']', 'no chord resolves into the next one: nothing for Static to hold and land');
+    });
+    // the lines of the optional first-miss exchange and the ending: scenes and speakers
+    for (const [nm, L] of [['V_MISS', D.V_MISS]]) L.forEach((l, i) => { if (!D.SCENES[l[0]]) bad(nm + '[' + i + ']', 'scene "' + l[0] + '" is not in SCENES'); });
+    const last = D.ST[n].end[D.ST[n].end.length - 1];
+    if (!/thank you for playing/i.test(last[2])) bad('ST[' + n + '].end', 'the last line should thank the player (the end card follows it)');
+  }
+}
 
 // ---------- famous progressions, level test, speed climb, practice keys ----------
 const fids = new Set();
@@ -117,5 +228,21 @@ const uniq = [...new Set(errs)];
 if (uniq.length) {
   console.log(uniq.length + ' problem(s) in the game data:\n- ' + uniq.slice(0, 60).join('\n- ') + (uniq.length > 60 ? '\n... and ' + (uniq.length - 60) + ' more' : ''));
   process.exit(1);
+}
+{ // B-1007: there is at least one keyed world, and the 12 key labels are distinct plain names
+  if (!D.PWORLDS.some(w => w.lvl >= D.KEYED_LVL)) bad('PWORLDS', 'no world is at the keyed level (every chord known)');
+  const labels = new Set(Array.from({ length: 12 }, (_, k) => D.keyLabel(k)));
+  if (labels.size !== 12) bad('keyLabel', 'the 12 keys must have 12 different labels');
+}
+{ // B-1008: Free practice "Other bass": every chord a free-practice pool can give comes back as a slash chord the engine knows, with a bass that is one of its notes
+  const pool = new Set();
+  for (let r = 0; r < 12; r++) { for (const q of Object.values(D.PQUAL)) pool.add(D.SP[r] + q); for (const minor of [false, true]) for (const sev of [false, true]) D.keyChords(r, minor, sev).forEach(c => pool.add(c)); }
+  for (const n of pool) for (let i = 0; i < 6; i++) {
+    const s = D.invert(n, true);
+    if (!/\/[A-G][#b]?$/.test(s)) { bad('invert', '"' + n + '" with Other bass came back as "' + s + '", not a slash chord'); break; }
+    if (!parses(s, 'Other bass of "' + n + '"')) break;
+    const c = D.chord(n), b = D.chord(s).bass;
+    if (b === c.root || !c.pcs.includes(b)) { bad('invert', '"' + s + '": the bass must be another note of ' + n); break; }
+  }
 }
 console.log('data ok: ' + Object.keys(D.CHAPTERS).length + ' chapters, ' + D.PWORLDS.length + ' practice worlds, ' + D.FAMOUS.length + ' famous progressions, speed levels, level test and practice keys');

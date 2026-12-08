@@ -3,9 +3,12 @@
 > **What it is:** ideas and fixes waiting for the next round. We don't start on them right away; when a round starts, the chosen items are done together (see [CLAUDE.md](../../CLAUDE.md), Backlog and rounds). Tech debt is in [tech-debt.md](tech-debt.md).
 > **Who updates it:** Claude adds items when something is noticed; Bar and Matan prioritise.
 > **When:** whenever an idea or fix comes up; a finished item moves to [done.md](done.md).
-> **Entry format:** `B-n · title` · found by or reported by · why · how · done when (and how to check) · size (small / medium / large) · who, date. Numbers are never reused. **Next number: Bar B-45, Matan B-1001** (see CLAUDE.md, Working together). Every item stands on its own, without the chat it came from. Material for an item goes in `docs/qa/items/B-n/` and is linked from the item.
+> **Entry format:** `B-n · title` · found by or reported by · why · how · done when (and how to check) · size (small / medium / large) · who, date. Numbers are never reused. **Next number: Bar B-45, Matan B-1015** (see CLAUDE.md, Working together). Every item stands on its own, without the chat it came from. Material for an item goes in `docs/qa/items/B-n/` and is linked from the item.
 
 ## Open
+
+- [ ] **B-1014 · Boss attacks and missing attacks as PixelLab art, not drawn in code** · Matan, 2026-12-09: the bosses of chapters 4–7 (Stuck Jukebox, Dimi's Shadow, Crystal Prism, Static) and their attacks are drawn in code today; Matan prefers boss bodies, attacks and attack animations made with PixelLab (the pixel-art AI), and extra attacks added wherever one is missing. Extra effects (sparks, hit flashes, noise, glow) may stay in code, as agreed. · **How:** on Matan's PC (PixelLab MCP in Claude Code there, via Remote Control; token stays on that machine) generate per boss: idle, attack wind-up/release, hit, defeat strips, and its projectiles (records and falling neon signs; shadow claws and wisps; prism shards and rainbow swipe; noise cubes and glitch swipe), in the style of the existing PixelLab sprites (`assets/aa`, `assets/pl/boss_tree`). Put the PNGs under `assets/`, wire them in `build/build.py`, replace the code-drawn bodies/attacks, keep the mechanics. Also list where an attack is missing (e.g. a boss with one attack type, a party member without its own attack animation) and add it. Also, decided by Matan (2026-12-09): the chapter 2–3 bosses' bodies are sprites already, but the Giant Bell's holder (chain/frame) and the Echo Willow's and Giant Bell's attacks are drawn in code: replace those with PixelLab art too. · **Done when:** every boss of chapters 4–7 and its attacks, the Bell holder and the Willow and Bell attacks are sprites, the checks pass, screenshots in `docs/qa/items/B-1014/`. · **Size:** large · Matan, 2026-12-09
+
 
 - [ ] **B-44 · Verify phone.js and micCheck.js in WebKit** · Claude, 2026-12-08: in CI (Linux WebKit, which has Web Audio) `phone.js webkit` hung after "main menu, portrait: no rotate screen" (PR #12), and Playwright's WebKit on Windows has no Web Audio at all, so both tests now skip in WebKit on every OS (`ios.skipWebkit`); Chromium runs them with the iOS shim. · **How:** on a Linux machine (or CI with a debug step) run `node tests/browser/phone.js webkit` and `micCheck.js webkit` and find what blocks (likely the results board step after rotating, or the fake mic stream from `createMediaStreamDestination` in WebKit); fix or adapt the shim, remove the `skipWebkit` calls, add the runs back to `test:webkit`. · **Done when:** both pass in WebKit in CI within their `guard.js` timeout. · **Size:** medium · Claude, 2026-12-08
 
@@ -36,17 +39,4 @@
 <!-- Example:
 - [ ] **B-0 · Short name** · Where: ... · How: ... · Done when: ... · Size: small · Bar, 2026-12-08
 -->
-
-
-
-
-
-
-
-
-
-
-
-
-
 
