@@ -27,7 +27,7 @@ function grab(name) {
 }
 
 const NAMES = ['LET', 'TYPES', 'RPC', 'pcOf', 'chord', 'SP', 'trans', 'UPG', 'simplify', 'CHAPTERS', 'PWORLDS', 'FAMOUS',
-  'keyChords', 'PQUAL', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'I_INTRO', 'I_MIRROR', 'I_JOIN', 'I_BOSS', 'I_END', 'ST', 'partyFor', 'partyEnd'];
+  'keyChords', 'PQUAL', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'I_INTRO', 'I_MIRROR', 'I_JOIN', 'I_BOSS', 'I_END', 'V_INTRO', 'V_AFTER', 'V_BOSS', 'V_END', 'V_MISS', 'ST', 'partyFor', 'partyEnd', 'qc', 'resolves', 'BT', 'STATIC_MECH'];
 const code = NAMES.map(grab).join(';\n') + ';\n({' + NAMES.join(',') + '})';
 const D = vm.runInNewContext(code, { W: 640, H: 360, GY: 294, FY: 306, TX: 170 });
 
@@ -146,7 +146,7 @@ for (const n of Object.keys(D.CHAPTERS)) {
   }
   for (const k of ['meter', 'lose', 'bossLose', 'healed']) if (!S[k]) bad(W, 'missing ' + k);
   if (!Array.isArray(S.banner) || S.banner.length !== 3) bad(W + '.banner', 'expected 3 stage banners');
-  if ((D.CHAPTERS[n].join || D.CHAPTERS[n].mirror) && !(S.after && S.after[0])) bad(W + '.after', 'the join game needs a story step after stage 1');
+  if ((D.CHAPTERS[n].join || D.CHAPTERS[n].mirror || D.CHAPTERS[n].stageWorlds) && !(S.after && S.after[0])) bad(W + '.after', 'the join game (or the finale cameo) needs a story step after stage 1');
 }
 
 // ---------- practice worlds ----------
@@ -181,6 +181,33 @@ for (const [n, C] of Object.entries(D.CHAPTERS)) {
 {
   const P = n => D.partyFor(n).join(',');
   if (P(1) !== '' || P(2) !== 'min' || P(5) !== 'min' || P(6) !== 'min,dim' || P(7) !== 'min,dim,aug' || D.partyEnd(6).join(',') !== 'min,dim,aug' || D.partyEnd(5).join(',') !== 'min') bad('partyFor', 'Mino from chapter 2, Dimi from chapter 6, Auggie from chapter 7 (after his game in 6): found ' + [1, 2, 5, 6, 7].map(P).join(' | '));
+}
+
+// ---------- B-1005: the finale (chapter 7): grey copies of earlier lands per stage, the Static boss, its phases and the ending ----------
+{
+  const lands = new Set(['meadow', 'forest', 'peaks']);
+  for (const [n, C] of Object.entries(D.CHAPTERS)) {
+    if (!C.stageWorlds) continue;
+    const W = 'CHAPTERS[' + n + '].stageWorlds';
+    if (!Array.isArray(C.stageWorlds) || C.stageWorlds.length !== 3) { bad(W, 'expected 3 stages, each with two lands'); continue; }
+    C.stageWorlds.forEach((pair, i) => {
+      if (!Array.isArray(pair) || pair.length !== 2) return bad(W + '[' + i + ']', 'expected two lands');
+      pair.forEach(w => { if (!lands.has(w) && !painted.has(w)) bad(W + '[' + i + ']', 'land "' + w + '" has no art (not meadow, forest, peaks or a PixelLab world in build.py)'); });
+    });
+    // the boss plays one phase per pair of lands: a mechanic for each of the four phases the hardest tier plays
+    if (D.STATIC_MECH.length !== 4) bad('STATIC_MECH', 'expected 4 phase mechanics (one per pair of lands), found ' + D.STATIC_MECH.length);
+    D.BT.forEach((bt, t) => { if (bt.ph > D.STATIC_MECH.length) bad('BT[' + t + ']', 'plays ' + bt.ph + ' phases but Static has only ' + D.STATIC_MECH.length); });
+    if (C.boss !== 'static') bad('CHAPTERS[' + n + ']', 'stageWorlds is the finale: boss should be static');
+    // hold and land (phase 3, Medium and Hard): the sequence needs a chord that resolves into the next one, or nothing is ever held
+    (C.seq || []).forEach((p, t) => {
+      if (t < 1 || !Array.isArray(p)) return;
+      if (!p.some((c, k) => k < p.length - 1 && parses(c, 'seq') && parses(p[k + 1], 'seq') && D.resolves(D.chord(c), D.chord(p[k + 1])))) bad('CHAPTERS[' + n + '].seq[' + t + ']', 'no chord resolves into the next one: nothing for Static to hold and land');
+    });
+    // the lines of the optional first-miss exchange and the ending: scenes and speakers
+    for (const [nm, L] of [['V_MISS', D.V_MISS]]) L.forEach((l, i) => { if (!D.SCENES[l[0]]) bad(nm + '[' + i + ']', 'scene "' + l[0] + '" is not in SCENES'); });
+    const last = D.ST[n].end[D.ST[n].end.length - 1];
+    if (!/thank you for playing/i.test(last[2])) bad('ST[' + n + '].end', 'the last line should thank the player (the end card follows it)');
+  }
 }
 
 // ---------- famous progressions, level test, speed climb, practice keys ----------

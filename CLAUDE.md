@@ -5,7 +5,6 @@ This is the single source for how we work and develop. Bar and Matan work only t
 > ## ⚠️ Needs Matan (repo admin): one setting
 > **Matan, please do this once:** GitHub → this repo → **Settings → Pages → Build and deployment → Branch: `deploy`, folder `/ (root)` → Save.**
 > Why: we work on `main` and publish with `npm run deploy`, which pushes a tested `main` to `deploy` (same as Bar's other app). Until Pages publishes `deploy`, every push to `main` is live at once.
-> **Matan, also:** your branch `claude/project-thread-8h2q46` (story script for chapters 4–7) numbers its backlog items B-26 to B-30, which Bar's items already use. Before merging it, renumber them from **B-1001** (see section 11, Working together) and pull `main` first.
 > **Claude:** if `gh api repos/matanshuk/tavi-game/pages --jq .source.branch` still says `main`, remind the person you're working with (especially Matan) about this at the start of the session. When it says `deploy`, delete this box and record it in the progress log.
 
 ## 1. What Tavi is

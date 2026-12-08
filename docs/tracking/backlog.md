@@ -37,4 +37,3 @@
 - [ ] **B-0 · Short name** · Where: ... · How: ... · Done when: ... · Size: small · Bar, 2026-12-08
 -->
 
-- [ ] **B-1005 · Chapter 7: The Noise Volcano and the ending** · As in [story-ch4-7.md](../product/story-ch4-7.md#chapter-7-the-noise-volcano) (scenes v1–v8). · **How:** `CHAPTERS[7]`, `ST[7]` (stages: grey meadow/forest, peaks/city, swamp/isles); the healed bosses' cameo scene and a steadier beat after it; Static boss in up to four phases (Easy 2, Medium 3, Hard 4), noise covering parts of signs, finisher G7 held then C and the full-party fortissimo; optional first-miss line; epilogue; "Story" card text updated to "Chapters 1 to 7"; volcano world art (`assets/pl/worlds/volcano`). · **Done when:** the story plays to the epilogue at every tier, `npm test` passes. · **Size:** large · Matan, 2026-12-08
