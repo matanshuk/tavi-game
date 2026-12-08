@@ -2,7 +2,7 @@
 
 > Ideas and fixes that come up while playing collect here. **We don't start on them right away.** When we decide to start a round, the chosen items are done together: one branch, one build, one run of the checks, one QA pass, one PR. See [WORKFLOW.md](../WORKFLOW.md#3-backlog-and-rounds).
 >
-> **Every item has a fixed number** (`B-12`) so an agent can be told "do B-12" and read only that item. **Next number: B-15.** A number is never reused.
+> **Every item has a fixed number** (`B-12`) so an agent can be told "do B-12" and read only that item. **Next number: B-16.** A number is never reused.
 >
 > **Every item stands on its own, without the chat it came from:** what to change · where (screen and code) · how · done when (and how to check) · size (small / medium / large) · who asked and when.
 >
@@ -60,3 +60,5 @@
   - Commit `package-lock.json` and use `npm ci` in CI.
   - Mechanical moves and link fixes: Haiku. Rewrites: Sonnet. `game-design.md` needs reading the game code (most of the tokens); it can be split into its own item if the round is tight.
   · **Done when:** the tree matches the plan, `npm test` and CI pass, no broken links in the docs (a quick link check), and Bar can find their way around from README → docs/README.md. · **Size:** medium · Bar, 2026-12-08
+
+- [ ] **B-15 · Phone in portrait: the game area is tiny** · Found by interactive QA, round 1 (screenshot `docs/qa-shots/round-1/QA-*`): at 375×667 portrait the stage is ~210 px tall with big empty bands above and below; HUD and signs are small, and the Jazz world's title banner overlaps the stage. Today there is a "rotate your phone" hint (`#rot`). · **Decide first (Bar):** support portrait properly (taller world view: more sky and ground around the play area, bigger HUD, on-screen keys in the empty band below), or require landscape (a clear full-screen "rotate" screen instead of a small game). · **Done when:** the chosen option works at 320–430 px portrait, checked by `tests/layout.js` and screenshots. · **Size:** small (rotate screen) to medium (real portrait) · Claude (QA), 2026-12-08
