@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-09 00:54 | feature | Story map redesigned as a world map: a winding road through the 7 worlds (each painted in code in its own look), a gate after every boss (open once that boss is beaten), animated clouds over worlds not reached yet, a hero marker with scroll-to-position on open, and music decorations (stones with notes, drum/trumpet/guitar, records as stepping stones, swinging bells, fluttering notes, cello signs). Layout test now checks 7 worlds, 6 gates and the clouds for a fresh, a mid and a finished player | Matan | B-1011 |
 | 2026-12-09 00:50 | feature | Settings is no longer a trip home: the gear in the run bar (and a Settings button on the pause panel) pauses the run and opens Settings on top. Volume, hints and music apply live; a change of level, tempo or input asks "Restart the run?" or "Keep playing (undo)" and restarts the current stage or boss only after a yes. Mic check, level test and reset are not shown over a run. New test `tests/browser/settings.js` | Matan | B-1010 |
 | 2026-12-09 00:48 | feature | Level choice shows only the names (Settings and the welcome screen); choosing one shows a short text on what it includes, and on the welcome screen a Start button | Matan | B-1012 |
 | 2026-12-09 00:46 | feature | The MIDI button and its line are gone from the start screen; connecting MIDI is only in Settings (the on-demand permission flow is unchanged, now tested granted and blocked) | Matan | B-1013 |
