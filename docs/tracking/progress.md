@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 18:55 | docs | B-20 logged: no double-tap zoom on phones | Bar | B-20 |
 | 2026-12-08 18:53 | docs | B-19 updated (title position, difficulty only); B-15 changed: phones portrait in menus, landscape in gameplay | Bar | B-15, B-19 |
 | 2026-12-08 18:52 | docs | B-19 logged: story map screen polish | Bar | B-19 |
 | 2026-12-08 18:51 | docs | B-18 logged: main menu alignment and info line | Bar | B-18 |
