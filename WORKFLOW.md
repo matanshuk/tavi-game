@@ -73,6 +73,7 @@ Whoever owns the change merges the PR when CI is green; it doesn't need to wait 
 - **When:** after a round with visible changes (a new screen, a new mode, a layout change). Not for every small change.
 - **How:** Claude starts a background agent (Sonnet, see section 5) that opens the built `index.html` in a browser, plays through what changed and what is near it, and takes screenshots. It checks only what changed and what it touches. Work goes on while it runs.
 - **Where the findings go:** a new section at the top of [`docs/QA.md`](docs/QA.md), with screenshots. Real bugs become backlog items.
+- **Focus (Bar, 2026-12-08): how smooth the game feels and how fast it loads.** Every QA pass measures these, not only when something changed.
 - **The checklist, every QA pass:** phone widths 320, 375 and 430 (portrait and landscape) and desktop:
   - Nothing spills: chord names on signs, story text, buttons, menus. No sideways scroll, no cut-off text.
   - Long chord names (`Cmaj7#11`, `G7sus4`, `C/E`) fit on signs and in the on-screen keys.
@@ -80,6 +81,9 @@ Whoever owns the change merges the PR when CI is green; it doesn't need to wait 
   - Story dialogs and the results board fit on a small phone.
   - The game still runs smoothly (no stutter when effects or the boss appear).
   - A fresh player (empty `localStorage`): first screens, level test, first run. Look for extra screens and states that don't match what the player did.
+  - **Loading, as a first-time visitor** (empty cache, like an incognito window), on a normal connection and on a throttled phone connection (Playwright / DevTools "Fast 4G"): time to first paint, time until the menu looks finished, time until a run can start. Screenshots every ~200 ms while loading: the player should see a clean loading screen and then the finished menu, never half-styled buttons, missing art or fonts jumping. Budget (Bar, 2026-12-08): something on screen right away, a finished menu within ~2 s on a normal connection.
+  - **Smoothness:** frame rate during a run, a boss fight and heavy effects (aim for a steady 60 fps on a mid-range phone; note any drops and when they happen); how long screen changes take (menu → map → run should feel instant, under ~100 ms to react); delay from a key press to the hit showing on screen.
+  - Write the measured numbers in the QA section every time, so we can see if they get better or worse between rounds.
 
 ### What the automatic checks can't see
 The smoke test plays with injected key presses. It can't test the **microphone** or a **MIDI keyboard**, real audio latency, or how it feels on a phone. So every round ends with a short **real-device list** in `docs/QA.md`: what to try on a real piano or keyboard and on a phone (iPhone Safari especially, for audio). An item touching input or sound isn't "done" until someone has played it for real.
@@ -101,7 +105,14 @@ Every task gets the **cheapest model that does it well**. The strong model is ke
 - **Continue a stopped agent** (for example after hitting a limit) instead of starting a new one, which starts from zero again.
 - **The prompt for an agent points to the item, it doesn't copy it:** "Read WORKFLOW.md and do B-4 and B-6 in docs/backlog.md". The details live in the item, where they can be read and fixed before starting. The prompt only adds what isn't in the backlog: decisions from the chat, and what other agents are doing right now (which files not to touch).
 
-## 6. Tech debt
+## 6. Tech debt and refactors
+
+- **Mini refactors as we go** (Bar, 2026-12-08). When a change touches code that is hard to read or work with, tidy *that* code in the same change: name a magic number, pull a repeated block into a function, split a giant line, move a data table next to its siblings. Rules:
+  - Only code the change already touches, or right next to it. No sweeping changes across the file.
+  - No change in behaviour. The data check and the smoke test must pass, and a refactor that could change how the game plays or sounds gets a QA look.
+  - Small: if the tidy-up is bigger than the change itself, log it in tech debt instead.
+  - It gets its own `refactor` row in [`PROGRESS.md`](PROGRESS.md) (or is named in the feature's row).
+- **The big refactor stays an option, not a plan.** Splitting the game into several files ([T-1](docs/tech-debt.md)) would block everyone's game work until it's done and costs a lot of tokens; with no active players yet it wouldn't hurt anyone. Claude keeps it in mind and suggests it again when the time is right (for example before M-1, or when conflicts start to hurt).
 
 - Anything that works but will cost us later (duplication, a file everyone edits, manual work) goes in [`docs/tech-debt.md`](docs/tech-debt.md) as `T-n`: what the problem is, what it costs today, the fix, the effort, and when it's worth doing.
 - It is **not urgent**. When a good moment comes (for example before a feature that touches the same code), Claude suggests handling the item and says how much effort it is. Someone who owns the project decides; an approved item becomes a backlog item.

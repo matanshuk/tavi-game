@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 15:41 | workflow | Mini refactors as we go (big split T-1 kept as an option); QA now measures loading and smoothness every pass; logged B-3 (first load and loading screen) and B-4 | Bar | direct |
 | 2026-12-08 15:29 | workflow | Roadmap for big future milestones (`docs/roadmap.md`): M-1 accounts with Google sign-in and cloud saves, M-2 multiplayer | Bar | direct |
 | 2026-12-08 15:22 | workflow | Small changes go straight to `main`, PRs only for rounds and bigger or riskier changes; this progress log, updated with every change | Bar | direct |
 | 2026-12-08 15:16 | workflow | WORKFLOW.md, backlog / done / tech-debt / QA docs, and the game-data check (`npm run check`, first step of `npm test`) | Bar | #2 (`7cc5f78`) |

@@ -9,6 +9,8 @@ Read [WORKFLOW.md](WORKFLOW.md): it is how we work on this repo. The short versi
 - Every bug fix, feature, refactor or other change adds a row at the top of `PROGRESS.md` in the same commit: date and hour (Israel time, `node -e "console.log(new Date().toLocaleString('sv-SE',{timeZone:'Asia/Jerusalem'}).slice(0,16))"`; plain `date` gets the time zone wrong on Windows), type, what, who asked (Bar / Matan, not Claude), commit/PR/B-n.
 - Ideas and small fixes go into `docs/backlog.md` as numbered items (B-n) and are done in rounds. A remark or a question ("I noticed…", "did you fix…?") means log it or answer it, not start working, unless asked to do it now.
 - Big things wanted eventually but not ready (need decisions or a server first) go into `docs/roadmap.md` as milestones (M-n), not the backlog. Don't work on a milestone directly; when we start one, break it into backlog items.
+- Do mini refactors as you go: tidy only the code a change already touches, with no behaviour change, and give it a `refactor` row in PROGRESS.md. The big split of the game file (T-1) is an option to suggest at the right moment, not something to start.
+- QA focuses on smoothness and loading time (first-time visitor, throttled phone, fps, screen-change speed); write the numbers in docs/QA.md every pass.
 - Things that work but will cost us later go into `docs/tech-debt.md` (T-n). Suggest them at a good moment; don't do them unasked.
 - Run `npm test` (data check + Playwright smoke test) before pushing; it must print "data ok" and "no page errors". New kinds of game data get a rule in `tests/check-data.js`.
 - After a round with visible changes, run a QA pass in a background agent (Sonnet) and write the findings and the real-device list in `docs/QA.md`.
