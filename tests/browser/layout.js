@@ -10,6 +10,7 @@ const NOAUDIO=ios.engine()=='webkit';
 const PAD=6,ART=16;// minimum distance between text and the inner (padding-box) edge of its button/panel
 const SCREENS=[
   ['welcome',()=>__m.openScr('onb')],
+  ['welcome (level chosen)',()=>{__m.openScr('onb');document.querySelectorAll('#scrB .card.lvl')[0].click();}],
   ['menu',()=>__m.toMenu()],
   ['story map',()=>__m.openScr('story')],
   ['story map info',()=>{__m.openScr('story');document.querySelector('.jmap .nd:not([disabled])').click();}],
@@ -25,6 +26,8 @@ const SCREENS=[
   ['streak',()=>{__m.toMenu();__m.streakScreen();}],
   ['results',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});__m.G.score=12345;__m.G.stats={ok:30,miss:1};__m.endPanel('12,345');}],
   ['story dialog',()=>{__m.toMenu();__m.story([['s2','Kid','Where am I? Everything is grey and quiet here, and I cannot hear a single note anywhere at all.'],['s5','Metronome','Tick. Tock. Nobody plays out of time in my meadow!']],()=>{});}],
+  ['settings over a run',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],len:30,bpm:100});document.getElementById('bSet').click();}],
+  ['settings over a run (restart asked)',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],len:30,bpm:100});document.getElementById('bSet').click();document.querySelector('#scrB .seg3 button[data-v="2"]').click();document.getElementById('bBack').click();}],
   ['pause',()=>{__m.toMenu();document.getElementById('pz').hidden=false;}],
 ];
 // B-18: menu details a plain bounds check can't see. Runs in the page on the menu screen: returns [selector, problem] pairs.
@@ -40,7 +43,8 @@ function menuExtras(){
   const mid=e=>r(e).top+r(e).height/2,bs=r(b).top,ss=r(s).bottom,cy=(bs+ss)/2;
   if(Math.abs(cy-mid(im))>4)out.push(['.card.hot','Story texts are not centred next to the icon ('+Math.round(cy)+' vs '+Math.round(mid(im))+')']);
   if(Math.abs(r(s).top-r(b).bottom)>8)out.push(['.card.hot','gap between "Story" and its subtitle is '+Math.round(r(s).top-r(b).bottom)+'px']);
-  const midi=document.getElementById('midiTxt');if(/browser will ask/i.test(midi.textContent+document.getElementById('menu').textContent))out.push(['#menu','"Your browser will ask" line is still there']);
+  if(/browser will ask/i.test(document.getElementById('menu').textContent))out.push(['#menu','"Your browser will ask" line is still there']);
+  if(document.querySelector('#menu .midiBtn,#menu .midiNote,#midiBtn'))out.push(['#menu','B-1013: the MIDI button must be only in Settings']);
   return out;}
 // B-19: story map details. Runs in the page on the story map: returns [selector, problem] pairs.
 function mapExtras(){

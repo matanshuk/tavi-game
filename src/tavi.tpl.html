@@ -160,7 +160,7 @@ h1{color:#c2451f;text-shadow:3px 3px 0 #2b1a12}
 .scrHint{position:sticky;bottom:2px;justify-self:center;z-index:6;font:8px/1 var(--px);color:#fff4dc;background:rgba(43,26,18,.85);padding:6px 10px;border:2px solid #ffc23d;pointer-events:none;animation:hintBob 1.2s steps(2) infinite}.scrHint[hidden]{display:none}@keyframes hintBob{50%{transform:translateY(3px)}}
 #menu .panel{position:relative}#ver{position:absolute;top:0;left:8px;font:8px/1 var(--sk);color:#5a3418;opacity:.55;pointer-events:none;white-space:nowrap}
 #logo{width:min(100%,512px);height:auto;aspect-ratio:256/96;image-rendering:pixelated;margin:-6px auto 0;display:block}
-#hubInfo,#midiTxt{font-size:10px;opacity:.6}
+#hubInfo{font-size:10px;opacity:.6}
 #hubInfo{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}
 #hubInfo .kv{white-space:nowrap}#hubInfo i,#hubInfo b{font-style:normal;font-weight:normal}
 #btns button{min-width:44px;min-height:38px;display:grid;place-items:center;padding:0}
@@ -169,7 +169,11 @@ h1{color:#c2451f;text-shadow:3px 3px 0 #2b1a12}
 .chk input[type=checkbox]:checked{background-image:var(--ui-ton)}
 .chk input[type=checkbox]:focus-visible{outline:3px solid var(--teal)}
 input[type=range]{appearance:none;-webkit-appearance:none;height:24px;background:var(--ui-strk) center/100% 18px no-repeat;image-rendering:pixelated;cursor:pointer}
+/* B-1009: tempo sliders get a green / orange / red stripe in the groove: slower than Medium, Medium to Hard, Hard and faster */
+input.tempo{background:linear-gradient(to right,#5fc46a var(--za),#f0a030 var(--za),#f0a030 var(--zb),#e0503a var(--zb)) center/calc(100% - 24px) 6px no-repeat,var(--ui-strk) center/100% 18px no-repeat}
 input[type=range]:disabled{filter:grayscale(.8) opacity(.6)}
+html.setOver #btns{visibility:hidden}/* B-1010: Settings is open on top of a run */
+input.tempo:disabled{filter:opacity(.75)}/* the zones stay readable while Auto is on */
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border:0;background:var(--ui-knob) center/100% 100% no-repeat;image-rendering:pixelated}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:0;background:var(--ui-knob) center/100% 100% no-repeat;image-rendering:pixelated}
 input[type=range]::-moz-range-track{background:transparent}
@@ -227,6 +231,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 
 /* PixelLab kit 2 */
 .more[hidden]{display:none}.more{margin-bottom:6px}
+.lvTog{justify-self:center;width:min(260px,100%)}/* B-1006: normal button size, not stretched across the panel */
 .jmap.long{background:var(--ui-map) center top/100% auto repeat-y;overflow:visible}.jmap.long .nd b{font:7px var(--px);background:rgba(255,240,210,.85);padding:2px 4px}.jmap.long .nd.first b{font-size:8px;color:#7a2a10}
 .jinfo{position:absolute;left:4%;right:4%;z-index:5;background:var(--cream,#fff3dc);border:4px solid #6b3f20;box-shadow:0 6px 0 rgba(20,10,24,.4);padding:10px;display:grid;gap:6px;text-align:left}.jinfo[hidden]{display:none}.jinfo h3{margin:0;font:10px/1.5 var(--px)}.jinfo p{margin:0;font:12px var(--sk)}
 .sech{font:13px var(--px);margin:6px 0 2px;color:#5a2e08}.bigfree{width:100%;min-height:72px;margin-top:12px;display:grid;gap:6px;font-size:15px;align-content:center}.bigfree small{font:9px/1.4 var(--px);opacity:.8}
@@ -282,7 +287,7 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
  <div id="box">
   <canvas id="cw" width="640" height="360" aria-label="Tavi game"></canvas>
   <canvas id="ch"></canvas>
-  <div id="btns" hidden><button id="bPause" aria-label="Pause" title="Pause"><img data-ui="icon_pause" alt=""></button><button id="bKb" aria-label="On-screen keys" title="Keys"><img data-ui="icon_keyboard" alt=""></button><button id="bMute" aria-label="Sound" title="Sound"><img data-ui="icon_sound_on" alt=""></button><button id="bMenuTop" aria-label="Main menu" title="Main menu"><img data-ui="icon_home" alt=""></button></div>
+  <div id="btns" hidden><button id="bPause" aria-label="Pause" title="Pause"><img data-ui="icon_pause" alt=""></button><button id="bKb" aria-label="On-screen keys" title="Keys"><img data-ui="icon_keyboard" alt=""></button><button id="bMute" aria-label="Sound" title="Sound"><img data-ui="icon_sound_on" alt=""></button><button id="bSet" aria-label="Settings" title="Settings"><img data-ui="icon_gear" alt=""></button><button id="bMenuTop" aria-label="Main menu" title="Main menu"><img data-ui="icon_home" alt=""></button></div>
 
   <button id="snd" hidden>Tap to turn the sound on</button>
   <div class="ov" id="menu">
@@ -298,8 +303,6 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
      <button class="card" data-go="settings"><img data-ui="card_settings" alt=""><b>Settings</b><small>Level, tempo, input</small></button>
     </div>
     <p class="note" id="hubInfo"></p>
-    <p class="note midiNote" id="midiTxt"></p>
-    <button class="ghost midiBtn" id="midiBtn" type="button">Connect MIDI piano</button>
     <div class="warn" id="warn" hidden></div>
    </div>
   </div>
@@ -325,6 +328,7 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
    <div class="panel">
     <h1 style="font-size:22px">Paused</h1>
     <button class="go" id="bResume">Resume</button>
+    <button class="ghost" id="bSetP">Settings</button>
     <div class="row"><button class="ghost" id="bRestart">Restart</button><button class="ghost" id="bHome">Main menu</button></div>
     <p class="note">Space or Esc also pauses and resumes.</p>
    </div>
@@ -534,6 +538,7 @@ function keysMatch(c,since){const s=freshPcs(since);if(!s.size&&!held.size)retur
 const KEYMAP={KeyA:60,KeyW:61,KeyS:62,KeyE:63,KeyD:64,KeyF:65,KeyT:66,KeyG:67,KeyY:68,KeyH:69,KeyU:70,KeyJ:71,KeyK:72,KeyO:73,KeyL:74,KeyP:75,Semicolon:76,Quote:77};
 addEventListener('keydown',e=>{
  if(!$('story').hidden&&(e.code=='Space'||e.code=='Enter')){e.preventDefault();storyTap();return;}
+ if(setOver){if(e.code=='Escape'){closeSettingsOver();e.preventDefault();}return;}
  if(e.code=='Escape'||e.code=='Space'){if(playing()){togglePause();e.preventDefault();}return;}
  const m=KEYMAP[e.code];if(m==null||e.repeat)return;e.preventDefault();press(m,'keys');});
 addEventListener('keyup',e=>{const m=KEYMAP[e.code];if(m!=null)release(m);});
@@ -592,12 +597,21 @@ $('bKb').onclick=()=>{if(!kbEls.size)buildKb();showKb(!kb.classList.contains('on
 // three tiers: same story and art, only the chords and the tempo change
 const TIERS=[{name:'Easy',desc:'Three-note chords, slow',bpm:70},{name:'Medium',desc:'More chords, a bit faster',bpm:80},{name:'Hard',desc:'All 12 keys, 7ths, fast, no hints',bpm:104},{name:'Master',desc:'Jazz chords (9, 6, add9) in every key, very fast',bpm:124}];
 const tdx=t=>Math.min(t,2);
+// B-1012: level buttons carry only the name; this short text is shown after a level is chosen
+const tierText=i=>TIERS[i].name+': '+TIERS[i].desc+' ('+TIERS[i].bpm+' BPM).';
+// B-1007: practice worlds of this level and up (every chord type already known) play each round in one random key of the 12
+const KEYED_LVL=2;
+const keyLabel=k=>SP[k];// plain letters: the pixel fonts have no flat or sharp sign
 const tiersOpen=()=>prog&&prog.master?[0,1,2,3]:[0,1,2];
 // Hard and Master: move a progression to a random key; Master also colours the chords (9ths, 6ths, add9)
 const UPG={'':['maj7','6','add9','maj9'],'m':['m7','m9','m6'],'7':['9','7'],'m7':['m9','m7'],'maj7':['maj9','maj7','6'],'dim':['dim7'],'sus4':['7sus4']};
 function upgrade(n){const [mn,bs]=n.split('/');const m=/^([A-G][#b]?)(.*)$/.exec(mn);const u=UPG[m[2]];return u?m[1]+u[Math.random()*u.length|0]:n;}
 function harden(list,tier){if(tier<1)return list;const k=Math.random()*12|0;let out=list.map(x=>trans(x,k));if(tier>=3)out=out.map(x=>Math.random()<.75?upgrade(x):x);return out;}
 const tierBpm=()=>opt.bpm||TIERS[opt.tier].bpm;
+// B-1009: a tempo slider with its easy / medium / hard stripe; the limits are the tier tempos (Medium's and Hard's BPM)
+const TEMPO_ZONES=[TIERS[1].bpm,TIERS[2].bpm];
+function tempoSlider(min,max){const sl=document.createElement('input');sl.type='range';sl.className='tempo';sl.min=min;sl.max=max;sl.step=2;sl.setAttribute('aria-label','Tempo in BPM');
+ sl.style.setProperty('--za',((TEMPO_ZONES[0]-min)/(max-min)*100).toFixed(1)+'%');sl.style.setProperty('--zb',((TEMPO_ZONES[1]-min)/(max-min)*100).toFixed(1)+'%');return sl;}
 // gap between obstacles in beats, per tier and stage
 const GB=[[[4],[4],[3]],[[4],[3],[3,3,2]],[[3],[3,2],[2]]];
 // strip what a tier cannot play yet: Easy has no 7ths or inversions, Medium has no inversions.
@@ -781,6 +795,7 @@ const hero={y:0,jt:-1,jd:.62,jh:62,hurt:0,atk:0,kx:0,kt:-1,win:0};
 const PARTY=[{id:'min',q:'m',x:122,fy:FY-2,ph:.3,sc:.82,atk:0},{id:'dim',q:'dim',x:86,fy:FY+3,ph:.7,sc:.8,atk:0},{id:'aug',q:'aug',x:50,fy:FY-1,ph:.1,sc:.8,atk:0}];
 const HELP={sev:{hx:132,hy:96,x:132,y:96,mode:'home',t:0},mag:{hx:64,hy:84,x:64,y:84,mode:'hug',t:0}};
 const fx=[],parts=[],pops=[],shots=[],splats=[];
+let setOver=null;// B-1010: while Settings is open on top of a run: {was: the run was already paused, snap: level, tempo and input when it opened}
 const playing=()=>G.state=='play'||G.state=='boss'||G.state=='cage';
 function nextChord(){if(!G.queue.length)G.queue=[...G.src()];return CH[G.queue.shift()];}
 const pick=a=>a[Math.random()*a.length|0];
@@ -2072,7 +2087,7 @@ function drawHud(){
  {const e=G.ev;if(e&&e.sx!=null&&G.state=='cage'){const cy=e.sy+e.sh*.56,sh=cageShow(e),nm=sh.nm,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,e.sx,Math.round(cy+sz/2),sz,sh.col,4);if(opt.hints&&nm!='?')txt(CH[nm].pcs.map(p=>LET[p]).join(' '),e.sx,e.sy+e.sh+11,8,'#fff4dc',3);txt(sh.lab,e.sx,e.sy-8,8,sh.col,3);}}
  if(playing()||G.state=='dying'||G.state=='win'){
   h.textAlign='left';txt(G.score.toLocaleString('en-US'),10,26,16,'#fff6c2',4);h.textAlign='center';
-  const R_=G.run;txt(G.boss?G.chap.bossName:R_.free?(R_.len<1e6?'CHORD '+Math.min(G.done+1,R_.len)+' / '+R_.len:'ENDLESS')+'  ·  '+acc()+'%':R_.meter+' '+Math.round(G.color*100)+'%',W/2,G.boss?48:32,8,'#fff6c2',3);
+  const R_=G.run;txt(G.boss?G.chap.bossName:R_.free?(R_.len<1e6?'CHORD '+Math.min(G.done+1,R_.len)+' / '+R_.len:'ENDLESS')+'  ·  '+acc()+'%'+(R_.keyName?'  ·  KEY '+R_.keyName:''):R_.meter+' '+Math.round(G.color*100)+'%',W/2,G.boss?48:32,8,'#fff6c2',3);
   if(R_.free||G.mode=='speed'){h.textAlign='right';txt(BPM+' BPM',W-10,R_.free?26:42,8,'#fff6c2',3);h.textAlign='center';}
   if(G.combo>=3){const cy_=(R_.free||G.mode!='speed')?40:58,I=UIIMG.combo_flame;if(I&&I.complete){h.imageSmoothingEnabled=false;const z=G.combo>=10?28:22;h.drawImage(I,(Math.floor(T*12)%6)*32,0,32,32,W-112-z/2,cy_-z+4,z,z);}txt('COMBO '+G.combo,W-60,cy_,8,G.combo>=10?'#ff9f4a':'#ffd56b',3);}
   if(G.hold&&Math.floor(T*2)%2==0)txt('Play the chord on the sign',W/2,100,8,'#fff6c2',3);
@@ -2109,7 +2124,7 @@ function resize(){
 // When the phone is the wrong way round a full-screen rotate screen shows, and a run pauses until it is turned.
 const coarse=matchMedia('(pointer:coarse)');let rotPaused=false;
 // Everything that belongs to a stage or boss wants landscape: play, story scenes, the results board, the pause and chord-help screens (B-27). Only the menu screens want portrait.
-const wantsLandscape=()=>playing()||G.state=='story'||G.state=='dying'||G.state=='win'||G.state=='over'||!$('story').hidden||!$('over').hidden||!$('pz').hidden||!$('cp').hidden;
+const wantsLandscape=()=>!!setOver||playing()||G.state=='story'||G.state=='dying'||G.state=='win'||G.state=='over'||!$('story').hidden||!$('over').hidden||!$('pz').hidden||!$('cp').hidden;
 function syncRot(){const phone=coarse.matches&&Math.min(innerWidth,innerHeight)<=500,port=innerHeight>innerWidth,play=playing(),land=wantsLandscape();
  const need=phone&&(land?port:!port),r=$('rot'),want=land?'landscape':'portrait';
  if(r.classList.contains('show')!=need)r.classList.toggle('show',need);
@@ -2236,10 +2251,11 @@ $('sCap').onclick=storyTap;$('sImg').onclick=storyTap;$('sSkip').onclick=()=>{SQ
 
 // ---------- runs: story, party test, practice, daily, speed climb, progression library ----------
 function weighted(names){const w=names.map(n=>{const s=stats[n];return 1+(s&&s[0]+s[1]>=2?3*s[1]/(s[0]+s[1]):0);});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<names.length;i++){r-=w[i];if(r<=0)return names[i];}return names[0];}
-function invert(n){const c=CH[n];if(c.bass!=null||Math.random()<.6)return n;return n+'/'+SP[c.pcs[1+(Math.random()*2|0)]];}
-function walk(pool,k=4,inv){const out=[];let last=G.lastPick;for(let i=0;i<k;i++){let n,tries=0;do{n=weighted(pool);}while(n==last&&pool.length>1&&++tries<8);out.push(inv?invert(n):n);last=n;}G.lastPick=last;return out;}
+// B-1008: 'always' puts another chord tone in the bass every time (Free practice, "Other bass"); otherwise 4 in 10 chords get one (Speed climb Impossible)
+function invert(n,always){const c=CH[n];if(c.bass!=null||(!always&&Math.random()<.6))return n;return n+'/'+SP[c.pcs[1+(Math.random()*2|0)]];}
+function walk(pool,k=4,inv){const out=[];let last=G.lastPick;for(let i=0;i<k;i++){let n,tries=0;do{n=weighted(pool);}while(n==last&&pool.length>1&&++tries<8);out.push(inv?invert(n,inv==='all'):n);last=n;}G.lastPick=last;return out;}
 function freePool(c){if(c.src=='weak'){const w=weakList(8);if(w.length>=2)return w.map(n=>n.split('/')[0]);}
- if(c.src=='random'){const roots=c.roots=='all'?[...Array(12).keys()]:[0,2,4,5,7,9,11],q=c.quals.length?c.quals:['maj','min'];const out=[];for(const r of roots)for(const k of q)out.push(SP[r]+PQUAL[k]);return out;}
+ if(c.src=='random'){const roots=opt.tier>=2?[...Array(12).keys()]:[0,2,4,5,7,9,11],q=c.quals.length?c.quals:['maj','min'];const out=[];for(const r of roots)for(const k of q)out.push(SP[r]+PQUAL[k]);return out;}
  return keyChords(c.key||0,!!c.minor,!!c.sev);}
 // Speed climb: the chord pool gets harder every 12 chords; level 4 is Impossible (altered jazz chords in every key, inversions)
 const SPEED_LV=['triads','all keys + 7ths','jazz 7ths','extended chords','IMPOSSIBLE'];
@@ -2267,8 +2283,10 @@ function makeRun(cfg){
  if(cfg.mode=='practice'){
   const pw=PWORLDS.find(w=>w.id==cfg.world),len=cfg.len||24;
   const wt=pw?(pw.lvl>=2&&tier>=3?3:pw.lvl):tier;
-  const src=pw?()=>harden(pick(pw.progs).map(x=>simplify(trans(x,cfg.key||0),wt)),wt):()=>walk(freePool(cfg),4,cfg.inv);
-  return {...base,tier:wt,world:pw?pw.skin:'meadow',music:pw?pw.music:'meadow',bpm:cfg.bpm||(pw?(opt.bpm||TIERS[wt].bpm):tierBpm()),stages:st(len,cfg.gb||[4,3,2,2][wt]),src,free:true,len,title:pw?pw.name:'Free practice'};}
+  const rk=pw&&pw.lvl>=KEYED_LVL?(cfg.rkey!=null?cfg.rkey:Math.random()*12|0):null;// B-1007: one random key of the 12 for the whole round
+  const src=rk!=null?()=>{const out=pick(pw.progs).map(x=>simplify(trans(x,rk),wt));return wt>=3?out.map(x=>Math.random()<.75?upgrade(x):x):out;}
+   :pw?()=>harden(pick(pw.progs).map(x=>simplify(trans(x,cfg.key||0),wt)),wt):()=>walk(freePool(cfg),4,cfg.bass=='other'?'all':0);
+  return {...base,keyName:rk!=null?keyLabel(rk):null,banner:rk!=null?[[pw.name,'Key of '+keyLabel(rk)+' · Play the chord on each sign']]:null,tier:wt,world:pw?pw.skin:'meadow',music:pw?pw.music:'meadow',bpm:cfg.bpm||(pw?(opt.bpm||TIERS[wt].bpm):tierBpm()),stages:st(len,cfg.gb||[4,3,2,2][wt]),src,free:true,len,title:pw?pw.name:'Free practice'};}
  if(cfg.mode=='lib'){const F=FAMOUS.find(f=>f.id==cfg.id);
   return {...base,world:'pop',music:F.id=='blues12'?'blues':F.id=='twofive'||F.id=='royal'?'jazz':F.id=='andalusian'||F.id=='sadaxis'?'cine':'pop',bpm:tierBpm(),stages:st(24,[4,3,2,2][tier]),src:()=>harden(F.p.map(x=>simplify(x,tier)),tier),free:true,len:24,title:F.name,fam:F};}
  if(cfg.mode=='daily'){const d=dayNum(),F=FAMOUS[Math.floor(rng(d*7919)()*FAMOUS.length)];
@@ -2282,11 +2300,30 @@ function makeRun(cfg){
 }
 
 // ---------- flow ----------
-function pause(on){G.paused=on;$('pz').hidden=!(on&&playing());if(!on)releaseAll();}
+function pause(on){if(setOver)return;G.paused=on;$('pz').hidden=!(on&&playing());if(!on)releaseAll();}
 function togglePause(){pause(!G.paused);}
 $('bPause').onclick=togglePause;$('bResume').onclick=()=>pause(false);
 $('bRestart').onclick=()=>{pause(false);if(G.run.free||G.run.single){begin(G.lastCfg);return;}if(G.state=='boss')startBoss();else if(G.state=='cage')G.ev.restart();else startStage(G.stage);};
 $('bHome').onclick=()=>toMenu();$('bMenuTop').onclick=()=>toMenu();
+// B-1010: Settings during a run opens on top of it. The run is paused (the same freeze as Pause, so the beat clock, music, boss and mic state stay untouched) and resumes exactly where it was.
+// Volume, hints, music and the like apply live. Level, tempo and input choose how the run was built, so changing them asks first and restarts only after a yes.
+const runOpts=()=>[opt.tier,opt.bpm,opt.input];
+function openSettingsOver(){
+ if(setOver||!playing())return;
+ setOver={was:G.paused,snap:runOpts()};
+ G.paused=true;$('pz').hidden=true;releaseAll();document.documentElement.classList.add('setOver');
+ openScr('settings');syncRot();}
+function endSettingsOver(){const o=setOver;setOver=null;document.documentElement.classList.remove('setOver');$('scr').hidden=true;
+ if(o&&o.was)pause(true);else{G.paused=false;releaseAll();}syncRot();}
+// the run again with the new settings: a story run restarts its current stage or boss, other runs start over
+function restartRun(){const c={...G.lastCfg};if(G.mode=='story'||G.mode=='party'){c.how=G.state=='boss'?'boss':'play';c.stage=G.stage;}
+ setOver=null;document.documentElement.classList.remove('setOver');$('scr').hidden=true;G.paused=false;begin(c);}
+function closeSettingsOver(){
+ if(!setOver)return;
+ const changed=JSON.stringify(runOpts())!=JSON.stringify(setOver.snap),w=$('runWarn');
+ if(!changed||!w){endSettingsOver();return;}
+ w.hidden=false;$('scr').querySelector('.panel').scrollTop=0;w.scrollIntoView({block:'nearest'});}
+$('bSet').onclick=openSettingsOver;$('bSetP').onclick=openSettingsOver;
 const syncMute=()=>{const i=$('bMute').querySelector('img');if(i)i.src=UIK[opt.mute?'icon_sound_off':'icon_sound_on'];$('bMute').setAttribute('aria-label','Sound '+(opt.mute?'off':'on'));applyVol();};$('bMute').onclick=()=>{opt.mute=!opt.mute;saveOpt();syncMute();};syncMute();
 cw.addEventListener('pointerdown',()=>{if(G.paused&&$('cp').hidden)pause(false);});
 let beginBusy=false;// B-24: a second tap while the first Play is still starting is ignored
@@ -2348,7 +2385,7 @@ function runEnd(win){
  $('bRetry').textContent='Again';G.retry='again';$('over').hidden=false;}
 $('bRetry').onclick=()=>{$('over').hidden=true;if(G.retry=='again'){begin({...G.lastCfg,how:G.lastCfg.how=='story'?'story':G.lastCfg.how});return;}if(inputNow=='keys')showKb(true);if(G.retry=='boss'){G.colorT=G.color=.85;startBoss();}else startStage(G.retry);};
 $('bMenu').onclick=()=>toMenu();
-function toMenu(warn){mc.leave();$('cp').hidden=true;timers.length=0;G.state='menu';G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
+function toMenu(warn){setOver=null;document.documentElement.classList.remove('setOver');mc.leave();$('cp').hidden=true;timers.length=0;G.state='menu';G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
  for(const id of ['over','scr','pz','story','endO'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
  G.world='meadow';G.music='meadow';G.grey=0;G.metro=0;G.party=[];G.help={sev:false,mag:false};G.color=G.colorT=.2;
  $('warn').hidden=!warn;if(warn)$('warn').textContent=warn;hubInfo();}
@@ -2403,7 +2440,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={};
 const TAVI_VERSION='/*VERSION*/';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
-function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();SCR[k](B);$('scr').querySelector('.panel').scrollTop=0;}
+function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}SCR[k](B);$('scr').querySelector('.panel').scrollTop=0;}
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
 SCR.story=B=>{$('scrT').textContent='Story';
@@ -2450,9 +2487,10 @@ SCR.story=B=>{$('scrT').textContent='Story';
  // the scroll hint goes away once the player has scrolled (or when nothing scrolls)
  const pnl=$('scr').querySelector('.panel');pnl.onscroll=()=>{if(pnl.scrollTop>30)hint.hidden=true;};};
 SCR.practice=B=>{$('scrT').textContent='Practice';
- const secs=[],my=tdx(opt.tier);for(const lv of [my,...[0,1,2].filter(x=>x!=my)]){const tiles=el('div',{class:'tiles'}),mine=lv==my;
+ const secs=[],my=tdx(opt.tier);// B-1006: easier levels above the player's own worlds, harder ones below, each behind a normal-size button
+ for(const lv of [0,1,2]){const tiles=el('div',{class:'tiles'}),mine=lv==my;
   if(mine)secs.push(el('div',{class:'lab'},'Your level: '+TIERS[lv].name+' worlds'+(lv==2&&opt.tier>=3?' · Master chords':'')),tiles);
-  else{const box=el('div',{class:'more',hidden:''},tiles),tg=btn('▸ Show '+TIERS[lv].name+' worlds',()=>{box.hidden=!box.hidden;tg.textContent=(box.hidden?'▸ Show ':'▾ Hide ')+TIERS[lv].name+' worlds';});secs.push(tg,box);}
+  else{const box=el('div',{class:'more',hidden:''},tiles),tg=btn('▸ Show '+TIERS[lv].name+' worlds',()=>{box.hidden=!box.hidden;tg.textContent=(box.hidden?'▸ Show ':'▾ Hide ')+TIERS[lv].name+' worlds';},'ghost lvTog');secs.push(tg,box);}
  for(const w of PWORLDS.filter(w=>w.lvl==lv)){const locked=opt.tier<w.lvl,img=el('img',{alt:w.name});w.rec=w.lvl;const wt=w.lvl>=2&&opt.tier>=3?3:w.lvl;
   const play=()=>begin({mode:'practice',world:w.id,len:24});
   const tb=el('div',{class:'tb'},el('b',{},w.name),el('small',{},w.desc),el('span',{class:'lv'},TIERS[wt].name+' · '+TIERS[wt].bpm+' BPM · e.g. '+harden(pick(w.progs).slice(0,4),wt).join(' ')));
@@ -2465,8 +2503,9 @@ SCR.practice=B=>{$('scrT').textContent='Practice';
  const L=el('div',{class:'list'});
  const w=weakList(6);if(w.length)L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Your weak chords'),el('div',{class:'weak'},...w.map(n=>el('span',{},n)))),el('div',{class:'acts'},btn('Drill them',()=>begin({mode:'practice',world:'free',src:'weak',len:24})))));
  B.append(el('p',{class:'note'},'Your level: '+TIERS[opt.tier].name+'. Every world has its own level and chord style. Practice never ends in game over.'),el('h2',{class:'sech'},'Practice worlds'),...secs,L,el('button',{class:'go bigfree',on:{click:()=>openScr('free')}},'Free practice',el('small',{},'Pick a key or random chords, chord types, tempo and length')));};
-let FREE={src:'key',key:0,minor:false,sev:false,quals:['maj','min'],roots:'white',inv:false,len:16,bpm:0};
+let FREE={src:'key',key:0,minor:false,sev:false,quals:['maj','min'],bass:'root',len:16,bpm:0};
 try{Object.assign(FREE,JSON.parse(localStorage.getItem('tavi-free')||'{}'));}catch(e){}
+if(FREE.inv)FREE.bass='other';delete FREE.inv;delete FREE.roots;// B-1008: the old Inversions box became the bass choice, the old Roots choice is gone
 SCR.free=B=>{$('scrT').textContent='Free practice';const save=()=>{try{localStorage.setItem('tavi-free',JSON.stringify(FREE));}catch(e){}};
  const keyBox=el('div',{style:'display:grid;gap:8px'}),rndBox=el('div',{style:'display:grid;gap:8px'});
  const showSrc=()=>{keyBox.style.display=FREE.src=='key'?'grid':'none';rndBox.style.display=FREE.src=='random'?'grid':'none';};
@@ -2474,12 +2513,12 @@ SCR.free=B=>{$('scrT').textContent='Free practice';const save=()=>{try{localStor
  keyBox.append(el('div',{class:'lab'},'Key'),seg([0,7,2,9,4,5,10,3].map(k=>[k,SP[k]]),()=>FREE.key,v=>{FREE.key=v;save();},'chips'),seg([[false,'Major'],[true,'Minor']],()=>FREE.minor,v=>{FREE.minor=v;save();},'chips'),
   el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'Use 7th chords (Cmaj7, Dm7, G7...)'));
  const qb=el('div',{class:'chips'});for(const k of Object.keys(PQUAL)){const b=el('button',{'aria-pressed':String(FREE.quals.includes(k))},PQN[k]);b.onclick=()=>{const i=FREE.quals.indexOf(k);if(i>=0){if(FREE.quals.length>1)FREE.quals.splice(i,1);}else FREE.quals.push(k);b.setAttribute('aria-pressed',String(FREE.quals.includes(k)));save();};qb.append(b);}
- rndBox.append(el('div',{class:'lab'},'Chord types'),qb,el('div',{class:'lab'},'Roots'),seg([['white','White keys only'],['all','All 12 keys']],()=>FREE.roots,v=>{FREE.roots=v;save();},'chips'));
+ rndBox.append(el('div',{class:'lab'},'Chord types'),qb,el('p',{class:'note'},'Easy and Medium use white-key roots, Hard and Master use all 12.'));
  B.append(keyBox,rndBox);showSrc();
- const bv=el('span',{},''),sl=el('input',{type:'range',min:'50',max:'160',step:'2'});sl.value=FREE.bpm||tierBpm();const sb=()=>bv.textContent=sl.value+' BPM';sl.oninput=()=>{FREE.bpm=+sl.value;sb();save();};sb();
+ const bv=el('span',{},''),sl=tempoSlider(50,160);sl.value=FREE.bpm||tierBpm();const sb=()=>bv.textContent=sl.value+' BPM';sl.oninput=()=>{FREE.bpm=+sl.value;sb();save();};sb();
  B.append(el('div',{class:'lab'},'Tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,bv),
   el('div',{class:'lab'},'Length'),seg([[16,'16 chords'],[32,'32 chords'],[1e9,'Endless']],()=>FREE.len,v=>{FREE.len=v;save();},'chips'),
-  el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.inv;c.onchange=()=>{FREE.inv=c.checked;save();};return c;})(),'Inversions (C/E means: C chord with E as the lowest note)'),
+  el('div',{class:'lab'},'Bass note'),seg([['root','Root bass','C'],['other','Other bass','C/E']],()=>FREE.bass,v=>{FREE.bass=v;save();},'seg3'),el('p',{class:'note'},'Root bass: the root is the lowest note (C). Other bass: another note is lowest, like C/E (a C chord with E at the bottom).'),
   btn('Start practice',()=>begin({mode:'practice',world:'free',...FREE,bpm:FREE.bpm||tierBpm()}),'go'));};
 SCR.chal=B=>{$('scrT').textContent='Challenges';const lvl=f=>el('div',{class:'acts'},...tiersOpen().map(t=>btn(TIERS[t].name,()=>f(t),t==opt.tier?'go':'ghost')));const d=dayNum(),F=FAMOUS[Math.floor(rng(d*7919)()*FAMOUS.length)];
  const L=el('div',{class:'list'});
@@ -2505,16 +2544,19 @@ SCR.progress=B=>{$('scrT').textContent='Progress';const D=prog.days||{},today=da
  B.append(el('div',{class:'lab'},'Stars'),L);
  const bg=prog.badges||{},BG=el('div',{class:'badges'});for(const [id,nm,ds] of BADGES)BG.append(el('div',{class:'bdg'+(bg[id]?' got':''),title:ds},el('img',{src:UIK[bg[id]?(id=='master'||id=='allstars'?'medal_gold':id.startsWith('c')||id.startsWith('combo')?'star_big_full':'medal_silver'):'star_big_empty']||'',alt:''}),el('b',{},nm),el('small',{},ds)));
  B.append(el('div',{class:'lab'},'Badges '+BADGES.filter(b_=>bg[b_[0]]).length+' / '+BADGES.length),BG);};
-SCR.settings=B=>{$('scrT').textContent='Settings';
- B.append(el('div',{class:'lab'},'Difficulty'),seg(tiersOpen().map(i=>[i,TIERS[i].name,TIERS[i].desc]),()=>opt.tier,v=>{opt.tier=v;saveOpt();syncT();},tiersOpen().length>3?'seg3 seg4 tiers':'seg3 tiers'));
+SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010: over = opened on top of a run
+ if(over){B.append(el('div',{class:'warn',id:'runWarn',hidden:''},el('p',{style:'margin:0 0 8px'},'You changed the level, tempo or input. This run was built with the old ones, so it has to restart to use the new ones. Restart the run now?'),
+  el('div',{class:'row'},btn('Restart the run',restartRun,'go'),btn('Keep playing (undo)',()=>{[opt.tier,opt.bpm,opt.input]=setOver.snap;saveOpt();endSettingsOver();}))));}
+ const tn=el('p',{class:'note tierNote'},tierText(opt.tier));
+ B.append(el('div',{class:'lab'},'Difficulty'),seg(tiersOpen().map(i=>[i,TIERS[i].name]),()=>opt.tier,v=>{opt.tier=v;saveOpt();syncT();tn.textContent=tierText(v);},tiersOpen().length>3?'seg3 seg4':'seg3'),tn);
  if(!prog.master)B.append(el('p',{class:'note'},'🔒 Master: get 3 stars on any Hard run (story, Hard world or daily) to unlock it. '),btn('Test build: unlock Master now',()=>{prog.master=true;saveProg();badge('master');openScr('settings');}));
- const tv=el('span',{}),sl=el('input',{type:'range',min:'50',max:'140',step:'2'}),auto=el('input',{type:'checkbox'});
+ const tv=el('span',{}),sl=tempoSlider(50,140),auto=el('input',{type:'checkbox'});
  const syncT=()=>{auto.checked=!opt.bpm;sl.disabled=!opt.bpm;sl.value=opt.bpm||TIERS[opt.tier].bpm;tv.textContent=(opt.bpm||TIERS[opt.tier].bpm)+' BPM';};
  sl.oninput=()=>{opt.bpm=+sl.value;saveOpt();syncT();};auto.onchange=()=>{opt.bpm=auto.checked?0:TIERS[opt.tier].bpm;saveOpt();syncT();};
  B.append(el('div',{class:'lab'},'Story tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,tv),el('label',{class:'chk'},auto,'Auto: set by the difficulty'));syncT();
  B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto','MIDI or mic'],['mic','Mic','real piano'],['midi','MIDI','piano'],['keys','Keys','on screen'],['demo','Demo','just watch']],()=>opt.input,v=>{opt.input=v;saveOpt();if(v=='midi')initMidi();},'seg seg5'));
  const mn=el('p',{class:'note midiNote'}),mb=el('button',{class:'ghost midiBtn',type:'button',on:{click:initMidi}},'Connect MIDI piano');B.append(mn,mb);midiStatus();
- {const box=el('div',{class:'item mcbox'}),tx=el('p',{}),res=el('p',{class:'note'}),row=el('div',{class:'row'});box.append(tx,res,row);
+ if(!over) {const box=el('div',{class:'item mcbox'}),tx=el('p',{}),res=el('p',{class:'note'}),row=el('div',{class:'row'});box.append(tx,res,row);
   const sync=()=>{row.innerHTML='';const st=mc.state,S=MC_STEPS[mc.i],m=micCfg(),custom=!!opt.mic;res.textContent='';
    if(st=='idle'){tx.textContent=custom?'Mic check done: your piano is tuned in.':'Mic check: tune the microphone to your piano (about 1 minute).';row.append(btn(custom?'Run it again':'Start mic check',mc.start,'go'));if(custom)row.append(btn('Reset to default',mc.reset));}
    else if(st=='calib')tx.textContent='Getting ready. Please stay quiet for a moment...';
@@ -2534,19 +2576,22 @@ SCR.settings=B=>{$('scrT').textContent='Settings';
   const sync=()=>{tv.textContent=Math.round(sl.value)+'%';};sl.value=Math.round((opt[k]??1)*100);sync();
   sl.oninput=()=>{opt[k]=+sl.value/100;applyVol();sync();};sl.onchange=saveOpt;   // live while dragging, saved when let go
   B.append(el('div',{class:'lab'},name),el('div',{class:'sl'},el('span',{},'0'),sl,tv));}
+ if(over)B.append(el('p',{class:'note'},'The mic check, level test and reset are in Settings from the main menu.'));else{
  B.append(el('div',{class:'row'},btn('Take the level test',()=>begin({mode:'place'})),btn('Ask my level again',()=>openScr('onb'))));
  B.append(el('div',{class:'row'},btn('Reset progress',()=>{const w=$('rsConf');if(w){w.hidden=false;w.scrollIntoView({block:'nearest'});}})),
   el('div',{class:'warn',id:'rsConf',hidden:'',style:'flex-basis:100%'},el('p',{style:'margin:0 0 8px'},'Delete ALL your stars, records, streak and chord stats on this device? This cannot be undone.'),
-   el('div',{class:'row'},btn('Cancel',()=>{$('rsConf').hidden=true;},'go'),btn('Yes, delete everything',()=>{for(const k of ['tavi-ch1-prog','tavi-stats'])localStorage.removeItem(k);location.reload();}))));
+   el('div',{class:'row'},btn('Cancel',()=>{$('rsConf').hidden=true;},'go'),btn('Yes, delete everything',()=>{for(const k of ['tavi-ch1-prog','tavi-stats'])localStorage.removeItem(k);location.reload();}))));}
  B.append(el('p',{class:'note'},'Tavi '+TAVI_VERSION),el('p',{class:'note'},'Piano sound: Salamander Grand Piano by Alexander Holm (CC BY 3.0).'));};
-SCR.onb=B=>{$('scrT').textContent='Welcome!';let t=opt.tier;
+SCR.onb=B=>{$('scrT').textContent='Welcome!';let pick_=-1;
  B.append(el('p',{class:'sub'},'How comfortable are you with piano chords? This sets the chords and the tempo. You can change it any time in Settings.'));
- const L=el('div',{class:'list lvls'});
- [['New to chords','I want to learn my first chords, slowly.'],['I know some chords','I can play C, F, G, Am and friends.'],['I play chords well','Bring on 7ths, inversions and speed.']].forEach(([h,p],i)=>L.append(el('button',{class:'card lvl'+(i==1?' hot':''),on:{click:()=>{opt.tier=i;opt.onb=true;saveOpt();toMenu();openScr('story');}}},el('b',{},h),el('small',{},p+' → '+TIERS[i].name))));
- L.append(el('button',{class:'card lvl hot',on:{click:()=>begin({mode:'place'})}},el('b',{},'Not sure? Take the 1-minute test'),el('small',{},'Play 12 chords at your own pace. We pick the level for you.')));
- B.append(L,el('p',{class:'note'},'Tip: a MIDI piano is the most accurate. The microphone works with a real piano in Chrome.'));};
+ const L=el('div',{class:'list lvls'}),note=el('p',{class:'note tierNote',hidden:''}),go=el('button',{class:'go',hidden:'',on:{click:()=>{opt.tier=pick_;opt.onb=true;saveOpt();toMenu();openScr('story');}}},'Start the story'),cards=[];
+ // B-1012: the cards carry only the name; choosing one shows what the level includes and a Start button
+ ['New to chords','I know some chords','I play chords well'].forEach((h,i)=>{const c=el('button',{class:'card lvl','aria-pressed':'false',on:{click:()=>{pick_=i;cards.forEach((x,k)=>{x.classList.toggle('hot',k==i);x.setAttribute('aria-pressed',String(k==i));});note.textContent=tierText(i);note.hidden=false;go.hidden=false;go.scrollIntoView({block:'nearest'});}}},el('b',{},h));cards.push(c);L.append(c);});
+ L.append(el('button',{class:'card lvl',on:{click:()=>begin({mode:'place'})}},el('b',{},'Not sure? Take the 1-minute test')));
+ B.append(L,note,go,el('p',{class:'note'},'The test: play 12 chords at your own pace and we pick the level for you.'),el('p',{class:'note'},'Tip: a MIDI piano is the most accurate. The microphone works with a real piano in Chrome.'));};
 
-$('midiBtn').onclick=initMidi;initMidiIfAllowed();midiStatus();resize();coreReady.then(()=>{G.color=.2;});hubInfo();
+initMidiIfAllowed();// B-1013: the Connect MIDI button lives only in Settings
+midiStatus();resize();coreReady.then(()=>{G.color=.2;});hubInfo();
 if(!opt.onb)openScr('onb');
 requestAnimationFrame(frame);
 // Reveal the finished menu at once: images decoded, UI kit decoded, fonts loaded (or a hard timeout, so it never hangs).

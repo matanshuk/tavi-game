@@ -26,8 +26,8 @@ function grab(name) {
   throw new Error('check-data: could not find the end of "' + name + '"');
 }
 
-const NAMES = ['LET', 'TYPES', 'RPC', 'pcOf', 'chord', 'SP', 'trans', 'UPG', 'simplify', 'CHAPTERS', 'PWORLDS', 'FAMOUS',
-  'keyChords', 'PQUAL', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'I_INTRO', 'I_MIRROR', 'I_JOIN', 'I_BOSS', 'I_END', 'V_INTRO', 'V_AFTER', 'V_BOSS', 'V_END', 'V_MISS', 'ST', 'partyFor', 'partyEnd', 'qc', 'resolves', 'BT', 'STATIC_MECH'];
+const NAMES = ['LET', 'TYPES', 'RPC', 'pcOf', 'chord', 'SP', 'trans', 'UPG', 'simplify', 'CHAPTERS', 'PWORLDS', 'KEYED_LVL', 'keyLabel', 'FAMOUS',
+  'keyChords', 'PQUAL', 'CH', 'invert', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'I_INTRO', 'I_MIRROR', 'I_JOIN', 'I_BOSS', 'I_END', 'V_INTRO', 'V_AFTER', 'V_BOSS', 'V_END', 'V_MISS', 'ST', 'partyFor', 'partyEnd', 'qc', 'resolves', 'BT', 'STATIC_MECH'];
 const code = NAMES.map(grab).join(';\n') + ';\n({' + NAMES.join(',') + '})';
 const D = vm.runInNewContext(code, { W: 640, H: 360, GY: 294, FY: 306, TX: 170 });
 
@@ -161,6 +161,8 @@ D.PWORLDS.forEach((w, i) => {
   if (w.skin && !painted.has(w.skin) && !remix.has(w.skin)) bad(W, 'skin "' + w.skin + '" has no art in build.py (not in the painted worlds or REMIX)');
   (w.progs || []).forEach((p, j) => { if (isProg(p, W + '.progs[' + j + ']')) p.forEach(c => { for (let t = Math.min(w.lvl, 2); t < nTiers; t++) asPlayed(c, W + '.progs[' + j + ']', t); }); });
   if (!w.progs || !w.progs.length) bad(W, 'no progressions');
+  // B-1007: the top-level worlds play each round in one random key of the 12, at any tier: every chord in every key must exist
+  if (w.lvl >= D.KEYED_LVL) (w.progs || []).forEach((p, j) => p.forEach(c => { for (let k = 0; k < 12; k++) for (const t of [2, 3]) parses(D.trans(D.simplify(c, t), k), W + '.progs[' + j + '] in key ' + D.keyLabel(k) + ' (tier ' + t + ')'); }));
 });
 
 // ---------- B-1003: chapter worlds have art, sinking dim signs always get their step up, Dimi joins from chapter 6 ----------
@@ -226,5 +228,21 @@ const uniq = [...new Set(errs)];
 if (uniq.length) {
   console.log(uniq.length + ' problem(s) in the game data:\n- ' + uniq.slice(0, 60).join('\n- ') + (uniq.length > 60 ? '\n... and ' + (uniq.length - 60) + ' more' : ''));
   process.exit(1);
+}
+{ // B-1007: there is at least one keyed world, and the 12 key labels are distinct plain names
+  if (!D.PWORLDS.some(w => w.lvl >= D.KEYED_LVL)) bad('PWORLDS', 'no world is at the keyed level (every chord known)');
+  const labels = new Set(Array.from({ length: 12 }, (_, k) => D.keyLabel(k)));
+  if (labels.size !== 12) bad('keyLabel', 'the 12 keys must have 12 different labels');
+}
+{ // B-1008: Free practice "Other bass": every chord a free-practice pool can give comes back as a slash chord the engine knows, with a bass that is one of its notes
+  const pool = new Set();
+  for (let r = 0; r < 12; r++) { for (const q of Object.values(D.PQUAL)) pool.add(D.SP[r] + q); for (const minor of [false, true]) for (const sev of [false, true]) D.keyChords(r, minor, sev).forEach(c => pool.add(c)); }
+  for (const n of pool) for (let i = 0; i < 6; i++) {
+    const s = D.invert(n, true);
+    if (!/\/[A-G][#b]?$/.test(s)) { bad('invert', '"' + n + '" with Other bass came back as "' + s + '", not a slash chord'); break; }
+    if (!parses(s, 'Other bass of "' + n + '"')) break;
+    const c = D.chord(n), b = D.chord(s).bass;
+    if (b === c.root || !c.pcs.includes(b)) { bad('invert', '"' + s + '": the bass must be another note of ' + n); break; }
+  }
 }
 console.log('data ok: ' + Object.keys(D.CHAPTERS).length + ' chapters, ' + D.PWORLDS.length + ' practice worlds, ' + D.FAMOUS.length + ' famous progressions, speed levels, level test and practice keys');
