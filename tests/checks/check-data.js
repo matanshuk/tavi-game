@@ -27,7 +27,7 @@ function grab(name) {
 }
 
 const NAMES = ['LET', 'TYPES', 'RPC', 'pcOf', 'chord', 'SP', 'trans', 'UPG', 'simplify', 'CHAPTERS', 'PWORLDS', 'FAMOUS',
-  'keyChords', 'PQUAL', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'ST', 'partyFor'];
+  'keyChords', 'PQUAL', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'I_INTRO', 'I_MIRROR', 'I_JOIN', 'I_BOSS', 'I_END', 'ST', 'partyFor', 'partyEnd'];
 const code = NAMES.map(grab).join(';\n') + ';\n({' + NAMES.join(',') + '})';
 const D = vm.runInNewContext(code, { W: 640, H: 360, GY: 294, FY: 306, TX: 170 });
 
@@ -111,6 +111,23 @@ for (const [n, C] of Object.entries(D.CHAPTERS)) {
     });
     if (typeof D.joinTxt !== 'function') bad(W, 'joinTxt missing');
   }
+  // B-1004: the Auggie game (chapter 6): three chords per tier, each a chord the engine knows and no tier changes it
+  if (C.mirror) {
+    if (C.mirror.length !== 3) bad(W + '.mirror', 'expected 3 entries (one per tier)');
+    C.mirror.forEach((names, t) => {
+      if (!isProg(names, W + '.mirror[' + t + ']')) return;
+      names.forEach(c => { if (parses(c, W + '.mirror[' + t + ']') && t < 2 && D.simplify(c, t, +n) !== c) bad(W + '.mirror[' + t + ']', '"' + c + '" would be changed on tier ' + t); });
+    });
+  }
+  // an aug sign grows a crystal bridge: in a chapter with gaps, every aug chord must be followed (in its progression) by a chord that lands it:
+  // up a fourth, or in place into its 6th or 7th. A progression must not end on one.
+  if (C.gaps && C.pools) C.pools.forEach((tp, t) => tp.forEach((stage, s) => stage.forEach((p, i) => p.forEach((c, k) => {
+    const a = parses(c, 'x') ? D.chord(c) : null;
+    if (!a || a.q !== 'aug') return;
+    const w = W + '.pools[' + t + '][' + s + '][' + i + ']', nx = p[k + 1] && parses(p[k + 1], w) ? D.chord(p[k + 1]) : null;
+    if (!nx) return bad(w, '"' + c + '" is an aug chord at the end of a progression: nothing lands its bridge');
+    if (!(nx.q !== 'aug' && ((a.root + 5) % 12 === nx.root || (a.root === nx.root && (nx.q === '6' || nx.q === '7'))))) bad(w, '"' + c + '" grows a bridge, but "' + p[k + 1] + '" does not land it');
+  }))));
   (C.cage || []).forEach((p, t) => { if (isProg(p, W + '.cage[' + t + ']')) p.forEach(c => parses(c, W + '.cage[' + t + ']')); });
   (C.imp || []).forEach((v, t) => { if (!(v >= 0 && v <= 1)) bad(W + '.imp[' + t + ']', 'expected a chance between 0 and 1, found ' + v); });
   (C.flower || []).forEach((v, t) => { if (!(v >= 0 && v <= 1)) bad(W + '.flower[' + t + ']', 'expected a chance between 0 and 1, found ' + v); });
@@ -129,7 +146,7 @@ for (const n of Object.keys(D.CHAPTERS)) {
   }
   for (const k of ['meter', 'lose', 'bossLose', 'healed']) if (!S[k]) bad(W, 'missing ' + k);
   if (!Array.isArray(S.banner) || S.banner.length !== 3) bad(W + '.banner', 'expected 3 stage banners');
-  if (D.CHAPTERS[n].join && !(S.after && S.after[0])) bad(W + '.after', 'the join game needs a story step after stage 1');
+  if ((D.CHAPTERS[n].join || D.CHAPTERS[n].mirror) && !(S.after && S.after[0])) bad(W + '.after', 'the join game needs a story step after stage 1');
 }
 
 // ---------- practice worlds ----------
@@ -163,7 +180,7 @@ for (const [n, C] of Object.entries(D.CHAPTERS)) {
 }
 {
   const P = n => D.partyFor(n).join(',');
-  if (P(1) !== '' || P(2) !== 'min' || P(5) !== 'min' || P(6) !== 'min,dim' || P(7) !== 'min,dim') bad('partyFor', 'Mino from chapter 2, Dimi from chapter 6: found ' + [1, 2, 5, 6, 7].map(P).join(' | '));
+  if (P(1) !== '' || P(2) !== 'min' || P(5) !== 'min' || P(6) !== 'min,dim' || P(7) !== 'min,dim,aug' || D.partyEnd(6).join(',') !== 'min,dim,aug' || D.partyEnd(5).join(',') !== 'min') bad('partyFor', 'Mino from chapter 2, Dimi from chapter 6, Auggie from chapter 7 (after his game in 6): found ' + [1, 2, 5, 6, 7].map(P).join(' | '));
 }
 
 // ---------- famous progressions, level test, speed climb, practice keys ----------

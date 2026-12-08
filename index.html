@@ -351,11 +351,11 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
 <div id="kb"></div>
 
 <!-- Images and UI kit come from a script next to this page (written by build/build.py): fetched in parallel, cached between visits. -->
-<script src="tavi-core.js?v=d627a252"></script>
+<script src="tavi-core.js?v=87da250d"></script>
 <script>
 {
 const IMG={...TAVI.IMG},META=TAVI.META,UIK=TAVI.UI;
-const BUNDLES={"late": "tavi-late.js?v=cba54711", "piano": "tavi-piano.js?v=b76f56f6"};// later scripts: practice worlds, bosses and streak buddy (late), then the piano samples (piano; Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0)
+const BUNDLES={"late": "tavi-late.js?v=30d9723f", "piano": "tavi-piano.js?v=b76f56f6"};// later scripts: practice worlds, bosses and streak buddy (late), then the piano samples (piano; Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0)
 const loadScript=src=>new Promise(res=>{const s=document.createElement('script');s.src=src;s.onload=()=>res(true);s.onerror=()=>res(false);document.head.append(s);});
 const $=id=>document.getElementById(id);
 const cw=$('cw'),ch=$('ch'),h=ch.getContext('2d');let g=cw.getContext('2d');
@@ -447,8 +447,8 @@ function sfx(k){if(!ac)return;
  else if(k=='fanfare'){[523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(f,i*.06,.6,.05,'triangle'));}
 }
 // typewriter voices, one per speaker
-const VOICE={Narrator:[330,'triangle',.05],Kid:[880,'square',.025],Metronome:[600,'square',.03],Mino:[220,'triangle',.06],Dimi:[300,'sawtooth',.02],Willow:[262,'sine',.06],Red:[1100,'square',.02],Blue:[820,'square',.02],Magnets:[960,'square',.022],Bell:[196,'sine',.07],Seve:[1250,'square',.02],Jukebox:[150,'sawtooth',.035],Shadow:[110,'sawtooth',.04],'':[440,'triangle',.04]};
-function blip(who,i){const v=VOICE[who]||VOICE[''];let f=v[0];if(who=='Kid')f*=1+((i*7)%5)*.04;if(who=='Metronome')f=i%2?v[0]:v[0]*.75;if(who=='Dimi')f*=1+Math.random()*.4;if(who=='Seve')f*=1+Math.random()*.3;if(who=='Shadow')f*=1+Math.random()*.15;if(who=='Mino')f*=1+((i*3)%4)*.03;tone(f,0,.035,v[2],v[1]);if(who=='Willow')tone(f*.98,.09,.035,v[2]*.4,v[1]);if(who=='Magnets')tone(f*.8,0,.035,v[2],v[1]);}
+const VOICE={Narrator:[330,'triangle',.05],Kid:[880,'square',.025],Metronome:[600,'square',.03],Mino:[220,'triangle',.06],Dimi:[300,'sawtooth',.02],Willow:[262,'sine',.06],Red:[1100,'square',.02],Blue:[820,'square',.02],Magnets:[960,'square',.022],Bell:[196,'sine',.07],Seve:[1250,'square',.02],Jukebox:[150,'sawtooth',.035],Shadow:[110,'sawtooth',.04],Auggie:[540,'sine',.05],Prism:[760,'triangle',.04],Static:[95,'sawtooth',.045],'':[440,'triangle',.04]};
+function blip(who,i){const v=VOICE[who]||VOICE[''];let f=v[0];if(who=='Kid')f*=1+((i*7)%5)*.04;if(who=='Metronome')f=i%2?v[0]:v[0]*.75;if(who=='Dimi')f*=1+Math.random()*.4;if(who=='Seve')f*=1+Math.random()*.3;if(who=='Shadow')f*=1+Math.random()*.15;if(who=='Auggie')f*=1+((i*5)%7)*.035;if(who=='Mino')f*=1+((i*3)%4)*.03;tone(f,0,.035,v[2],v[1]);if(who=='Willow')tone(f*.98,.09,.035,v[2]*.4,v[1]);if(who=='Magnets')tone(f*.8,0,.035,v[2],v[1]);if(who=='Prism'){tone(f*1.26,.07,.035,v[2]*.6,v[1]);tone(f*1.5,.14,.035,v[2]*.4,v[1]);}}
 
 // iOS (and any browser) can suspend or interrupt the AudioContext when the phone is turned, a call comes in, the tab is hidden or the mic opens. Nothing is heard
 // (the mic analyser goes stale and the piano is silent) until resume() runs, and iOS only allows that inside a tap. So: re-arm on every tap and when the page comes
@@ -652,6 +652,16 @@ const CHAPTERS={
    [[['G#dim7','Am','Am','F'],['Bdim7','C','Bdim7','C'],['C#dim7','Dm','G7','C']],[['Bm7b5','E7','Am7','Am7'],['F#dim7','G','C#dim7','Dm'],['Bm7b5','E7','G#dim7','Am']],[['G#dim7/B','Am/C','Bm7b5','E7/G#'],['C#dim7','Dm7','F#dim7','G7'],['Bm7b5','E7','G#dim7','Am']]]],
   seq:[['C','F','Bdim','C'],['C#dim','Dm','G#dim','Am'],['Bm7b5','E7','G#dim7','Am']],
   imp:[.2,.3,.3],flower:[.2,.15,.1]},
+ // chapter 6: aug chords grow a crystal bridge over a gap (gaps, like the sus peaks); mirror = the chord each real Auggie plays in his join game; the boss shows every sign three times (see drawPrism)
+ 6:{n:6,title:'The Crystal Isles',world:'isles',music:'peaks',boss:'prism',bossName:'THE CRYSTAL PRISM',fin:'C',gaps:true,
+  learn:['C, Caug, F','aug chords that grow into the next chord','aug in every key, C Caug C6 C7 F, E+ to Am'],
+  pools:[
+   [[['C','Caug','F','C'],['G','Gaug','C','C'],['F','C','Caug','F']],[['C','Caug','F','C'],['G','Daug','G','C'],['C','Eaug','Am','F'],['G','Gaug','C','C']],[['C','Caug','F','G'],['Gaug','C','Eaug','Am'],['F','G','Daug','G'],['Am','F','Gaug','C'],['C','F','G7','C']]],
+   [[['C','Caug','F','C'],['G','Gaug','C','Am'],['F','C','Caug','F']],[['Dm','Daug','G','C'],['C','Eaug','Am','F'],['G','Gaug','C','Em'],['Am','F','Caug','F']],[['Gaug','C','Eaug','Am'],['C','Caug','F','G'],['Am','Dm','Daug','G'],['Em','Am','Eaug','Am']]],
+   [[['Caug','C6','C7','Fmaj7'],['C','Caug','C6','C7'],['Gaug','Cmaj7','Am7','Dm7']],[['Daug','Gmaj7','Eaug','Am7'],['Faug','Bb','Bbaug','Eb'],['C','Caug','C6','C7']],[['Caug','C6','C7','Fmaj7'],['Aaug','D','Eaug','Am7'],['Bbaug','Eb','Abaug','Db'],['Gaug','C','Caug','F']]]],
+  seq:[['C','Caug','F','C'],['Gaug','C','Eaug','Am'],['Caug','C6','C7','Fmaj7']],
+  mirror:[['Caug','Gaug','C'],['Caug','Eaug','Am'],['Caug','C6','C7']],
+  imp:[.2,.3,.3],flower:[.25,.2,.15]},
 };
 
 // practice worlds: their own progressions and groove, painted from the same art
@@ -769,6 +779,8 @@ function resolves(a,b){if(!a||!b)return false;
  // B-1003: a shaky dim chord steps up a half step (Bdim to C, G#dim7 to Am); a half-diminished m7b5 goes up a fourth to its dominant (Bm7b5 to E7)
  if(a.q=='dim'||a.q=='dim7')return (a.root+1)%12==b.root&&qc(b)!='dim';
  if(a.q=='m7b5')return (a.root+5)%12==b.root&&b.q=='7';
+ // B-1004: an augmented chord keeps growing: up a fourth into the next chord (Caug to F, Eaug to Am), or in place into its 6th or 7th (the line cliche C Caug C6 C7)
+ if(a.q=='aug')return b.q!='aug'&&((a.root+5)%12==b.root||(a.root==b.root&&(b.q=='6'||b.q=='7')));
 if(/sus/.test(a.q))return a.root==b.root&&!/sus/.test(b.q)&&(a.q=='sus2'?(b.q==''||b.q=='m'):a.q=='7sus4'?(b.q=='7'||b.q==''):(b.q==''||b.q=='7'));return a.q=='7'&&(a.root+5)%12==b.root&&['','maj7','m','m7'].includes(b.q);}
 function spawn(arr){
  const S=STAGES[G.stage],r=Math.random();
@@ -776,15 +788,15 @@ function spawn(arr){
  // soft opening: the first chapter starts with two flowers
  if(G.mode=='story'&&G.ch==1&&G.stage==0&&G.spawned<2)type='flower';
  const c=nextChord();
- // sus peaks: a sus chord lifts stones over a gap, the chord that resolves it sets them down
+ // sus peaks: a sus chord lifts stones over a gap, the chord that resolves it sets them down (crystal isles: an aug chord grows crystals the same way)
  let gap=null;
  if(G.pendGap){type='plank';gap=G.pendGap;G.pendGap=null;}
- else if(G.run.gaps&&/sus/.test(c.q)&&G.queue.length&&resolves(c,CH[G.queue[0]])){type='gap';gap={st:'open',t:0};G.pendGap=gap;}
+ else if(G.run.gaps&&(/sus/.test(c.q)||c.q=='aug')&&G.queue.length&&resolves(c,CH[G.queue[0]])){type='gap';gap={st:'open',t:0};G.pendGap=gap;}
  if(G.pendGap&&type!='gap')G.pendGap=null;
  // swamp: a dim sign is a rock that sinks into the mud as it comes; play it, then the step up, before it is gone
  const sink=!!(G.chap&&G.chap.sink&&G.state=='play'&&qc(c)=='dim');if(sink)type='rock';
  const x=TX+20+(S.v+(type=='imp'?20:0))*Math.max(0,arr-T);
- const o={type,sink:sink?1:0,ch:c,x,rock:Math.random()<.5?'rock1':'rock2',st:'come',t:0,hp:1,fr:0,tut:G.tutor&&G.stage==0&&G.spawned<2,gap};
+ const o={type,sink:sink?1:0,ch:c,x,rock:type=='gap'&&G.world=='isles'?'wp_isles_crystal_on':Math.random()<.5?'rock1':'rock2',st:'come',t:0,hp:1,fr:0,tut:G.tutor&&G.stage==0&&G.spawned<2,gap};
  if(type=='gap')gap.a=o;if(type=='plank')gap.b=o;
  if(G.prevSp&&resolves(G.prevSp.ch,c))o.rope=G.prevSp;
  G.prevSp=o;G.spawned++;
@@ -853,13 +865,13 @@ function success(o){
  // no jumping at all: every obstacle, the boss pendulum too, is answered with an attack
  fire(o,c,mult);
  if(mult>1)popText('Resolved! x2',TX+20,FY-118,'#ffd56b');
- popText(o.type=='flower'?(G.world=='forest'?'Glow!':G.world=='city'?'Light up!':G.world=='swamp'?'Firefly!':'Bloom!'):o.type=='rock'?'Poof!':o.type=='swing'?'Blocked!':o.type=='gap'?'Lifted...':o.type=='plank'?'Landed!':'Nice!',o.x,FY-96,'#fff6c2');
+ popText(o.type=='flower'?(G.world=='forest'?'Glow!':G.world=='city'?'Light up!':G.world=='swamp'?'Firefly!':G.world=='isles'?'Sparkle!':'Bloom!'):o.type=='rock'?'Poof!':o.type=='swing'?'Blocked!':o.type=='gap'?(G.world=='isles'?'Growing...':'Lifted...'):o.type=='plank'?(G.world=='isles'?'Ping!':'Landed!'):'Nice!',o.x,FY-96,'#fff6c2');
 }
 function demoPlay(c){if(inputNow!='demo'||!ac)return;for(const pc of c.pcs){const v=noteOn(60+pc,.5);setTimeout(()=>noteOff(v),420);}}
 function fail(o,why){
  o.st='bad';o.t=T;G.combo=0;G.stats.miss++;G.last=null;stat(o.ch.name,false);buddyReact(false);hitFx('miss',o);
  if(G.help.mag||G.help.sev)loseTension();
- if(o.type=='flower'){popText(G.world=='forest'||G.world=='city'||G.world=='swamp'?'Still dark...':'Still grey...',o.x,FY-90,'#ddd');return;}
+ if(o.type=='flower'){popText(G.world=='forest'||G.world=='city'||G.world=='swamp'||G.world=='isles'?'Still dark...':'Still grey...',o.x,FY-90,'#ddd');return;}
  if(o.type=='plank'){const gp=o.gap;gp.st='fell';gp.t=T;after(.7,()=>{gp.st='built';gp.t=T;gp.grey=1;});}
  if(o.type=='imp')o.att=T;
  if(!G.run.free)G.lives--;hero.hurt=.7;hero.kx=o.type=='rock'?-26:-14;if(o.type=='rock')hero.kt=0;G.shake=7;G.sdx=-1;G.flash=1;G.stop=.06;sfx('hurt');
@@ -874,7 +886,7 @@ const hfx=[];function hitFx(k,o){if(o&&o.sx!=null)hfx.push({k,x:o.sx,y:o.sy+o.sh
 function burst(x,y,n,cols){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=40+Math.random()*110;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:1,col:cols[i%cols.length]});}}
 
 // ---------- bosses: the metronome (sprites), the echo willow and the giant bell (drawn in code) ----------
-const BOSS={metro:{hp:6,x:530,cx:-6,cy:-70},willow:{hp:6,x:520,cx:0,cy:-92},bell:{hp:6,x:520,cx:0,cy:-148},jukebox:{hp:6,x:520,cx:0,cy:-78},shadow:{hp:6,x:490,cx:0,cy:-120}};
+const BOSS={metro:{hp:6,x:530,cx:-6,cy:-70},willow:{hp:6,x:520,cx:0,cy:-92},bell:{hp:6,x:520,cx:0,cy:-148},jukebox:{hp:6,x:520,cx:0,cy:-78},shadow:{hp:6,x:490,cx:0,cy:-120},prism:{hp:6,x:500,cx:0,cy:-124}};
 const tc=s=>s.toLowerCase().replace(/(^|\s)\w/g,c=>c.toUpperCase());
 // boss difficulty by tier (advisor r9): more HP and phases, faster each phase, key changes and memory signs on Hard
 const BT=[{hp:1,ph:2,def:3,refill:9,bpm:0,win:[.13,.24],key:0,fade:0,heal:0},{hp:1.5,ph:3,def:4,refill:2,bpm:8,win:[.13,.24],key:1,fade:0,heal:0},{hp:2,ph:4,def:4,refill:1,bpm:12,win:[.10,.20],key:2,fade:1,heal:.5}];
@@ -883,14 +895,26 @@ function startBoss(){
  Object.assign(G,{state:'boss',obs:[],lives:G.run.lives,combo:0,armed:null,queue:[],last:null,last2:null,paused:false,beat0:T,hold:false,ev:null});
  G.boss={bt,phase:0,seqK:0,bpm0:BPM,kind:C.boss,D,hp:Math.round(D.hp*bt.hp),max:Math.round(D.hp*bt.hp),beat0:T,anim:'b_idle',at:0,next:2.4,streak:0,open:false,seq:null,si:0,st:0,cnt:0,cn:0,x:VX1+140,dead:0,flash:0,act:null,fin:null,lift:0,ring:-9,call:-1};
  const sq=G.run.seq.join(' ');
- G.banner={t:T,a:tc(C.bossName)+(bt.ph>2?' · '+bt.ph+' phases':''),b:C.boss=='willow'?'Defend '+bt.def+' times. Then echo her phrase on the beat':C.boss=='bell'?'Defend '+bt.def+' times. Then lift and drop him: '+sq:C.boss=='jukebox'?'Defend '+bt.def+' times. Then finish his song on the beat: '+sq:C.boss=='shadow'?'Defend '+bt.def+' times. Then freeze him and land him: '+sq:'Defend '+bt.def+' times. Then play '+sq+' ON THE BEAT'};
+ G.banner={t:T,a:tc(C.bossName)+(bt.ph>2?' · '+bt.ph+' phases':''),b:C.boss=='willow'?'Defend '+bt.def+' times. Then echo her phrase on the beat':C.boss=='bell'?'Defend '+bt.def+' times. Then lift and drop him: '+sq:C.boss=='jukebox'?'Defend '+bt.def+' times. Then finish his song on the beat: '+sq:C.boss=='shadow'?'Defend '+bt.def+' times. Then freeze him and land him: '+sq:C.boss=='prism'?'Defend '+bt.def+' times. Then play the true chord of each sign: '+sq:'Defend '+bt.def+' times. Then play '+sq+' ON THE BEAT'};
  sfx('stage');$('btns').hidden=false;Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1});
 }
+// B-1004: the Crystal Prism and the Auggie reflections: fake chord names that sound different from the true one (an aug chord has the same notes in three roots, so Caug and Eaug can never be each other's fake)
+const pcKey=c=>[...c.pcs].sort((a,b)=>a-b).join(',');
+function fakeNames(real,n,near){const r=real.root,base=['','m','7','sus4','dim','6','m7'].map(q=>SP[r]+q);
+ if(!near)for(const d of [5,7,2,9,4])for(const q of ['','m'])base.push(SP[(r+d)%12]+q);else for(const d of [5,7])base.push(SP[(r+d)%12]);
+ const seen=new Set([pcKey(real)]),out=[];
+ for(const nm of base.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])){const k=pcKey(CH[nm]);if(seen.has(k))continue;seen.add(k);out.push(nm);if(out.length>=n)break;}
+ return out;}
+// from phase 3 on Hard the three copies look alike and only the sound of the true chord tells (not with the mic: the game stays silent so the mic is not confused)
+const prismEcho=(b,ph=b.phase)=>!!(b.bt&&b.bt.fade&&ph>=2)&&inputNow!='mic';
+function prismTrio(c,b,live){const echo=prismEcho(b),fk=fakeNames(c,2,!!(b.bt&&b.bt.fade)),slot=Math.floor(Math.random()*3),names=[];let j=0;for(let k=0;k<3;k++)names.push(k==slot?c.name:fk[j++]);
+ if(live!=null&&echo)after(live,()=>{if(G.state=='boss')playCall(c);});return {slot,names,echo};}
 function bossHeal(b){if(!b.bt||!b.bt.heal)return;const floor=b.max*(1-b.phase/b.bt.ph);const nh=Math.min(floor,b.hp+b.bt.heal);if(nh>b.hp){b.hp=nh;popText('The boss heals!',b.x-40,FY-190,'#ff8f6b');}}
 function bossPhase(b,ph){b.phase=ph;b.crackT=T;const bt=b.bt;G.lives=Math.min(G.run.lives,G.lives+bt.refill);
  if(bt.bpm){setBpm(BPM+bt.bpm);G.beat0=T;b.beat0=T;}
- let kmsg='';if(bt.key==1)b.seqK=[0,5,7,0][ph%4];else if(bt.key==2)b.seqK=1+Math.floor(Math.random()*11);if(bt.key){kmsg=' · key of '+CH[trans(G.run.seq[0],b.seqK)].name.replace(/m.*$/,'m').replace(/7|maj|sus.*$/g,'');}
+ let kmsg='';if(bt.key==1)b.seqK=[0,5,7,0][ph%4];else if(bt.key==2)b.seqK=1+Math.floor(Math.random()*11);if(bt.key){kmsg=' · key of '+CH[trans(G.run.seq[0],b.seqK)].name.replace(/m.*$/,'m').replace(/7|maj|sus.*$|aug|6/g,'');}
  if(b.kind=='shadow'){b.seqK=bt.key?(ph*3)%12:0;kmsg=bt.key?' · the shadow slides: signs shift 3 keys':' · the shadow slides';b.x=b.D.x+(ph%2?44:-44);b.freeze=0;}
+ if(b.kind=='prism'&&prismEcho(b,ph))kmsg+=' · the copies look alike: listen!';
  b.streak=Math.max(0,b.streak-1);b.next=2.2;bossAnim(b,'b_hit');b.flash=.3;G.shake=8;sfx('stage');
  G.banner={t:T,a:'Phase '+(ph+1)+' of '+bt.ph,b:(bt.bpm?'Faster: '+BPM+' BPM':'')+kmsg+(b.fadeNext=bt.fade&&ph>=2?' · remember the chords!':'')+(bt.refill<9?' · +'+bt.refill+' heart'+(bt.refill>1?'s':''):' · hearts refilled')+(lastSong(b)?' · the last song: ii V I':''),boss:1};}
 // the Stuck Jukebox ends on a ii V I in its last phase
@@ -914,6 +938,7 @@ function bossUpdate(dt){
    else{hint=new Set(b.seq[0].pcs);if(n>=1&&n<=4&&n!=b.cn){b.cn=n;sfx('count');}}
    return;}
   b.call=-1;
+  if(b.kind=='prism'&&b.callI!=b.si&&b.si<b.seq.length&&prismEcho(b)){b.callI=b.si;playCall(b.seq[b.si]);}
   const c=b.seq[b.si];hint=new Set(c?c.pcs:[]);
   if(c&&matchNow(c,b.si==0?b.st-.3:b.st)){const off=beatOff(b,inputNow=='mic'?.12:inputNow=='keys'?.03:0),ao=Math.abs(off);const W_=b.bt?b.bt.win:[.13,.24],r=ao<W_[0]?'perfect':ao<W_[1]?'good':'off';b.si++;b.st=T;demoPlay(c);hero.atk=.45;
    if(b.kind=='bell'){if(/sus/.test(c.q))b.liftT=1;else{b.liftT=0;b.ring=T;sfx('bell');}}
@@ -929,15 +954,15 @@ function bossUpdate(dt){
  if(b.anim=='b_hit'&&T-b.at<.6)return;
  if(b.act){const a=b.act;
   if(a.k=='warn'){bossAnim(b,'b_warn');if(T-b.at>.65){a.k=a.kind;b.at=T;bossAnim(b,a.kind=='swing'?'b_swing':'b_spit');
-    if(a.kind=='swing'){G.obs.push({type:'swing',ch:nextChord(),x:b.x-80,v:130+lost*48+(b.phase||0)*14,st:'come',t:0});sfx('swish');}
-    else{const n=1+(lost>.3?1:0)+(lost>.6?1:0)+(b.phase>=3?1:0),y0=b.kind=='bell'?FY-120:b.kind=='jukebox'?24:b.kind=='shadow'?FY-130:FY-150;for(let i=0;i<n;i++)G.obs.push({type:'note',ch:nextChord(),x:b.x-60-i*70,y:y0,y0,vx:-(95+lost*36),st:'come',t:0,w:i});}}}
+    if(a.kind=='swing'){const so={type:'swing',ch:nextChord(),x:b.x-80,v:130+lost*48+(b.phase||0)*14,st:'come',t:0};if(b.kind=='prism')so.pr=prismTrio(so.ch,b,0);G.obs.push(so);sfx('swish');}
+    else{const n=1+(lost>.3?1:0)+(lost>.6?1:0)+(b.phase>=3?1:0),y0=b.kind=='bell'?FY-120:b.kind=='jukebox'?24:b.kind=='shadow'?FY-130:b.kind=='prism'?FY-100:FY-150;for(let i=0;i<n;i++){const no={type:'note',ch:nextChord(),x:b.x-60-i*(b.kind=='prism'?96:70),y:y0,y0,vx:-(95+lost*36),st:'come',t:0,w:i};if(b.kind=='prism')no.pr=prismTrio(no.ch,b,i*.9);G.obs.push(no);}}}}
   else if(T-b.at>.7){b.act=null;bossAnim(b,'b_idle');}
   return;
  }
  if(!G.obs.some(o=>o.st=='come')){b.next-=dt;bossAnim(b,'b_idle');
   if(b.bt&&!b.open){const ph=Math.min(b.bt.ph-1,Math.floor((1-b.hp/b.max)*b.bt.ph+1e-6));if(ph>b.phase){bossPhase(b,ph);return;}}
   if(b.next<=0){
-   if(b.streak>=(b.bt?b.bt.def:3)){b.open=true;b.seq=(lastSong(b)?G.run.last:G.run.seq).map(n=>CH[trans(n,b.seqK||0)]);b.fadeOn=b.bt&&b.bt.fade&&b.phase>=2;b.si=0;b.cnt=qBeat(T+.3);b.st=b.cnt+4*BEAT;b.cn=0;b.streak=0;popText(b.kind=='willow'?'Listen to her phrase...':'Core open! Count in...',W/2,110,'#ffd56b');return;}
+   if(b.streak>=(b.bt?b.bt.def:3)){b.open=true;b.seq=(lastSong(b)?G.run.last:G.run.seq).map(n=>CH[trans(n,b.seqK||0)]);b.fadeOn=b.bt&&b.bt.fade&&b.phase>=2;b.si=0;b.callI=-1;if(b.kind=='prism')b.tri=b.seq.map(c=>prismTrio(c,b));b.cnt=qBeat(T+.3);b.st=b.cnt+4*BEAT;b.cn=0;b.streak=0;popText(b.kind=='willow'?'Listen to her phrase...':'Core open! Count in...',W/2,110,'#ffd56b');return;}
    b.act={k:'warn',kind:Math.random()<.5?'swing':'spit'};b.at=T;b.next=1.1;
   }
  }
@@ -993,7 +1018,7 @@ function judge(dt){
  if((dist<win||early)&&G.armed!==f){G.armed=f;f.armT=T;f.win=Math.max(win,dist);stableT=0;}
  if(G.armed===f){hint=new Set(f.ch.pcs);
   if(matchNow(f.ch,f.armT)){stableT+=dt;if(stableT>=(inputNow=='mic'?.1:0)){success(f);if(G.boss)G.boss.streak++;}}else stableT=0;}
- if(f.st=='come'&&dist<(f.type=='note'?4:2)){const bk=G.boss&&G.boss.kind;fail(f,f.type=='imp'?'Imp attack!':f.type=='note'?(bk=='jukebox'?'Neon crash!':bk=='shadow'?'Shadow!':'Broken note!'):f.type=='swing'?(bk=='willow'?'Roots!':bk=='bell'?'Gust!':bk=='jukebox'?'Record!':bk=='shadow'?'Claws!':'Pendulum!'):f.sink?'It sank!':f.type=='rock'||f.type=='gap'?'Bonk!':f.type=='plank'?'The stones fell!':null);}
+ if(f.st=='come'&&dist<(f.type=='note'?4:2)){const bk=G.boss&&G.boss.kind;fail(f,f.type=='imp'?'Imp attack!':f.type=='note'?(bk=='jukebox'?'Neon crash!':bk=='shadow'?'Shadow!':bk=='prism'?'Split note!':'Broken note!'):f.type=='swing'?(bk=='willow'?'Roots!':bk=='bell'?'Gust!':bk=='jukebox'?'Record!':bk=='shadow'?'Claws!':bk=='prism'?'Rainbow!':'Pendulum!'):f.sink?'It sank!':f.type=='rock'||f.type=='gap'?'Bonk!':f.type=='plank'?(G.world=='isles'?'It cracked!':'The stones fell!'):null);}
 }
 
 // ---------- music: a groove per world; with the mic only high ticks, so it never confuses detection ----------
@@ -1057,7 +1082,7 @@ function update(rdt){
  }else if(G.state=='boss'){
   // at the boss the world stands still: the fight happens in place
   for(const o of G.obs){if(o.type=='swing'&&!o.dead)o.x-=o.v*dt;
-   if(o.type=='note'&&o.st=='come'){o.x+=o.vx*dt;const k=Math.max(0,Math.min(1,(o.x-TX)/(G.boss.x-60-TX)));o.y=G.boss.kind=='bell'||G.boss.kind=='jukebox'||G.boss.kind=='shadow'?o.y0+(FY-26-o.y0)*(1-k)-Math.sin(T*6+o.w)*4:FY-26-Math.sin(k*Math.PI*.5)*120-Math.sin(T*6+o.w)*4;}}
+   if(o.type=='note'&&o.st=='come'){o.x+=o.vx*dt;const k=Math.max(0,Math.min(1,(o.x-TX)/(G.boss.x-60-TX)));o.y=G.boss.kind=='bell'||G.boss.kind=='jukebox'||G.boss.kind=='shadow'||G.boss.kind=='prism'?o.y0+(FY-26-o.y0)*(1-k)-Math.sin(T*6+o.w)*4:FY-26-Math.sin(k*Math.PI*.5)*120-Math.sin(T*6+o.w)*4;}}
   if(!G.boss.open&&!G.boss.dead&&!G.boss.fin)judge(dt);
   bossUpdate(dt);
  }
@@ -1173,10 +1198,12 @@ const PAL={
  jazz:{lit:{sky:['#05081a','#0f1838','#26386a'],far:'#121a36',farW:'#ffd98a',mid:'#1c2342',midE:'#2a335a',brick:'#5a2e2e',brickD:'#3e1f22',tank:'#4a3a30',neon:'#ff6fae',neon2:'#ffd56b',rail:'#0d1224',gf:'#0c1022'}},
 };
 PAL.city={lit:{sky:['#0e0824','#2a1450','#5a2a78'],gf:'#10143a'},dark:{sky:['#07050f','#120a24','#241040'],gf:'#0a0a1c'}};
+PAL.isles={lit:{sky:['#241a52','#5a4a96','#d8a4c8'],gf:'#2a2058'},dark:{sky:['#0c0824','#1c1446','#3a2a6a'],gf:'#150f34'}};
 PAL.swamp={lit:{sky:['#0e0a2a','#2a1a4e','#4a3a78'],gf:'#1a1030'},dark:{sky:['#07050f','#120a24','#241040'],gf:'#0f0a1c'}};
 const PAINT={
  city:{layers:[]},
  swamp:{layers:[]},
+ isles:{layers:[]},
  forest:{rain:1,flies:1,moon:1,layers:[
   {sp:.08,y:GY-170,h:180,f(c,P,r){for(let i=0;i<46;i++){const x=r()*TWD,h=60+r()*70;wrap(x-30,60,X=>pine(c,X+30,180,h,P.far,P.farE));}R(c,0,170,TWD,10,P.far);}},
   {sp:.22,y:GY-196,h:204,f(c,P,r){for(let i=0;i<22;i++){const x=r()*TWD,h=110+r()*80;wrap(x-50,100,X=>pine(c,X+50,204,h,P.mid,P.midE));}R(c,0,190,TWD,14,P.mid);}},
@@ -1247,7 +1274,7 @@ const PAINT={
      R(c,X+120,96,22,30,'#3a2a22');R(c,X+122,82,18,16,'#2f6b4a');R(c,X+126,76,10,8,'#3f8a5e');});}}}]},
 };
 // paint every layer once per world (lit and, where needed, dark)
-const GTINT={swamp:(r,g,b,l)=>[l*.34+24,l*.3+16,l*.42+b*.12+38],city:(r,g,b,l)=>[l*.3+18,l*.32+20,l*.5+b*.15+46],pop:(r,g,b,l)=>[l*.5+r*.15+30,l*.3+g*.1+14,l*.55+b*.25+44],blues:(r,g,b,l)=>[l*.62+r*.25+20,l*.42+g*.1+8,l*.3+6],jazz:(r,g,b,l)=>[l*.3+12,l*.36+18,l*.55+b*.2+40]};
+const GTINT={isles:(r,g,b,l)=>[l*.36+34,l*.32+26,l*.5+b*.18+66],swamp:(r,g,b,l)=>[l*.34+24,l*.3+16,l*.42+b*.12+38],city:(r,g,b,l)=>[l*.3+18,l*.32+20,l*.5+b*.15+46],pop:(r,g,b,l)=>[l*.5+r*.15+30,l*.3+g*.1+14,l*.55+b*.25+44],blues:(r,g,b,l)=>[l*.62+r*.25+20,l*.42+g*.1+8,l*.3+6],jazz:(r,g,b,l)=>[l*.3+12,l*.36+18,l*.55+b*.2+40]};
 const PCACHE={};
 function painted(w){if(PCACHE[w])return PCACHE[w];const D_=PAINT[w],o={lit:[],dark:[]};PCACHE[w]=o;
  for(const v of D_.always?['lit']:['lit','dark']){const P=PAL[w][v];
@@ -1256,7 +1283,7 @@ function painted(w){if(PCACHE[w])return PCACHE[w];const D_=PAINT[w],o={lit:[],da
  return o;}
 
 // PixelLab practice worlds: sky, far and mid layers plus props on the ground line
-const PLW={pop:{far:.08,mid:.25,fy:16,my:6},blues:{far:.08,mid:.25,fy:10,my:4},jazz:{far:.08,mid:.25,fy:12,my:4},city:{far:.08,mid:.25,fy:12,my:4},swamp:{far:.08,mid:.25,fy:12,my:4}};
+const PLW={pop:{far:.08,mid:.25,fy:16,my:6},blues:{far:.08,mid:.25,fy:10,my:4},jazz:{far:.08,mid:.25,fy:12,my:4},city:{far:.08,mid:.25,fy:12,my:4},swamp:{far:.08,mid:.25,fy:12,my:4},isles:{far:.06,mid:.2,fy:10,my:-4}};
 // remix worlds (graded mixes of pop / blues / jazz): [far source, mid source, ground tint source]
 const REMIX={bayou_dawn:['blues','blues','blues'],rooftop_sunset:['jazz','jazz','jazz'],festival_midnight:['pop','pop','pop'],city_bayou:['jazz','blues','blues'],ember_rooftops:['pop','jazz','jazz'],storm_bayou:['blues','blues','blues']};
 function plProps(w){const k='wp_'+w+'_';return Object.keys(META).filter(n=>n.startsWith(k));}
@@ -1284,6 +1311,15 @@ function swampGrade(c,k){const dk=1-k;if(dk>.001){c.fillStyle='rgba(10,5,28,'+(.
    let x=((i/26)*span+hs*60-G.dist*(.18+hs*.12))%span;if(x<0)x+=span;x+=VX0-40;const y=70+hs2*190+Math.sin(T*.9+i*1.7)*10,tw=.5+.5*Math.sin(T*2.4+i*2.3);
    c.globalAlpha=.16*tw+.05;pxDisc(c,Math.round(x),Math.round(y),6,'#b8ff6a');c.globalAlpha=.55+.4*tw;c.fillStyle='#e8ffa0';c.fillRect(Math.round(x)-1,Math.round(y)-1,3,3);}
   c.globalAlpha=1;c.globalCompositeOperation='source-over';}}
+// the crystal isles: a dim twilight; sparkles and soft light shafts grow as the SHINE meter fills
+function isleGrade(c,k){const dk=1-k;if(dk>.001){c.fillStyle='rgba(14,8,40,'+(.52*dk).toFixed(3)+')';c.fillRect(VX0,VY0,LW,LH);}
+ c.globalCompositeOperation='lighter';
+ if(k>.04)for(let i=0;i<3;i++){const x0=VX0+60+i*210+Math.sin(T*.3+i*2)*24;c.globalAlpha=.05*k;c.fillStyle=['#ffd6f6','#bff6ff','#fff3b0'][i];c.beginPath();c.moveTo(x0,-10);c.lineTo(x0+46,-10);c.lineTo(x0+150,GY);c.lineTo(x0+70,GY);c.closePath();c.fill();}
+ const n=Math.round(12+k*34),span=LW+80;
+ for(let i=0;i<n;i++){const hs=Math.abs(Math.sin(i*12.9898)*43758.5)%1,hs2=Math.abs(Math.sin(i*78.233)*12543.1)%1;
+  let x=((i/46)*span+hs*60-G.dist*(.1+hs*.1))%span;if(x<0)x+=span;x+=VX0-40;const y=40+hs2*230+Math.sin(T*.8+i*1.7)*6,tw=.5+.5*Math.sin(T*2.2+i*1.9);
+  c.globalAlpha=(.25+.6*tw)*(.3+.7*k);c.fillStyle=['#bff6ff','#ffd6f6','#fff3b0'][i%3];const X=Math.round(x),Y=Math.round(y);c.fillRect(X,Y,2,2);if(tw>.6){c.fillRect(X-2,Y,6,2);c.fillRect(X,Y-2,2,6);}}
+ c.globalAlpha=1;c.globalCompositeOperation='source-over';}
 // PixelLab foreground layer + ambient loops for the pop / blues / jazz worlds
 const AMB={swamp:{n:'amb_swamp',f:8,fw:24,sc:1,cnt:7,ymin:120,ymax:262,fps:6,sp:.45},city:{n:'amb_city',f:8,fw:24,sc:1,cnt:9,ymin:50,ymax:230,fps:8,sp:.4},pop:{n:'amb_pop',f:8,fw:32,sc:1,cnt:7,ymin:40,ymax:200,fps:8,sp:.35},blues:{n:'amb_blues',f:6,fw:16,sc:1,cnt:10,ymin:150,ymax:280,fps:6,sp:.5},jazz:{n:'amb_jazz',f:8,fw:48,sc:1,cnt:3,ymin:236,ymax:250,fps:7,sp:.55}};
 for(const [k,[f,m,gt]] of Object.entries(REMIX)){PLW[k]={far:.08,mid:.25,fy:PLW[f].fy,my:PLW[m].my};PAINT[k]=PAINT[m];PAL[k]=PAL[m];GTINT[k]=GTINT[gt];AMB[k]=AMB[gt];}
@@ -1297,7 +1333,7 @@ function drawFG(c){const w=G.world,I=UIIMG['fg_'+w];if(!PLW[w]||!I||!I.complete)
  c.globalAlpha=w=='city'||w=='swamp'?.5+.42*G.color:.92;for(let x=tileX0(off,fw);x<VX1;x+=fw)c.drawImage(I,x,VY1-fh+4,fw,fh);c.globalAlpha=1;}
 function drawPainted(c,full){
  const w=G.world,D_=PAINT[w],usePL=PLW[w]&&im['w_'+w+'_sky'],pc=usePL?{lit:[],dark:[]}:painted(w),k=D_.always||full?1:G.color;
- if(usePL){drawPL(c,w,D_);if(w!='city'&&w!='swamp')drawAmb(c,w);pc.lit.gf=PAL[w].lit.gf;if(PAL[w].dark)pc.dark.gf=PAL[w].dark.gf;}else{
+ if(usePL){drawPL(c,w,D_);if(w!='city'&&w!='swamp'&&w!='isles')drawAmb(c,w);pc.lit.gf=PAL[w].lit.gf;if(PAL[w].dark)pc.dark.gf=PAL[w].dark.gf;}else{
  const layer=(fn)=>{if(k<1&&pc.dark.length){fn(pc.dark);}if(k>0){c.globalAlpha=(k<1&&pc.dark.length)?k:1;fn(pc.lit);c.globalAlpha=1;}};
  layer(v=>skyFill(c,v.sky));
  // sky details
@@ -1312,6 +1348,7 @@ function drawPainted(c,full){
  {const m=META.ground,ww=m.fw,off=Math.floor(G.dist%ww);if(GTINT[w]){const gk='ground@'+w;if(!im[gk])im[gk]=remap(im.ground,GTINT[w]);for(let x=tileX0(off,ww);x<VX1+ww;x+=ww)c.drawImage(im[gk],x,GY-m.ty);}else for(let x=tileX0(off,ww);x<VX1+ww;x+=ww)wimg(c,'ground',x,GY-m.ty,ww,m.fh,full||D_.always);}
  if(w=='city')cityGrade(c,k);
  if(w=='swamp')swampGrade(c,k);
+ if(w=='isles')isleGrade(c,k);
  if(w=='pop'){// LED floor glow on the beat
   for(let x=Math.floor(VX0/32)*32;x<VX1;x+=32){const col=['#ff7ad9','#5ce0e6','#ffd56b'][(((x/32|0)+Math.floor(T*2))%3+3)%3];c.globalAlpha=.12+G.pulse*.25;c.fillStyle=col;c.fillRect(x+2,GY+4,28,4);}c.globalAlpha=1;}
  if(D_.rain){for(const d of RAIN){const x=Math.round(d.x),y=Math.round(d.y);if(!full&&k<1){c.globalAlpha=(1-k)*.45;c.fillStyle='#a8b2c8';c.fillRect(x,y,1,6);}if(full||k>0){c.globalAlpha=full?1:k;c.fillStyle=d.i%5?'#ffe7a0':'#bfe6ff';c.fillRect(x,y+3,2,2);c.globalAlpha=(full?1:k)*.4;c.fillRect(x,y,1,3);}}c.globalAlpha=1;}
@@ -1352,10 +1389,13 @@ const RAIN=Array.from({length:70},(_,i)=>({x:Math.random()*W,y:Math.random()*H,s
 function stepRain(dt){for(const d of RAIN){d.y+=d.s*dt;d.x-=d.s*.18*dt;if(d.y>GY+20){d.y=-10-Math.random()*40;d.x=VX0+Math.random()*(LW+60);}}}
 
 // ---------- the sus peaks: gaps bridged by stones ----------
-function stone(x,y,col,joint){x=Math.round(x);y=Math.round(y);g.fillStyle='#3e3550';g.fillRect(x-1,y-1,18,12);g.fillStyle=col||'#9a91a8';g.fillRect(x,y,16,10);g.fillStyle='#cfc8db';g.fillRect(x,y,16,2);g.fillStyle='#665d76';g.fillRect(x,y+8,16,2);if(joint){g.fillStyle='rgba(255,213,107,'+joint+')';g.fillRect(x+15,y,2,10);g.fillRect(x-1,y,2,10);}}
+function stone_(x,y,col,joint){x=Math.round(x);y=Math.round(y);g.fillStyle='#3e3550';g.fillRect(x-1,y-1,18,12);g.fillStyle=col||'#9a91a8';g.fillRect(x,y,16,10);g.fillStyle='#cfc8db';g.fillRect(x,y,16,2);g.fillStyle='#665d76';g.fillRect(x,y+8,16,2);if(joint){g.fillStyle='rgba(255,213,107,'+joint+')';g.fillRect(x+15,y,2,10);g.fillRect(x-1,y,2,10);}}
+// a crystal bridge piece (chapter 6): bright when it grows, dull and cracked when a wrong chord broke it
+function shard(x,y,col,joint){x=Math.round(x);y=Math.round(y);g.fillStyle='#3a2468';g.fillRect(x-1,y-1,18,12);g.fillStyle=col||'#c79bff';g.fillRect(x,y,16,10);g.fillStyle=col?'#9a98a8':'#f3dcff';g.fillRect(x,y,16,2);g.fillRect(x+2,y+3,4,2);g.fillStyle=col?'#5e5c6e':'#8a5ad0';g.fillRect(x,y+8,16,2);g.fillRect(x+10,y+4,6,4);
+ if(joint){g.fillStyle='rgba(190,250,255,'+joint+')';g.fillRect(x+15,y-2,2,14);g.fillRect(x-1,y-2,2,14);}}
 function drawGapAt(x0,w,st,t,grey){
- x0=Math.round(x0);const lit=G.color>.5;
- const gr=g.createLinearGradient(0,GY-4,0,H);gr.addColorStop(0,lit?'#f3d9ec':'#d4d1de');gr.addColorStop(.5,lit?'#a98fc4':'#9d98ae');gr.addColorStop(1,lit?'#4a3a6a':'#5e5972');g.fillStyle=gr;g.fillRect(x0,GY-4,w,H-GY+4);
+ x0=Math.round(x0);const lit=G.color>.5,cr=G.world=='isles',stone=cr?shard:stone_;
+ const gr=g.createLinearGradient(0,GY-4,0,H);if(cr){gr.addColorStop(0,lit?'#ffd6f0':'#6a5aa0');gr.addColorStop(.5,lit?'#7a6ad0':'#3a2e70');gr.addColorStop(1,lit?'#2a2060':'#140e34');}else{gr.addColorStop(0,lit?'#f3d9ec':'#d4d1de');gr.addColorStop(.5,lit?'#a98fc4':'#9d98ae');gr.addColorStop(1,lit?'#4a3a6a':'#5e5972');}g.fillStyle=gr;g.fillRect(x0,GY-4,w,H-GY+4);
  g.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<3;i++){const cy=GY+18+i*16,cx=x0+((T*20+i*23)%(w+20))-10;g.fillRect(Math.round(Math.max(x0,cx)),cy,Math.round(Math.min(18,x0+w-Math.max(x0,cx))),3);}
  g.fillStyle='#3e3550';g.fillRect(x0-4,GY-4,4,H-GY+4);g.fillRect(x0+w,GY-4,4,H-GY+4);g.fillStyle='#7a6f8c';for(let y=GY;y<H;y+=10){g.fillRect(x0-4,y,2,5);g.fillRect(x0+w+2,y+5,2,5);}
  const n=Math.floor(w/16);
@@ -1363,7 +1403,7 @@ function drawGapAt(x0,w,st,t,grey){
   if(st=='float')y=GY-34+Math.sin(T*4+i*1.3)*3;
   else if(st=='built'){const k=Math.min(1,(T-t)/.15);y=GY-34+(30)*k;j=Math.max(0,1-(T-t)/.6);}
   else if(st=='fell'){const d=T-t;y=GY-34+d*d*700;}
-  if(y!=null&&y<H)stone(sx,y,grey?'#8a8890':null,j);
+  if(y!=null&&y<H)stone(sx,y,grey?(cr?'#7a7890':'#8a8890'):null,j);
   if(st=='float'&&HELP.mag.mode=='apart'&&G.help.mag){g.fillStyle='rgba(255,213,107,.5)';g.fillRect(sx+7,Math.round(y-14),2,12);}}
 }
 function drawGap(o){const gp=o.gap;if(!gp||!gp.b)return;drawGapAt(o.x+12,64,gp.st,gp.t,gp.grey);}
@@ -1381,11 +1421,35 @@ function startPole(done){
  G.ev={kind:'pole',x:VX1+90,round:0,ph:'walk',t:T,rounds:poleRounds(G.chap.join[tdx(G.tier)]),done,played:0,restart:()=>startPole(done)};
  G.banner={t:T,a:'Seve\'s spark',b:'Listen to Seve, then answer with the chord it pulls to'};$('btns').hidden=false;
 }
+// chapter 6: Auggie is stuck as three reflections in a tall crystal. Each one plays a chord; the real one glows steady (the reflections flicker): answer him with the same chord
+function startMirror(done){
+ Object.assign(G,{state:'cage',obs:[],armed:null,next:0});
+ const names=G.chap.mirror[tdx(G.tier)],near=tdx(G.tier)>=2;
+ G.ev={kind:'mirror',x:VX1+90,round:0,ph:'walk',t:T,rounds:names.map(n=>[n,n]),sets:names.map(n=>{const f=fakeNames(CH[n],2,near),at=Math.floor(Math.random()*3),nm=[];let j=0;for(let k=0;k<3;k++)nm.push(k==at?n:f[j++]);return {names:nm,at};}),done,played:0,mk:-1,leaving:null,restart:()=>startMirror(done)};
+ G.banner={t:T,a:'Auggie\'s dream',b:'The real Auggie glows steady. Copy his chord'};$('btns').hidden=false;
+}
+function mirrorUpdate(dt,v){const e=G.ev;e.x-=v*dt;if(e.x>TX+210)return;
+ if(e.ph=='walk'){e.ph='call';e.t=T+.4;e.mk=-1;}
+ const S=e.sets[Math.min(e.round,e.sets.length-1)],real=CH[S.names[S.at]];
+ if(e.ph=='call'){if(T<e.t)return;const k=Math.min(2,Math.floor((T-e.t)/.85));hint=new Set(CH[S.names[k]].pcs);
+  if(k!=e.mk){e.mk=k;playCall(CH[S.names[k]]);for(let i=0;i<4;i++)after(i*.1,()=>parts.push({x:e.x+(k-1)*84,y:FY-60,vx:-10+Math.random()*20,vy:-50-Math.random()*30,life:1.3,dl:.8,ng:1,note:1,ph:Math.random()*6,col:k==S.at?'#ffe066':'#9fd3ff'}));}
+  if(T-e.t>2.7){e.ph='ans';e.armT=T;}return;}
+ if(e.ph=='ans'){hint=new Set(real.pcs);
+  if(matchNow(real,e.armT)){stat(real.name,true,T-e.armT);demoPlay(real);sfx('ok');hero.atk=.45;G.score+=150;G.stats.ok++;G.colorT=Math.min(.32,G.colorT+.04);
+   const fk=[0,1,2].filter(i=>i!=S.at);fk.forEach((i,j)=>after(.12+j*.18,()=>{muzzle(TX+26,FY-46,'x7a');shots.push({n:'x7a',x:TX+26,y:FY-46,o:{type:'thorn',x:e.x+(i-1)*84,y:FY-70},c:real,t:0,mult:1});}));
+   e.leaving={S,t:T};e.round++;popText(e.round<e.rounds.length?'A reflection fades!':'Auggie is free!',e.x,FY-176,'#ffe9a0');
+   if(e.round>=e.rounds.length){e.ph='open';e.t=T+.4;after(.45,()=>{burst(e.x,FY-60,36,['#ffe9a0','#fff','#bff6ff','#ffd6f6']);addSplat(e.x,160);sfx('fanfare');});}
+   else{e.ph='call';e.t=T+1.4;e.mk=-1;}}
+  else{for(let i=0;i<3;i++)if(i!=S.at&&T-(e.fk||0)>1.2&&matchNow(CH[S.names[i]],e.armT)){e.fk=T;popText('A reflection!',e.x,FY-176,'#bfe6ff');}
+   if(T-e.armT>9){e.ph='call';e.t=T;e.mk=-1;}}
+  return;}
+ if(e.ph=='open'&&T-e.t>1.8){e.ph='done';G.ev=null;e.done();}
+}
 // what the sign shows: the call chord while the friend plays, then the answer (a question mark for Seve until a hint or 4 seconds)
 function cageShow(e){const r=e.rounds[Math.min(e.round,e.rounds.length-1)],pole=e.kind=='pole';
  if(e.ph=='call')return {nm:r[0],lab:pole?'Seve plays...':'Mino plays...',col:'#bfe6ff'};
  const rev=!pole||hintsOn()||T-e.armT>4;return {nm:rev?r[1]:'?',lab:pole?(rev?'It goes to...':'Where does it go?'):'Your answer!',col:'#ffd56b'};}
-function cageUpdate(dt,v){const e=G.ev;if(!e)return;e.x-=v*dt;
+function cageUpdate(dt,v){const e=G.ev;if(!e)return;if(e.kind=='mirror'){mirrorUpdate(dt,v);return;}e.x-=v*dt;
  if(e.x>TX+210)return;
  if(e.ph=='walk'){e.ph='call';e.t=T+.4;e.played=0;}
  const rd=e.rounds[Math.min(e.round,e.rounds.length-1)],cc=CH[rd[0]],c=CH[rd[1]],pole=e.kind=='pole';
@@ -1430,7 +1494,7 @@ function drawPole(e,now){const x=Math.round(e.x),n=e.rounds.length,open=e.ph=='o
  else{R(g,bx+4,bt+8,bw-8,bh-16,'#0e0a14');const k=Math.min(1,tt/1.2),m=META.sev_fly;if(m&&im.sev_fly)spr('sev_fly',Math.floor(T*14),x+Math.round(Math.sin(T*6)*10*k),bt+bh-6-k*70,.8+.3*k,false,Math.max(0,1-tt/1.8));
   R(g,bx-8,bt+6,6,bh-12,'#58607a');R(g,bx+bw+2,bt+6,6,bh-12,'#58607a');}
  g.fillStyle='#ff9f4a';g.fillRect(bx+bw-8,bt+bh+2,4,4);}
-function drawCageSign(e){const pole=e.kind=='pole';(pole?drawPole:drawCage)(e);
+function drawCageSign(e){if(e.kind=='mirror'){drawMirror(e);e.sx=null;return;}const pole=e.kind=='pole';(pole?drawPole:drawCage)(e);
  if(e.ph=='call'||e.ph=='ans'){const m=META.sign,s=.75,sh=cageShow(e),w=pole?signW(sh.nm):Math.round(m.fw*s),hh=Math.round(m.fh*s),sy=FY-132+(e.ph=='ans'?Math.round(Math.sin(T*8)):0),sx=pole?e.x-64:e.x;
   e.sx=sx;e.sy=sy;e.sw=w;e.sh=hh;e.tap=sh.nm=='?'?null:sh.nm;if(pole)sign3(g,Math.round(sx-w/2),sy,w,hh);else g.drawImage(im.sign,Math.round(sx-w/2),sy,w,hh);}else e.sx=null;}
 // ---------- code-drawn bosses ----------
@@ -1521,6 +1585,56 @@ function drawShadow(b){
   if(healed){g.fillStyle='rgba(20,8,40,.55)';g.fillRect(dx-20,FY-1,40,4);g.fillRect(dx-12,FY-3,24,2);for(let i=0;i<9;i++){const a=T*1.2+i*.7,r=34+i%3*10;g.globalAlpha=.4+.4*Math.sin(T*3+i);g.fillStyle='#d8ff6a';g.fillRect(Math.round(dx+Math.cos(a)*r),Math.round(FY-40+Math.sin(a*1.3)*r*.5-i*3),3,3);}g.globalAlpha=1;}}
 }
 
+// ---------- chapter 6 boss: the Crystal Prism, drawn in code (a giant turning crystal that splits every sound into three) ----------
+// one faceted crystal: rows of colour with facet edges that turn (a hexagonal prism seen from the side)
+const PRF=[['#ffc4f0','#e88ad8','#a24aa8'],['#bff6ff','#6cc8f0','#3a7ab8'],['#e0d0ff','#a088f0','#5a48b0']];
+function facetCrystal(cx,cy,spin,al,hh,ww,step,glow){
+ g.save();g.globalAlpha=al;const k0=Math.ceil((-1.5708+spin)/1.0472),k1=Math.floor((1.5708+spin)/1.0472);
+ for(let y=-hh;y<hh;y+=step){const t=Math.abs(y+step/2)/hh,hw=Math.round(ww*(t<.6?1-t*t*.12:1-(t-.6)/.4*.97));if(hw<2)continue;
+  const xs=[-hw];for(let k=k0;k<=k1;k++)xs.push(Math.round(hw*Math.sin(k*1.0472-spin)));xs.push(hw);
+  for(let i=0;i<xs.length-1;i++){const x0=xs[i],x1=xs[i+1];if(x1<=x0)continue;const f=(((k0-1+i)%3)+3)%3,ph=(k0-1+i+.5)*1.0472-spin,li=.5+.5*Math.cos(ph+.7),tone=li>.62?0:li>.3?1:2;
+   R(g,cx+x0,cy+y,x1-x0,step,PRF[f][tone]);if(i>0)R(g,cx+x0-1,cy+y,2,step,'rgba(255,255,255,.7)');}
+  R(g,cx-hw-2,cy+y,3,step,'#3a1a6a');R(g,cx+hw-1,cy+y,3,step,'#3a1a6a');}
+ if(glow){g.globalAlpha=al*.4;pxDisc(g,cx,cy,22+Math.round(Math.sin(T*8)*3),'#fff4c8');g.globalAlpha=al;pxDisc(g,cx,cy,9,'#ffffff');}
+ g.restore();}
+function drawPrism(b){
+ const healed=b.anim=='b_healed',hk=healed?Math.min(1,(T-(b.at||0))/2.2):0,warn=b.anim=='b_warn',swing=b.anim=='b_swing',spit=b.anim=='b_spit',hit=b.anim=='b_hit'&&T-(b.at||0)<.3,
+  open=!healed&&(b.open||(b.fin&&b.fin.st=='prompt')),ease=hk*hk*(3-2*hk),cx=Math.round(b.x),bob=Math.round(Math.sin(T*1.5)*5),cy=FY-124+bob;
+ shadow(b.x,FY+2,130);
+ const spin=T*(warn?2.4:open?.45:.8)+(hit?Math.sin(T*55)*.25:0);
+ // the splitting: three crystals when it throws a sound, faint copies drifting apart while idle, one clear crystal when healed
+ const sp=healed?0:(warn?30:swing||spit?44:14+Math.round(Math.sin(T*2)*3)),off=Math.round(sp*(1-ease));
+ if(off>1)for(const dx of [-off,off])facetCrystal(cx+dx,cy+Math.round(dx*.06),spin+dx*.03,healed?0:(warn||swing||spit)?.6:.28,80,36,4,false);
+ const sc=b.flash>0;if(sc){g.save();g.globalAlpha=.9;}
+ facetCrystal(cx,cy+(hit?Math.round(Math.sin(T*60)*2):0),spin,1,92,44,2,open);
+ if(sc)g.restore();
+ // sparkles around it; rainbow rays pour out when it is healed
+ g.fillStyle='#ffffff';for(let i=0;i<8;i++){const a=T*.9+i*.78,r=64+(i%3)*14,x=Math.round(cx+Math.cos(a)*r),y=Math.round(cy+Math.sin(a*1.3)*r*.8);g.globalAlpha=.4+.5*Math.sin(T*4+i);g.fillRect(x-2,y,6,2);g.fillRect(x,y-2,2,6);}g.globalAlpha=1;
+ if(healed&&hk>.2){const cols=['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff'];for(let i=0;i<5;i++){g.globalAlpha=Math.min(.55,hk*.7);pxLine(cx,cy,cx-250,cy-60+i*34,5,cols[i]);}g.globalAlpha=1;}
+}
+// the Prism's attacks: a rainbow swipe along the ground and a split note (three small shards)
+function drawRainbowSwipe(x){x=Math.round(x);const cols=['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff'];for(let i=0;i<5;i++){const y=FY-76+i*12+Math.round(Math.sin(T*14+i)*2);R(g,x-4+i*3,y,34-i*3,5,cols[i]);R(g,x+20-i*3,y+1,22,2,'rgba(255,255,255,.5)');}
+ g.fillStyle='rgba(255,255,255,.4)';for(let i=0;i<5;i++)g.fillRect(x+34+i*9,FY-70+((i*23)%56),6,2);}
+function drawShardNote(x,y){x=Math.round(x);y=Math.round(y);const w=Math.round(Math.sin(T*9+x*.04)*2);
+ for(let i=0;i<3;i++){const dx=(i-1)*10,dy=(i%2?-6:0)+w*(i-1);pxDisc(g,x+dx,y+dy,6,['#ff9fe6','#8ff0ff','#c8b0ff'][i]);R(g,x+dx-1,y+dy-9,2,4,'#fff');}R(g,x-2,y-3,4,4,'#fff');}
+// the isles scene props: a rainbow over the isles, the grey north with the noise volcano
+function drawRainbowArc(cx,cy,r){const cols=['#ff6b8a','#ffa86b','#ffd56b','#7be08a','#6bc8ff','#b98aff'];for(let i=0;i<cols.length;i++){g.strokeStyle=cols[i];g.globalAlpha=.55;g.lineWidth=5;g.beginPath();g.arc(cx,cy,r-i*5,Math.PI,0);g.stroke();}g.globalAlpha=1;}
+// Auggie's three reflections inside a tall crystal (the join game): the real one glows steady, the reflections flicker and fade
+function drawMirror(e){const x=Math.round(e.x),over=e.round>=e.rounds.length,lv=e.leaving&&(T-e.leaving.t<1.2||over),S=lv?e.leaving.S:e.sets[Math.min(e.round,e.sets.length-1)],fk=lv?Math.min(1,(T-e.leaving.t)/1):0,call=e.ph=='call'&&T>=e.t,ans=e.ph=='ans',up=e.ph=='open'&&T>e.t?Math.min(1,(T-e.t)/1.2):0;
+ shadow(x,FY+2,150);
+ // the tall crystal
+ for(let y=0;y<190;y+=2){const t=y/190,hw=Math.round(26+Math.sin(t*Math.PI)*46*(1-t*.2));R(g,x-hw,FY-190+y,hw*2,2,'rgba(190,170,255,.3)');R(g,x-hw,FY-190+y,3,2,'rgba(230,220,255,.55)');R(g,x+hw-3,FY-190+y,3,2,'rgba(90,70,170,.5)');}
+ R(g,x-6,FY-190,4,190,'rgba(255,255,255,.12)');
+ e.pl=[];const SN=!!e.scene;
+ for(let i=0;i<3;i++){const ax=x+(i-1)*84,real=i==S.at,playing=call&&e.mk==i,seen=ans||(call&&i<=e.mk);
+  let a=real?1:(.5+.25*Math.sin(T*17+i*2.3));if(!real)a*=1-fk;if(!real&&fk>=1)continue;
+  const jx=real?0:Math.round(Math.sin(T*23+i)*1.4),ay=FY-4-(real?Math.round(up*40):0);
+  if(real){g.globalAlpha=.3+.1*Math.sin(T*3);pxDisc(g,ax,ay-34,30,'#ffe9a0');g.globalAlpha=1;}
+  const fr=playing?Math.floor((T-e.t-e.mk*.85)*12)%8:Math.floor(T*3+i*2)%8;
+  if(playing||(real&&over&&up>0))spr('aug_atk',playing?fr:Math.floor(T*10)%8,ax+jx,ay,.95,false,a);else spr('aug_run',0,ax+jx,ay,.95,false,a);
+  if(!real&&fk<1){g.globalAlpha=.18*a;pxDisc(g,ax,ay-34,24,'#9fd3ff');g.globalAlpha=1;}
+  if(seen&&!lv){const nm=S.names[i],w=signW(nm),hh=Math.round(META.sign.fh*.75),sy=FY-168;g.globalAlpha=playing?1:.9;sign3(g,ax-Math.round(w/2),sy,w,hh);g.globalAlpha=1;e.pl.push({x:ax,y:sy,w,h:hh,nm,on:playing});if(SN){g.font='12px '+PX;g.textAlign='center';g.lineWidth=4;g.strokeStyle='#2b1a12';g.strokeText(nm,ax,sy+Math.round(hh*.56)+5);g.fillStyle='#fff4dc';g.fillText(nm,ax,sy+Math.round(hh*.56)+5);}}}
+}
 function willowImgs(){if(!WIL&&im.gtree1){const dk=(r,g2,b,l)=>{const v=l*.55;return [v*.5+14,v*.62+18,v*.9+40];},hl=(r,g2,b,l)=>[l*.25+20,l*.62+40,l*.55+70];WIL={dark:remap(im.gtree1,dk),heal:remap(im.gtree1,hl)};WIL.white=toWhite(WIL.dark);}return WIL;}
 function drawWillow(b){const healed=b.anim=='b_healed',sing=b.open&&b.cnt&&T>=b.cnt&&T<b.st,A=sing?'wt_sing':{b_idle:'wt_idle',b_core:'wt_idle',b_warn:'wt_warn',b_swing:'wt_slam',b_spit:'wt_throw',b_hit:'wt_hit',b_defeat:'wt_defeat',b_healed:'wt_defeat'}[b.anim]||'wt_idle';const m=META[A];if(!m)return;
  const sc=1.7,el=T-(b.at||0);let fr;
@@ -1643,6 +1757,14 @@ const SCENES={
  d7:{w:'swamp',lit:1,draw(){drawShadow({x:420,anim:'b_healed',at:-9,flash:0});spr('h_victory',4,200,FY,1.2);spr('min_idle',2,130,FY,.95);spr('sev_fly',4,290,FY-110,1.2);}},
  d8:{w:'swamp',lit:.6,draw(){spr('dim_idle',1,330,FY,1.3);spr('h_idle',2,190,FY,1.2);spr('min_idle',1,120,FY,.95);spr('sev_fly',2,420,FY-110,1.1);}},
  d9:{w:'swamp',lit:.8,draw(){drawVolcano(560,220,90);for(let i=0;i<3;i++)pfText(g,'Z',506+i*16,GY-150-i*16,2+i,'rgba(255,255,255,.7)');spr('dim_idle',2,330,FY,1.25);spr('h_idle',0,190,FY,1.2);spr('min_idle',2,120,FY,.95);spr('sev_fly',3,260,FY-110,1.1);}},
+ i1:{w:'isles',lit:.3,draw(){spr('h_idle',0,200,FY,1.25);spr('min_idle',0,140,FY,.95);spr('dim_idle',1,90,FY,.9);spr('sev_fly',0,285,FY-110,1.2);}},
+ i2:{w:'isles',lit:.2,draw(){drawGapAt(330,150,'open',0,0);sprRot('mag_r',365,FY-120,1.2,.12);sprRot('mag_b',445,FY-124,1.2,-.12);spr('h_idle',1,200,FY,1.2);spr('min_idle',1,140,FY,.9);spr('dim_idle',2,90,FY,.85);spr('sev_fly',1,270,FY-100,1.1);}},
+ i3:{w:'isles',lit:0,splat:[400,FY-30,220],draw(){drawGapAt(330,150,'built',-9,0);spr('wp_isles_crystal_on',0,318,FY,.9);spr('h_attack',5,230,FY,1.25);spr('min_idle',2,160,FY,.9);for(let i=0;i<9;i++){const x=300+i*18,y=FY-70-Math.sin(i*.8)*14;g.fillStyle=['#bff6ff','#ffd6f6','#fff3b0'][i%3];g.fillRect(x,y,4,4);g.fillRect(x+3,y-8,1,9);}}},
+ i4:{w:'isles',lit:.15,draw(){drawMirror({x:470,round:0,rounds:[0,0,0],sets:[{names:['Caug','C','Gaug'],at:1}],ph:'ans',t:-9,mk:2,scene:1});spr('h_idle',2,190,FY,1.2);spr('min_idle',1,130,FY,.95);spr('dim_idle',0,80,FY,.9);}},
+ i5:{w:'isles',lit:.6,draw(){drawMirror({x:470,round:3,rounds:[0,0,0],sets:[{names:['Caug','C','Gaug'],at:1}],leaving:{S:{names:['Caug','C','Gaug'],at:1},t:-9},ph:'open',t:-9,scene:1});spr('h_victory',3,200,FY,1.2);spr('min_idle',2,140,FY,.95);spr('dim_idle',1,90,FY,.9);for(let i=0;i<10;i++){const x=300+(i*37)%260,y=60+(i*53)%200;g.fillStyle=['#ffe9a0','#bff6ff','#ffd6f6'][i%3];g.fillRect(x,y,3,3);g.fillRect(x-2,y+1,7,1);}}},
+ i6:{w:'isles',lit:0,draw(){drawPrism({x:480,anim:'b_warn',at:-9,flash:0,open:0});spr('h_idle',0,180,FY,1.1);spr('min_idle',0,125,FY,.9);spr('dim_idle',2,80,FY,.85);spr('aug_run',0,40,FY,.8);spr('sev_fly',1,235,FY-100,1.1);}},
+ i7:{w:'isles',lit:1,draw(){drawRainbowArc(260,GY-10,230);drawRainbowArc(480,GY-30,170);drawPrism({x:440,anim:'b_healed',at:-9,flash:0});spr('h_victory',4,200,FY,1.2);spr('min_idle',2,140,FY,.95);spr('dim_idle',1,90,FY,.9);spr('aug_run',0,45,FY,.85);spr('sev_fly',4,300,FY-110,1.2);}},
+ i8:{w:'isles',lit:.6,draw(){g.fillStyle='rgba(96,98,108,.6)';g.fillRect(0,0,W,GY-40);drawVolcano(540,260,120);g.fillStyle='rgba(235,240,255,.85)';for(let i=0;i<46;i++){const x=(i*97)%W,y=(i*53)%(GY-60),l=6+(i*7)%18;if(x>300)g.fillRect(x,y,l,2);}g.fillStyle='#e8f0ff';for(const [x,y] of [[470,40],[500,110],[560,70]]){g.fillRect(x,y,3,20);g.fillRect(x+3,y+18,3,18);g.fillRect(x-3,y+34,3,16);}spr('h_idle',2,200,FY,1.2);spr('min_idle',1,140,FY,.95);spr('dim_idle',2,90,FY,.9);spr('aug_run',0,45,FY,.85);spr('sev_fly',3,280,FY-110,1.1);}},
  c9:{w:'city',lit:1,draw(){const gr=g.createLinearGradient(330,0,540,0);gr.addColorStop(0,'rgba(40,20,70,0)');gr.addColorStop(1,'rgba(28,14,50,.94)');g.fillStyle=gr;g.fillRect(330,0,W-330,H);
   R(g,430,GY+8,W-430,H-GY-8,'#2a1a3e');for(let i=0;i<7;i++){R(g,440+i*28,GY+16+(i%3)*10,18,2,'#5a3a7a');R(g,452+i*26,GY+30+(i%2)*8,10,2,'#6aa07a');}
   g.fillStyle='rgba(150,110,200,.25)';for(let j=0;j<4;j++)g.fillRect(380,GY-26+j*10,W-380,8);
@@ -1687,7 +1809,7 @@ function draw(){
  if(playing()||G.state=='dying'||G.state=='win'){if(!G.run.free)for(let i=0;i<G.run.lives;i++)g.drawImage(im[i<G.lives?'heart':'heart0'],W-24-i*18,8,16,16);
   {const pf=UIIMG.progress_frame;if(pf&&pf.complete)g.drawImage(pf,W/2-96,8);else{g.fillStyle='#2b1a12';g.fillRect(W/2-82,10,164,10);}}const grd=g.createLinearGradient(W/2-80,0,W/2+80,0);['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff'].forEach((c,i)=>grd.addColorStop(i/4,c));g.fillStyle=grd;g.fillRect(W/2-80,12,Math.round(160*G.color),6);
   if(G.boss){const b=G.boss;g.fillStyle='#2b1a12';g.fillRect(W/2-62,26,124,9);g.fillStyle='#e8323c';g.fillRect(W/2-60,28,Math.round(120*b.hp/b.max),5);
-   if(b.open){const m=META.sign,s=.6,w=Math.round(m.fw*s),hh=Math.round(m.fh*s);b.seq.forEach((c,i)=>{const x=W/2+(i-1.5)*56;g.globalAlpha=i<b.si?.5:1;g.drawImage(im.sign,Math.round(x-w/2),56-(i==b.si&&T>=b.st-.3?2:0),w,hh);});g.globalAlpha=1;}}}
+   if(b.open){const m=META.sign,s=.6,w=Math.round(m.fw*s),hh=Math.round(m.fh*s);b.seq.forEach((c,i)=>{const x=W/2+(i-1.5)*56;if(b.kind=='prism'&&i==b.si&&T>=b.st-.3&&b.tri&&b.tri[i]){for(let k=0;k<3;k++){g.globalAlpha=k==b.tri[i].slot||b.tri[i].echo?1:.62;g.drawImage(im.sign,Math.round(x-w/2),54+k*(hh+2),w,hh);}g.globalAlpha=1;return;}g.globalAlpha=i<b.si?.5:1;g.drawImage(im.sign,Math.round(x-w/2),56-(i==b.si&&T>=b.st-.3?2:0),w,hh);});g.globalAlpha=1;}}}
  if((G.boss&&!G.boss.dead&&!G.boss.fin&&G.state=='boss')||(G.state=='play'&&(G.stage==2||G.run.beatBar)))drawBeat();
  g.setTransform(1,0,0,1,OX,OY);
  if(G.flash>0){g.fillStyle='rgba(232,50,60,'+G.flash*.22+')';g.fillRect(VX0,VY0,LW,LH);}
@@ -1777,10 +1899,13 @@ function drawObs(o){
    if(G.world=='forest'){const gl=.5+.3*Math.sin(T*4+o.x);g.globalAlpha=gl*.35;pxDisc(g,o.x,FY-34,14,'#bfe6ff');g.globalAlpha=1;}}
   let n='fl_a';if(o.bloom){const k=(T-o.bloom)*8;n=k<1?'fl_b':k<2?'fl_c':'fl_d';}const sc=.9,stem={fl_a:26,fl_b:20,fl_c:8.5,fl_d:7.5}[n];spr(tn(n),0,o.x+(24-stem)*sc,FY-(o.bloom?6:0),sc);o.top=FY-40;}
  else if(o.type=='imp'){let n='imp_walk',fr=Math.floor(T*10),a=1;if(o.dead){n='imp_death';fr=Math.floor((T-o.dead)*14);a=Math.max(0,1-(T-o.dead-.35)/.3);}else if(o.att&&T-o.att<.6){n='imp_attack';fr=Math.floor((T-o.att)*14);}if(a>.3)shadow(o.x,FY,30);spr(tn(n),fr,o.x,FY,.8,false,a,o.flash);o.top=FY-50;}
- else if(o.type=='swing'){const bk=G.boss?G.boss.kind:'metro';if(!o.dead&&o.x>TX-40){const al=o.x<TX?Math.max(0,(o.x-TX+40)/40):1;if(bk=='willow'){g.globalAlpha=al;drawRoot(o);g.globalAlpha=1;}else if(bk=='bell'){g.globalAlpha=al;drawGust(o);g.globalAlpha=1;}else if(bk=='shadow'){g.globalAlpha=al;drawClawSwipe(o.x);g.globalAlpha=1;}else if(bk=='jukebox'){g.globalAlpha=al;g.fillStyle='rgba(232,50,60,.4)';for(let i=0;i<4;i++)g.fillRect(Math.round(o.x+14+i*7),Math.round(FY-40-Math.abs(Math.sin(T*6+o.x*.03))*12)+i*3-4,6-i,2);drawRecord(o.x,FY-40-Math.abs(Math.sin(T*6+o.x*.03))*12,T*14,15);g.globalAlpha=1;}else fxDraw('x7k',Math.floor(T*12)%6,o.x,FY-38,.8,al);}o.top=FY-80;}
+ else if(o.type=='swing'){const bk=G.boss?G.boss.kind:'metro';if(!o.dead&&o.x>TX-40){const al=o.x<TX?Math.max(0,(o.x-TX+40)/40):1;if(bk=='willow'){g.globalAlpha=al;drawRoot(o);g.globalAlpha=1;}else if(bk=='bell'){g.globalAlpha=al;drawGust(o);g.globalAlpha=1;}else if(bk=='shadow'){g.globalAlpha=al;drawClawSwipe(o.x);g.globalAlpha=1;}else if(bk=='prism'){g.globalAlpha=al;drawRainbowSwipe(o.x);g.globalAlpha=1;}else if(bk=='jukebox'){g.globalAlpha=al;g.fillStyle='rgba(232,50,60,.4)';for(let i=0;i<4;i++)g.fillRect(Math.round(o.x+14+i*7),Math.round(FY-40-Math.abs(Math.sin(T*6+o.x*.03))*12)+i*3-4,6-i,2);drawRecord(o.x,FY-40-Math.abs(Math.sin(T*6+o.x*.03))*12,T*14,15);g.globalAlpha=1;}else fxDraw('x7k',Math.floor(T*12)%6,o.x,FY-38,.8,al);}o.top=FY-80;}
  else if(o.type=='note'){if(!o.dead)drawNote(o.x,o.y,G.boss&&G.boss.kind);o.top=o.y-30;}
  // chord sign: plank above the obstacle, text on the HUD layer
- if(o.st=='come'||(o.st=='ok'&&T-o.t<.4)){const m=META.sign,s=.75,w=signW(o.ch.name),hh=Math.round(m.fh*s);const sy=Math.round(Math.min(o.top-6,FY-70)-hh+(o===G.armed?Math.sin(T*8):0)+(o.sink?Math.round(sk*34):0));o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;g.globalAlpha=fade;sign3(g,Math.round(o.x-w/2),sy,w,hh);g.globalAlpha=1;}
+ if(o.st=='come'||(o.st=='ok'&&T-o.t<.4)){const m=META.sign,s=.75,hh=Math.round(m.fh*s);let w=signW(o.ch.name),sy=Math.round(Math.min(o.top-6,FY-70)-hh+(o===G.armed?Math.sin(T*8):0)+(o.sink?Math.round(sk*34):0));
+  // the Crystal Prism shows the sign three times (two fake): a stack of three, the true one in a random slot; the lowest slot sits where a normal sign would
+  if(o.pr&&o.st=='come'){const P=o.pr,st=hh+2;P.slots=[];for(let k=0;k<3;k++){const y=sy-(2-k)*st,nm=P.names[k],ww=P.echo?signW('??'):signW(nm);P.slots.push({y,w:ww,nm,real:k==P.slot});g.globalAlpha=fade*(k==P.slot||P.echo?1:.62);sign3(g,Math.round(o.x-ww/2),y,ww,hh);}g.globalAlpha=1;sy=P.slots[P.slot].y;w=P.slots[P.slot].w;o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;}
+  else{o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;g.globalAlpha=fade;sign3(g,Math.round(o.x-w/2),sy,w,hh);g.globalAlpha=1;}}
 }
 // mud rings and bubbles where a dim sign is sinking: more of them the lower it is
 function mudRings(x,k,a=1){g.lineWidth=2;for(let i=0;i<2;i++){const r=((T*14+i*14)%28),al=(1-r/28)*(.25+.6*k)*a;g.strokeStyle='rgba(170,140,230,'+al.toFixed(3)+')';g.beginPath();g.ellipse(Math.round(x),FY+2,6+r,2+r*.28,0,0,7);g.stroke();}
@@ -1798,8 +1923,8 @@ function drawBeat(){const b=G.boss,open=b&&b.open,cx=W/2,y=H-34,hw=110;g.fillSty
  g.fillStyle=pu>.5?'#fff':'#ffd56b';g.fillRect(cx-6-Math.round(pu*2),y-7-Math.round(pu*2),12+Math.round(pu*4),14+Math.round(pu*4));g.fillStyle='#2b1a12';g.fillRect(cx-3,y-4,6,8);
  for(let i=0;i<3;i++){const d=(1-p+i)*hw/2.2;if(d>hw)continue;g.globalAlpha=pz*(1-d/hw*.6);g.fillStyle=open?'#ff8f6b':'#fff4dc';g.fillRect(Math.round(cx-d)-2,y-5,4,10);g.fillRect(Math.round(cx+d)-2,y-5,4,10);}g.globalAlpha=1;}
 // broken boss notes, drawn in pixels so they read on any background
-function drawNote(x,y,k){x=Math.round(x);y=Math.round(y);if(k=='jukebox'){drawNeonSign(x,y);return;}if(k=='shadow'){drawWisp(x,y);return;}const P=['....XXX','....X.XX','....X..X','....X...','....X...','.XXXX...','XXXXX...','XXXXX...','.XXX....'];const cl=k=='willow'?['#d8f0ff','#1d4a5c','#9fd3ff']:k=='bell'?['#fff4c8','#6b4a14','#ffb347']:['#fff4dc','#3a1640','#e8323c'];g.fillStyle=cl[0];for(let r=0;r<P.length;r++)for(let c=0;c<7;c++)if(P[r][c]=='X')g.fillRect(x-8+c*2-1,y-14+r*2-1,4,4);g.fillStyle=cl[1];for(let r=0;r<P.length;r++)for(let c=0;c<7;c++)if(P[r][c]=='X')g.fillRect(x-8+c*2,y-14+r*2,2,2);g.fillStyle=cl[2];g.fillRect(x-4,y-1,2,2);g.fillRect(x+1,y-6,2,2);}
-function drawBoss(){const b=G.boss;if(b.kind=='willow'){drawWillow(b);return;}if(b.kind=='bell'){drawBell(b);return;}if(b.kind=='jukebox'){drawJukebox(b);return;}if(b.kind=='shadow'){drawShadow(b);return;}const m=META[b.anim];let fr;
+function drawNote(x,y,k){x=Math.round(x);y=Math.round(y);if(k=='jukebox'){drawNeonSign(x,y);return;}if(k=='shadow'){drawWisp(x,y);return;}if(k=='prism'){drawShardNote(x,y);return;}const P=['....XXX','....X.XX','....X..X','....X...','....X...','.XXXX...','XXXXX...','XXXXX...','.XXX....'];const cl=k=='willow'?['#d8f0ff','#1d4a5c','#9fd3ff']:k=='bell'?['#fff4c8','#6b4a14','#ffb347']:['#fff4dc','#3a1640','#e8323c'];g.fillStyle=cl[0];for(let r=0;r<P.length;r++)for(let c=0;c<7;c++)if(P[r][c]=='X')g.fillRect(x-8+c*2-1,y-14+r*2-1,4,4);g.fillStyle=cl[1];for(let r=0;r<P.length;r++)for(let c=0;c<7;c++)if(P[r][c]=='X')g.fillRect(x-8+c*2,y-14+r*2,2,2);g.fillStyle=cl[2];g.fillRect(x-4,y-1,2,2);g.fillRect(x+1,y-6,2,2);}
+function drawBoss(){const b=G.boss;if(b.kind=='willow'){drawWillow(b);return;}if(b.kind=='bell'){drawBell(b);return;}if(b.kind=='jukebox'){drawJukebox(b);return;}if(b.kind=='shadow'){drawShadow(b);return;}if(b.kind=='prism'){drawPrism(b);return;}const m=META[b.anim];let fr;
  // idle: the pendulum swings with the beat (one side per beat)
  if(b.anim=='b_idle')fr=Math.floor((((T-b.beat0)/(2*BEAT))%1+1)%1*m.n);
  else if(b.anim=='b_healed')fr=Math.floor((T-b.at)*5);
@@ -1816,14 +1941,17 @@ function drawHud(){
  const fb=inputNow=='keys'||inputNow=='midi';
  for(const o of G.obs){if(o.sx==null||!(o.st=='come'||(o.st=='ok'&&T-o.t<.4)))continue;const cx=o.sx,cy=o.sy+o.sh*.56;
   if(o.st=='ok'){txt('OK',cx,Math.round(cy+4),8,'#7be08a',3);continue;}
-  const nm=o.ch.name,sz=nm.length<=3?16:nm.length<=5?12:8,armed=o===G.armed;txt(nm,cx,Math.round(cy+sz/2),sz,armed?'#ffd56b':'#fff4dc',sz>=12?4:3);
+  const pr=o.pr&&o.pr.slots?o.pr:null,nm=pr&&pr.echo?'?':o.ch.name,sz=nm.length<=3?16:nm.length<=5?12:8,armed=o===G.armed;txt(nm,cx,Math.round(cy+sz/2),sz,armed?'#ffd56b':'#fff4dc',sz>=12?4:3);
+  if(pr)for(const k of pr.slots){if(k.real)continue;const n2=pr.echo?'?':k.nm,s2=n2.length<=3?16:n2.length<=5?12:8;h.globalAlpha=pr.echo?1:.7;txt(n2,cx,Math.round(k.y+o.sh*.56+s2/2),s2,'#d8d0f0',s2>=12?4:3);h.globalAlpha=1;}
   let shown=false;
   // mistake feedback: right notes in green, missing ones dim, wrong ones in red
-  if(armed&&fb){const s=freshPcs(o.armT-.5);for(const [m] of held)s.add(m%12);if(s.size){shown=true;const toks=o.ch.pcs.map(p=>[hintsOn()||s.has(p)?LET[p]:'?',s.has(p)?'#7be08a':'#9a8f99']);for(const p of s)if(!o.ch.pcs.includes(p))toks.push(['x'+LET[p],'#ff6b6b']);row(toks,cx,o.sy+o.sh+11);}}
-  if(!shown&&o.showNotes&&hintsOn())txt(o.ch.pcs.map(p=>LET[p]).join(' '),cx,o.sy+o.sh+11,8,'#fff4dc',3);
+  if(armed&&fb&&!pr){const s=freshPcs(o.armT-.5);for(const [m] of held)s.add(m%12);if(s.size){shown=true;const toks=o.ch.pcs.map(p=>[hintsOn()||s.has(p)?LET[p]:'?',s.has(p)?'#7be08a':'#9a8f99']);for(const p of s)if(!o.ch.pcs.includes(p))toks.push(['x'+LET[p],'#ff6b6b']);row(toks,cx,o.sy+o.sh+11);}}
+  if(!shown&&!pr&&o.showNotes&&hintsOn())txt(o.ch.pcs.map(p=>LET[p]).join(' '),cx,o.sy+o.sh+11,8,'#fff4dc',3);
   // time ring: how long until it reaches you
   if(armed&&o.win){const k=Math.max(0,Math.min(1,(o.x-TX-20)/o.win)),rx=cx-o.sw/2-9,ry=cy;h.lineWidth=3;h.strokeStyle='#2b1a12';h.beginPath();h.arc(rx,ry,6,0,7);h.stroke();h.strokeStyle=k>.5?'#7be08a':k>.25?'#ffd56b':'#ff6b4a';h.lineWidth=2;h.beginPath();h.arc(rx,ry,6,-Math.PI/2,-Math.PI/2+k*Math.PI*2);h.stroke();}
  }
+ {const e=G.ev;if(e&&e.kind=='mirror'&&G.state=='cage'&&e.pl){for(const p of e.pl){const nm=p.nm,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,p.x,Math.round(p.y+p.h*.56+sz/2),sz,p.on?'#9fd3ff':'#fff4dc',4);}
+  if(e.ph=='ans'||(e.ph=='call'&&T>=e.t))txt(e.ph=='ans'?'Copy the real Auggie!':'Auggie plays...',e.x,FY-176,8,e.ph=='ans'?'#ffd56b':'#bfe6ff',3);}}
  {const e=G.ev;if(e&&e.sx!=null&&G.state=='cage'){const cy=e.sy+e.sh*.56,sh=cageShow(e),nm=sh.nm,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,e.sx,Math.round(cy+sz/2),sz,sh.col,4);if(opt.hints&&nm!='?')txt(CH[nm].pcs.map(p=>LET[p]).join(' '),e.sx,e.sy+e.sh+11,8,'#fff4dc',3);txt(sh.lab,e.sx,e.sy-8,8,sh.col,3);}}
  if(playing()||G.state=='dying'||G.state=='win'){
   h.textAlign='left';txt(G.score.toLocaleString('en-US'),10,26,16,'#fff6c2',4);h.textAlign='center';
@@ -1832,7 +1960,7 @@ function drawHud(){
   if(G.combo>=3){const cy_=(R_.free||G.mode!='speed')?40:58,I=UIIMG.combo_flame;if(I&&I.complete){h.imageSmoothingEnabled=false;const z=G.combo>=10?28:22;h.drawImage(I,(Math.floor(T*12)%6)*32,0,32,32,W-112-z/2,cy_-z+4,z,z);}txt('COMBO '+G.combo,W-60,cy_,8,G.combo>=10?'#ff9f4a':'#ffd56b',3);}
   if(G.hold&&Math.floor(T*2)%2==0)txt('Play the chord on the sign',W/2,100,8,'#fff6c2',3);
   const b=G.boss;
-  if(b&&b.open){const sh=Math.round(META.sign.fh*.6);b.seq.forEach((c,i)=>{const x=W/2+(i-1.5)*56,y=56-(i==b.si&&T>=b.st-.3?2:0)+Math.round(sh*.56)+8,hid=b.fadeOn&&T>=b.st-.3&&i>=b.si,nm=hid?'?':c.name,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,x,y,sz,i<b.si?'#7be08a':i==b.call?'#9fd3ff':i==b.si&&T>=b.st-.3?'#ffd56b':'#fff4dc',4);});
+  if(b&&b.open){const sh=Math.round(META.sign.fh*.6);b.seq.forEach((c,i)=>{const x=W/2+(i-1.5)*56;if(b.kind=='prism'&&i==b.si&&T>=b.st-.3&&b.tri&&b.tri[i]){const P=b.tri[i];for(let k=0;k<3;k++){const n2=P.echo?'?':P.names[k],s2=n2.length<=3?16:n2.length<=5?12:8;h.globalAlpha=k==P.slot||P.echo?1:.75;txt(n2,x,54+k*(sh+2)+Math.round(sh*.56)+8,s2,'#fff4dc',4);h.globalAlpha=1;}return;}const y=56-(i==b.si&&T>=b.st-.3?2:0)+Math.round(sh*.56)+8,hid=b.fadeOn&&T>=b.st-.3&&i>=b.si,nm=hid?'?':c.name,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,x,y,sz,i<b.si?'#7be08a':i==b.call?'#9fd3ff':i==b.si&&T>=b.st-.3?'#ffd56b':'#fff4dc',4);});
    if(T<b.st-.3){const n=Math.floor((T-b.cnt)/BEAT)+1;if(b.kind=='willow')txt(n>=1&&n<=4?'Listen...':'She is about to sing...',W/2,160,8,'#bfe6ff',3);else if(n>=1&&n<=4){const I=UIIMG.countdown_bg,p=1+Math.max(0,.15-((T-b.cnt)%BEAT))*1.2;h.imageSmoothingEnabled=false;h.save();h.translate(W/2,152);h.scale(p,p);if(I&&I.complete)h.drawImage(I,-48,-49,96,96);h.font='32px '+PX;h.textAlign='left';h.textBaseline='alphabetic';const ns=String(n),mm=h.measureText(ns),gx=(mm.actualBoundingBoxLeft-mm.actualBoundingBoxRight)/2,gy=(mm.actualBoundingBoxAscent-mm.actualBoundingBoxDescent)/2;h.fillStyle=n==4?'#c8402a':'#6b3a12';h.fillText(ns,Math.round(gx),Math.round(gy));h.textAlign='center';h.restore();}else txt('Get ready...',W/2,160,8,'#fff6c2',3);}
    else if(b.kind=='willow'&&b.si==0)txt('Now echo it!',W/2,160,8,'#ffd56b',3);}
   if(b&&b.fin&&b.fin.st=='prompt'){const p=1+Math.sin(T*8)*.05;h.save();h.translate(W/2,128);h.scale(p,p);txt('FORTISSIMO!',0,0,16,'#ff8f6b',4);h.restore();txt('Play  '+G.fin,W/2,156,16,'#ffd56b',4);txt(G.party.length?'Everyone together, loud!':'One last chord, loud!',W/2,176,8,'#fff6c2',3);}
@@ -1925,6 +2053,19 @@ const D_BOSS=[['d6','Narrator','The door of the crooked house flew open. A huge 
 const D_END=[['d7','Narrator','The shadow shrank, and shrank, until it was only Dimi\'s own little shadow again.'],['d7','Dimi','That chord... it went somewhere. Did I... land? I never land.'],['d7','Kid','You just did. With us.'],
  ['d8','Dimi','Wait. I have to tell you something. About the great concert.'],['d8','Dimi','Static was conducting. My chord was supposed to lead him home, to the very last chord.'],['d8','Dimi','But everyone was watching. I got scared. I did not play.'],['d8','Dimi','Static froze on the chord before the end. Everyone laughed at him. It was my fault.'],['d8','Mino','So he promised you quiet. Because in the quiet, nobody can make a mistake.'],['d8','Kid','Then let us go and finish that song. All of us. You too.'],['d8','','Dimi joins the orchestra! Every diminished chord now calls his shadow claws.'],
  ['d9','Dimi','Static is in the volcano. But first we need one more friend. Someone who is still dreaming.'],['d9','Narrator','Chapter 5 complete.']];
+// chapter 6: the Crystal Isles (script: docs/product/story-ch4-7.md)
+const mirrorTxt=()=>G.chap.mirror[tdx(G.tier)].join(', ');
+const I_INTRO=[['i1','Narrator','Past the swamp lay the sea. Above it floated islands made of glass.'],['i1','Narrator','Every crystal hummed a chord. Not happy, not sad. Just... floating.'],['i1','Kid','It sounds like a dream right before you wake up.'],['i1','Dimi','The Crystal Isles. People who come here stay, and dream forever.'],
+ ['i2','Narrator','Between the islands there were no bridges. Only gaps, and the sea far below.'],['i2','Seve','Cannot zap across that. Cannot hug across it either.'],['i2','Blue','Hey! We heard that.'],
+ ['i3','Narrator','The boy played an augmented chord. A crystal sprouted from the edge and grew toward the next island.'],['i3','Narrator','The next chord made it land, with a bright little ping.'],['i3','Kid','This chord keeps growing! It just needs somewhere to go.'],
+ ['i3','',()=>'An augmented chord grows a crystal bridge. The next chord lands it on the other side: '+G.chap.learn[tdx(G.tier)]+'.']];
+const I_MIRROR=[['i4','Narrator','On the biggest island, inside a tall crystal, three golden creatures played three golden harps.'],['i4','Auggie','Are you real? Am I? Which one of us is dreaming the other?'],['i4','Mino','There are three of him. Which one is the real one?'],['i4','Dimi','Listen to the chords. Only the real one plays them right.'],
+ ['i4','',()=>'Each Auggie plays a chord. Answer the real one with the same chord, and the reflections fade: '+mirrorTxt()+'.']];
+const I_JOIN=[['i5','Auggie','Oh. One of me. Just one. How strange, and how nice.'],['i5','Auggie','I dreamed so long I forgot how to land. A chord that grows must grow into something, yes?'],['i5','Kid','Yes. Into the next chord. Come with us, and we will show you.'],['i5','','Auggie joins the orchestra! Every augmented chord now calls his spiral beam.']];
+const I_BOSS=[['i6','Narrator','On the last island turned a giant crystal. Every sound that touched it split into three.'],['i6','Prism','Three... and three... and three... Which voice is true? I cannot tell anymore.'],['i6','Auggie','She split my song too. That is how I got lost.'],['i6','Kid','Then we give her one clear chord. Just one.'],
+ ['i6','',()=>'Defend '+defN()+' times. Then the Prism shows each sign three times. Play the true one: '+seqTxt()+'.']];
+const I_END=[['i7','Prism','One voice. One clear voice. I had forgotten how bright that is.'],['i7','Narrator','Light poured through the crystals, and rainbows bridged every island.'],
+ ['i8','Narrator','But far to the north, the sky had turned grey. A mountain rumbled, and a crackle filled the air.'],['i8','Static','So. You found them all. The little orchestra.'],['i8','Static','Come, then. Play for me. And when you miss, everyone will hear.'],['i8','Kid','...We are coming.'],['i8','Narrator','Chapter 6 complete.']];
 const ST={
  1:{intro:S1,after:{0:nx=>story(S4,nx)},preboss:S5,end:END,meter:'COLOR',lose:'The meadow is waiting.',bossLose:'The metronome is still ticking wrong. Try the fight again.',healed:'The beat is back!',
   banner:[()=>['Stage 1 of 3',G.tutor?'Take your time: play the chord on the sign':'Play the chord on the sign'],['Stage 2 of 3','Noise Imps! Show them some harmony'],['Stage 3 of 3','Feel the beat: signs land on it']]},
@@ -1936,12 +2077,14 @@ const ST={
   banner:[['Stage 1 of 3','Play the 7th, then send it home'],['Stage 2 of 3','Seve is with you: a 7th that goes home zaps twice'],['Stage 3 of 3','Sevenths and home, on the beat']]},
  5:{intro:D_INTRO,after:{0:nx=>story(D_AFTER,nx)},preboss:D_BOSS,end:D_END,meter:'FIREFLIES',lose:'The swamp is still sliding.',bossLose:'The shadow is still standing. Try again.',healed:'Dimi has landed!',
   banner:[['Stage 1 of 3','A shaky chord: play it, then step up'],['Stage 2 of 3','The swamp shifts: never stop on a shaky chord'],['Stage 3 of 3','Step up and land, on the beat']]},
+ 6:{intro:I_INTRO,after:{0:nx=>story(I_MIRROR,()=>startMirror(()=>{G.party=[...G.party.filter(x=>x!='aug'),'aug'];story(I_JOIN,nx);}))},preboss:I_BOSS,end:I_END,meter:'SHINE',lose:'The islands are still drifting apart.',bossLose:'The Prism is still splitting every sound. Try again.',healed:'One clear voice!',
+  banner:[['Stage 1 of 3','An aug chord grows a bridge. The next chord lands it'],['Stage 2 of 3','Auggie is with you: aug chords call his spiral beam'],['Stage 3 of 3','Grow and land, on the beat']]},
 };
-const WHO={Narrator:'',Kid:'The kid',Willow:'Echo Willow',Bell:'Giant Bell',Jukebox:'Stuck Jukebox',Shadow:'Dimi\'s Shadow',Red:'Red magnet',Blue:'Blue magnet'};
-const POR={Kid:'h_idle',Metronome:'b_idle',Red:'mag_r',Blue:'mag_b',Mino:'min_idle',Dimi:'dim_idle',Seve:'sev_fly',Shadow:'dim_idle@sh'},porCache={};
+const WHO={Narrator:'',Kid:'The kid',Willow:'Echo Willow',Bell:'Giant Bell',Jukebox:'Stuck Jukebox',Shadow:'Dimi\'s Shadow',Prism:'Crystal Prism',Red:'Red magnet',Blue:'Blue magnet'};
+const POR={Kid:'h_idle',Metronome:'b_idle',Red:'mag_r',Blue:'mag_b',Mino:'min_idle',Dimi:'dim_idle',Seve:'sev_fly',Shadow:'dim_idle@sh',Auggie:'aug_run'},porCache={};
 function portrait(who){const c=$('sPor'),n=POR[who];if(n=='dim_idle@sh'&&!im[n]&&im.dim_idle){im[n]=remap(im.dim_idle,(r,g_,b,l)=>[l*.28+16,l*.1+6,l*.45+34]);META[n]=META.dim_idle;}const I=n&&im[n],m=n&&META[n];if(!I||!m||I.complete===false){c.hidden=true;return;}c.hidden=false;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,64,64);
  let bb=porCache[n];if(!bb){const t=document.createElement('canvas');t.width=m.fw;t.height=m.fh;const tx=t.getContext('2d');tx.drawImage(I,0,0,m.fw,m.fh,0,0,m.fw,m.fh);const d=tx.getImageData(0,0,m.fw,m.fh).data;let x0=m.fw,y0=m.fh,x1=0,y1=0;for(let y=0;y<m.fh;y++)for(let xx=0;xx<m.fw;xx++)if(d[(y*m.fw+xx)*4+3]>40){x0=Math.min(x0,xx);x1=Math.max(x1,xx);y0=Math.min(y0,y);y1=Math.max(y1,y);}bb=porCache[n]=[x0,y0,x1-x0+1,y1-y0+1];}
- const [bx,by,bw,bh]=bb,head=n=='h_idle'||n=='min_idle'||n=='dim_idle'||n=='dim_idle@sh'?Math.min(bh,Math.round(bw*1.05)):bh,sz=Math.max(bw,head),cx=bx+bw/2;
+ const [bx,by,bw,bh]=bb,head=n=='h_idle'||n=='min_idle'||n=='dim_idle'||n=='dim_idle@sh'||n=='aug_run'?Math.min(bh,Math.round(bw*1.05)):bh,sz=Math.max(bw,head),cx=bx+bw/2;
  const F=UIIMG.portrait_frame;if(F&&F.complete)x.drawImage(F,0,0);else{x.fillStyle='#2a1838';x.fillRect(14,14,36,36);}x.drawImage(I,Math.round(cx-sz/2),by,sz,sz,14,14,36,36);}
 let SQ=[],SD=null,cur=null,typ=0,shown=0,lastImg='',tpause=0;
 function story(list,done){SQ=list.map(s=>[s[0],s[1],typeof s[2]=='function'?s[2]():s[2]]);SD=done;G.state='story';$('btns').hidden=true;$('story').hidden=false;nextSlide();}
@@ -1965,7 +2108,9 @@ const SPEED_LV=['triads','all keys + 7ths','jazz 7ths','extended chords','IMPOSS
 function speedPool(lv){const all=q=>[...Array(12).keys()].flatMap(r=>q.map(x=>SP[r]+x));
  return lv==0?['C','F','G','Am','Dm','Em']:lv==1?['C','F','G','Am','Dm','Em','G7','D','A','E','Bm','C7','Bb','Eb','F#m','D7']:lv==2?all(['maj7','m7','7','m7b5']):lv==3?all(['maj9','m9','9','6','m6','add9','dim7','m7b5']):all(['7b9','7#9','m11','13','maj7#11','mmaj7','aug7','m7b5','dim7']);}
 // who is with the player in chapter n: Mino from chapter 2 (the story run starts chapter 2 without him), Dimi from chapter 6 on (he joins at the end of chapter 5)
-const partyFor=n=>['min','dim'].filter((_,i)=>n>=[2,6][i]);
+const partyFor=n=>['min','dim','aug'].filter((_,i)=>n>=[2,6,7][i]);
+// Auggie joins after his game in chapter 6, so a chapter 6 boss or a later stage already has him
+const partyEnd=n=>partyFor(n==6?7:n);
 function makeRun(cfg){
  const tier=cfg.tier!=null?cfg.tier:opt.tier;
  if(cfg.mode=='story'||cfg.mode=='party'){
@@ -1974,7 +2119,7 @@ function makeRun(cfg){
   return {chap:C,world:C.world,music:C.music||C.world,bpm:party?76:tierBpm(),stages,lives:cfg.lives||5,tier,
    src:()=>pick(STAGES[Math.min(G.stage,2)].P).map(x=>party?x:tier>=3&&Math.random()<.6?upgrade(x):simplify(x,tier,n)),
    party:party?['min','dim','aug']:n>=3?partyFor(n):[],help:party?{sev:true,mag:true}:{sev:n>=5,mag:n>=4},
-   bossParty:n==2?['min']:null,bossHelp:n==3?{sev:false,mag:true}:n>=4?{sev:true,mag:true}:null,helpLate:n>=4?{sev:true,mag:true}:null,gaps:!!C.gaps&&!party,
+   bossParty:n==2?['min']:n==6?partyEnd(6):null,partyLate:n==6?partyEnd(6):null,bossHelp:n==3?{sev:false,mag:true}:n>=4?{sev:true,mag:true}:null,helpLate:n>=4?{sev:true,mag:true}:null,gaps:!!C.gaps&&!party,
    seq:party?['C','F','G','C']:C.seq[tdx(tier)].map(x=>simplify(x,tier,n)),last:!party&&C.last?C.last[tdx(tier)].map(x=>simplify(x,tier,n)):null,fin:C.fin,
    banner:party?[0,1,2].map(i=>['Party test · '+(i+1)+' of 3','Each chord quality calls its own player']):S_.banner,
    meter:S_.meter,lose:S_.lose,bossLose:S_.bossLose,healed:S_.healed,intro:S_.intro,after:party?{}:S_.after,preboss:S_.preboss,end:S_.end};}
@@ -1993,7 +2138,7 @@ function makeRun(cfg){
   return {...base,world:dw.skin,music:dw.music,bpm:cfg.tier!=null&&!opt.bpm?TIERS[tier].bpm:tierBpm(),stages:st(20,[4,3,3,2][tier]),src:()=>F.p.map(x=>{let y=simplify(trans(x,dk),tier);if(tier>=3&&dr()<.7)y=upgrade(y);return y;}),lives:3,title:'Daily run',fam:F,day:d};}
  if(cfg.mode=='place')return {...base,world:'meadow',music:'meadow',bpm:66,stages:st(PLACE.length,4,.2,.3),src:()=>PLACE.slice(),free:true,len:PLACE.length,title:'Level test',tier:2};
  if(cfg.mode=='bonus'){const C=CHAPTERS[cfg.ch],B=BONUS[cfg.kind],P=C.pools[tdx(tier)][Math.min(B.pool,C.pools[tdx(tier)].length-1)];
-  return {...base,chap:C,world:C.world,music:C.music||C.world,party:partyFor(cfg.ch),help:cfg.ch>=4?{sev:true,mag:true}:base.help,bpm:Math.round(tierBpm()*B.tempo),stages:st(B.n,B.gb[tdx(tier)],.35,.2),src:()=>pick(P).map(x=>simplify(x,tier,cfg.ch)),lives:B.lives,title:'Bonus: '+B.name,bonus:cfg.kind,ch:cfg.ch};}
+  return {...base,chap:C,world:C.world,music:C.music||C.world,party:partyEnd(cfg.ch),help:cfg.ch>=4?{sev:true,mag:true}:base.help,bpm:Math.round(tierBpm()*B.tempo),stages:st(B.n,B.gb[tdx(tier)],.35,.2),src:()=>pick(P).map(x=>simplify(x,tier,cfg.ch)),lives:B.lives,title:'Bonus: '+B.name,bonus:cfg.kind,ch:cfg.ch};}
  if(cfg.mode=='speed'){const sl=Math.min(tier,4);
   return {...base,tier:Math.min(tier,3),world:['pop','festival_midnight','ember_rooftops','storm_bayou','storm_bayou'][sl],music:['pop','pop','jazz','cine','cine'][sl],bpm:[60,72,84,96,112][sl],stages:st(1e9,2,.2,.1),src:()=>{const lv=Math.min(4,sl+Math.floor(G.stats.ok/12));if(lv!=G.spLv){if(G.spLv!=null){popText('Harder chords: '+SPEED_LV[lv]+'!',W/2,112,'#ff9f4a');}G.spLv=lv;}return walk(speedPool(lv),4,lv>=4);},lives:sl>=4?2:3,title:sl>=4?'Speed climb · Impossible':'Speed climb',speedLv:sl};}
 }
@@ -2027,7 +2172,7 @@ async function begin(cfg){
  if(inputNow=='keys'){buildKb();showKb(true);}
  if(cfg.how=='boss'){G.color=G.colorT=.85;if(R_.bossParty)G.party=[...R_.bossParty];if(R_.bossHelp)G.help={...R_.bossHelp};startBoss();}
  else if(cfg.how=='story')story(R_.intro,()=>startStage(0));
- else{if(cfg.how!='story'&&(cfg.stage||0)>=1&&R_.helpLate)G.help={...R_.helpLate};startStage(cfg.stage||0);}
+ else{if(cfg.how!='story'&&(cfg.stage||0)>=1){if(R_.helpLate)G.help={...R_.helpLate};if(R_.partyLate)G.party=[...R_.partyLate];}startStage(cfg.stage||0);}
 }
 function stageDone(){
  sfx('stage');
@@ -2119,13 +2264,13 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Today',Math.min(n,goal())+'/'+goal()+' chords'],['Level',TIERS[opt.tier].name],['Input',{auto:'Auto',mic:'Mic',midi:'MIDI',keys:'Keys',demo:'Demo'}[opt.input]],['Tempo',opt.bpm?opt.bpm+' BPM':'Auto ('+TIERS[opt.tier].bpm+' BPM)']];
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={};
-const TAVI_VERSION='v0.3.1 · bbc0d59';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.3.1 · d8881b9';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();SCR[k](B);$('scr').querySelector('.panel').scrollTop=0;}
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
 SCR.story=B=>{$('scrT').textContent='Story';
- // a long winding journey: every chapter has 3 stages and a boss; chapters 4-7 are coming
- const CHN=[[1,'Major Meadow'],[2,'Minor Forest'],[3,'Sus Peaks'],[4,'Sevenths City'],[5,'Dim Swamp'],[6,'Aug Temple'],[7,'Noise Volcano']];
+ // a long winding journey: every chapter has 3 stages and a boss; chapter 7 is coming
+ const CHN=[[1,'Major Meadow'],[2,'Minor Forest'],[3,'Sus Peaks'],[4,'Sevenths City'],[5,'Dim Swamp'],[6,'Crystal Isles'],[7,'Noise Volcano']];
  const nodes=[];for(const [n,nm] of CHN){for(let k=0;k<4;k++)nodes.push({n,k,nm});}
  const H_=Math.max(900,nodes.length*64),mp=el('div',{class:'jmap long',style:'height:'+H_+'px'}),pts=[];
  nodes.forEach((d,i)=>{const y=40+i*(H_-80)/(nodes.length-1),x=50+Math.sin(i*.62)*34;pts.push([x,y]);d.x=x;d.y=y;});
