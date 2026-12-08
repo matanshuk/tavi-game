@@ -1,5 +1,5 @@
 // Visual smoke test: opens index.html in Chromium, drives a few screens, saves screenshots to screens/ and prints page errors.
-// Usage: node tests/visual.js      (desktop)   |   node tests/visual.js m   (phone)
+// Usage: node tests/browser/visual.js      (desktop)   |   node tests/browser/visual.js m   (phone)
 const path=require('path'),fs=require('fs');
 const { chromium } = require('playwright');
 (async()=>{
@@ -8,8 +8,8 @@ const { chromium } = require('playwright');
   const p=await b.newPage(mob?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1280,height:720}});
   const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>{if(m.type()=='error')errs.push(m.text())});
   await p.addInitScript(()=>localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true})));
-  await p.goto('file://'+path.resolve(__dirname,'..','index.html'));await p.waitForTimeout(2500);
-  const OUT=path.resolve(__dirname,'..','screens');fs.mkdirSync(OUT,{recursive:true});const P=path.join(OUT,mob?'m-':'d-');
+  await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));await p.waitForTimeout(2500);
+  const OUT=path.resolve(__dirname,'..','..','screens');fs.mkdirSync(OUT,{recursive:true});const P=path.join(OUT,mob?'m-':'d-');
   await p.evaluate(()=>__m.openScr('story'));await p.waitForTimeout(500);await p.screenshot({path:P+'map.png'});
   await p.evaluate(()=>__m.openScr('progress'));await p.waitForTimeout(400);await p.screenshot({path:P+'prog.png'});
   await p.evaluate(()=>__m.story([['s2','Kid','Where am I? Everything is grey and quiet here.'],['s5','Metronome','Tick. Tock. Nobody plays out of time in my meadow!']],()=>{}));

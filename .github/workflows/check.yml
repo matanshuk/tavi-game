@@ -1,23 +1,41 @@
 name: check
 on:
   pull_request:
+    paths-ignore: ['**.md', 'docs/**']
   push:
-    branches: [main, dev]
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
 jobs:
   build-and-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install -r requirements.txt
-      - run: python build.py
+      - run: python build/build.py
       - name: index.html is up to date with src/
         run: |
           if ! git diff --quiet -- index.html; then
-            echo "::warning::index.html differs from a fresh build. Run 'python build.py' and commit index.html."
+            echo "::warning::index.html differs from a fresh build. Run 'python build/build.py' and commit index.html."
           fi
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
-      - run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: npm ci --no-audit --no-fund
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: pwcache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install Chromium and system deps
+        if: steps.pwcache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Install system deps only (browser cached)
+        if: steps.pwcache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
       - run: npm test

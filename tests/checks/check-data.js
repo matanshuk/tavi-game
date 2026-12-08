@@ -1,17 +1,17 @@
 // Data check: reads the chord engine and the game data straight from src/tavi.tpl.html and checks that
 // every chord the game can ask for is a chord the engine knows, at every tier, and that the chapter and
 // world tables have the shape the code expects. No browser, no build needed.
-// Usage: node tests/check-data.js      (exits 1 and lists the problems if anything is wrong)
+// Usage: node tests/checks/check-data.js      (exits 1 and lists the problems if anything is wrong)
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const SRC = fs.readFileSync(path.resolve(__dirname, '..', 'src', 'tavi.tpl.html'), 'utf8');
-const BUILD = fs.readFileSync(path.resolve(__dirname, '..', 'build.py'), 'utf8');
+const SRC = fs.readFileSync(path.resolve(__dirname, '..', '..', 'src', 'tavi.tpl.html'), 'utf8');
+const BUILD = fs.readFileSync(path.resolve(__dirname, '..', '..', 'build', 'build.py'), 'utf8');
 
 // Cut one top-level declaration out of the template: from "const NAME=" (or "function NAME(") to its end,
 // counting brackets and skipping strings, so the code below runs the game's own definitions.
 function grab(name) {
   const re = new RegExp('(?:^|[\\s;{}])((?:const|let) ' + name + '\\s*=|function ' + name + '\\s*\\()');
   const m = re.exec(SRC);
-  if (!m) throw new Error('check-data: cannot find "' + name + '" in src/tavi.tpl.html (renamed? update tests/check-data.js)');
+  if (!m) throw new Error('check-data: cannot find "' + name + '" in src/tavi.tpl.html (renamed? update tests/checks/check-data.js)');
   let i = m.index + m[0].indexOf(m[1]), depth = 0, q = null, seen = false;
   const start = i;
   for (; i < SRC.length; i++) {

@@ -1,6 +1,6 @@
 // Image check (B-1): every sprite / UI image the game code asks for is one build.py really produces, and every
 // image file under assets/ is read by build.py. build.py is parsed as text (never run: it rewrites index.html).
-// Usage: node tests/check-assets.js      (exits 1 and lists the problems if anything is wrong)
+// Usage: node tests/checks/check-assets.js      (exits 1 and lists the problems if anything is wrong)
 //
 // build.py names are found from: strip/single/fxsheet calls (also inside "for k,f,n in [...]:" loops), the
 // pop/blues/jazz world loops, the REMIX dict (w_/wp_ names, fg_/amb_ UI names) and the ui_kit / ui_kit2 file names.
@@ -9,7 +9,7 @@
 // a sprite family (h_ imp_ b_ wt_ sb.. bf_ bell_ min_ dim_ aug_ sev_ mag_ x7? fl_), which catches the name tables
 // (POR, the boss animation maps, ...). UI names are checked the same way against the ui_kit files.
 const fs = require('fs'), path = require('path');
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(__dirname, '..', '..');
 const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
 
 // Take the check's own parser through a function so the scratch test can feed it modified text.
@@ -49,7 +49,7 @@ function buildNames(py, files) {
   const useFile = (p, kind) => { if (p == null) return; used.add(p); if (kind === 'fx') { used.add(p + '.png'); used.add(p + '.json'); } };
   const handle = (kind, argv, env, where) => {
     const name = ev(argv[0], env), p = argv[1] != null ? ev(argv[1], env) : null;
-    if (name == null) { errs.push('build.py: cannot work out the name in ' + where + ' (update tests/check-assets.js)'); return; }
+    if (name == null) { errs.push('build.py: cannot work out the name in ' + where + ' (update tests/checks/check-assets.js)'); return; }
     sprites.add(name);
     if (kind === 'fxsheet') { if (p == null) errs.push('build.py: cannot resolve the path in ' + where); else useFile(p, 'fx'); }
     else if (p != null) useFile(p);
@@ -80,7 +80,7 @@ function buildNames(py, files) {
     if (/^(['"])/.test(argv[0].trim()) && !/%/.test(argv[0]) && !/^'\w+'\s*\+/.test(argv[0].trim())) { handle(cm[1], argv, vars, cm[1] + '(' + argv[0] + ')'); continue; }
     // the few calls whose names are built at runtime are handled by hand below; anything else is a parse problem
     if (/^'fl_'\+k$/.test(argv[0].trim()) || /^'w_%s_%s'%\(wn,L\)$/.test(argv[0].trim()) || /^'wp_%s_%s'%\(wn,/.test(argv[0].trim())) continue;
-    errs.push('build.py: cannot read the call ' + cm[1] + '(' + argv[0].trim() + ', ...) (update tests/check-assets.js)');
+    errs.push('build.py: cannot read the call ' + cm[1] + '(' + argv[0].trim() + ', ...) (update tests/checks/check-assets.js)');
   }
   // sprites made by put()/putg() with a literal name (the two magnet halves are made in a loop over a tuple)
   for (const m2 of py.matchAll(/(?<![\w.])putg?\('(\w+)'/g)) sprites.add(m2[1]);
@@ -90,12 +90,12 @@ function buildNames(py, files) {
   while ((om = ioRe.exec(py))) { const p = ev(om[1].trim(), vars); if (p != null) useFile(p); }
   // flowers: for k in 'abcd': single('fl_'+k, glob.glob(F+'/2_flower_stages/flower_%s_*.png'%k)[0])
   const fl = /for k in '(\w+)':\s*single\('fl_'\+k,\s*glob\.glob\(([^)]*?)\+'([^']*)'%k\)/.exec(py);
-  if (!fl) errs.push('build.py: cannot find the flower loop (update tests/check-assets.js)');
+  if (!fl) errs.push('build.py: cannot find the flower loop (update tests/checks/check-assets.js)');
   else for (const k of fl[1]) { sprites.add('fl_' + k); const dir = ev(fl[2], vars) + fl[3].replace(/_%s_.*$/, ''); fileGlob(dir.replace(/\/[^/]*$/, ''), new RegExp('^' + dir.split('/').pop() + '_' + k + '_.*\\.png$')).forEach(f => used.add(f)); }
   // pop / blues / jazz worlds
   const wl = /for wn in (\[[^\]]*\]):\s*\n\s*for L in (\[[^\]]*\]):\s*single\('w_%s_%s'%\(wn,L\),'%s\/worlds\/%s\/%s\.png'/.exec(py);
   const worlds = wl ? JSON.parse(wl[1].replace(/'/g, '"')) : [];
-  if (!wl) errs.push('build.py: cannot find the world loop (update tests/check-assets.js)');
+  if (!wl) errs.push('build.py: cannot find the world loop (update tests/checks/check-assets.js)');
   const PLd = 'assets/pl/worlds';
   const propsOf = w => fileGlob(PLd + '/' + w, /^prop_.*\.png$/);
   if (wl) for (const wn of worlds) {
@@ -105,7 +105,7 @@ function buildNames(py, files) {
   // REMIX worlds
   const remix = {};
   const rm = /\nREMIX=\{([\s\S]*?)\n\}/.exec(py);
-  if (!rm) errs.push('build.py: cannot find the REMIX dict (update tests/check-assets.js)');
+  if (!rm) errs.push('build.py: cannot find the REMIX dict (update tests/checks/check-assets.js)');
   else for (const e of rm[1].split('\n')) {
     const m = /^\s*'(\w+)':dict\((.*)\),?\s*$/.exec(e); if (!m) continue;
     const g = k => { const x = new RegExp('\\b' + k + "='(\\w+)'").exec(m[2]); return x && x[1]; };
@@ -116,9 +116,9 @@ function buildNames(py, files) {
     for (const [src, pn] of props) for (const f of fileGlob(PLd + '/' + src, new RegExp('^prop_' + pn.replace('*', '.*') + '\\.png$'))) { sprites.add('wp_' + m[1] + '_' + path.basename(f).slice(5, -4)); used.add(f); }
     for (const pre of ['fg_', 'amb_']) { const f = 'assets/pl/ui_kit2/' + pre + d.fg + '.png'; if (fs.existsSync(path.join(ROOT, f))) { ui.add(pre + m[1]); used.add(f); } }
   }
-  if (!Object.keys(remix).length) errs.push('build.py: no REMIX worlds found (update tests/check-assets.js)');
+  if (!Object.keys(remix).length) errs.push('build.py: no REMIX worlds found (update tests/checks/check-assets.js)');
   // UI kit: every png in ui_kit and ui_kit2 except "preview"
-  if (!/glob\.glob\(PL\+'\/ui_kit\/\*\.png'\)\)\+sorted\(glob\.glob\(PL\+'\/ui_kit2\/\*\.png'\)\)/.test(py)) errs.push('build.py: the UI kit glob changed (update tests/check-assets.js)');
+  if (!/glob\.glob\(PL\+'\/ui_kit\/\*\.png'\)\)\+sorted\(glob\.glob\(PL\+'\/ui_kit2\/\*\.png'\)\)/.test(py)) errs.push('build.py: the UI kit glob changed (update tests/checks/check-assets.js)');
   for (const dir of ['ui_kit', 'ui_kit2']) for (const f of fileGlob('assets/pl/' + dir, /\.png$/)) {
     used.add(f); if (!f.includes('preview')) ui.add(path.basename(f, '.png'));
   }
@@ -190,7 +190,7 @@ function check(py, tpl) {
   // worlds the template draws must have all three layers
   const tr = /const REMIX=\{([^}]*)\}/.exec(tpl);
   const tplWorlds = new Set(['pop', 'blues', 'jazz']);
-  if (!tr) errs.push('src/tavi.tpl.html: cannot find "const REMIX={" (update tests/check-assets.js)');
+  if (!tr) errs.push('src/tavi.tpl.html: cannot find "const REMIX={" (update tests/checks/check-assets.js)');
   else for (const w of tr[1].matchAll(/(\w+):\[/g)) tplWorlds.add(w[1]);
   for (const w of tplWorlds) for (const L of ['sky', 'far', 'mid'])
     if (!B.sprites.has('w_' + w + '_' + L)) errs.push('world "' + w + '" is drawn by the template but build.py makes no "w_' + w + '_' + L + '"');
@@ -201,7 +201,7 @@ function check(py, tpl) {
 module.exports = { check, buildNames, templateAsks, allAssets };
 
 if (require.main === module) {
-  const py = read('build.py'), tpl = read('src', 'tavi.tpl.html');
+  const py = read('build', 'build.py'), tpl = read('src', 'tavi.tpl.html');
   const { errs, B } = check(py, tpl);
   // asset files nobody reads. Allow-list: 'path' -> reason (keep short)
   const UNUSED_OK = {
