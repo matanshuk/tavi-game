@@ -3,9 +3,11 @@
 > **What it is:** ideas and fixes waiting for the next round. We don't start on them right away; when a round starts, the chosen items are done together (see [CLAUDE.md](../../CLAUDE.md), Backlog and rounds). Tech debt is in [tech-debt.md](tech-debt.md).
 > **Who updates it:** Claude adds items when something is noticed; Bar and Matan prioritise.
 > **When:** whenever an idea or fix comes up; a finished item moves to [done.md](done.md).
-> **Entry format:** `B-n · title` · found by or reported by · why · how · done when (and how to check) · size (small / medium / large) · who, date. Numbers are never reused. **Next number: B-27.** Every item stands on its own, without the chat it came from. Material for an item goes in `docs/qa/items/B-n/` and is linked from the item.
+> **Entry format:** `B-n · title` · found by or reported by · why · how · done when (and how to check) · size (small / medium / large) · who, date. Numbers are never reused. **Next number: B-28.** Every item stands on its own, without the chat it came from. Material for an item goes in `docs/qa/items/B-n/` and is linked from the item.
 
 ## Open
+
+- [ ] **B-27 · Story scenes ask for portrait in the middle of a run (regression from B-15)** · Bar, 2026-12-08, iPhone, live site after round 2 (screenshot [iphone-story-portrait.png](../qa/items/B-27/iphone-story-portrait.png)): during a stage, when the story text appears ("Out of the cracks crawled the Noise Imps…"), the game shows the rotate screen asking for **portrait**; in portrait the scene is a thin strip with black above and below and the dialog at the bottom. The rotate rule in `src/tavi.tpl.html` treats story scenes (dialog, cutscene, Skip) as a menu screen. · **How:** everything that happens inside a stage or boss (intro and outro story, dialogs, results board, countdown, pause) wants landscape; only the menu screens (main menu, story map, practice/challenge lists, settings, progress) want portrait. Add the story-dialog case to `tests/browser/layout.js` (in landscape at phone sizes: no rotate screen during a story scene; in portrait: rotate screen asks for landscape). · **Done when:** on a phone in landscape a stage's story text shows without a rotate prompt and fills the screen; the layout test covers it. · **Size:** small · Bar, 2026-12-08
 
 <!-- Example:
 - [ ] **B-0 · Short name** · Where: ... · How: ... · Done when: ... · Size: small · Bar, 2026-12-08
