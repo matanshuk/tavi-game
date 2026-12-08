@@ -3,7 +3,7 @@
 > **What it is:** ideas and fixes waiting for the next round. We don't start on them right away; when a round starts, the chosen items are done together (see [CLAUDE.md](../../CLAUDE.md), Backlog and rounds). Tech debt is in [tech-debt.md](tech-debt.md).
 > **Who updates it:** Claude adds items when something is noticed; Bar and Matan prioritise.
 > **When:** whenever an idea or fix comes up; a finished item moves to [done.md](done.md).
-> **Entry format:** `B-n · title` · found by or reported by · why · how · done when (and how to check) · size (small / medium / large) · who, date. Numbers are never reused. **Next number: B-34.** Every item stands on its own, without the chat it came from. Material for an item goes in `docs/qa/items/B-n/` and is linked from the item.
+> **Entry format:** `B-n · title` · found by or reported by · why · how · done when (and how to check) · size (small / medium / large) · who, date. Numbers are never reused. **Next number: B-41.** Every item stands on its own, without the chat it came from. Material for an item goes in `docs/qa/items/B-n/` and is linked from the item.
 
 ## Open
 
@@ -23,16 +23,8 @@
 - [ ] **B-0 · Short name** · Where: ... · How: ... · Done when: ... · Size: small · Bar, 2026-12-08
 -->
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+- [ ] **B-36 · Easy plays dominant 7ths from chapter 4 on** · Story decision (Matan, 2026-12-08): chapter 4 teaches V7 to I, but `simplify()` in `src/tavi.tpl.html` strips every 7th on Easy, so Easy would learn nothing new there. · **How:** let `simplify()` keep plain dominant 7ths (`G7`, `C7`, `D7`, root position, no `m7`/`maj7`) on Easy when the chapter is 4 or later (and in chapter 4+ boss sequences); chapters 1–3 and practice stay as they are. Update the data check so Easy pools for chapters 4–7 may hold dominant 7ths. · **Done when:** `npm run check` passes with a rule for this; an Easy run of chapter 4 asks for G7. · **Size:** small · Matan, 2026-12-08
+- [ ] **B-37 · Chapter 4: The Sevenths City** · Build chapter 4 exactly as in [story-ch4-7.md](../product/story-ch4-7.md#chapter-4-the-sevenths-city) (approved script: data, scenes c1–c9, lines). · **How:** `CHAPTERS[4]` (pools per tier from the stage focus), `ST[4]` with the story arrays; Seve join game after stage 1 (like Mino's cage) that sets `help.sev`; the Dimi blackout scene; the Stuck Jukebox boss (7th in the loop, resolve on the beat; last phase ii V I), drawn in code like the Willow and the Bell; in-engine scenes c1–c9; new speakers in `WHO`/`POR`; city world art from PixelLab (`assets/pl/worlds/city`, `fg_city`, `amb_city`); data-check rules for the new tables. Depends on B-36. · **Done when:** chapter 4 plays from the map through the boss at every tier, `npm test` passes, QA screenshots of every scene. · **Size:** large · Matan, 2026-12-08
+- [ ] **B-38 · Chapter 5: The Diminished Swamp** · As in [story-ch4-7.md](../product/story-ch4-7.md#chapter-5-the-diminished-swamp) (scenes d1–d9). · **How:** `CHAPTERS[5]`, `ST[5]`; sinking dim signs (play the dim chord, then the half step up before it sinks); Dimi's Shadow boss (signs shift by three keys each phase, freeze with the dim chord, land with the step up); Dimi joins after the boss (`party` adds `dim` for chapters 6–7); in-engine scenes; swamp world art (`assets/pl/worlds/swamp`). · **Done when:** chapter 5 plays through at every tier, Dimi is in the party in chapter 6, `npm test` passes. · **Size:** large · Matan, 2026-12-08
+- [ ] **B-39 · Chapter 6: The Crystal Isles (augmented)** · As in [story-ch4-7.md](../product/story-ch4-7.md#chapter-6-the-crystal-isles) (scenes i1–i8). · **How:** `CHAPTERS[6]`, `ST[6]`; crystal bridges (aug grows a bridge, the next chord lands it, a wrong one cracks it, reusing the sus bridge code); Auggie join game with three reflections (`party` adds `aug`); Crystal Prism boss (each sign shown three times, two fake; on Hard phase 3+ only the sound tells); in-engine scenes; crystal world art (`assets/pl/worlds/isles`, made on Matan's PC). · **Done when:** chapter 6 plays through at every tier, `npm test` passes. · **Size:** large · Matan, 2026-12-08
+- [ ] **B-40 · Chapter 7: The Noise Volcano and the ending** · As in [story-ch4-7.md](../product/story-ch4-7.md#chapter-7-the-noise-volcano) (scenes v1–v8). · **How:** `CHAPTERS[7]`, `ST[7]` (stages: grey meadow/forest, peaks/city, swamp/isles); the healed bosses' cameo scene and a steadier beat after it; Static boss in up to four phases (Easy 2, Medium 3, Hard 4), noise covering parts of signs, finisher G7 held then C and the full-party fortissimo; optional first-miss line; epilogue; "Story" card text updated to "Chapters 1 to 7"; volcano world art (`assets/pl/worlds/volcano`). · **Done when:** the story plays to the epilogue at every tier, `npm test` passes. · **Size:** large · Matan, 2026-12-08

@@ -97,7 +97,7 @@ for k in ['7a_grand_conduct_wave','7b_heavy_hit','7c_landing_dust','7d_color_bur
 fxsheet('ffly',A+'/5_world/ambient/firefly')
 # PixelLab practice worlds and UI kit (assets/pl)
 PL=AS+'/pl'
-for wn in ['pop','blues','jazz']:
+for wn in ['pop','blues','jazz','city','swamp','volcano','isles']:
     for L in ['sky','far','mid']: single('w_%s_%s'%(wn,L),'%s/worlds/%s/%s.png'%(PL,wn,L))
     for f in sorted(glob.glob('%s/worlds/%s/prop_*.png'%(PL,wn))): single('wp_%s_%s'%(wn,os.path.basename(f)[5:-4]),f)
 
