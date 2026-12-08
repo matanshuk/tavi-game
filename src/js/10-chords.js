@@ -1,3 +1,4 @@
+// 10-chords.js (detection): Chord engine: note names, chord types, chord(), transposing, progression templates. PURE: definitions only, nothing runs at load (tests/checks/check-data.js loads this file on its own).
 const LET=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const TYPES={'':[0,4,7],'m':[0,3,7],'7':[0,4,7,10],'m7':[0,3,7,10],'maj7':[0,4,7,11],'sus4':[0,5,7],'sus2':[0,2,7],'7sus4':[0,5,7,10],'aug':[0,4,8],'dim':[0,3,6],'m7b5':[0,3,6,10],'dim7':[0,3,6,9],'6':[0,4,7,9],'m6':[0,3,7,9],'add9':[0,4,7,14],'9':[0,4,7,10,14],'maj9':[0,4,7,11,14],'m9':[0,3,7,10,14],'7b9':[0,4,7,10,13],'7#9':[0,4,7,10,15],'m11':[0,3,10,14,17],'13':[0,4,10,14,21],'maj7#11':[0,4,7,11,18],'mmaj7':[0,3,7,11],'aug7':[0,4,8,10]};
 const RPC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};

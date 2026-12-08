@@ -1,3 +1,4 @@
+// 50-loop.js (gameplay): Judging a played chord, the beat clock and backing music, and the per-frame update.
 // ---------- judging ----------
 // chords count even if pressed up to half a second before the sign is armed
 function matchNow(c,since){

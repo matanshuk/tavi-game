@@ -1,3 +1,4 @@
+// 90-menus.js (screens): Menus: the UI kit images and CSS variables, the logo, element helpers, every screen (SCR.*), the version stamp and the free-play settings.
 // ---------- UI kit: CSS images, the logo, icons ----------
 const UIIMG={};for(const k in UIK){const i=new Image();i.src=UIK[k];UIIMG[k]=i;}
 {const r=document.documentElement.style,v={'--ui-pp':'panel_parchment','--ui-pw':'panel_wood','--ui-gn':'btn_gold_normal','--ui-gh':'btn_gold_hover','--ui-gp':'btn_gold_pressed','--ui-wn':'btn_wood_normal','--ui-wh':'btn_wood_hover','--ui-wp':'btn_wood_pressed','--ui-toff':'toggle_off','--ui-ton':'toggle_on','--ui-strk':'slider_track','--ui-knob':'slider_knob','--ui-dlg':'dialog_box','--ui-nxt':'next_arrow','--ui-rb':'results_board','--ui-khw':'piano_key_hl_white','--ui-khb':'piano_key_hl_black','--ui-pf':'progress_frame','--ui-pfill':'progress_fill','--ui-map':'map_parchment_bg'};for(const k in v)if(UIK[v[k]])r.setProperty(k,'url('+UIK[v[k]]+')');}

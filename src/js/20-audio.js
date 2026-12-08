@@ -1,3 +1,4 @@
+// 20-audio.js (audio/input): Web Audio: the audio context, piano samples, note and noise voices, sound effects, volume and mute.
 // ---------- audio ----------
 let ac=null,master=null,bus=null,musicBus=null;
 function ensureAudio(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();const c=ac.createDynamicsCompressor();master.connect(c).connect(ac.destination);bus=ac.createGain();bus.connect(master);musicBus=ac.createGain();musicBus.connect(master);applyVol();loadPiano();ac.onstatechange=syncSnd;

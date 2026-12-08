@@ -1,3 +1,4 @@
+// 60-scenes.js (story/data): Story frames drawn in the engine (rooms, kid sprites) and the scene renderer.
 // ---------- story frames drawn in the engine until the Gemini art arrives ----------
 
 // the kid's bedroom in the real world (chapter 1 opening), drawn in code

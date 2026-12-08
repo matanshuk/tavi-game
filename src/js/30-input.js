@@ -1,3 +1,4 @@
+// 30-input.js (audio/input): Input: held keys, the computer keyboard map, Web MIDI, and the on-screen piano keys.
 // ---------- keys / MIDI ----------
 const held=new Map(),recent=new Map();let midiCount=0,inputNow='keys';
 function press(m,src){const x=held.get(m);if(x){x.t=T;return;}let v=null;if(src!='midi'){ensureAudio();v=noteOn(m);}held.set(m,{v,t:T});paintKb();if(G.paused)pause(false);}

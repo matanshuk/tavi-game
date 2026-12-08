@@ -1,3 +1,4 @@
+// 55-world.js (drawing): Drawing the world: sprites, effects, skins and palettes, the painted backgrounds, rain, and the willow and bell art.
 // ---------- drawing ----------
 function spr(n,fr,x,fy,sc=1,flip=false,a=1,flash=0){const m=META[n];if(!m||!im[n])return;fr=((fr%m.n)+m.n)%m.n;const w=m.fw*sc,hh=m.fh*sc;g.save();g.globalAlpha=a;g.translate(Math.round(x),Math.round(fy-m.by*sc));if(flip)g.scale(-1,1);g.drawImage(im[n],fr*m.fw,0,m.fw,m.fh,Math.round(-w/2),0,Math.round(w),Math.round(hh));if(flash>0){g.globalAlpha=a*.7;g.drawImage(wht(n),fr*m.fw,0,m.fw,m.fh,Math.round(-w/2),0,Math.round(w),Math.round(hh));}g.restore();}
 function sprRot(n,x,fy,sc=1,rot=0,a=1,fr=0){const m=META[n];if(!m||!im[n])return;const w=Math.round(m.fw*sc),hh=Math.round(m.fh*sc);g.save();g.globalAlpha=a;g.translate(Math.round(x),Math.round(fy));g.rotate(rot);g.drawImage(im[n],(fr%m.n)*m.fw,0,m.fw,m.fh,Math.round(-w/2),-hh,w,hh);g.restore();}

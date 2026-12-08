@@ -1,3 +1,4 @@
+// 80-flow.js (flow): Run flow: building a run (story, party test, practice, daily, speed climb), pause, begin, stage done, run end, and the chord panel.
 // ---------- runs: story, party test, practice, daily, speed climb, progression library ----------
 function weighted(names){const w=names.map(n=>{const s=stats[n];return 1+(s&&s[0]+s[1]>=2?3*s[1]/(s[0]+s[1]):0);});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<names.length;i++){r-=w[i];if(r<=0)return names[i];}return names[0];}
 function invert(n){const c=CH[n];if(c.bass!=null||Math.random()<.6)return n;return n+'/'+SP[c.pcs[1+(Math.random()*2|0)]];}

@@ -1,3 +1,4 @@
+// 99-start.js (shared): Startup calls and the boot reveal; window.__m (used by the tests). Must stay the LAST file.
 
 $('midiBtn').onclick=initMidi;initMidiIfAllowed();midiStatus();resize();coreReady.then(()=>{G.color=.2;});hubInfo();
 if(!opt.onb)openScr('onb');

@@ -1,3 +1,4 @@
+// 45-boss.js (gameplay): Bosses: the metronome, the echo willow and the giant bell; the finale, victory screen and the results panel.
 // ---------- bosses: the metronome (sprites), the echo willow and the giant bell (drawn in code) ----------
 const BOSS={metro:{hp:6,x:530,cx:-6,cy:-70},willow:{hp:6,x:520,cx:0,cy:-92},bell:{hp:6,x:520,cx:0,cy:-148}};
 const tc=s=>s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());

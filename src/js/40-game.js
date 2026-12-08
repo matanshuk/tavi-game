@@ -1,3 +1,4 @@
+// 40-game.js (gameplay): Game state: chord stats, badges, saved progress, the day log and streak, the run state G, the hero and party, signs and hits, success and fail.
 // chord stats for weak-chord practice (kept on this device)
 let stats={};try{stats=JSON.parse(localStorage.getItem('tavi-stats')||'{}');}catch(e){}
 const saveStats=()=>{try{localStorage.setItem('tavi-stats',JSON.stringify(stats));}catch(e){}};

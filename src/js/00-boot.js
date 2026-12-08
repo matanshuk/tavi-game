@@ -1,3 +1,6 @@
+// 00-boot.js (shared): Shared setup: the image and UI tables from the core bundle, the bundle list, loadScript, the canvases and the layout sizes.
+// Shared-name rules: one name defined in one file; function declarations hoist, but a const or let used by code that runs at load must come from the same or an earlier file;
+// every file ends with a complete statement; no separate script tags, no modules, no strict mode (build.py joins all files into one script block).
 const IMG={...TAVI.IMG},META=TAVI.META,UIK=TAVI.UI;
 const BUNDLES=/*BUNDLES*/;// later scripts: practice worlds, bosses and streak buddy (late), then the piano samples (piano; Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0)
 const loadScript=src=>new Promise(res=>{const s=document.createElement('script');s.src=src;s.onload=()=>res(true);s.onerror=()=>res(false);document.head.append(s);});

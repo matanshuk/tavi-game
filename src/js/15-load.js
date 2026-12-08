@@ -1,3 +1,4 @@
+// 15-load.js (audio/input): Image loading (the core and late bundles), the option store (opt, saveOpt) and the ready promises.
 // ---------- images ----------
 const im={},grey={},white={};let allLoaded=false;
 function mk(w,hh){const c=document.createElement('canvas');c.width=w;c.height=hh;return c;}

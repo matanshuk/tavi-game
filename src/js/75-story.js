@@ -1,3 +1,4 @@
+// 75-story.js (story/data): Story text, portraits and the story player.
 // ---------- story ----------
 const seqTxt=()=>G.run.seq.join('  ');
 const S1=[['s1','Narrator','Every night, the boy played the same chord.'],['s1','Narrator','Tonight, the piano played back.'],['s1b','Kid','W-what is happening?!'],

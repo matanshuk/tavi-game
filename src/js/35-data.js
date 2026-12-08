@@ -1,3 +1,4 @@
+// 35-data.js (story/data): Game data: tiers, chapters, practice worlds, famous progressions, the level test, bonus challenges, the speed climb. PURE: definitions only, nothing runs at load (tests/checks/check-data.js loads this file on its own).
 // ---------- difficulty, chapters, worlds ----------
 // three tiers: same story and art, only the chords and the tempo change
 const TIERS=[{name:'Easy',desc:'Three-note chords, slow',bpm:70},{name:'Medium',desc:'More chords, a bit faster',bpm:80},{name:'Hard',desc:'All 12 keys, 7ths, fast, no hints',bpm:104},{name:'Master',desc:'Jazz chords (9, 6, add9) in every key, very fast',bpm:124}];

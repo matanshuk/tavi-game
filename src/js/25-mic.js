@@ -1,3 +1,4 @@
+// 25-mic.js (detection): Microphone chord detection: the chroma analyser, bass note, thresholds and the mic check settings.
 // ---------- microphone (chroma) ----------
 const det={on:false,ready:false,cal:0,calN:0,chroma:new Float32Array(12),floor:new Float32Array(128),rmsFloor:0,rms:0,rmsAvg:0,onsetT:-9,bass:-1,active:false,best:null,bestSim:0,sims:{}};
 let an=null,fft=null,td=null;const sem=new Float32Array(128),sb=new Float32Array(128),cc=new Float32Array(12);

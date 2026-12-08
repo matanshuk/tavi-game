@@ -1,3 +1,4 @@
+// 65-draw.js (drawing): Drawing the run: the hero, party, signs, beat bar, boss and the HUD.
 const cl=mk(W,H),cx=cl.getContext('2d');cx.imageSmoothingEnabled=false;
 function draw(){
  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#1a1020';g.fillRect(0,0,LW,LH);g.setTransform(1,0,0,1,OX,OY);
