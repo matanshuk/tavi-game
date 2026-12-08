@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 18:25 | docs | Rounds take every ready item; B-10 (mic check) joins round 2 | Bar | CLAUDE.md |
 | 2026-12-08 18:21 | docs | B-10 becomes a mic check in settings (tune to the player's piano); B-15 decided: phones landscape only; M-3 detection stats from many players added to the roadmap | Bar | backlog, roadmap |
 | 2026-12-08 18:04 | workflow | Docs reorganised, one purpose per file: README is intro + doc map, new LICENSE and docs/credits.md, docs/README.md removed, vision and game-design de-duplicated, same header block on every tracking doc | Bar | direct |
 | 2026-12-08 17:55 | workflow | Back to the same model as Bar's other app: work on `main`, `npm run deploy` publishes to a `deploy` branch; `dev` removed; CLAUDE.md asks Matan to switch Pages to `deploy` | Bar | #6 |
