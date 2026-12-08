@@ -13,13 +13,10 @@
 <meta name="apple-mobile-web-app-title" content="Tavi">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Tavi · Piano Chord Adventure</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Fonts load without blocking the first paint (the loading screen shows at once); the game waits for them before revealing the menu. -->
-<link id="gf" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all';window.gfOk=1">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet"></noscript>
+<!-- Fonts are self-hosted (fonts/*.woff2, @font-face written by build.py): no third-party connection. They load without blocking the first paint; the game waits for them before revealing the menu. -->
 <script>setTimeout(function(){document.documentElement.classList.remove('boot');},15000);// last-resort: never stay on the loading screen</script>
 <style>
+/*FONTS*/
 /* VOICE: an indie pixel storybook where music is the world.
    IDEA: Chapter 1, the Major Meadow lost its color; the kid conductor paints it back chord by chord.
    PICTURE: the pixel stage itself (PixelLab sprites, Gemini story frames) scaled crisp.
@@ -28,6 +25,8 @@
 :root{--ink:#2b1a12;--cream:#fff4dc;--coral:#ff6b4a;--gold:#ffc23d;--teal:#1fb5a5;--px:"Press Start 2P",ui-monospace,monospace;--sk:Silkscreen,ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
+/* B-20: no double-tap zoom (pinch-zoom stays), no long-press callout or text selection on a phone */
+*{touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{background:#1a1020;color:var(--cream);font:14px/1.5 var(--sk);overflow:hidden;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-font-smoothing:none;font-smooth:never}
 #stage{position:relative;flex:1;min-height:0}
 #box{position:absolute;inset:0;overflow:hidden}/* fills the stage; the canvas inside is bigger than 640x360 on other shapes and shows more world */
@@ -52,6 +51,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .note{font:11px/1.5 var(--sk);opacity:.75;margin:0}
 .warn{background:#ffe0d6;border:3px solid var(--coral);padding:8px;font:12px var(--sk)}
 .warn[hidden]{display:none}
+#snd{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:50;max-width:92%;background:#ffc23d;color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);padding:8px 12px;font:10px/1.4 var(--px);cursor:pointer}
+#snd[hidden]{display:none}
 #story{background:#000;padding:0;flex-direction:column;align-items:stretch;justify-content:flex-start}
 #story img{position:relative;flex:1;min-height:0;width:100%;object-fit:contain;image-rendering:pixelated;transition:opacity .35s}
 #story .cap{position:relative;flex:none;min-height:23%;background:#140a18;color:var(--cream);border-top:4px solid var(--cream);box-shadow:0 -4px 0 var(--ink);padding:14px 18px 12px;cursor:pointer}
@@ -151,10 +152,16 @@ h1{color:#c2451f;text-shadow:3px 3px 0 #2b1a12}
 .card.hot b{color:#3a1e08;text-shadow:1px 1px 0 rgba(255,240,190,.7)}.card.hot small{color:#5a3010}
 .card img{width:48px;height:48px;image-rendering:pixelated;grid-row:span 2}
 .card.hot img{width:72px;height:72px}
+.card.hot{grid-template-rows:auto auto;align-content:center;row-gap:3px}.card.hot b{align-self:end;line-height:1.2}.card.hot small{align-self:start;line-height:1.2}
 #menu .panel{max-width:470px}
 @media (max-width:360px){.ov{padding:6px}.panel{border-width:12px;border-image-width:12px;padding:6px 8px 8px}}
-#logo{width:min(100%,512px);height:auto;aspect-ratio:256/96;image-rendering:pixelated;margin:-6px auto -2px;display:block}
+#scr .panel{overflow-x:hidden;touch-action:pan-y;overscroll-behavior-x:none}#scr .top{min-height:36px}#scr .top>h2{grid-area:1/1/2/-1;justify-self:center}#scr .top .ghost{grid-area:1/1;justify-self:start;z-index:1}/* title centred on the whole card, Menu button on the left */
+.scrHint{position:sticky;bottom:2px;justify-self:center;z-index:6;font:8px/1 var(--px);color:#fff4dc;background:rgba(43,26,18,.85);padding:6px 10px;border:2px solid #ffc23d;pointer-events:none;animation:hintBob 1.2s steps(2) infinite}.scrHint[hidden]{display:none}@keyframes hintBob{50%{transform:translateY(3px)}}
+#menu .panel{position:relative}#ver{position:absolute;top:0;left:8px;font:8px/1 var(--sk);color:#5a3418;opacity:.55;pointer-events:none;white-space:nowrap}
+#logo{width:min(100%,512px);height:auto;aspect-ratio:256/96;image-rendering:pixelated;margin:-6px auto 0;display:block}
 #hubInfo,#midiTxt{font-size:10px;opacity:.6}
+#hubInfo{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}
+#hubInfo .kv{white-space:nowrap}#hubInfo i,#hubInfo b{font-style:normal;font-weight:normal}
 #btns button{min-width:44px;min-height:38px;display:grid;place-items:center;padding:0}
 #btns button img{width:24px;height:24px;image-rendering:pixelated;display:block}
 .chk input[type=checkbox]{appearance:none;-webkit-appearance:none;width:48px;height:24px;flex:none;margin:0;background:var(--ui-toff) center/100% 100% no-repeat;image-rendering:pixelated;cursor:pointer;border:0}
@@ -207,7 +214,9 @@ input[type=range]::-moz-range-track{background:transparent}
 .seg button,.seg3 button{padding:6px}
 .chips button{min-height:40px}
 .ghost{min-height:44px}
-.seg3.tiers button{padding:6px 22px}
+.seg3.tiers button{padding:12px 22px}/* B-25: subtitle never touches the bottom edge */
+.seg3 button{padding-top:8px;padding-bottom:12px}.seg3 button small{text-wrap:balance}
+.mcbox .go{font-size:clamp(9px,3.2vw,12px);padding:8px 10px;line-height:1.5}
 button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .seg button small,.seg3 button small,.card small{color:inherit}
 .hub{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -226,6 +235,8 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.bdg{display:grid;justify-items:center;gap:2px;padding:6px;background:rgba(122,74,38,.10);text-align:center;opacity:.55}.bdg.got{opacity:1;background:rgba(255,213,107,.28)}.bdg img{width:32px;height:32px;image-rendering:pixelated}.bdg b{font:7px/1.4 var(--px);color:#5a2e08}.bdg small{font:10px/1.3 var(--sk);color:#6b4a2a}
 /* the buttons of a list item sit under its text, so the text never ends up in a narrow column */
 .item{grid-template-columns:minmax(0,1fr)}.item .acts{justify-content:flex-start}
+/* B-34: short landscape phone: board left, buttons right, so nothing needs scrolling */
+@media (orientation:landscape) and (max-height:520px){#over .panel{max-width:min(96vw,760px);grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-auto-flow:row;align-items:center;column-gap:10px;row-gap:6px;padding:8px 10px}#over #oB{grid-column:1;grid-row:1/span 3;width:min(100%,calc((100vh - var(--kbh,0px) - 100px)*1.6))}#over #oBd h1{font-size:clamp(14px,3.4vh,22px)}#over #oBd .sub{font-size:clamp(7px,2.2vh,10px);line-height:1.3}#over #oBd .bstars img{width:clamp(18px,5vh,30px)}#over .panel button{min-height:0;padding:6px 8px;font-size:clamp(8px,2.6vh,11px)}#over #oX{gap:4px!important}#over #oX p,#over #oX .sub{font-size:clamp(6px,1.8vh,8px);line-height:1.2;margin:0}#over #oX>*{margin:0}#over .panel{row-gap:3px!important}#over #oX,#over .panel>button{grid-column:2}}
 #oBd h1{line-height:1.25}
 #story .cap{border:0;border-style:solid;border-width:22px 26px;border-image:var(--ui-dlg) 22 26 fill / 22px 26px stretch;background:none;box-shadow:none;color:#3a1e08;margin:0 6px 6px;padding:2px 6px 4px;image-rendering:pixelated;display:flex;gap:12px;align-items:center;min-height:auto}
 #story .cap .tx{flex:1;min-width:0;position:relative}
@@ -250,8 +261,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .jmap .nd{position:absolute;width:clamp(30px,7vw,48px);height:clamp(30px,7vw,48px);transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:pointer;image-rendering:pixelated}
 .jmap .nd img{width:100%;height:100%;image-rendering:pixelated;display:block}.jmap .nd.bs img{width:84%;height:84%;margin:8%}
 .jmap .nd:hover img{transform:translateY(-2px)}.jmap .nd[disabled]{cursor:default;opacity:.85}
-.jmap .nd b{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font:7px var(--px);color:#4a2410}
-.jmap .nd.lr b{left:auto;right:50%;transform:none}.jmap .nd.ll b{left:50%;transform:none}
+.jmap .nd b{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font:7px var(--px);color:#4a2410}/* placeLabels() moves each label to the spot where the path and the pins don't touch it (B-19) */
 .jmap .dt{position:absolute;width:8px;height:8px;transform:translate(-50%,-50%);image-rendering:pixelated}
 /* phones: 4-5 option rows (input, difficulty) become two columns so the labels and subtitles fit */
 @media (max-width:520px){.seg.seg5{grid-template-columns:repeat(3,minmax(0,1fr))}.seg,.seg4,.seg3.seg4{grid-template-columns:repeat(2,minmax(0,1fr))}.seg3.tiers,.seg3.seg4.tiers{grid-template-columns:1fr}}
@@ -273,8 +283,10 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
   <canvas id="ch"></canvas>
   <div id="btns" hidden><button id="bPause" aria-label="Pause" title="Pause"><img data-ui="icon_pause" alt=""></button><button id="bKb" aria-label="On-screen keys" title="Keys"><img data-ui="icon_keyboard" alt=""></button><button id="bMute" aria-label="Sound" title="Sound"><img data-ui="icon_sound_on" alt=""></button><button id="bMenuTop" aria-label="Main menu" title="Main menu"><img data-ui="icon_home" alt=""></button></div>
 
+  <button id="snd" hidden>Tap to turn the sound on</button>
   <div class="ov" id="menu">
    <div class="panel">
+    <span id="ver"></span>
     <canvas id="logo" width="256" height="96" aria-label="TAVI"></canvas>
     <p class="sub">A piano chord adventure. Play real chords and bring the music back to the world.</p>
     <div class="hub">
@@ -388,8 +400,13 @@ let opt={input:'auto',hints:true,tier:1,bpm:0,mute:false,onb:false};try{Object.a
 const saveOpt=()=>{try{localStorage.setItem('tavi-ch1',JSON.stringify(opt));}catch(e){}};
 
 // ---------- audio ----------
-let ac=null,master=null,bus=null;
-function ensureAudio(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.8;const c=ac.createDynamicsCompressor();master.connect(c).connect(ac.destination);bus=ac.createGain();bus.gain.value=opt.mute?0:1;bus.connect(master);loadPiano();}
+let ac=null,master=null,bus=null,musicBus=null;
+function ensureAudio(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();const c=ac.createDynamicsCompressor();master.connect(c).connect(ac.destination);bus=ac.createGain();bus.connect(master);musicBus=ac.createGain();musicBus.connect(master);applyVol();loadPiano();ac.onstatechange=syncSnd;
+ try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}}   // iOS: 'playback' makes Web Audio ignore the silent switch (the mic switches it to play-and-record, see startMic)
+// Volume (B-22): master = everything, music = the backing groove (bass, drums). Both 0 to 1, saved in opt. The groove is routed through musicBus and boosted: measured
+// before the boost it was 14 to 17 dB under a piano chord (RMS .010-.015 against .065), and with the mic only the ticks played (RMS .0005).
+const MUSIC_BOOST=2.5;
+function applyVol(){if(!master)return;master.gain.value=opt.mute?0:Math.min(1,Math.max(0,opt.vol??1));musicBus.gain.value=MUSIC_BOOST*Math.min(1,Math.max(0,opt.musicVol??1));}
 // ---------- real piano: Salamander Grand samples, pitched to the nearest note ----------
 const PB={};let pbLoading=false;const SNOTE={C:0,Ds:3,Fs:6,A:9};
 function loadPiano(){if(pbLoading||!ac)return;pbLoading=true;loadPianoJs().then(()=>{const SMP=window.TAVI_SMP||{};for(const k in SMP){const m=/^([A-Z]s?)(\d)$/.exec(k);const midi=12*(+m[2]+1)+SNOTE[m[1]];Promise.resolve().then(()=>{const s=atob(SMP[k].split(',')[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return ac.decodeAudioData(u.buffer);}).then(buf=>{PB[midi]=buf;}).catch(()=>{});}});}
@@ -397,8 +414,8 @@ function pianoVoice(m,vel,dt=0,dest){const ks=Object.keys(PB);if(!ks.length)retu
  const t=ac.currentTime+dt,s=ac.createBufferSource();s.buffer=PB[best];s.playbackRate.value=2**((m-best)/12);const e=ac.createGain();e.gain.setValueAtTime(vel*.9,t);s.connect(e).connect(dest||master);s.start(t);return {e,os:[s]};}
 function noteOn(m,vel=.7){const pv=pianoVoice(m,vel);if(pv)return pv;const t=ac.currentTime,f=440*2**((m-69)/12);const o1=ac.createOscillator(),o2=ac.createOscillator();o1.type='triangle';o1.frequency.value=f;o2.type='square';o2.frequency.value=f;const g2=ac.createGain();g2.gain.value=.07;const e=ac.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(vel*.2,t+.005);e.gain.exponentialRampToValueAtTime(vel*.06,t+.35);e.gain.exponentialRampToValueAtTime(.0001,t+2);o1.connect(e);o2.connect(g2).connect(e);e.connect(master);o1.start(t);o2.start(t);o1.stop(t+2.1);o2.stop(t+2.1);return {e,os:[o1,o2]};}
 function noteOff(v){if(!v)return;const t=ac.currentTime;try{v.e.gain.cancelScheduledValues(t);v.e.gain.setTargetAtTime(0,t,.07);v.os.forEach(o=>o.stop(t+.4));}catch(e){}}
-function tone(f,dt,d,vol,type='square',f2){if(!ac)return;const t=ac.currentTime;const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t+dt);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dt+d);e.gain.setValueAtTime(0,t+dt);e.gain.linearRampToValueAtTime(vol,t+dt+.004);e.gain.exponentialRampToValueAtTime(.0001,t+dt+d);o.connect(e).connect(bus);o.start(t+dt);o.stop(t+dt+d+.05);}
-function noise(dt,d,vol,hp=800){if(!ac)return;const t=ac.currentTime,n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const e=ac.createGain();e.gain.value=vol;s.connect(f).connect(e).connect(bus);s.start(t+dt);}
+function tone(f,dt,d,vol,type='square',f2,out=bus){if(!ac)return;const t=ac.currentTime;const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t+dt);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dt+d);e.gain.setValueAtTime(0,t+dt);e.gain.linearRampToValueAtTime(vol,t+dt+.004);e.gain.exponentialRampToValueAtTime(.0001,t+dt+d);o.connect(e).connect(out);o.start(t+dt);o.stop(t+dt+d+.05);}
+function noise(dt,d,vol,hp=800,out=bus){if(!ac)return;const t=ac.currentTime,n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const e=ac.createGain();e.gain.value=vol;s.connect(f).connect(e).connect(out);s.start(t+dt);}
 // sound effects stay high or short so they do not confuse the mic
 function sfx(k){if(!ac)return;
  if(k=='ok'){tone(2093,0,.07,.035);tone(2637,.05,.07,.035);tone(3136,.1,.12,.035);}
@@ -423,12 +440,26 @@ function sfx(k){if(!ac)return;
 const VOICE={Narrator:[330,'triangle',.05],Kid:[880,'square',.025],Metronome:[600,'square',.03],Mino:[220,'triangle',.06],Dimi:[300,'sawtooth',.02],Willow:[262,'sine',.06],Red:[1100,'square',.02],Blue:[820,'square',.02],Magnets:[960,'square',.022],Bell:[196,'sine',.07],'':[440,'triangle',.04]};
 function blip(who,i){const v=VOICE[who]||VOICE[''];let f=v[0];if(who=='Kid')f*=1+((i*7)%5)*.04;if(who=='Metronome')f=i%2?v[0]:v[0]*.75;if(who=='Dimi')f*=1+Math.random()*.4;if(who=='Mino')f*=1+((i*3)%4)*.03;tone(f,0,.035,v[2],v[1]);if(who=='Willow')tone(f*.98,.09,.035,v[2]*.4,v[1]);if(who=='Magnets')tone(f*.8,0,.035,v[2],v[1]);}
 
+// iOS (and any browser) can suspend or interrupt the AudioContext when the phone is turned, a call comes in, the tab is hidden or the mic opens. Nothing is heard
+// (the mic analyser goes stale and the piano is silent) until resume() runs, and iOS only allows that inside a tap. So: re-arm on every tap and when the page comes
+// back, restart a mic stream that ended, and show a "Tap to turn the sound on" button while the context is not running (B-28).
+const sndOff=()=>!!ac&&ac.state!='running'||(det.on&&!!micStream&&micStream.getTracks().every(t=>t.readyState=='ended'));
+function syncSnd(){const b=document.getElementById('snd');if(!b)return;const show=sndOff()&&(playing()||G.state=='story'||G.state=='dying');if(b.hidden==show)b.hidden=!show;}
+let waking=false;
+async function wakeAudio(){if(!ac||waking||!sndOff())return;waking=true;
+ try{if(ac.state!='running')await ac.resume();}catch(e){}
+ if(det.on&&micStream&&micStream.getTracks().every(t=>t.readyState=='ended')){stopMic();try{await startMic();}catch(e){}}
+ waking=false;syncSnd();}
+for(const ev of ['pointerdown','touchend','keydown'])addEventListener(ev,wakeAudio,true);
+addEventListener('pageshow',wakeAudio);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeAudio();});
+
 // ---------- microphone (chroma) ----------
 const det={on:false,ready:false,cal:0,calN:0,chroma:new Float32Array(12),floor:new Float32Array(128),rmsFloor:0,rms:0,rmsAvg:0,onsetT:-9,bass:-1,active:false,best:null,bestSim:0,sims:{}};
 let an=null,fft=null,td=null;const sem=new Float32Array(128),sb=new Float32Array(128),cc=new Float32Array(12);
 let micStream=null;
 function stopMic(){if(!det.on)return;det.on=false;det.ready=false;det.active=false;det.best=null;det.bestSim=0;if(micStream)for(const t of micStream.getTracks())t.stop();micStream=null;an=null;} // releases the microphone (the browser's recording indicator goes off)
-async function startMic(){ensureAudio();if(det.on)return;if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');const st=micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;an.minDecibels=-120;an.maxDecibels=0;src.connect(an);fft=new Float32Array(an.frequencyBinCount);td=new Float32Array(an.fftSize);det.on=true;det.cal=1.2;det.calN=0;det.ready=false;}
+async function startMic(){ensureAudio();if(det.on)return;if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');const st=micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;an.minDecibels=-120;an.maxDecibels=0;src.connect(an);fft=new Float32Array(an.frequencyBinCount);td=new Float32Array(an.fftSize);det.on=true;det.cal=1.2;det.calN=0;det.ready=false;for(const t of st.getTracks())t.onended=syncSnd;wakeAudio();}
+const NOISE_FLAT=.6;// share of semitones that may be lit (0 to 1) before the sound counts as noise, not a chord
 function analyse(dt){
  if(!det.on)return;an.getFloatFrequencyData(fft);an.getFloatTimeDomainData(td);
  let ss=0;for(let i=td.length-4096;i<td.length;i++)ss+=td[i]*td[i];det.rms=Math.sqrt(ss/4096);
@@ -443,7 +474,9 @@ function analyse(dt){
  det.bass=bassPc();
  cc.fill(0);let tot=0;
  for(let m=40;m<=92;m++){let v=sb[m]-.4*sb[m-12]-.35*sb[m-19]-.15*sb[m-24];if(v<=0)continue;v=Math.sqrt(v)*(m<45?.5:m>84?.5:1);cc[m%12]+=v;tot+=v;}
- const gate=det.rms>Math.max(micCfg().gate,det.rmsFloor*2.5)&&tot>0;
+ // broadband noise (a clap, a fan, rain) lights up almost every semitone; a chord lights up only its notes and their overtones
+ {let mx=0;for(let m=40;m<=92;m++)if(sb[m]>mx)mx=sb[m];let c=0;if(mx>0)for(let m=40;m<=92;m++)if(sb[m]>.2*mx)c++;det.flat=c/53;}
+ const gate=det.rms>Math.max(micCfg().gate,det.rmsFloor*2.5)&&tot>0&&det.flat<NOISE_FLAT;
  if(gate)for(let k=0;k<12;k++)cc[k]/=tot;
  for(let k=0;k<12;k++)det.chroma[k]+=((gate?cc[k]:0)-det.chroma[k])*(gate?.55:.25);
  det.active=gate;let n=0;for(let k=0;k<12;k++)n+=det.chroma[k]**2;n=Math.sqrt(n);det.best=null;det.bestSim=0;
@@ -505,7 +538,7 @@ function midiStatus(){
   else if(midiState=='denied')t=MIDI_HELP;
   else if(midiState=='asking')t='Your browser will ask to use MIDI devices. Choose Allow.';
   else if(midiState=='ok')t=midiCount?'MIDI piano connected and takes priority ✓':'MIDI is on. Plug in or switch on your piano and it connects by itself.';
-  else t='Have a MIDI piano? Tap "Connect MIDI piano". Your browser will ask first.';
+  else t='Have a MIDI piano? Tap "Connect MIDI piano".';
   for(const n of document.querySelectorAll('.midiNote'))n.textContent=t;
   for(const b of document.querySelectorAll('.midiBtn'))b.hidden=midiState=='ok'||midiState=='unsupported';
 }
@@ -548,7 +581,7 @@ $('bKb').onclick=()=>{if(!kbEls.size)buildKb();showKb(!kb.classList.contains('on
 
 // ---------- difficulty, chapters, worlds ----------
 // three tiers: same story and art, only the chords and the tempo change
-const TIERS=[{name:'Easy',desc:'Three-note chords, slow',bpm:70},{name:'Medium',desc:'More chords, a bit faster',bpm:80},{name:'Hard',desc:'All 12 keys, 7ths, m7b5, dim7, fast, no hints',bpm:104},{name:'Master',desc:'Jazz chords (9, 6, add9) in every key, very fast',bpm:124}];
+const TIERS=[{name:'Easy',desc:'Three-note chords, slow',bpm:70},{name:'Medium',desc:'More chords, a bit faster',bpm:80},{name:'Hard',desc:'All 12 keys, 7ths, fast, no hints',bpm:104},{name:'Master',desc:'Jazz chords (9, 6, add9) in every key, very fast',bpm:124}];
 const tdx=t=>Math.min(t,2);
 const tiersOpen=()=>prog&&prog.master?[0,1,2,3]:[0,1,2];
 // Hard and Master: move a progression to a random key; Master also colours the chords (9ths, 6ths, add9)
@@ -904,7 +937,7 @@ function endPanel(s){G.state='menu';const st=stars(),C=G.chap;$('oX').innerHTML=
 // chords count even if pressed up to half a second before the sign is armed
 function matchNow(c,since){
  if(inputNow=='demo'){if(G.boss&&G.boss.open)return T-since>.3&&Math.abs(beatOff(G.boss))<.025;return T-since>.5+((c.root*7)%5)*.08;}
- if(inputNow=='mic')return micMatch(c);
+ if(inputNow=='mic')return micMatch(c)||(held.size>0||recent.size>0)&&keysMatch(c,since-.5);   // on-screen keys (or a computer keyboard) also count while listening to the mic (B-21)
  return keysMatch(c,since-.5);
 }
 let stableT=0;
@@ -935,19 +968,21 @@ function comp(M,ib,c,sw){if(!Object.keys(PB).length)return;const v=voicing(c).rh
  else{if(ib==0||ib==4)hit(0,v,vol*.85);if(ib==2||ib==6)pianoVoice(v[2]+12,vol*.5,0,bus);}}
 function beatTick(){const e=Math.floor((T-G.beat0)/(BEAT/2));if(e===lastE)return;lastE=e;const ib=((e%8)+8)%8;if(ib%2==0)G.pulse=1;
  if(!ac||G.state=='dying')return;const boss=G.state=='boss';if(boss&&G.boss&&(G.boss.dead||G.boss.fin))return;
- if(ib%2==0&&!(boss&&G.boss.kind=='metro'))tone(ib==0?4186:3520,0,.03,.014,'triangle');
- if(inputNow=='mic'||opt.music===false)return;
+ if(ib%2==0&&!(boss&&G.boss.kind=='metro'))tone(ib==0?4186:3520,0,.03,inputNow=='mic'?.02:.03,'triangle');
+ if(opt.music===false)return;
+ const mtone=(f,dt,d,v,ty,f2)=>tone(f,dt,d,v,ty,f2,musicBus),mnoise=(dt,d,v,hp)=>noise(dt,d,v,hp,musicBus);
+ if(inputNow=='mic')return;   // with the mic only the ticks above: any groove the speakers play is heard by the mic, and hats alone already pushed false chords over the threshold (B-22 test)
  const f=G.armed||front(),c=f?f.ch:G.last,r=c?c.root:0,root=65.4*2**(r/12),M=G.music,sw=BEAT*.17;
  const third=c&&(c.q=='m'||c.q=='m7'||c.q=='dim')?3:4;
- if(M=='pop'){if(ib%2==0)tone(120,0,.14,.16,'sine',45);if(ib==2||ib==6)noise(0,.08,.07,1800);else if(ib%2)noise(0,.025,.025,7000);if(ib%2==0)tone(root*(ib==4?1.5:1),0,.2,.08,'triangle');}
- else if(M=='blues'){if(ib==0||ib==4)tone(110,0,.16,.15,'sine',45);if(ib==2||ib==6)noise(0,.07,.06,2200);if(ib%2)noise(sw,.025,.025,6500);if(ib%2==0){const w=[0,third,7,9][ib/2];tone(root*2**(w/12),0,.22,.08,'triangle');}}
- else if(M=='jazz'){if(ib==0||ib==3||ib==4||ib==7)tone(5200,ib%2?sw:0,.05,.012,'triangle');if(ib==2||ib==6)noise(0,.03,.02,5000);if(ib%2==0){const w=[0,third,7,10][ib/2];tone(root*2**(w/12),0,.3,.085,'sine');}}
- else if(M=='cine'){if(ib==0)tone(70,0,.5,.2,'sine',35);if(ib==4)tone(90,0,.25,.1,'sine',40);if(ib%2==1)noise(0,.02,.012,8000);if(ib==0)tone(root,0,1.2,.09,'triangle');}
- else if(M=='forest'){if(ib==0)tone(100,0,.3,.12,'sine',45);if(ib%2==1)noise(0,.02,.012,7500);if(ib==0||ib==4)tone(root,0,.6,.07,'triangle');}
- else if(M=='peaks'){if(ib==0)tone(110,0,.18,.1,'sine',50);if(ib%2==1)noise(0,.05,.015,6000);if(ib==0||ib==6)tone(root*(ib==6?1.5:1),0,.4,.07,'triangle');}
+ if(M=='pop'){if(ib%2==0)mtone(120,0,.14,.16,'sine',45);if(ib==2||ib==6)mnoise(0,.08,.07,1800);else if(ib%2)mnoise(0,.025,.025,7000);if(ib%2==0)mtone(root*(ib==4?1.5:1),0,.2,.08,'triangle');}
+ else if(M=='blues'){if(ib==0||ib==4)mtone(110,0,.16,.15,'sine',45);if(ib==2||ib==6)mnoise(0,.07,.06,2200);if(ib%2)mnoise(sw,.025,.025,6500);if(ib%2==0){const w=[0,third,7,9][ib/2];mtone(root*2**(w/12),0,.22,.08,'triangle');}}
+ else if(M=='jazz'){if(ib==0||ib==3||ib==4||ib==7)mtone(5200,ib%2?sw:0,.05,.012,'triangle');if(ib==2||ib==6)mnoise(0,.03,.02,5000);if(ib%2==0){const w=[0,third,7,10][ib/2];mtone(root*2**(w/12),0,.3,.085,'sine');}}
+ else if(M=='cine'){if(ib==0)mtone(70,0,.5,.2,'sine',35);if(ib==4)mtone(90,0,.25,.1,'sine',40);if(ib%2==1)mnoise(0,.02,.012,8000);if(ib==0)mtone(root,0,1.2,.09,'triangle');}
+ else if(M=='forest'){if(ib==0)mtone(100,0,.3,.12,'sine',45);if(ib%2==1)mnoise(0,.02,.012,7500);if(ib==0||ib==4)mtone(root,0,.6,.07,'triangle');}
+ else if(M=='peaks'){if(ib==0)mtone(110,0,.18,.1,'sine',50);if(ib%2==1)mnoise(0,.05,.015,6000);if(ib==0||ib==6)mtone(root*(ib==6?1.5:1),0,.4,.07,'triangle');}
  // backing = bass + light drums only; no piano, so it never clashes with the player's chords
  if(M=='pop'||M=='blues'||M=='jazz'||M=='cine'||M=='forest'||M=='peaks'){}
- else{if(ib==0||ib==4)tone(120,0,.16,.15,'sine',45);if(ib==2||ib==6)noise(0,.06,.05,2500);else if(ib%2)noise(0,.025,.02,7000);if(ib==0||ib==4||ib==6)tone(root,0,ib==6?.18:.32,.08,'triangle');}
+ else{if(ib==0||ib==4)mtone(120,0,.16,.15,'sine',45);if(ib==2||ib==6)mnoise(0,.06,.05,2500);else if(ib%2)mnoise(0,.025,.02,7000);if(ib==0||ib==4||ib==6)mtone(root,0,ib==6?.18:.32,.08,'triangle');}
 }
 
 // ---------- update ----------
@@ -1590,7 +1625,7 @@ function drawHud(){
   txt(G.banner.a,W/2,Math.round(cy-(L2?10:4)),ts,boss?'#ff8f6b':'#ffc23d',4);txt(L1,W/2,Math.round(cy+(L2?8:14)),8,'#fff4dc',3);if(L2)txt(L2,W/2,Math.round(cy+19),8,'#fff4dc',3);h.globalAlpha=1;}
 }
 function acc(){const n=G.stats.ok+G.stats.miss;return n?Math.round(G.stats.ok/n*100):100;}
-let TS=1;function frame(ts){const dt=Math.min(.05,(ts-last)/1000)*TS;last=ts;try{syncRot();update(dt);draw();}catch(e){console.error(e);}requestAnimationFrame(frame);}
+let TS=1;function frame(ts){const dt=Math.min(.05,(ts-last)/1000)*TS;last=ts;try{syncRot();syncSnd();update(dt);draw();}catch(e){console.error(e);}requestAnimationFrame(frame);}
 function resize(){
  // Scale is the same as before (play area fits the box, uniform); the canvas covers the whole box, so the rest is filled with scenery, not bars.
  const r=$('box').getBoundingClientRect(),sc=Math.min(r.width/W,r.height/H);if(!(sc>0))return;
@@ -1603,8 +1638,10 @@ function resize(){
 // Phones only (touch screen, short side 500 px or less): menus are portrait, runs and boss fights are landscape.
 // When the phone is the wrong way round a full-screen rotate screen shows, and a run pauses until it is turned.
 const coarse=matchMedia('(pointer:coarse)');let rotPaused=false;
-function syncRot(){const phone=coarse.matches&&Math.min(innerWidth,innerHeight)<=500,port=innerHeight>innerWidth,play=playing();
- const need=phone&&(play?port:!port),r=$('rot'),want=play?'landscape':'portrait';
+// Everything that belongs to a stage or boss wants landscape: play, story scenes, the results board, the pause and chord-help screens (B-27). Only the menu screens want portrait.
+const wantsLandscape=()=>playing()||G.state=='story'||G.state=='dying'||G.state=='win'||G.state=='over'||!$('story').hidden||!$('over').hidden||!$('pz').hidden||!$('cp').hidden;
+function syncRot(){const phone=coarse.matches&&Math.min(innerWidth,innerHeight)<=500,port=innerHeight>innerWidth,play=playing(),land=wantsLandscape();
+ const need=phone&&(land?port:!port),r=$('rot'),want=land?'landscape':'portrait';
  if(r.classList.contains('show')!=need)r.classList.toggle('show',need);
  if(r.dataset.want!=want){r.dataset.want=want;$('rotT').innerHTML=want=='landscape'?'<b>Turn your phone sideways</b>to play (landscape)':'<b>Turn your phone upright</b>for the menus (portrait)';}
  if(need&&play&&!G.paused){G.paused=true;rotPaused=true;$('pz').hidden=true;releaseAll();}
@@ -1706,14 +1743,19 @@ function togglePause(){pause(!G.paused);}
 $('bPause').onclick=togglePause;$('bResume').onclick=()=>pause(false);
 $('bRestart').onclick=()=>{pause(false);if(G.run.free||G.run.single){begin(G.lastCfg);return;}if(G.state=='boss')startBoss();else if(G.state=='cage')startCage(G.ev.done);else startStage(G.stage);};
 $('bHome').onclick=()=>toMenu();$('bMenuTop').onclick=()=>toMenu();
-const syncMute=()=>{const i=$('bMute').querySelector('img');if(i)i.src=UIK[opt.mute?'icon_sound_off':'icon_sound_on'];$('bMute').setAttribute('aria-label','Sound '+(opt.mute?'off':'on'));if(bus)bus.gain.value=opt.mute?0:1;};$('bMute').onclick=()=>{opt.mute=!opt.mute;saveOpt();syncMute();};syncMute();
+const syncMute=()=>{const i=$('bMute').querySelector('img');if(i)i.src=UIK[opt.mute?'icon_sound_off':'icon_sound_on'];$('bMute').setAttribute('aria-label','Sound '+(opt.mute?'off':'on'));applyVol();};$('bMute').onclick=()=>{opt.mute=!opt.mute;saveOpt();syncMute();};syncMute();
 cw.addEventListener('pointerdown',()=>{if(G.paused&&$('cp').hidden)pause(false);});
+let beginBusy=false;// B-24: a second tap while the first Play is still starting is ignored
 async function begin(cfg){
+ if(beginBusy)return;beginBusy=true;
  ensureAudio();try{await ac.resume();}catch(e){}
  if(opt.input=='midi')initMidi();
  inputNow=opt.input=='demo'?'demo':opt.input=='keys'?'keys':opt.input=='midi'?'midi':(opt.input=='auto'&&midiCount>0)?'midi':'mic';
- if(inputNow=='mic'){try{await startMic();}catch(err){if(opt.input=='auto'){inputNow='keys';}else{toMenu((err?.name=='NotAllowedError'||err?.message=='nomedia')?'The microphone is blocked here. Open the game in Chrome and allow access, or choose Keys or Demo in Settings.':'Could not start the microphone.');return;}}}
- loadLate();await ready;
+ if(inputNow=='mic'){try{await startMic();}catch(err){if(opt.input=='auto'){inputNow='keys';}else{beginBusy=false;toMenu((err?.name=='NotAllowedError'||err?.message=='nomedia')?'The microphone is blocked here. Open the game in Chrome and allow access, or choose Keys or Demo in Settings.':'Could not start the microphone.');return;}}}
+ loadLate();
+ // B-24: the late bundle (practice worlds, bosses) may still be loading: show the loading screen at once instead of leaving the tapped button looking dead
+ if(!allLoaded){document.documentElement.classList.add('boot');try{await ready;}finally{document.documentElement.classList.remove('boot');}}
+ beginBusy=false;
  for(const id of ['menu','over','scr','pz'])$(id).hidden=true;$('bRetry').textContent='Try again';
  if(cfg.mode!='place')await streakScreen();
  G.lastCfg=cfg;const R_=makeRun(cfg);G.run=R_;setBpm(R_.bpm);G.runT0=performance.now();
@@ -1811,8 +1853,12 @@ drawLogo();
 function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const k in attrs){if(k=='on')for(const ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else if(k=='html')e.innerHTML=attrs.html;else e.setAttribute(k,attrs[k]);}for(const c of kids)if(c!=null)e.append(c);return e;}
 const btn=(txt,f,cls='ghost')=>el('button',{class:cls,on:{click:f}},txt);
 function seg(opts,val,set,cls='seg3'){const box=el('div',{class:cls});const sync=()=>{for(const b of box.children)b.setAttribute('aria-pressed',String(b.dataset.v==String(val())));};opts.forEach(([v,t,s])=>{const b=el('button',{'data-v':String(v)},t,s?el('small',{},s):null);b.onclick=()=>{set(v);sync();};box.append(b);});sync();return box;}
-function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak();$('hubInfo').textContent=(sk?'🔥 '+sk+'-day streak · ':'')+'Today '+Math.min(n,goal())+'/'+goal()+' chords · '+'Level: '+TIERS[opt.tier].name+' · Input: '+{auto:'Auto',mic:'Mic',midi:'MIDI',keys:'Keys',demo:'Demo'}[opt.input]+' · Tempo: '+(opt.bpm?opt.bpm+' BPM':'auto ('+TIERS[opt.tier].bpm+' BPM)');}
+function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('hubInfo');
+ // each setting is one nowrap pair (label + value), so a line break can only fall between pairs (B-18)
+ const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Today',Math.min(n,goal())+'/'+goal()+' chords'],['Level',TIERS[opt.tier].name],['Input',{auto:'Auto',mic:'Mic',midi:'MIDI',keys:'Keys',demo:'Demo'}[opt.input]],['Tempo',opt.bpm?opt.bpm+' BPM':'Auto ('+TIERS[opt.tier].bpm+' BPM)']];
+ h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={};
+const TAVI_VERSION='/*VERSION*/';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();SCR[k](B);$('scr').querySelector('.panel').scrollTop=0;}
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
@@ -1828,7 +1874,6 @@ SCR.story=B=>{$('scrT').textContent='Story';
   const src=!live?'map_node_locked':bs?'map_node_boss':done?'map_node_done':'map_node_open';
   const b=el('button',{class:'nd'+(bs?' bs':''),style:'left:'+d.x+'%;top:'+d.y+'px','aria-label':live?'Chapter '+d.n+(bs?' boss':' stage '+(d.k+1)):'Chapter '+d.n+' (coming soon)'},el('img',{src:UIK[src]||'',alt:''}),el('b',{},bs?'BOSS':(d.k==0?d.n+' · '+d.nm:'Stage '+(d.k+1))));
   if(d.k==0)b.classList.add('first');
-  if(d.x>62)b.classList.add('lr');else if(d.x<38)b.classList.add('ll');// label towards the middle so it never leaves the panel
   if(live)b.onclick=()=>showInfo(d,b);else b.disabled=true;mp.append(b);});
  function showInfo(d,b){const C=CHAPTERS[d.n],pc=prog.ch[d.n]||{},bb=prog.bonus||{};info.innerHTML='';info.hidden=false;
   info.append(el('h3',{},'Chapter '+d.n+': '+C.title+(d.k==3?' · Boss':' · Stage '+(d.k+1))),el('p',{},'Learn: '+C.learn[tdx(opt.tier)]+' · Boss: '+tc(C.bossName)),el('p',{},[0,1,2,3].filter(t=>t<3||prog.master).map(t=>TIERS[t].name+' '+starTxt(pc[t]&&pc[t].stars)).join('   ')));
@@ -1841,7 +1886,25 @@ SCR.story=B=>{$('scrT').textContent='Story';
   info.style.top=Math.min(H_-220,Math.max(0,parseFloat(b.style.top)+30))+'px';}
  mp.append(info);
  const party=el('div',{class:'item'},el('div',{},el('h3',{},'Test: the whole party'),el('p',{},'Minor, diminished and augmented players, the 7 and the sus magnets, all at once.')),el('div',{class:'acts'},btn('Play',()=>begin({mode:'party',how:'play'}))));
- B.append(el('p',{class:'note'},'Difficulty: '+TIERS[opt.tier].name+'. Tap a stop on the map. Test build: every stage is open.'),mp,party);};
+ const hint=el('div',{class:'scrHint'},'▼ Scroll for more ▼');
+ B.append(el('p',{class:'note'},'Difficulty: '+TIERS[opt.tier].name),mp,party,hint);
+ // B-19: each label goes to the first spot (below, beside, above the pin) that stays on the map and clear of the dotted path and the pins
+ const SPOTS=[{top:'100%',left:'50%',transform:'translateX(-50%)'},{top:'100%',left:'50%',transform:'translateX(-100%)'},{top:'100%',left:'50%',transform:'none'},
+  {top:'50%',left:'100%',transform:'translate(5px,-50%)'},{top:'50%',left:'0',transform:'translate(calc(-100% - 5px),-50%)'},
+  {top:'0',left:'50%',transform:'translate(-50%,-100%)'},{top:'0',left:'50%',transform:'translate(-100%,-100%)'},{top:'0',left:'50%',transform:'translate(0,-100%)'}];
+ function placeLabels(){if(!mp.isConnected||!mp.clientWidth)return;const M=mp.getBoundingClientRect(),dots=[...mp.querySelectorAll('.dt')].map(d=>d.getBoundingClientRect()),pins=[...mp.querySelectorAll('.nd')];
+  const hit=(a,r,g)=>a.left<r.right+g&&a.right>r.left-g&&a.top<r.bottom+g&&a.bottom>r.top-g;
+  for(const nd of pins){const b=nd.querySelector('b');let best=null;
+   for(const sp of SPOTS){Object.assign(b.style,sp);const r=b.getBoundingClientRect();let bad=0;
+    if(r.left<M.left+2||r.right>M.right-2)bad+=1000;
+    for(const d of dots)if(hit(r,d,3))bad++;
+    for(const o of pins)if(o!==nd&&hit(r,o.getBoundingClientRect(),2))bad+=5;
+    if(!best||bad<best.bad)best={bad,sp};if(!bad)break;}
+   Object.assign(b.style,best.sp);}}
+ requestAnimationFrame(()=>requestAnimationFrame(placeLabels));
+ addEventListener('resize',function rs(){if(!mp.isConnected)removeEventListener('resize',rs);else placeLabels();});
+ // the scroll hint goes away once the player has scrolled (or when nothing scrolls)
+ const pnl=$('scr').querySelector('.panel');pnl.onscroll=()=>{if(pnl.scrollTop>30)hint.hidden=true;};};
 SCR.practice=B=>{$('scrT').textContent='Practice';
  const secs=[],my=tdx(opt.tier);for(const lv of [my,...[0,1,2].filter(x=>x!=my)]){const tiles=el('div',{class:'tiles'}),mine=lv==my;
   if(mine)secs.push(el('div',{class:'lab'},'Your level: '+TIERS[lv].name+' worlds'+(lv==2&&opt.tier>=3?' · Master chords':'')),tiles);
@@ -1889,9 +1952,10 @@ SCR.progress=B=>{$('scrT').textContent='Progress';const D=prog.days||{},today=da
  const ch=el('div',{class:'pchart'});for(const [d,x] of days){const n=x?x.n:0,acc=x&&x.n?Math.round(x.ok/x.n*100):0;ch.append(el('div',{class:'pcol'+(n>=goal()?' met':''),title:n+' chords · '+acc+'% right'},el('i',{style:'height:'+Math.round(n/mx*100)+'%'}),el('small',{},['S','M','T','W','T','F','S'][new Date((d)*86400000).getUTCDay()])));}
  B.append(el('div',{class:'lab'},'Last 14 days'),ch);
  const all=Object.entries(stats).filter(([k,s])=>s[0]+s[1]>=3).map(([k,s])=>[k,Math.round(s[0]/(s[0]+s[1])*100),s[0]?s[2]/s[0]:0]);
- const weak=all.slice().sort((a,b)=>a[1]-b[1]).slice(0,6),strong=all.filter(x=>x[1]>=80).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,6);
+ const weak=all.filter(x=>x[1]<80).sort((a,b)=>a[1]-b[1]).slice(0,6),strong=all.filter(x=>x[1]>=80).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,6);
  const chips=(L)=>el('div',{class:'weak'},...L.map(([k,p])=>el('span',{},k+' '+p+'%')));
- if(all.length){B.append(el('div',{class:'lab'},'Needs practice'),chips(weak),btn('Drill my weak chords',()=>begin({mode:'practice',world:'free',src:'weak',len:24}),'go'));if(strong.length)B.append(el('div',{class:'lab'},'Your strongest'),chips(strong));}
+ if(all.length){// B-25: only chords really below 80 % count as weak; no weak chords, no heading
+  if(weak.length)B.append(el('div',{class:'lab'},'Needs practice'),chips(weak),btn('Drill my weak chords',()=>begin({mode:'practice',world:'free',src:'weak',len:24}),'go'));if(strong.length)B.append(el('div',{class:'lab'},'Your strongest'),chips(strong));}
  else B.append(el('p',{class:'note'},'Play a few runs and your chord stats show up here.'));
  const L=el('div',{class:'list'});for(const n of [1,2,3]){const pc=prog.ch[n]||{},bb=prog.bonus||{};L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Chapter '+n+': '+CHAPTERS[n].title),el('p',{},[0,1,2].map(t_=>TIERS[t_].name+' '+starTxt(pc[t_]&&pc[t_].stars)).join('   ')+'   · bonus '+['clean','fast','boss'].filter(k=>bb[n+k]).length+'/3'))));}
  B.append(el('div',{class:'lab'},'Stars'),L);
@@ -1922,11 +1986,15 @@ SCR.settings=B=>{$('scrT').textContent='Settings';
  B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'20 chords','about 3 min'],[40,'40 chords','about 6 min'],[80,'80 chords','about 12 min']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();}));
  const mu=el('input',{type:'checkbox'});mu.checked=opt.music!==false;mu.onchange=()=>{opt.music=mu.checked;saveOpt();};
  B.append(el('label',{class:'chk'},mu,'Backing music: bass and light drums (always off with the microphone)'));
+ for(const [k,name] of [['vol','Volume'],['musicVol','Music volume']]){const sl=el('input',{type:'range',min:'0',max:'100',step:'5','aria-label':name}),tv=el('span',{});
+  const sync=()=>{tv.textContent=Math.round(sl.value)+'%';};sl.value=Math.round((opt[k]??1)*100);sync();
+  sl.oninput=()=>{opt[k]=+sl.value/100;applyVol();sync();};sl.onchange=saveOpt;   // live while dragging, saved when let go
+  B.append(el('div',{class:'lab'},name),el('div',{class:'sl'},el('span',{},'0'),sl,tv));}
  B.append(el('div',{class:'row'},btn('Take the level test',()=>begin({mode:'place'})),btn('Ask my level again',()=>openScr('onb'))));
  B.append(el('div',{class:'row'},btn('Reset progress',()=>{const w=$('rsConf');if(w){w.hidden=false;w.scrollIntoView({block:'nearest'});}})),
   el('div',{class:'warn',id:'rsConf',hidden:'',style:'flex-basis:100%'},el('p',{style:'margin:0 0 8px'},'Delete ALL your stars, records, streak and chord stats on this device? This cannot be undone.'),
    el('div',{class:'row'},btn('Cancel',()=>{$('rsConf').hidden=true;},'go'),btn('Yes, delete everything',()=>{for(const k of ['tavi-ch1-prog','tavi-stats'])localStorage.removeItem(k);location.reload();}))));
- B.append(el('p',{class:'note'},'Piano sound: Salamander Grand Piano by Alexander Holm (CC BY 3.0).'));};
+ B.append(el('p',{class:'note'},'Tavi '+TAVI_VERSION),el('p',{class:'note'},'Piano sound: Salamander Grand Piano by Alexander Holm (CC BY 3.0).'));};
 SCR.onb=B=>{$('scrT').textContent='Welcome!';let t=opt.tier;
  B.append(el('p',{class:'sub'},'How comfortable are you with piano chords? This sets the chords and the tempo. You can change it any time in Settings.'));
  const L=el('div',{class:'list lvls'});
@@ -1940,14 +2008,13 @@ requestAnimationFrame(frame);
 // Reveal the finished menu at once: images decoded, UI kit decoded, fonts loaded (or a hard timeout, so it never hangs).
 {
  const BOOT_TIMEOUT=8000;
- const fontsReady=new Promise(res=>{const g=$('gf');if(window.gfOk)res();else{g.addEventListener('load',res);g.addEventListener('error',res);}})
-  .then(()=>Promise.all(['9px "Press Start 2P"','12px Silkscreen','bold 12px Silkscreen','600 20px "Pixelify Sans"','700 20px "Pixelify Sans"'].map(f=>document.fonts.load(f).catch(()=>{}))));
+ const fontsReady=Promise.all(['9px "Press Start 2P"','12px Silkscreen','bold 12px Silkscreen','600 20px "Pixelify Sans"','700 20px "Pixelify Sans"'].map(f=>document.fonts.load(f).catch(()=>{})));
  const uiDecoded=Promise.all([...Object.values(UIIMG),...document.querySelectorAll('img[data-ui]')].map(i=>i.decode?i.decode().catch(()=>{}):0));
- const shown=()=>{document.documentElement.classList.remove('boot');loadLate();};
+ const shown=()=>{drawLogo();document.documentElement.classList.remove('boot');loadLate();};// drawLogo again: the emblem may not have been decoded at the first draw (blank logo on an iPhone)
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={stopMic,micMatch,micCfg,micFit,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micCfg,micFit,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>

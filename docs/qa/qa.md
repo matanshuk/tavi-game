@@ -6,6 +6,21 @@
 > **Entry format:** one section per pass (template below). When a finding is handled, mark it ✅, or move it to the [backlog](../tracking/backlog.md) as a B item and link it. Screenshots go in `shots/<date or round>/`; material for one backlog item in `items/B-n/`.
 
 <!-- One section per pass:
+
+## 2026-12-08: round 3 load numbers (B-23, B-24; round 3 branch)
+How: `tests/browser/load.js`, Fast 4G emulation, 3 runs, median, headless Chromium on a dev PC. The sandbox had no route to Google Fonts, so the "before" run shows the page without the web fonts (it fell back after the error), not the real cost of two extra connections.
+- Before (HEAD of round 3, Google Fonts links): first paint 216 ms, first-visit menu 1181 ms (622 KB), repeat visit 157 ms.
+- After (self-hosted fonts, 5 woff2 files, 44 KB in total): first paint 208 ms, first-visit menu 1178 ms (625 KB), repeat visit 155 ms. The menu now always renders with the real fonts, with no third-party connection; on a real phone the saving is the DNS, TLS and CSS round trips to two Google hosts (check on a phone).
+- B-24: with `tavi-late.js` held back 2 s, the loading screen shows within 100 ms of tapping Play and a second tap is ignored (`tests/browser/loadTap.js`).
+
+**Interactive QA pass (Sonnet QA agent, round 3):** headless Chromium, iPhone UA, touch, 390x844 / 844x390 and 320, 375, 430 widths, fake mic (generated piano audio), real taps; screenshots in [`shots/round-3/`](shots/round-3/). Focus: the round's phone flow, plus two areas not in the last two sections: **settings and input choice** and **text fit on every screen**.
+- Flow (menu -> Story card -> map -> stage 1 node -> "Play with story" -> story scene -> stage -> pause -> results -> Main menu -> map -> Skip story -> stage), turning the phone at every step: no sideways scroll at any step, rotate screen asked for the right orientation each time (story, stage, pause, results: landscape; menus: portrait). Chords counted after each step: mic at stage start, mic after a portrait round trip, on-screen keys by real multi-touch (input keys), mic again in a second run after returning to the menu. No page errors. `phone.js` also passes (suspended AudioContext button, 3-finger keys, volume sliders).
+- Overflow scan of menu, settings, practice, challenges, progress and story map at 320, 375 and 430: nothing out of its panel, no sideways scroll. Settings with the new volume controls looks fine at 320.
+- ✅ (fixed in this round, done.md) Results board did not fit a landscape phone (buttons ~170 px below the screen, reachable only by scrolling): [B-34](../tracking/backlog.md). Cosmetic: Settings title not centred: [B-35](../tracking/backlog.md).
+- Not covered (needs a real device): iOS audio, real mic latency, real fps.
+
+**Real-device list (round 3):** iPhone Safari: menu shows "v0.3 · commit" at the top and in Settings; main menu logo draws with its scroll emblem (it was blank on one iPhone); Story map scrolls only vertically, labels clear of the path, scroll hint shows; Play right after the menu appears on mobile data shows the loading screen; fonts look the same as before.
+
 ## YYYY-MM-DD: what was checked (commit abc1234, round / PR)
 How: browsers and widths, what was played.
 

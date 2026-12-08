@@ -9,7 +9,7 @@
 
 | Mode | What it is |
 |---|---|
-| **Story** | Three chapters, each a few stages of chord signs ending in a boss fight. Each chapter has three stage-sets (what it teaches is in the table below) and **bonus challenges**. Stars (up to 3) are saved per chapter and level. |
+| **Story** | Three chapters, each a few stages of chord signs ending in a boss fight. Each chapter has three stage-sets (what it teaches is in the table below) and **bonus challenges**. Stars (up to 3) are saved per chapter and level. **In the current build every stage and boss is open from the start** (no unlocking on the story map; it used to say so on the screen). |
 | **Practice worlds** | Free play in nine themed worlds with their own progressions and groove (table below). |
 | **Daily run** | One famous progression a day, 3 hearts. A daily goal (chords per day, default 40) feeds the streak. |
 | **Speed climb** | Chords from a pool that widens with the level (`triads`, `all keys + 7ths`, `jazz 7ths`, `extended chords`, `IMPOSSIBLE`); every 4 right chords the tempo goes up by 4 BPM. |
@@ -23,7 +23,7 @@
 |---|---|---|
 | Easy | Three-note chords, slow | 70 |
 | Medium | More chords, a bit faster | 80 |
-| Hard | All 12 keys, 7ths, m7b5, dim7, fast, no hints (a progression is moved to a random key) | 104 |
+| Hard | All 12 keys, 7ths, fast, no hints (a progression is moved to a random key) | 104 |
 | Master | Jazz chords (9, 6, add9) in every key, very fast; progressions are coloured. Unlocked by progress (badge *Maestro*) | 124 |
 
 Easy and Medium use simplified chords; Hard moves progressions to other keys; Master also upgrades the chords.

@@ -7,6 +7,7 @@
 ## Credits
 
 - **Piano sound:** [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, licensed **CC BY 3.0** (attribution required; the game shows it in Settings).
+- **Fonts:** [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P), [Silkscreen](https://fonts.google.com/specimen/Silkscreen) and [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), licensed **SIL Open Font License 1.1** (free for commercial use; the fonts are not sold on their own). Self-hosted as woff2 files from the npm packages `@fontsource/press-start-2p`, `@fontsource/silkscreen`, `@fontsource/pixelify-sans` (copies in `assets/fonts/`, published in `fonts/`).
 - **Pixel art:** generated with [PixelLab](https://pixellab.ai) for this project (characters, bosses, worlds, UI kit, effects), plus art drawn in code inside the template (painted worlds, story scenes, logo lettering).
 
 ## Rule for third-party assets

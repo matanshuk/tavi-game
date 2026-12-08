@@ -209,12 +209,15 @@ if (require.main === module) {
   };
   for (const f of allAssets()) {
     if (f.startsWith('assets/sal/')) continue;                      // piano samples: globbed whole
+    if (f.startsWith('assets/fonts/')) { if (!py.includes(path.basename(f, '.woff2'))) errs.push(f + ': in assets/fonts/ but build.py never copies it'); continue; }
     if (!/\.(png|json|webp|jpg)$/.test(f)) continue;
     if (B.used.has(f) || UNUSED_OK[f]) continue;
     errs.push(f + ': in assets/ but build.py never reads it (use it, delete it, or allow-list it with a reason)');
   }
   // published files: every file the page links to next to index.html must exist (Pages serves the repo root) and be written by build.py
   const html = fs.existsSync(path.join(ROOT, 'index.html')) ? read('index.html') : '';
+  for (const m of html.matchAll(/url\(fonts\/([\w.-]+\.woff2)/g)) if (!fs.existsSync(path.join(ROOT, 'fonts', m[1]))) errs.push('index.html uses fonts/' + m[1] + ' but it is not in fonts/ (run build.py and commit it)');
+  if (/fonts\.(googleapis|gstatic)\.com/.test(html)) errs.push('index.html still loads fonts from Google (B-23)');
   const linked = [...html.matchAll(/(?:src|href)="([\w.-]+\.(?:js|png|webmanifest))(?:\?v=\w+)?"/g)].map(m => m[1]);
   const lateNames = [...html.matchAll(/"(?:late|piano)":"([\w.-]+\.js)/g)].map(m => m[1]);
   for (const f of new Set([...linked, ...lateNames, 'icon-192.png', 'icon-512.png'])) {

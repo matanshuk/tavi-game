@@ -1,4 +1,4 @@
-import base64,io,json,os,glob,sys
+import base64,io,json,os,glob,sys,shutil,subprocess
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AS=os.path.join(ROOT,'assets')
 from PIL import Image
@@ -168,7 +168,21 @@ def _icon(sz):# whole-number scale of the 40x40 art, centred on the same teal (s
 for fn,sz in (('icon-512.png',512),('icon-192.png',192),('apple-touch-icon.png',180)): _icon(sz).save(os.path.join(ROOT,fn),'PNG',optimize=True)
 for fn,sz in (('favicon-32.png',32),('favicon-16.png',16)): _ic.convert('RGB').resize((sz,sz),Image.LANCZOS).save(os.path.join(ROOT,fn),'PNG',optimize=True)
 json.dump({'name':'Tavi: Piano Chord Adventure','short_name':'Tavi','start_url':'./index.html','scope':'./','display':'standalone','background_color':'#1a1020','theme_color':'#1a1020','icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'any'}]},open(os.path.join(ROOT,'manifest.webmanifest'),'w'),indent=1)
+# Fonts (B-23): Press Start 2P, Silkscreen and Pixelify Sans (SIL OFL 1.1, from the npm @fontsource packages), self-hosted in fonts/ next to index.html.
+FONTS=[('Press Start 2P',400,'press-start-2p-latin-400-normal'),('Silkscreen',400,'silkscreen-latin-400-normal'),('Silkscreen',700,'silkscreen-latin-700-normal'),('Pixelify Sans',600,'pixelify-sans-latin-600-normal'),('Pixelify Sans',700,'pixelify-sans-latin-700-normal')]
+os.makedirs(os.path.join(ROOT,'fonts'),exist_ok=True)
+ff=[]
+for fam,wt,fn in FONTS:
+    shutil.copyfile(AS+'/fonts/'+fn+'.woff2',os.path.join(ROOT,'fonts',fn+'.woff2'))
+    hv=hashlib.md5(open(AS+'/fonts/'+fn+'.woff2','rb').read()).hexdigest()[:8]
+    ff.append('@font-face{font-family:"%s";font-weight:%d;font-style:normal;font-display:swap;src:url(fonts/%s.woff2?v=%s) format("woff2")}'%(fam,wt,fn,hv))
+# Version (B-26): round version from package.json plus the short commit at build time (the parent of the commit that carries this build).
+_v=json.load(open(os.path.join(ROOT,'package.json')))['version']
+try: _c=subprocess.check_output(['git','rev-parse','--short','HEAD'],cwd=ROOT,stderr=subprocess.DEVNULL).decode().strip()
+except Exception: _c='local'
+VERSION='v%s \u00b7 %s'%('.'.join(_v.split('.')[:2]),_c)
 t=open(os.path.join(ROOT,'src','tavi.tpl.html'),encoding='utf-8').read()
+t=t.replace('/*FONTS*/','\n'.join(ff)).replace('/*VERSION*/',VERSION)
 t=t.replace('/*CORE*/',core_src).replace('/*BUNDLES*/',json.dumps({'late':late_src,'piano':smp_src}))
 open(os.path.join(ROOT,'index.html'),'w',encoding='utf-8').write(t)
 print('index.html',len(t)//1024,'KB; core',n1//1024,'KB, late',n2//1024,'KB, piano',n3//1024,'KB')
