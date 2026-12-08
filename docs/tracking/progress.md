@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-09 00:15 | bug | Fewer microphone prompts on iPhone home-screen app: the mic is not restarted when the app comes back; menus hold no mic; a mic run pauses with "Tap to continue" and the tap restarts it. iOS shim: app hidden then shown ends the mic and counts prompts; new `lifecycle.js` test | Bar | B-41, PR round-4 |
 | 2026-12-08 23:55 | refactor | B-33: the game file is split. `src/tavi.tpl.html` became `src/page.html`, `src/style.css` and 18 files in `src/js/` that `build.py` joins into the same single script block (built `index.html` identical); the level test, bonus and speed-climb data moved into `35-data.js`; `check-data.js` loads the two pure files directly; new `check-src.js`; CLAUDE.md repo map and the one-agent-per-file rule updated. Closes T-1 and T-3 | Bar | B-33, T-1, T-3, PR round-4 |
 | 2026-12-08 23:30 | tests | CI hang fix: every browser test has a hard timeout that names the step (`guard.js`); `phone.js` and `micCheck.js` skip in WebKit on every OS until verified (B-44); WebKit runs only screens and layout | Bar | #12, B-38, B-44 |
 | 2026-12-08 22:50 | tests | B-38: iOS shim for the phone tests (mic refused in the 'playback' session, mic and audio only after a tap, AudioContext suspended by rotating or hiding, no Permissions API for mic/MIDI, no Web MIDI, no keyboard); phone, mic-check, layout and smoke tests also run in Playwright WebKit (`npm run test:webkit`, in `npm test` and CI) | Bar | ios-tests, B-38 |

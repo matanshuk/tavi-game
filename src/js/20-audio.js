@@ -48,14 +48,27 @@ function blip(who,i){const v=VOICE[who]||VOICE[''];let f=v[0];if(who=='Kid')f*=1
 
 // iOS (and any browser) can suspend or interrupt the AudioContext when the phone is turned, a call comes in, the tab is hidden or the mic opens. Nothing is heard
 // (the mic analyser goes stale and the piano is silent) until resume() runs, and iOS only allows that inside a tap. So: re-arm on every tap and when the page comes
-// back, restart a mic stream that ended, and show a "Tap to turn the sound on" button while the context is not running (B-28).
-const sndOff=()=>!!ac&&ac.state!='running'||(det.on&&!!micStream&&micStream.getTracks().every(t=>t.readyState=='ended'));
-function syncSnd(){const b=document.getElementById('snd');if(!b)return;const show=sndOff()&&(playing()||G.state=='story'||G.state=='dying');if(b.hidden==show)b.hidden=!show;}
+// back, and show a "Tap to turn the sound on" button while the context is not running (B-28).
+// The microphone is different (B-41): iOS ends it when the app goes to the background, and a home-screen app asks for permission again on every new getUserMedia,
+// so we never restart it on our own when the page comes back (that prompted in menus too). Menus hold no mic (toMenu stops it). A mic run that lost its mic is
+// paused with "Tap to continue"; the player's tap restarts the mic, so the single prompt comes from that tap.
+let micLost=false;// a run's microphone ended while the app was away; the next tap restarts it
+const micEnded=()=>det.on&&!!micStream&&micStream.getTracks().every(t=>t.readyState=='ended');
+const sndOff=()=>!!ac&&ac.state!='running'||micLost;
+function syncSnd(){const b=document.getElementById('snd');if(!b)return;const show=sndOff()&&(playing()||G.state=='story'||G.state=='dying');if(b.hidden==show)b.hidden=!show;const t=micLost?'Tap to continue':'Tap to turn the sound on';if(b.textContent!=t)b.textContent=t;}
+// the page came back (no tap yet): drop a dead mic quietly; if a mic run needed it, pause the run and wait for a tap
+function checkMic(){if(!micEnded())return;const need=playing()&&inputNow=='mic';stopMic();
+ if(need){micLost=true;if(!G.paused)pause(true);}else if(mc.state!='idle'&&mc.state!='done')mc.cancel();syncSnd();}
 let waking=false;
-async function wakeAudio(){if(!ac||waking||!sndOff())return;waking=true;
- try{if(ac.state!='running')await ac.resume();}catch(e){}
- if(det.on&&micStream&&micStream.getTracks().every(t=>t.readyState=='ended')){stopMic();try{await startMic();}catch(e){}}
+async function wakeAudio(e){if(!ac)return;
+ if(micLost&&e&&e.isTrusted!==false&&e.type!='pageshow'){// a tap: the only place the mic may be asked for again (a resume() still waiting for this tap must not block it)
+  micLost=false;let bad=null;try{await startMic();}catch(err){bad=err;}
+  if(!bad){if(G.paused&&playing())pause(false);}else toMenu(micErrText(bad));
+  try{if(ac.state!='running')await ac.resume();}catch(err){}
+  syncSnd();return;}
+ if(waking||!sndOff())return;waking=true;
+ try{if(ac.state!='running')await ac.resume();}catch(err){}
  waking=false;syncSnd();}
 for(const ev of ['pointerdown','touchend','keydown'])addEventListener(ev,wakeAudio,true);
-addEventListener('pageshow',wakeAudio);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeAudio();});
+addEventListener('pageshow',e=>{checkMic();wakeAudio(e);});document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkMic();wakeAudio();}});
 

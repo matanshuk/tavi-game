@@ -105,7 +105,8 @@ function runEnd(win){
  $('bRetry').textContent='Again';G.retry='again';$('over').hidden=false;}
 $('bRetry').onclick=()=>{$('over').hidden=true;if(G.retry=='again'){begin({...G.lastCfg,how:G.lastCfg.how=='story'?'story':G.lastCfg.how});return;}if(inputNow=='keys')showKb(true);if(G.retry=='boss'){G.colorT=G.color=.85;startBoss();}else startStage(G.retry);};
 $('bMenu').onclick=()=>toMenu();
-function toMenu(warn){mc.leave();$('cp').hidden=true;timers.length=0;G.state='menu';G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
+function toMenu(warn){mc.leave();stopMic();// B-41: menus hold no microphone, so coming back from another app there never prompts
+ $('cp').hidden=true;timers.length=0;G.state='menu';G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
  for(const id of ['over','scr','pz','story'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
  G.world='meadow';G.music='meadow';G.party=[];G.help={sev:false,mag:false};G.color=G.colorT=.2;
  $('warn').hidden=!warn;if(warn)$('warn').textContent=warn;hubInfo();}
