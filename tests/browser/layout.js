@@ -24,6 +24,38 @@ const SCREENS=[
   ['story dialog',()=>{__m.toMenu();__m.story([['s2','Kid','Where am I? Everything is grey and quiet here, and I cannot hear a single note anywhere at all.'],['s5','Metronome','Tick. Tock. Nobody plays out of time in my meadow!']],()=>{});}],
   ['pause',()=>{__m.toMenu();document.getElementById('pz').hidden=false;}],
 ];
+// B-18: menu details a plain bounds check can't see. Runs in the page on the menu screen: returns [selector, problem] pairs.
+function menuExtras(){
+  const out=[],r=e=>e.getBoundingClientRect();
+  const info=document.getElementById('hubInfo'),sub=document.querySelector('#menu .sub'),logo=document.getElementById('logo'),hot=document.querySelector('#menu .hub .hot');
+  for(const kv of info.querySelectorAll('.kv')){const q=r(kv),lh=parseFloat(getComputedStyle(kv).lineHeight)||12;
+    if(kv.scrollWidth>kv.clientWidth+1||q.right>r(info).right+1||q.left<r(info).left-1)out.push(['#hubInfo .kv','setting "'+kv.textContent+'" is wider than the line']);
+    const rg=document.createRange();rg.selectNodeContents(kv);if(new Set([...rg.getClientRects()].map(x=>Math.round(x.top/4))).size>1)out.push(['#hubInfo .kv','setting "'+kv.textContent+'" wraps']);}
+  const above=r(sub).top-r(logo).bottom,below=r(hot).top-r(sub).bottom;
+  if(Math.abs(above-below)>6)out.push(['#menu .sub','tagline not centred between logo and Story button (above '+Math.round(above)+'px, below '+Math.round(below)+'px)']);
+  const b=hot.querySelector('b'),s=hot.querySelector('small'),im=hot.querySelector('img');
+  const mid=e=>r(e).top+r(e).height/2,bs=r(b).top,ss=r(s).bottom,cy=(bs+ss)/2;
+  if(Math.abs(cy-mid(im))>4)out.push(['.card.hot','Story texts are not centred next to the icon ('+Math.round(cy)+' vs '+Math.round(mid(im))+')']);
+  if(Math.abs(r(s).top-r(b).bottom)>8)out.push(['.card.hot','gap between "Story" and its subtitle is '+Math.round(r(s).top-r(b).bottom)+'px']);
+  const midi=document.getElementById('midiTxt');if(/browser will ask/i.test(midi.textContent+document.getElementById('menu').textContent))out.push(['#menu','"Your browser will ask" line is still there']);
+  return out;}
+// B-19: story map details. Runs in the page on the story map: returns [selector, problem] pairs.
+function mapExtras(){
+  const out=[],r=e=>e.getBoundingClientRect(),panel=document.querySelector('#scr .panel'),T=document.getElementById('scrT'),bk=document.getElementById('bBack');
+  const pc=r(panel),cx=(pc.left+pc.right)/2,tc=r(T);
+  // the title sits in the middle of the card (the Menu button is only on the left) and level with the button
+  const rg=document.createRange();rg.selectNodeContents(T);const tr=rg.getBoundingClientRect();
+  if(Math.abs((tr.left+tr.right)/2-cx)>4)out.push(['#scrT','title is not centred on the card ('+Math.round((tr.left+tr.right)/2)+' vs '+Math.round(cx)+')']);
+  if(Math.abs((tr.top+tr.bottom)/2-(r(bk).top+r(bk).bottom)/2)>5)out.push(['#scrT','title is not level with the Menu button']);
+  const dots=[...document.querySelectorAll('.jmap .dt')].map(r),pins=[...document.querySelectorAll('.jmap .nd')];
+  for(const nd of pins){const b=nd.querySelector('b'),q=r(b),nm=b.textContent;
+    for(const d of dots)if(q.left<d.right+2&&q.right>d.left-2&&q.top<d.bottom+2&&q.bottom>d.top-2){out.push(['.jmap .nd b','label "'+nm+'" touches the dotted path']);break;}
+    for(const o of pins)if(o!==nd&&(()=>{const p=r(o);return q.left<p.right&&q.right>p.left&&q.top<p.bottom&&q.bottom>p.top;})()){out.push(['.jmap .nd b','label "'+nm+'" covers another pin']);break;}
+    const m=r(document.querySelector('.jmap'));if(q.left<m.left||q.right>m.right)out.push(['.jmap .nd b','label "'+nm+'" leaves the map']);}
+  if(panel.scrollWidth>panel.clientWidth+1)out.push(['#scr .panel','scrolls sideways ('+panel.scrollWidth+' > '+panel.clientWidth+')']);
+  if(!/^Difficulty: \w+$/.test(document.querySelector('#scrB>.note').textContent))out.push(['#scrB .note','info line should show only the difficulty: "'+document.querySelector('#scrB>.note').textContent+'"']);
+  const h=document.querySelector('.scrHint');if(panel.scrollHeight>panel.clientHeight+20&&(!h||h.hidden))out.push(['.scrHint','map scrolls but there is no scroll hint']);
+  return out;}
 // runs in the page: returns a list of [selector, problem]
 function inspect(PAD,ART){
   const out=[];
@@ -93,7 +125,9 @@ function inspect(PAD,ART){
     await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(500);
     for(const [nm,fn] of SCREENS){
       try{await p.evaluate(fn);await p.waitForTimeout(250);
-        for(const [sel,msg] of await p.evaluate('('+inspect.toString()+')('+PAD+','+ART+')'))bad.push([nm,w+'x'+h,sel,msg]);}
+        for(const [sel,msg] of await p.evaluate('('+inspect.toString()+')('+PAD+','+ART+')'))bad.push([nm,w+'x'+h,sel,msg]);
+        if(nm=='story map')for(const [sel,msg] of await p.evaluate('('+mapExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);
+        if(nm=='menu')for(const [sel,msg] of await p.evaluate('('+menuExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);}
       catch(e){bad.push([nm,w+'x'+h,'-','test error: '+String(e).split('\n')[0]]);}
     }
     await ctx.close();

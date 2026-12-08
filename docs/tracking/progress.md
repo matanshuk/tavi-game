@@ -11,6 +11,12 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 21:20 | feature | B-26: version label "v0.3 · <short commit>" at the top of the main menu and in Settings; `build.py` writes it from `package.json` and git (the commit is the parent of the one carrying `index.html`); CLAUDE.md section 4 gets the rule | Bar | B-26 |
+| 2026-12-08 21:20 | bug | B-25: welcome title headroom; Hard subtitle shortened and settings buttons get bottom padding; "Start mic check" no longer wraps tight; Progress "Needs practice" lists only chords under 80 % and hides the heading when none | Bar | B-25 |
+| 2026-12-08 21:20 | bug | B-24: tapping Play before the late bundle has loaded shows the loading screen at once and ignores further taps; new `tests/browser/loadTap.js` (late bundle held back 2 s) in `npm test` | Bar | B-24 |
+| 2026-12-08 21:20 | feature | B-23: the three fonts are self-hosted (`assets/fonts/` from the `@fontsource` npm packages, copied to `fonts/` by `build.py`, `@font-face` written into the page); no request to Google Fonts; OFL noted in credits | Bar | B-23 |
+| 2026-12-08 21:20 | bug | B-19: Story map: title centred and level with Menu, labels placed clear of the dotted path and pins, info line shows only the difficulty (all-stages-open fact moved to game-design.md), scroll hint, no sideways scroll; layout check for labels vs path | Bar | B-19 |
+| 2026-12-08 21:20 | bug | B-18: main menu: tagline spacing, Story card texts aligned, "Your browser will ask first." removed, info line as whole label/value pairs; logo redrawn once the UI kit is decoded; layout check | Bar | B-18 |
 | 2026-12-08 21:03 | bug | B-27: rotate rule now treats everything inside a stage or boss (story scenes, results board, pause, chord help) as landscape; only menu screens want portrait; `tests/browser/phone.js` covers both turns (touch emulation) | Bar | B-27 |
 | 2026-12-08 21:03 | bug | B-28: audio re-armed after iOS suspends/interrupts it: `AudioContext.resume()` on every tap and when the page returns, mic stream restarted if it ended, and a "Tap to turn the sound on" button while the context is not running; phone.js plays chords from a fake mic after a story scene, a turn and a suspend | Bar | B-28 |
 | 2026-12-08 21:03 | bug | B-21: on-screen keys (and a computer keyboard) now count while the input is Auto/mic (matching used the mic only); phone.js presses the sign's chord with three simultaneous touches | Bar | B-21 |

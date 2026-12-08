@@ -13,13 +13,10 @@
 <meta name="apple-mobile-web-app-title" content="Tavi">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Tavi · Piano Chord Adventure</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Fonts load without blocking the first paint (the loading screen shows at once); the game waits for them before revealing the menu. -->
-<link id="gf" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all';window.gfOk=1">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet"></noscript>
+<!-- Fonts are self-hosted (fonts/*.woff2, @font-face written by build.py): no third-party connection. They load without blocking the first paint; the game waits for them before revealing the menu. -->
 <script>setTimeout(function(){document.documentElement.classList.remove('boot');},15000);// last-resort: never stay on the loading screen</script>
 <style>
+/*FONTS*/
 /* VOICE: an indie pixel storybook where music is the world.
    IDEA: Chapter 1, the Major Meadow lost its color; the kid conductor paints it back chord by chord.
    PICTURE: the pixel stage itself (PixelLab sprites, Gemini story frames) scaled crisp.
@@ -155,10 +152,16 @@ h1{color:#c2451f;text-shadow:3px 3px 0 #2b1a12}
 .card.hot b{color:#3a1e08;text-shadow:1px 1px 0 rgba(255,240,190,.7)}.card.hot small{color:#5a3010}
 .card img{width:48px;height:48px;image-rendering:pixelated;grid-row:span 2}
 .card.hot img{width:72px;height:72px}
+.card.hot{grid-template-rows:auto auto;align-content:center;row-gap:3px}.card.hot b{align-self:end;line-height:1.2}.card.hot small{align-self:start;line-height:1.2}
 #menu .panel{max-width:470px}
 @media (max-width:360px){.ov{padding:6px}.panel{border-width:12px;border-image-width:12px;padding:6px 8px 8px}}
-#logo{width:min(100%,512px);height:auto;aspect-ratio:256/96;image-rendering:pixelated;margin:-6px auto -2px;display:block}
+#scr .panel{overflow-x:hidden;touch-action:pan-y;overscroll-behavior-x:none}#scr .top{min-height:36px}#scr .top>h2{grid-area:1/1/2/-1;justify-self:center}#scr .top .ghost{grid-area:1/1;justify-self:start;z-index:1}/* title centred on the whole card, Menu button on the left */
+.scrHint{position:sticky;bottom:2px;justify-self:center;z-index:6;font:8px/1 var(--px);color:#fff4dc;background:rgba(43,26,18,.85);padding:6px 10px;border:2px solid #ffc23d;pointer-events:none;animation:hintBob 1.2s steps(2) infinite}.scrHint[hidden]{display:none}@keyframes hintBob{50%{transform:translateY(3px)}}
+#menu .panel{position:relative}#ver{position:absolute;top:0;left:8px;font:8px/1 var(--sk);color:#5a3418;opacity:.55;pointer-events:none;white-space:nowrap}
+#logo{width:min(100%,512px);height:auto;aspect-ratio:256/96;image-rendering:pixelated;margin:-6px auto 0;display:block}
 #hubInfo,#midiTxt{font-size:10px;opacity:.6}
+#hubInfo{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}
+#hubInfo .kv{white-space:nowrap}#hubInfo i,#hubInfo b{font-style:normal;font-weight:normal}
 #btns button{min-width:44px;min-height:38px;display:grid;place-items:center;padding:0}
 #btns button img{width:24px;height:24px;image-rendering:pixelated;display:block}
 .chk input[type=checkbox]{appearance:none;-webkit-appearance:none;width:48px;height:24px;flex:none;margin:0;background:var(--ui-toff) center/100% 100% no-repeat;image-rendering:pixelated;cursor:pointer;border:0}
@@ -211,7 +214,9 @@ input[type=range]::-moz-range-track{background:transparent}
 .seg button,.seg3 button{padding:6px}
 .chips button{min-height:40px}
 .ghost{min-height:44px}
-.seg3.tiers button{padding:6px 22px}
+.seg3.tiers button{padding:12px 22px}/* B-25: subtitle never touches the bottom edge */
+.seg3 button{padding-top:8px;padding-bottom:12px}.seg3 button small{text-wrap:balance}
+.mcbox .go{font-size:clamp(9px,3.2vw,12px);padding:8px 10px;line-height:1.5}
 button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .seg button small,.seg3 button small,.card small{color:inherit}
 .hub{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -254,8 +259,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .jmap .nd{position:absolute;width:clamp(30px,7vw,48px);height:clamp(30px,7vw,48px);transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:pointer;image-rendering:pixelated}
 .jmap .nd img{width:100%;height:100%;image-rendering:pixelated;display:block}.jmap .nd.bs img{width:84%;height:84%;margin:8%}
 .jmap .nd:hover img{transform:translateY(-2px)}.jmap .nd[disabled]{cursor:default;opacity:.85}
-.jmap .nd b{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font:7px var(--px);color:#4a2410}
-.jmap .nd.lr b{left:auto;right:50%;transform:none}.jmap .nd.ll b{left:50%;transform:none}
+.jmap .nd b{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font:7px var(--px);color:#4a2410}/* placeLabels() moves each label to the spot where the path and the pins don't touch it (B-19) */
 .jmap .dt{position:absolute;width:8px;height:8px;transform:translate(-50%,-50%);image-rendering:pixelated}
 /* phones: 4-5 option rows (input, difficulty) become two columns so the labels and subtitles fit */
 @media (max-width:520px){.seg.seg5{grid-template-columns:repeat(3,minmax(0,1fr))}.seg,.seg4,.seg3.seg4{grid-template-columns:repeat(2,minmax(0,1fr))}.seg3.tiers,.seg3.seg4.tiers{grid-template-columns:1fr}}
@@ -280,6 +284,7 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
   <button id="snd" hidden>Tap to turn the sound on</button>
   <div class="ov" id="menu">
    <div class="panel">
+    <span id="ver"></span>
     <canvas id="logo" width="256" height="96" aria-label="TAVI"></canvas>
     <p class="sub">A piano chord adventure. Play real chords and bring the music back to the world.</p>
     <div class="hub">
@@ -528,7 +533,7 @@ function midiStatus(){
   else if(midiState=='denied')t=MIDI_HELP;
   else if(midiState=='asking')t='Your browser will ask to use MIDI devices. Choose Allow.';
   else if(midiState=='ok')t=midiCount?'MIDI piano connected and takes priority ✓':'MIDI is on. Plug in or switch on your piano and it connects by itself.';
-  else t='Have a MIDI piano? Tap "Connect MIDI piano". Your browser will ask first.';
+  else t='Have a MIDI piano? Tap "Connect MIDI piano".';
   for(const n of document.querySelectorAll('.midiNote'))n.textContent=t;
   for(const b of document.querySelectorAll('.midiBtn'))b.hidden=midiState=='ok'||midiState=='unsupported';
 }
@@ -571,7 +576,7 @@ $('bKb').onclick=()=>{if(!kbEls.size)buildKb();showKb(!kb.classList.contains('on
 
 // ---------- difficulty, chapters, worlds ----------
 // three tiers: same story and art, only the chords and the tempo change
-const TIERS=[{name:'Easy',desc:'Three-note chords, slow',bpm:70},{name:'Medium',desc:'More chords, a bit faster',bpm:80},{name:'Hard',desc:'All 12 keys, 7ths, m7b5, dim7, fast, no hints',bpm:104},{name:'Master',desc:'Jazz chords (9, 6, add9) in every key, very fast',bpm:124}];
+const TIERS=[{name:'Easy',desc:'Three-note chords, slow',bpm:70},{name:'Medium',desc:'More chords, a bit faster',bpm:80},{name:'Hard',desc:'All 12 keys, 7ths, fast, no hints',bpm:104},{name:'Master',desc:'Jazz chords (9, 6, add9) in every key, very fast',bpm:124}];
 const tdx=t=>Math.min(t,2);
 const tiersOpen=()=>prog&&prog.master?[0,1,2,3]:[0,1,2];
 // Hard and Master: move a progression to a random key; Master also colours the chords (9ths, 6ths, add9)
@@ -1735,12 +1740,17 @@ $('bRestart').onclick=()=>{pause(false);if(G.run.free||G.run.single){begin(G.las
 $('bHome').onclick=()=>toMenu();$('bMenuTop').onclick=()=>toMenu();
 const syncMute=()=>{const i=$('bMute').querySelector('img');if(i)i.src=UIK[opt.mute?'icon_sound_off':'icon_sound_on'];$('bMute').setAttribute('aria-label','Sound '+(opt.mute?'off':'on'));applyVol();};$('bMute').onclick=()=>{opt.mute=!opt.mute;saveOpt();syncMute();};syncMute();
 cw.addEventListener('pointerdown',()=>{if(G.paused&&$('cp').hidden)pause(false);});
+let beginBusy=false;// B-24: a second tap while the first Play is still starting is ignored
 async function begin(cfg){
+ if(beginBusy)return;beginBusy=true;
  ensureAudio();try{await ac.resume();}catch(e){}
  if(opt.input=='midi')initMidi();
  inputNow=opt.input=='demo'?'demo':opt.input=='keys'?'keys':opt.input=='midi'?'midi':(opt.input=='auto'&&midiCount>0)?'midi':'mic';
- if(inputNow=='mic'){try{await startMic();}catch(err){if(opt.input=='auto'){inputNow='keys';}else{toMenu((err?.name=='NotAllowedError'||err?.message=='nomedia')?'The microphone is blocked here. Open the game in Chrome and allow access, or choose Keys or Demo in Settings.':'Could not start the microphone.');return;}}}
- loadLate();await ready;
+ if(inputNow=='mic'){try{await startMic();}catch(err){if(opt.input=='auto'){inputNow='keys';}else{beginBusy=false;toMenu((err?.name=='NotAllowedError'||err?.message=='nomedia')?'The microphone is blocked here. Open the game in Chrome and allow access, or choose Keys or Demo in Settings.':'Could not start the microphone.');return;}}}
+ loadLate();
+ // B-24: the late bundle (practice worlds, bosses) may still be loading: show the loading screen at once instead of leaving the tapped button looking dead
+ if(!allLoaded){document.documentElement.classList.add('boot');try{await ready;}finally{document.documentElement.classList.remove('boot');}}
+ beginBusy=false;
  for(const id of ['menu','over','scr','pz'])$(id).hidden=true;$('bRetry').textContent='Try again';
  if(cfg.mode!='place')await streakScreen();
  G.lastCfg=cfg;const R_=makeRun(cfg);G.run=R_;setBpm(R_.bpm);G.runT0=performance.now();
@@ -1838,8 +1848,12 @@ drawLogo();
 function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const k in attrs){if(k=='on')for(const ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else if(k=='html')e.innerHTML=attrs.html;else e.setAttribute(k,attrs[k]);}for(const c of kids)if(c!=null)e.append(c);return e;}
 const btn=(txt,f,cls='ghost')=>el('button',{class:cls,on:{click:f}},txt);
 function seg(opts,val,set,cls='seg3'){const box=el('div',{class:cls});const sync=()=>{for(const b of box.children)b.setAttribute('aria-pressed',String(b.dataset.v==String(val())));};opts.forEach(([v,t,s])=>{const b=el('button',{'data-v':String(v)},t,s?el('small',{},s):null);b.onclick=()=>{set(v);sync();};box.append(b);});sync();return box;}
-function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak();$('hubInfo').textContent=(sk?'🔥 '+sk+'-day streak · ':'')+'Today '+Math.min(n,goal())+'/'+goal()+' chords · '+'Level: '+TIERS[opt.tier].name+' · Input: '+{auto:'Auto',mic:'Mic',midi:'MIDI',keys:'Keys',demo:'Demo'}[opt.input]+' · Tempo: '+(opt.bpm?opt.bpm+' BPM':'auto ('+TIERS[opt.tier].bpm+' BPM)');}
+function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('hubInfo');
+ // each setting is one nowrap pair (label + value), so a line break can only fall between pairs (B-18)
+ const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Today',Math.min(n,goal())+'/'+goal()+' chords'],['Level',TIERS[opt.tier].name],['Input',{auto:'Auto',mic:'Mic',midi:'MIDI',keys:'Keys',demo:'Demo'}[opt.input]],['Tempo',opt.bpm?opt.bpm+' BPM':'Auto ('+TIERS[opt.tier].bpm+' BPM)']];
+ h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={};
+const TAVI_VERSION='/*VERSION*/';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();SCR[k](B);$('scr').querySelector('.panel').scrollTop=0;}
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
@@ -1855,7 +1869,6 @@ SCR.story=B=>{$('scrT').textContent='Story';
   const src=!live?'map_node_locked':bs?'map_node_boss':done?'map_node_done':'map_node_open';
   const b=el('button',{class:'nd'+(bs?' bs':''),style:'left:'+d.x+'%;top:'+d.y+'px','aria-label':live?'Chapter '+d.n+(bs?' boss':' stage '+(d.k+1)):'Chapter '+d.n+' (coming soon)'},el('img',{src:UIK[src]||'',alt:''}),el('b',{},bs?'BOSS':(d.k==0?d.n+' · '+d.nm:'Stage '+(d.k+1))));
   if(d.k==0)b.classList.add('first');
-  if(d.x>62)b.classList.add('lr');else if(d.x<38)b.classList.add('ll');// label towards the middle so it never leaves the panel
   if(live)b.onclick=()=>showInfo(d,b);else b.disabled=true;mp.append(b);});
  function showInfo(d,b){const C=CHAPTERS[d.n],pc=prog.ch[d.n]||{},bb=prog.bonus||{};info.innerHTML='';info.hidden=false;
   info.append(el('h3',{},'Chapter '+d.n+': '+C.title+(d.k==3?' · Boss':' · Stage '+(d.k+1))),el('p',{},'Learn: '+C.learn[tdx(opt.tier)]+' · Boss: '+tc(C.bossName)),el('p',{},[0,1,2,3].filter(t=>t<3||prog.master).map(t=>TIERS[t].name+' '+starTxt(pc[t]&&pc[t].stars)).join('   ')));
@@ -1868,7 +1881,25 @@ SCR.story=B=>{$('scrT').textContent='Story';
   info.style.top=Math.min(H_-220,Math.max(0,parseFloat(b.style.top)+30))+'px';}
  mp.append(info);
  const party=el('div',{class:'item'},el('div',{},el('h3',{},'Test: the whole party'),el('p',{},'Minor, diminished and augmented players, the 7 and the sus magnets, all at once.')),el('div',{class:'acts'},btn('Play',()=>begin({mode:'party',how:'play'}))));
- B.append(el('p',{class:'note'},'Difficulty: '+TIERS[opt.tier].name+'. Tap a stop on the map. Test build: every stage is open.'),mp,party);};
+ const hint=el('div',{class:'scrHint'},'▼ Scroll for more ▼');
+ B.append(el('p',{class:'note'},'Difficulty: '+TIERS[opt.tier].name),mp,party,hint);
+ // B-19: each label goes to the first spot (below, beside, above the pin) that stays on the map and clear of the dotted path and the pins
+ const SPOTS=[{top:'100%',left:'50%',transform:'translateX(-50%)'},{top:'100%',left:'50%',transform:'translateX(-100%)'},{top:'100%',left:'50%',transform:'none'},
+  {top:'50%',left:'100%',transform:'translate(5px,-50%)'},{top:'50%',left:'0',transform:'translate(calc(-100% - 5px),-50%)'},
+  {top:'0',left:'50%',transform:'translate(-50%,-100%)'},{top:'0',left:'50%',transform:'translate(-100%,-100%)'},{top:'0',left:'50%',transform:'translate(0,-100%)'}];
+ function placeLabels(){if(!mp.isConnected||!mp.clientWidth)return;const M=mp.getBoundingClientRect(),dots=[...mp.querySelectorAll('.dt')].map(d=>d.getBoundingClientRect()),pins=[...mp.querySelectorAll('.nd')];
+  const hit=(a,r,g)=>a.left<r.right+g&&a.right>r.left-g&&a.top<r.bottom+g&&a.bottom>r.top-g;
+  for(const nd of pins){const b=nd.querySelector('b');let best=null;
+   for(const sp of SPOTS){Object.assign(b.style,sp);const r=b.getBoundingClientRect();let bad=0;
+    if(r.left<M.left+2||r.right>M.right-2)bad+=1000;
+    for(const d of dots)if(hit(r,d,3))bad++;
+    for(const o of pins)if(o!==nd&&hit(r,o.getBoundingClientRect(),2))bad+=5;
+    if(!best||bad<best.bad)best={bad,sp};if(!bad)break;}
+   Object.assign(b.style,best.sp);}}
+ requestAnimationFrame(()=>requestAnimationFrame(placeLabels));
+ addEventListener('resize',function rs(){if(!mp.isConnected)removeEventListener('resize',rs);else placeLabels();});
+ // the scroll hint goes away once the player has scrolled (or when nothing scrolls)
+ const pnl=$('scr').querySelector('.panel');pnl.onscroll=()=>{if(pnl.scrollTop>30)hint.hidden=true;};};
 SCR.practice=B=>{$('scrT').textContent='Practice';
  const secs=[],my=tdx(opt.tier);for(const lv of [my,...[0,1,2].filter(x=>x!=my)]){const tiles=el('div',{class:'tiles'}),mine=lv==my;
   if(mine)secs.push(el('div',{class:'lab'},'Your level: '+TIERS[lv].name+' worlds'+(lv==2&&opt.tier>=3?' · Master chords':'')),tiles);
@@ -1916,9 +1947,10 @@ SCR.progress=B=>{$('scrT').textContent='Progress';const D=prog.days||{},today=da
  const ch=el('div',{class:'pchart'});for(const [d,x] of days){const n=x?x.n:0,acc=x&&x.n?Math.round(x.ok/x.n*100):0;ch.append(el('div',{class:'pcol'+(n>=goal()?' met':''),title:n+' chords · '+acc+'% right'},el('i',{style:'height:'+Math.round(n/mx*100)+'%'}),el('small',{},['S','M','T','W','T','F','S'][new Date((d)*86400000).getUTCDay()])));}
  B.append(el('div',{class:'lab'},'Last 14 days'),ch);
  const all=Object.entries(stats).filter(([k,s])=>s[0]+s[1]>=3).map(([k,s])=>[k,Math.round(s[0]/(s[0]+s[1])*100),s[0]?s[2]/s[0]:0]);
- const weak=all.slice().sort((a,b)=>a[1]-b[1]).slice(0,6),strong=all.filter(x=>x[1]>=80).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,6);
+ const weak=all.filter(x=>x[1]<80).sort((a,b)=>a[1]-b[1]).slice(0,6),strong=all.filter(x=>x[1]>=80).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,6);
  const chips=(L)=>el('div',{class:'weak'},...L.map(([k,p])=>el('span',{},k+' '+p+'%')));
- if(all.length){B.append(el('div',{class:'lab'},'Needs practice'),chips(weak),btn('Drill my weak chords',()=>begin({mode:'practice',world:'free',src:'weak',len:24}),'go'));if(strong.length)B.append(el('div',{class:'lab'},'Your strongest'),chips(strong));}
+ if(all.length){// B-25: only chords really below 80 % count as weak; no weak chords, no heading
+  if(weak.length)B.append(el('div',{class:'lab'},'Needs practice'),chips(weak),btn('Drill my weak chords',()=>begin({mode:'practice',world:'free',src:'weak',len:24}),'go'));if(strong.length)B.append(el('div',{class:'lab'},'Your strongest'),chips(strong));}
  else B.append(el('p',{class:'note'},'Play a few runs and your chord stats show up here.'));
  const L=el('div',{class:'list'});for(const n of [1,2,3]){const pc=prog.ch[n]||{},bb=prog.bonus||{};L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Chapter '+n+': '+CHAPTERS[n].title),el('p',{},[0,1,2].map(t_=>TIERS[t_].name+' '+starTxt(pc[t_]&&pc[t_].stars)).join('   ')+'   · bonus '+['clean','fast','boss'].filter(k=>bb[n+k]).length+'/3'))));}
  B.append(el('div',{class:'lab'},'Stars'),L);
@@ -1957,7 +1989,7 @@ SCR.settings=B=>{$('scrT').textContent='Settings';
  B.append(el('div',{class:'row'},btn('Reset progress',()=>{const w=$('rsConf');if(w){w.hidden=false;w.scrollIntoView({block:'nearest'});}})),
   el('div',{class:'warn',id:'rsConf',hidden:'',style:'flex-basis:100%'},el('p',{style:'margin:0 0 8px'},'Delete ALL your stars, records, streak and chord stats on this device? This cannot be undone.'),
    el('div',{class:'row'},btn('Cancel',()=>{$('rsConf').hidden=true;},'go'),btn('Yes, delete everything',()=>{for(const k of ['tavi-ch1-prog','tavi-stats'])localStorage.removeItem(k);location.reload();}))));
- B.append(el('p',{class:'note'},'Piano sound: Salamander Grand Piano by Alexander Holm (CC BY 3.0).'));};
+ B.append(el('p',{class:'note'},'Tavi '+TAVI_VERSION),el('p',{class:'note'},'Piano sound: Salamander Grand Piano by Alexander Holm (CC BY 3.0).'));};
 SCR.onb=B=>{$('scrT').textContent='Welcome!';let t=opt.tier;
  B.append(el('p',{class:'sub'},'How comfortable are you with piano chords? This sets the chords and the tempo. You can change it any time in Settings.'));
  const L=el('div',{class:'list lvls'});
@@ -1971,10 +2003,9 @@ requestAnimationFrame(frame);
 // Reveal the finished menu at once: images decoded, UI kit decoded, fonts loaded (or a hard timeout, so it never hangs).
 {
  const BOOT_TIMEOUT=8000;
- const fontsReady=new Promise(res=>{const g=$('gf');if(window.gfOk)res();else{g.addEventListener('load',res);g.addEventListener('error',res);}})
-  .then(()=>Promise.all(['9px "Press Start 2P"','12px Silkscreen','bold 12px Silkscreen','600 20px "Pixelify Sans"','700 20px "Pixelify Sans"'].map(f=>document.fonts.load(f).catch(()=>{}))));
+ const fontsReady=Promise.all(['9px "Press Start 2P"','12px Silkscreen','bold 12px Silkscreen','600 20px "Pixelify Sans"','700 20px "Pixelify Sans"'].map(f=>document.fonts.load(f).catch(()=>{})));
  const uiDecoded=Promise.all([...Object.values(UIIMG),...document.querySelectorAll('img[data-ui]')].map(i=>i.decode?i.decode().catch(()=>{}):0));
- const shown=()=>{document.documentElement.classList.remove('boot');loadLate();};
+ const shown=()=>{drawLogo();document.documentElement.classList.remove('boot');loadLate();};// drawLogo again: the emblem may not have been decoded at the first draw (blank logo on an iPhone)
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
