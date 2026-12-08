@@ -11,12 +11,13 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
-| 2026-12-08 16:48 | bug | B-5: 236 text-fit problems fixed (welcome cards, buttons, grids at 320 px, map labels); shared button padding and subtitle style (refactor) | Bar | round 1 PR |
-| 2026-12-08 16:48 | feature | B-7: the world fills any screen size around the same play area, no stretching | Bar | round 1 PR |
-| 2026-12-08 16:48 | feature | B-3: clean loading screen until images, UI kit and fonts are ready (first paint 0.50 s → 0.12 s on 4G, no unstyled flash) | Bar | round 1 PR |
-| 2026-12-08 16:48 | feature | B-6: MIDI permission asked only via "Connect MIDI piano" (or if already allowed) | Bar | round 1 PR |
-| 2026-12-08 16:48 | tests | B-1 asset check, B-2 mic detection test (real piano samples), B-5 layout test (14 screens × 5 sizes), B-9 gameplay test; all in `npm test` | Bar | round 1 PR |
-| 2026-12-08 16:48 | workflow | B-8: `npm run deploy` pushes a checked `main` to the `deploy` branch (live once Matan switches Pages to `deploy`); stricter Opus rule; B-4 README lists all storage keys | Bar | round 1 PR |
+| 2026-12-08 17:18 | workflow | Logged B-16 (CI time limit, faster browser install); B-11 note: C/E result flips between machines | Bar | direct |
+| 2026-12-08 16:48 | bug | B-5: 236 text-fit problems fixed (welcome cards, buttons, grids at 320 px, map labels); shared button padding and subtitle style (refactor) | Bar | #3 |
+| 2026-12-08 16:48 | feature | B-7: the world fills any screen size around the same play area, no stretching | Bar | #3 |
+| 2026-12-08 16:48 | feature | B-3: clean loading screen until images, UI kit and fonts are ready (first paint 0.50 s → 0.12 s on 4G, no unstyled flash) | Bar | #3 |
+| 2026-12-08 16:48 | feature | B-6: MIDI permission asked only via "Connect MIDI piano" (or if already allowed) | Bar | #3 |
+| 2026-12-08 16:48 | tests | B-1 asset check, B-2 mic detection test (real piano samples), B-5 layout test (14 screens × 5 sizes), B-9 gameplay test; all in `npm test` | Bar | #3 |
+| 2026-12-08 16:48 | workflow | B-8: `npm run deploy` pushes a checked `main` to the `deploy` branch (live once Matan switches Pages to `deploy`); stricter Opus rule; B-4 README lists all storage keys | Bar | #3 |
 | 2026-12-08 15:54 | workflow | Logged B-10 (tune mic detection threshold with data, after B-2); detection sensitivity added to QA focus areas | Bar | direct |
 | 2026-12-08 15:52 | workflow | Logged B-9 (C recognised but sign not cleared, blocking); QA split into automated checks and interactive passes with 2–3 random focus areas | Bar | direct |
 | 2026-12-08 15:49 | workflow | Logged B-8 (deploy branch, `npm run deploy`; needs Matan to switch the Pages branch) | Bar | direct |
