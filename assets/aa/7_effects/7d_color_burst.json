@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "7d-color-burst 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 112
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.5535714285714286
+   },
+   "duration": 83
+  },
+  {
+   "filename": "7d-color-burst 1.png",
+   "frame": {
+    "x": 79,
+    "y": 0,
+    "w": 79,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 112
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.5535714285714286
+   },
+   "duration": 83
+  },
+  {
+   "filename": "7d-color-burst 2.png",
+   "frame": {
+    "x": 158,
+    "y": 0,
+    "w": 79,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 112
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.5535714285714286
+   },
+   "duration": 83
+  },
+  {
+   "filename": "7d-color-burst 3.png",
+   "frame": {
+    "x": 0,
+    "y": 112,
+    "w": 79,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 112
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.5535714285714286
+   },
+   "duration": 83
+  },
+  {
+   "filename": "7d-color-burst 4.png",
+   "frame": {
+    "x": 79,
+    "y": 112,
+    "w": 79,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 112
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.5535714285714286
+   },
+   "duration": 83
+  },
+  {
+   "filename": "7d-color-burst 5.png",
+   "frame": {
+    "x": 158,
+    "y": 112,
+    "w": 79,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 112
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.5535714285714286
+   },
+   "duration": 83
+  },
+  {
+   "filename": "7d-color-burst 6.png",
+   "frame": {
+    "x": 0,
+    "y": 224,
+    "w": 79,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 112
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.5535714285714286
+   },
+   "duration": 83
+  },
+  {
+   "filename": "7d-color-burst 7.png",
+   "frame": {
+    "x": 79,
+    "y": 224,
+    "w": 79,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 79,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 79,
+    "h": 112
+   },
+   "pivot": {
+    "x": 0.46835443037974683,
+    "y": 0.5535714285714286
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "7d-color-burst.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 237,
+   "h": 336
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 37,
+   "y": 62
+  },
+  "frameTags": [
+   {
+    "name": "7d-color-burst",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

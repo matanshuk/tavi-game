@@ -1,0 +1,183 @@
+{
+ "frames": [
+  {
+   "filename": "7k-boss-pendulum-smear 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 83
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 83
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 83
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5060240963855421
+   },
+   "duration": 83
+  },
+  {
+   "filename": "7k-boss-pendulum-smear 1.png",
+   "frame": {
+    "x": 150,
+    "y": 0,
+    "w": 150,
+    "h": 83
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 83
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 83
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5060240963855421
+   },
+   "duration": 83
+  },
+  {
+   "filename": "7k-boss-pendulum-smear 2.png",
+   "frame": {
+    "x": 300,
+    "y": 0,
+    "w": 150,
+    "h": 83
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 83
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 83
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5060240963855421
+   },
+   "duration": 83
+  },
+  {
+   "filename": "7k-boss-pendulum-smear 3.png",
+   "frame": {
+    "x": 0,
+    "y": 83,
+    "w": 150,
+    "h": 83
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 83
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 83
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5060240963855421
+   },
+   "duration": 83
+  },
+  {
+   "filename": "7k-boss-pendulum-smear 4.png",
+   "frame": {
+    "x": 150,
+    "y": 83,
+    "w": 150,
+    "h": 83
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 83
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 83
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5060240963855421
+   },
+   "duration": 83
+  },
+  {
+   "filename": "7k-boss-pendulum-smear 5.png",
+   "frame": {
+    "x": 300,
+    "y": 83,
+    "w": 150,
+    "h": 83
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 83
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 83
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5060240963855421
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "7k-boss-pendulum-smear.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 450,
+   "h": 166
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 75,
+   "y": 42
+  },
+  "frameTags": [
+   {
+    "name": "7k-boss-pendulum-smear",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   }
+  ]
+ }
+}

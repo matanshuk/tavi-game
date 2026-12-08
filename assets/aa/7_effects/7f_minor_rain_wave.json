@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "7f-minor-rain-wave 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 115,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 115,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 115,
+    "h": 82
+   },
+   "pivot": {
+    "x": 0.5304347826086957,
+    "y": 0.6219512195121951
+   },
+   "duration": 100
+  },
+  {
+   "filename": "7f-minor-rain-wave 1.png",
+   "frame": {
+    "x": 115,
+    "y": 0,
+    "w": 115,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 115,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 115,
+    "h": 82
+   },
+   "pivot": {
+    "x": 0.5304347826086957,
+    "y": 0.6219512195121951
+   },
+   "duration": 100
+  },
+  {
+   "filename": "7f-minor-rain-wave 2.png",
+   "frame": {
+    "x": 230,
+    "y": 0,
+    "w": 115,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 115,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 115,
+    "h": 82
+   },
+   "pivot": {
+    "x": 0.5304347826086957,
+    "y": 0.6219512195121951
+   },
+   "duration": 100
+  },
+  {
+   "filename": "7f-minor-rain-wave 3.png",
+   "frame": {
+    "x": 0,
+    "y": 82,
+    "w": 115,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 115,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 115,
+    "h": 82
+   },
+   "pivot": {
+    "x": 0.5304347826086957,
+    "y": 0.6219512195121951
+   },
+   "duration": 100
+  },
+  {
+   "filename": "7f-minor-rain-wave 4.png",
+   "frame": {
+    "x": 115,
+    "y": 82,
+    "w": 115,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 115,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 115,
+    "h": 82
+   },
+   "pivot": {
+    "x": 0.5304347826086957,
+    "y": 0.6219512195121951
+   },
+   "duration": 100
+  },
+  {
+   "filename": "7f-minor-rain-wave 5.png",
+   "frame": {
+    "x": 230,
+    "y": 82,
+    "w": 115,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 115,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 115,
+    "h": 82
+   },
+   "pivot": {
+    "x": 0.5304347826086957,
+    "y": 0.6219512195121951
+   },
+   "duration": 100
+  },
+  {
+   "filename": "7f-minor-rain-wave 6.png",
+   "frame": {
+    "x": 0,
+    "y": 164,
+    "w": 115,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 115,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 115,
+    "h": 82
+   },
+   "pivot": {
+    "x": 0.5304347826086957,
+    "y": 0.6219512195121951
+   },
+   "duration": 100
+  },
+  {
+   "filename": "7f-minor-rain-wave 7.png",
+   "frame": {
+    "x": 115,
+    "y": 164,
+    "w": 115,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 115,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 115,
+    "h": 82
+   },
+   "pivot": {
+    "x": 0.5304347826086957,
+    "y": 0.6219512195121951
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "7f-minor-rain-wave.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 345,
+   "h": 246
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 61,
+   "y": 51
+  },
+  "frameTags": [
+   {
+    "name": "7f-minor-rain-wave",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}
