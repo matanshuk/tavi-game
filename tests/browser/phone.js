@@ -101,6 +101,14 @@ const LAND={width:844,height:390},PORT={width:390,height:844};
   await p.waitForTimeout(300);await expectRot('results board, portrait','landscape');
   await view(LAND);await expectRot('results board, landscape',null);
 
+  // ---- B-34: results board fits a landscape phone: both buttons on screen without scrolling (with the on-screen keys open)
+  for(const v of [{width:844,height:390},{width:667,height:375},{width:568,height:320}]){
+    await view(v,400);await p.evaluate(()=>{if(document.getElementById('over').hidden)__m.endPanel('1,234');});
+    await p.evaluate(()=>{const k=document.getElementById('kb');if(getComputedStyle(k).display=='none')document.getElementById('bKb').click();});await p.waitForTimeout(400);
+    const r=await p.evaluate(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),k=document.getElementById('kb'),lim=getComputedStyle(k).display=='none'?innerHeight:q('#kb').top;return {again:q('#bRetry').bottom,menu:q('#bMenu').bottom,top:q('#bRetry').top,lim};});
+    if(r.menu<=r.lim+1&&r.again<=r.lim+1&&r.top>=0)ok('B-34: results buttons on screen at '+v.width+'x'+v.height);else fail('B-34: results buttons off screen at '+v.width+'x'+v.height+' '+JSON.stringify(r));
+  }
+
   await b.close();
   if(errs.length){console.log('page errors:',errs);}
   if(fails.length||errs.length){console.log('PHONE PROBLEMS:');fails.forEach(f=>console.log('  '+f));process.exit(1);}
