@@ -13,6 +13,7 @@ This is everything we have learned and agreed about how to work on the game, so 
 | What the game is, repo layout, build, test, credits | [`README.md`](README.md) |
 | How we work (this file) | [`WORKFLOW.md`](WORKFLOW.md) |
 | What was done, when (date and hour) and for whom: every bug fix, feature and refactor | [`PROGRESS.md`](PROGRESS.md) |
+| Big things we want eventually, but not yet (milestones like accounts or multiplayer) | [`docs/roadmap.md`](docs/roadmap.md) |
 | Ideas, fixes and features waiting for the next round | [`docs/backlog.md`](docs/backlog.md) |
 | Backlog items that are done | [`docs/done.md`](docs/done.md) |
 | Things that work but will cost us later | [`docs/tech-debt.md`](docs/tech-debt.md) |
@@ -54,6 +55,7 @@ Whoever owns the change merges the PR when CI is green; it doesn't need to wait 
 ## 3. Backlog and rounds
 
 - **An idea or small fix that comes up while playing is not done right away.** It goes into [`docs/backlog.md`](docs/backlog.md) as a numbered item: what to change, where (screen and code), how, what counts as done and how to check it, size (small / medium / large), who asked and when.
+- **Backlog or roadmap?** A concrete fix or feature that fits in a round goes to the backlog. Something bigger, or that still needs decisions before anyone can start (accounts, multiplayer), goes to [`docs/roadmap.md`](docs/roadmap.md) as a milestone (M-n). When we start a milestone, its open questions get answered and it is broken into backlog items.
 - **Every item has a fixed number** (`B-12`) that is never reused, so an agent can be told "do B-12" and read only that item. The next free number is written at the top of the backlog.
 - **Each item must make sense without the chat it came from.** If it needs a decision from the conversation, write the decision into the item.
 - **Work happens in rounds.** When we decide to start, all the chosen items are done together: one branch, one build, one run of the checks, one QA pass, one PR (see section 2). That saves time and usage, and the game gets tested once as a whole.
