@@ -75,6 +75,8 @@ Everything lives in the player's browser (`localStorage`); there is no server.
 
 ## Open questions
 
+- Unlocking stages in order (and when Master unlocks): **not now** (Bar, 2026-12-08). While the game is in development every stage stays open; decide before sharing it widely.
+
 - Scoring: how points, combos and stars are earned is not written down here (stars per stage and the score formula need reading the run code).
 - Exactly when the Master level unlocks (the *Maestro* badge says "unlock the Master level"), and what the three level groups of the practice worlds (0, 1, 2) unlock.
 - The beat and timing rules: how signs are timed to the beat, and the allowed early or late window per level.

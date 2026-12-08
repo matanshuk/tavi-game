@@ -11,7 +11,7 @@ Tavi makes learning piano chords feel like playing a game: a pixel-art adventure
 
 ## Who it is for
 
-Learners of piano chords, from people who know no chords to those playing jazz chords in every key. The game places a new player with a level question and test (levels: [game-design.md](game-design.md)). How old the players are is not recorded (see open questions).
+Learners of piano chords, from people who know no chords to those playing jazz chords in every key. The game places a new player with a level question and test (levels: [game-design.md](game-design.md)). **Who (Bar, 2026-12-08):** anyone who can play basic chords on a piano, children or adults; no narrower target for now.
 
 ## Goals
 
@@ -33,7 +33,7 @@ See [roadmap.md](roadmap.md): accounts with progress saved in the cloud (M-1) an
 
 ## Open questions for Bar and Matan
 
-- Who is the target player: age range, and do children play (this also affects accounts, see M-1)?
+- Children may play (decided above): keep this in mind for accounts and data (M-1, M-3).
 - Is there a business or distribution goal (free for everyone, a paid version, a school use)? The license is currently all rights reserved.
 - What does "success" look like (number of players, daily streaks, something else)?
 - Which instruments and devices matter most (real piano and phone, or keyboard-and-mouse players)?
