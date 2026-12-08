@@ -457,6 +457,7 @@ let an=null,fft=null,td=null;const sem=new Float32Array(128),sb=new Float32Array
 let micStream=null;
 function stopMic(){if(!det.on)return;det.on=false;det.ready=false;det.active=false;det.best=null;det.bestSim=0;if(micStream)for(const t of micStream.getTracks())t.stop();micStream=null;an=null;} // releases the microphone (the browser's recording indicator goes off)
 async function startMic(){ensureAudio();if(det.on)return;if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');const st=micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;an.minDecibels=-120;an.maxDecibels=0;src.connect(an);fft=new Float32Array(an.frequencyBinCount);td=new Float32Array(an.fftSize);det.on=true;det.cal=1.2;det.calN=0;det.ready=false;for(const t of st.getTracks())t.onended=syncSnd;wakeAudio();}
+const NOISE_FLAT=.6;// share of semitones that may be lit (0 to 1) before the sound counts as noise, not a chord
 function analyse(dt){
  if(!det.on)return;an.getFloatFrequencyData(fft);an.getFloatTimeDomainData(td);
  let ss=0;for(let i=td.length-4096;i<td.length;i++)ss+=td[i]*td[i];det.rms=Math.sqrt(ss/4096);
@@ -471,7 +472,9 @@ function analyse(dt){
  det.bass=bassPc();
  cc.fill(0);let tot=0;
  for(let m=40;m<=92;m++){let v=sb[m]-.4*sb[m-12]-.35*sb[m-19]-.15*sb[m-24];if(v<=0)continue;v=Math.sqrt(v)*(m<45?.5:m>84?.5:1);cc[m%12]+=v;tot+=v;}
- const gate=det.rms>Math.max(micCfg().gate,det.rmsFloor*2.5)&&tot>0;
+ // broadband noise (a clap, a fan, rain) lights up almost every semitone; a chord lights up only its notes and their overtones
+ {let mx=0;for(let m=40;m<=92;m++)if(sb[m]>mx)mx=sb[m];let c=0;if(mx>0)for(let m=40;m<=92;m++)if(sb[m]>.2*mx)c++;det.flat=c/53;}
+ const gate=det.rms>Math.max(micCfg().gate,det.rmsFloor*2.5)&&tot>0&&det.flat<NOISE_FLAT;
  if(gate)for(let k=0;k<12;k++)cc[k]/=tot;
  for(let k=0;k<12;k++)det.chroma[k]+=((gate?cc[k]:0)-det.chroma[k])*(gate?.55:.25);
  det.active=gate;let n=0;for(let k=0;k<12;k++)n+=det.chroma[k]**2;n=Math.sqrt(n);det.best=null;det.bestSim=0;

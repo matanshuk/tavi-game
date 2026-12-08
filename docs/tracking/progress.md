@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 21:40 | bug | Mic noise gate: broadband noise (clap, fan, rain) lit most semitones and reached chord similarity .75 (dim7/aug7 shapes) in 30 seeded noise runs, enough to show "Hearing: ..." and risk accepting a dim7/aug chord; frames where over 60 % of semitones are lit now count as noise (`NOISE_FLAT`). `detect.js` noise is seeded (5 fixed seeds incl. the worst two; `NOISE_SWEEP=30` runs the sweep); soft-playing limit unchanged (0.015) | Bar | B-11 |
 | 2026-12-08 21:20 | feature | B-26: version label "v0.3 · <short commit>" at the top of the main menu and in Settings; `build.py` writes it from `package.json` and git (the commit is the parent of the one carrying `index.html`); CLAUDE.md section 4 gets the rule | Bar | B-26 |
 | 2026-12-08 21:20 | bug | B-25: welcome title headroom; Hard subtitle shortened and settings buttons get bottom padding; "Start mic check" no longer wraps tight; Progress "Needs practice" lists only chords under 80 % and hides the heading when none | Bar | B-25 |
 | 2026-12-08 21:20 | bug | B-24: tapping Play before the late bundle has loaded shows the loading screen at once and ignores further taps; new `tests/browser/loadTap.js` (late bundle held back 2 s) in `npm test` | Bar | B-24 |
