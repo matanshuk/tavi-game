@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 15:45 | workflow | Logged B-6 (MIDI permission only when the player picks MIDI) and B-7 (fill any screen size without stretching) | Bar | direct |
 | 2026-12-08 15:43 | workflow | Logged B-5 (text out of bounds / touching borders, app-wide sweep and automatic layout check, same round as B-3); QA checks text fit and padding on every screen | Bar | direct |
 | 2026-12-08 15:41 | workflow | Mini refactors as we go (big split T-1 kept as an option); QA now measures loading and smoothness every pass; logged B-3 (first load and loading screen) and B-4 | Bar | direct |
 | 2026-12-08 15:29 | workflow | Roadmap for big future milestones (`docs/roadmap.md`): M-1 accounts with Google sign-in and cloud saves, M-2 multiplayer | Bar | direct |
