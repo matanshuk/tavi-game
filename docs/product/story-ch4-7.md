@@ -1,6 +1,6 @@
 # Story script: chapters 4 to 7
 
-> **What it is:** the approved story for chapters 4–7 (title, what each tier teaches, new party member, boss and its mechanic, every scene line), in the same shape as chapters 1–3 in `src/tavi.tpl.html` (`CHAPTERS`, `ST` and the story arrays). Approved by Matan. Built in backlog items B-36 to B-40.
+> **What it is:** the approved story for chapters 4–7 (title, what each tier teaches, new party member, boss and its mechanic, every scene line), in the same shape as chapters 1–3 in `src/tavi.tpl.html` (`CHAPTERS`, `ST` and the story arrays). Approved by Matan. Built in backlog items B-1001 to B-1005.
 > **Who updates it:** Claude, when the story changes; once a chapter is in the game, the code is the source and this file only keeps the plan.
 > **When to read it:** before building or changing chapters 4–7.
 

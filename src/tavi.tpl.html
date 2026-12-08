@@ -592,7 +592,7 @@ const tierBpm=()=>opt.bpm||TIERS[opt.tier].bpm;
 // gap between obstacles in beats, per tier and stage
 const GB=[[[4],[4],[3]],[[4],[3],[3,3,2]],[[3],[3,2],[2]]];
 // strip what a tier cannot play yet: Easy has no 7ths or inversions, Medium has no inversions.
-// B-36: from chapter 4 on (ch = the story chapter) Easy keeps plain dominant 7ths (G7, C7, D7; root position, no m7 or maj7)
+// B-1001: from chapter 4 on (ch = the story chapter) Easy keeps plain dominant 7ths (G7, C7, D7; root position, no m7 or maj7)
 function simplify(n,tier,ch=0){if(tier>=2)return n;n=n.split('/')[0];if(tier==1)return n;if(ch>=4&&/^[A-G][#b]?7$/.test(n))return n;return n.replace(/maj7$/,'').replace(/m7$/,'m').replace(/7sus4$/,'sus4').replace(/7$/,'');}
 const qc=c=>c.q=='m'||c.q=='m7'?'min':c.q=='dim'?'dim':c.q=='aug'?'aug':/sus/.test(c.q)?'sus':c.q=='7'?'sev':'maj';
 

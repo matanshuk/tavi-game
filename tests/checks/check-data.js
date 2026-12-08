@@ -82,7 +82,7 @@ for (const [n, C] of Object.entries(D.CHAPTERS)) {
     const seq = (C.seq || [])[t];
     if (isProg(seq, W + '.seq[' + t + ']', 4)) for (const c of seq) if (parses(c, W + '.seq[' + t + ']') && !all.has(c)) bad(W + '.seq[' + t + ']', '"' + c + '" is taught but never asked in pools[' + t + ']');
   });
-  // B-36: Easy keeps plain dominant 7ths from chapter 4 on, and only those; before chapter 4 Easy has no 7ths at all
+  // B-1001: Easy keeps plain dominant 7ths from chapter 4 on, and only those; before chapter 4 Easy has no 7ths at all
   const dom = c => /^[A-G][#b]?7$/.test(c);
   let easyDom = false;
   for (const stage of (C.pools || [])[0] || []) for (const p of stage) for (const c of p) {
