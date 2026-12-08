@@ -2,8 +2,10 @@
 // are out of bounds, text touches the border of its button/panel, or the page scrolls sideways.
 // Usage: node tests/browser/layout.js        (prints screen, width, selector, problem; exit 1 on any problem)
 const path=require('path');
-const { chromium } = require('playwright');
+const ios=require('./ios');
 const SIZES=[[320,568],[375,667],[430,932],[844,390],[1280,720]];
+// Playwright's WebKit on Windows has no Web Audio (AudioContext is undefined), so a run can't start there: the screens that need a run are skipped
+const NOAUDIO=ios.engine()=='webkit';
 const PAD=6,ART=16;// minimum distance between text and the inner (padding-box) edge of its button/panel
 const SCREENS=[
   ['welcome',()=>__m.openScr('onb')],
@@ -116,14 +118,15 @@ function inspect(PAD,ART){
   return out;
 }
 (async()=>{
-  const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
+  const PAGEURL=await ios.url();
+  const b=await ios.launch(); // ENGINE=webkit: the Safari engine (text fit differs from Chromium)
   const bad=[],errs=[];
   for(const [w,h] of SIZES){
-    const ctx=await b.newContext(w<=844?{viewport:{width:w,height:h},isMobile:true,hasTouch:true}:{viewport:{width:w,height:h}});
+    const ctx=await b.newContext(w<=844?ios.device({width:w,height:h}):{viewport:{width:w,height:h}});
     await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true}));localStorage.setItem('tavi-sk','1');});
     const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
-    await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(500);
-    for(const [nm,fn] of SCREENS){
+    await p.goto(PAGEURL);await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(500);
+    for(const [nm,fn] of SCREENS){if(NOAUDIO&&nm=='results')continue;
       try{await p.evaluate(fn);await p.waitForTimeout(250);
         for(const [sel,msg] of await p.evaluate('('+inspect.toString()+')('+PAD+','+ART+')'))bad.push([nm,w+'x'+h,sel,msg]);
         if(nm=='story map')for(const [sel,msg] of await p.evaluate('('+mapExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);
@@ -136,11 +139,11 @@ function inspect(PAD,ART){
   const PH=[[320,568],[375,667],[430,932]],TAB=[[1024,768],[768,1024],[1280,720]],fs=require('fs');
   fs.mkdirSync(path.resolve(__dirname,'..','..','screens'),{recursive:true});
   const rotState=p=>p.evaluate(()=>{const r=document.getElementById('rot'),c=getComputedStyle(r),b=r.getBoundingClientRect();return {show:c.display!='none',want:r.dataset.want,paused:!!__m.G.paused,full:b.width>=innerWidth-1&&b.height>=innerHeight-1,fit:r.scrollWidth<=r.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1};});
-  for(const [w,h,phone] of [...PH.map(x=>[...x,true]),...TAB.map(x=>[...x,false])]){
-    const ctx=await b.newContext({viewport:{width:w,height:h},isMobile:phone||w<1200,hasTouch:phone||w<1200});
+  if(!NOAUDIO)for(const [w,h,phone] of [...PH.map(x=>[...x,true]),...TAB.map(x=>[...x,false])]){
+    const ctx=await b.newContext(phone||w<1200?ios.device({width:w,height:h}):{viewport:{width:w,height:h}});
     await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true}));localStorage.setItem('tavi-sk','1');});
     const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
-    await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(400);
+    await p.goto(PAGEURL);await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(400);
     const chk=async(label,exp)=>{await p.waitForTimeout(300);const st=await rotState(p);
       for(const k in exp)if(st[k]!==exp[k])bad.push(['rotate: '+label,w+'x'+h,k,'expected '+exp[k]+', got '+st[k]]);
       if(st.show&&(!st.full||!st.fit))bad.push(['rotate: '+label,w+'x'+h,'-','rotate screen does not fill the screen or overflows']);return st;};
@@ -160,5 +163,5 @@ function inspect(PAD,ART){
   await b.close();
   if(errs.length)console.log('page errors:',errs);
   if(bad.length){console.log('LAYOUT PROBLEMS ('+bad.length+'):');for(const r of bad)console.log('  ['+r[0]+'] '+r[1]+'  '+r[2]+'  -> '+r[3]);process.exit(1);}
-  console.log('layout ok: '+SCREENS.length+' screens x '+SIZES.length+' sizes, rotate screen on '+(PH.length+TAB.length)+' sizes');if(errs.length)process.exit(1);
+  console.log('layout ok: '+SCREENS.length+' screens x '+SIZES.length+' sizes, '+(NOAUDIO?'rotate screen skipped (no Web Audio in this WebKit)':'rotate screen on '+(PH.length+TAB.length)+' sizes'));if(errs.length)process.exit(1);
 })();

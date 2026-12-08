@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 22:50 | tests | B-38: iOS shim for the phone tests (mic refused in the 'playback' session, mic and audio only after a tap, AudioContext suspended by rotating or hiding, no Permissions API for mic/MIDI, no Web MIDI, no keyboard); phone, mic-check, layout and smoke tests also run in Playwright WebKit (`npm run test:webkit`, in `npm test` and CI) | Bar | ios-tests, B-38 |
 | 2026-12-08 22:35 | docs | B-38 logged: iPhone-like automated tests (WebKit + iOS shim); started now at Bar's request | Bar | B-38 |
 | 2026-12-08 22:29 | bug | B-36: mic refused on iPhone without a prompt: iOS audio session was left in 'playback' (from B-22); now 'play-and-record' while the mic is on; clear error messages; version shows patch (v0.3.1) | Bar | B-36 |
 | 2026-12-08 22:27 | docs | B-36 (mic check says blocked without asking, iPhone) and B-37 (no MIDI button on iPhone) logged | Bar | B-36, B-37 |

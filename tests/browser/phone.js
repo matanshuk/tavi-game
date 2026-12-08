@@ -5,17 +5,18 @@
 //  3. B-21: three simultaneous touches on the on-screen keys clear the sign while the input is Auto/mic.
 // Usage: node tests/browser/phone.js        (exit 1 on any problem)
 const path=require('path');
-const { chromium } = require('playwright');
+const ios=require('./ios');
 const LAND={width:844,height:390},PORT={width:390,height:844};
 (async()=>{
-  const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{args:['--autoplay-policy=no-user-gesture-required']});
-  const ctx=await b.newContext({viewport:LAND,isMobile:true,hasTouch:true,deviceScaleFactor:2,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'});
+  const PAGEURL=await ios.url();
+  const b=await ios.launch(),WK=ios.engine()=='webkit';console.log('engine: '+ios.engine());
+  const ctx=await b.newContext(ios.device(LAND));await ctx.addInitScript(ios.install); // the iOS shim (B-38): suspended audio until a tap, no mic in 'playback', no keyboard, ...
   const p=await ctx.newPage();const errs=[],fails=[];p.on('pageerror',e=>errs.push(String(e)));
   const fail=m=>{fails.push(m);console.log('FAIL '+m);},ok=m=>console.log('ok   '+m);
   await p.addInitScript(()=>{
     localStorage.setItem('tavi-ch1',JSON.stringify({input:'auto',tier:0,onb:true}));
-    const tc=new AudioContext(),dest=tc.createMediaStreamDestination();window.__tc=tc;
-    navigator.mediaDevices.getUserMedia=async()=>dest.stream;
+    const tc=new __RawAudioContext(),dest=tc.createMediaStreamDestination();window.__tc=tc;
+    __ios.stream=()=>dest.stream;
     let live=[];
     window.__stop=()=>{for(const s of live){try{s.g.gain.cancelScheduledValues(tc.currentTime);s.g.gain.setTargetAtTime(0,tc.currentTime,.02);s.s.stop(tc.currentTime+.2);}catch(e){}}live=[];};
     window.__play=(midis,vel)=>{tc.resume();const PB=__m.PB,ks=Object.keys(PB).map(Number);
@@ -25,12 +26,16 @@ const LAND={width:844,height:390},PORT={width:390,height:844};
     window.__front=()=>{const f=__m.G.obs.filter(o=>o.st=='come'&&o.ch).sort((a,c)=>a.x-c.x)[0];if(!f||__m.G.armed!==f)return null;
       const r=f.ch.pcs[0],base=48+r;return {name:f.ch.name,pcs:f.ch.pcs,midis:[base-12,...f.ch.pcs.map(pc=>base+((pc-r+12)%12))]};};
   });
-  await p.goto('file://'+(process.env.PAGE||path.resolve(__dirname,'..','..','index.html')));
+  await p.goto(PAGEURL);
   await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});
+  if(WK&&!await p.evaluate(()=>typeof __RawAudioContext!='undefined')){console.log('SKIPPED in this WebKit: no Web Audio (AudioContext is undefined), so no run, no mic; Linux WebKit in CI has it');await b.close();return;}
   const rot=()=>p.evaluate(()=>{const r=document.getElementById('rot');return r.classList.contains('show')?r.dataset.want:null;});
-  const view=async(v,pause=250)=>{await p.setViewportSize(v);await p.waitForTimeout(pause);};
+  // turning the phone suspends the AudioContext on iOS (shim): the game must show "Tap to turn the sound on", and a tap brings it back
+  const view=async(v,pause=250)=>{await p.setViewportSize(v);await p.waitForTimeout(pause);
+    if(await p.evaluate(()=>__m.ac&&__m.ac.state!='running')){await p.touchscreen.tap(1,1);await p.waitForTimeout(300);}};
   const expectRot=async(label,want)=>{const got=await rot();if(got===want)ok(label+': '+(want?'rotate screen asks for '+want:'no rotate screen'));else fail(label+': rotate screen is '+got+', expected '+want);};
   if(!await p.evaluate(()=>matchMedia('(pointer:coarse)').matches))fail('touch emulation: (pointer:coarse) does not match');
+  await ios.tap(p); // the player's first tap (iOS allows audio and the mic only after one)
 
   // ---- B-27: rotate rules
   await p.evaluate(async()=>{__m.opt.input='auto';__m.prog.played=true;await __m.begin({mode:'story',ch:1,how:'story'});});
@@ -73,12 +78,13 @@ const LAND={width:844,height:390},PORT={width:390,height:844};
   // ---- B-21: three fingers on the on-screen keys, input Auto/mic, no sound from the mic
   await p.tap('#bKb');await p.waitForTimeout(400);
   const inp=await p.evaluate(()=>__m.inputNow);if(inp!='mic')fail('expected the mic input for Auto, got '+inp);
+  if(WK)console.log('skip B-21 three-finger touch in WebKit: needs a CDP session (Chromium only)');else{
   const cdp=await ctx.newCDPSession(p);
   await cleared('three simultaneous touches on the keys (input '+inp+')',async f=>{
     const pts=await p.evaluate(pcs=>pcs.map(pc=>{const el=document.querySelector('#kb .k[data-m="'+(60+pc)+'"]'),r=el.getBoundingClientRect(),blk=el.classList.contains('b');return {x:r.left+r.width/2,y:blk?r.top+r.height*.4:r.bottom-12};}),f.pcs);
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pts.map((t,i)=>({x:t.x,y:t.y,id:i+1}))});
     await p.waitForTimeout(450);
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});});}
 
   // ---- B-20: no double-tap zoom, no long-press callout (computed styles; the zoom itself needs a real iPhone)
   const ta=await p.evaluate(()=>{const g=s=>{const e=document.querySelector(s);const c=getComputedStyle(e);return c.touchAction+'|'+(c.webkitTouchCallout||'')+'|'+c.userSelect;};return {body:g('body'),btn:g('#bPause'),box:g('#box'),kb:g('#kb')};});
