@@ -1,6 +1,7 @@
 // Chord-detection test: plays real Salamander piano chords (the game's own samples) into the game's microphone
 // path (getUserMedia is stubbed with a WebAudio MediaStreamDestination) and checks what det/micMatch decide.
 // Usage: node tests/browser/detect.js        Exit 1 if any expectation fails. Env: CHROME=<exe>, FLIP=1 (invert one expectation, to prove it can fail)
+require('./guard'); // hard timeout: a hang fails fast and says which step
 const path=require('path');
 const { chromium } = require('playwright');
 const N={C:0,Db:1,D:2,Eb:3,E:4,F:5,Gb:6,G:7,Ab:8,A:9,Bb:10,B:11};

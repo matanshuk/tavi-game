@@ -1,21 +1,22 @@
 // Mic check test (B-10): runs the settings mic check with generated piano audio (same stub as detect.js), then checks the saved
 // values, their safe limits, the effect on micCfg() and the reset. Usage: node tests/browser/micCheck.js
+require('./guard'); // hard timeout: a hang fails fast and says which step
 const path=require('path');
-const { chromium } = require('playwright');
+const ios=require('./ios');
 const V={C:[48,55,60,64,67],G7:[43,55,59,62,65],'C/E':[52,55,60,67]};
 const PLAY=[[V.C,.63],[V.G7,.63],[V['C/E'],.63],[V.C,.06],[V.C,.63]]; // per chord step: notes, volume
 (async()=>{
- const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{args:['--autoplay-policy=no-user-gesture-required']});
- const p=await b.newPage({viewport:{width:1280,height:720}});
+ ios.skipWebkit('micCheck.js');
+ const b=await ios.launch(),WK=ios.engine()=='webkit';console.log('engine: '+ios.engine());
+ const ctx=await b.newContext(ios.device({width:844,height:390}));await ctx.addInitScript(ios.install); // an iPhone with the iOS shim (B-38): no mic while the audio session is 'playback' or before a tap
+ const p=await ctx.newPage();
  const errs=[],fails=[];p.on('pageerror',e=>errs.push(String(e)));
  const chk=(ok,m)=>{console.log((ok?'ok   ':'FAIL ')+m);if(!ok)fails.push(m);};
  await p.addInitScript(()=>{
   localStorage.setItem('tavi-ch1',JSON.stringify({input:'mic',tier:1,onb:true}));
-  const tc=new AudioContext(),dest=tc.createMediaStreamDestination();window.__tc=tc;window.__dest=dest;
-  // like iOS Safari (B-36): with audioSession 'playback' the mic is refused without a prompt
-  window.__sess={type:'auto',log:[]};Object.defineProperty(navigator,'audioSession',{value:{get type(){return __sess.type;},set type(t){__sess.type=t;__sess.log.push(t);}}});
-  window.__gumFail=null;
-  navigator.mediaDevices.getUserMedia=async()=>{if(__gumFail)throw new DOMException('x',__gumFail);if(__sess.type=='playback')throw new DOMException('session','NotAllowedError');return dest.stream.clone();};
+  if(typeof __RawAudioContext=='undefined')return;
+  const tc=new __RawAudioContext(),dest=tc.createMediaStreamDestination();window.__tc=tc;window.__dest=dest;
+  __ios.stream=()=>dest.stream.clone(); // the shim refuses it like iOS does in 'playback' (B-36), without a tap, or when __ios.gumFail is set
   let live=[];
   window.__stop=()=>{for(const s of live){try{s.g.gain.cancelScheduledValues(tc.currentTime);s.g.gain.setTargetAtTime(0,tc.currentTime,.02);s.s.stop(tc.currentTime+.2);}catch(e){}}live=[];};
   window.__play=(midis,vel)=>{tc.resume();const PB=__m.PB,ks=Object.keys(PB).map(Number);
@@ -24,11 +25,16 @@ const PLAY=[[V.C,.63],[V.G7,.63],[V['C/E'],.63],[V.C,.06],[V.C,.63]]; // per cho
   window.__noise=vel=>{tc.resume();const len=tc.sampleRate*4,buf=tc.createBuffer(1,len,tc.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
    const s=tc.createBufferSource();s.buffer=buf;s.loop=true;const g=tc.createGain();g.gain.value=vel;s.connect(g).connect(dest);s.start();live.push({s,g});};
  });
- await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'));
+ await p.goto(await ios.url());
+ await ios.tap(p); // the first tap, like a player's (iOS allows audio and the mic only after one)
+ await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'));
  await p.evaluate(()=>{__m.opt.input='mic';__m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:60});}); // loads the piano samples
- await p.waitForFunction(()=>Object.keys(__m.PB).length>=15&&__m.det.ready,null,{timeout:20000});await p.evaluate(()=>{__m.toMenu();__m.stopMic();});
+ await p.waitForFunction(()=>Object.keys(__m.PB).length>=15&&__m.det.ready,null,{timeout:20000}).catch(async()=>{
+  console.log('FAIL the mic did not start when a run began (iOS rules: no mic in the playback session): '+JSON.stringify(await p.evaluate(()=>({on:__m.det.on,ready:__m.det.ready,samples:Object.keys(__m.PB).length,gumCalls:__ios.gumCalls,session:__ios.session}))));await b.close();process.exit(1);});await p.evaluate(()=>{__m.toMenu();__m.stopMic();});
  const st=()=>p.evaluate(()=>__m.mc.state);
- const until=(s,t=12000)=>p.waitForFunction(x=>__m.mc.state==x,s,{timeout:t});
+ const until=async(s,t=12000)=>{await p.waitForFunction(x=>__m.mc.state==x||__m.mc.state=='error',s,{timeout:t});
+  const e=await p.evaluate(()=>__m.mc.state=='error'?__m.micErrText(__m.mc.err):null);
+  if(e&&s!='error'){console.log('FAIL the mic did not start under iOS rules: '+e);await b.close();process.exit(1);}}; // B-36 / B-38: e.g. refused in the 'playback' session
  chk(await p.evaluate(()=>{const c=__m.micCfg();return c.thr==.74&&c.gate==.0025;}),'no check done: defaults .74 / .0025');
  await p.evaluate(()=>{__m.openScr('settings');__m.mc.start();});
  for(let i=0;i<PLAY.length;i++){
@@ -62,16 +68,16 @@ const PLAY=[[V.C,.63],[V.G7,.63],[V['C/E'],.63],[V.C,.06],[V.C,.63]]; // per cho
  chk(await p.evaluate(()=>!__m.det.on&&__m.mc.state=='idle'),'leaving Settings mid-check stops the mic');
  // B-36: iOS audio session switches to play-and-record for the mic and back to playback after
  await p.evaluate(()=>{__m.openScr('settings');__m.mc.start();});await until('wait',15000);
- chk(await p.evaluate(()=>__m.det.on&&__sess.type=='play-and-record'),'mic starts with the session in play-and-record (iOS)');
+ chk(await p.evaluate(()=>__m.det.on&&__ios.session=='play-and-record'),'mic starts with the session in play-and-record (iOS)');
  await p.evaluate(()=>__m.mc.cancel());
- chk(await p.evaluate(()=>__sess.type=='playback'),'session back to playback after the check');
+ chk(await p.evaluate(()=>__ios.session=='playback'),'session back to playback after the check');
  // B-36: messages: "blocked" only when the player denied it; otherwise the real reason
  for(const [name,want] of [['NotAllowedError','blocked'],['NotReadableError','NotReadableError']]){
-  await p.evaluate(n=>{__gumFail=n;__m.openScr('settings');__m.mc.start();},name);
+  await p.evaluate(n=>{__ios.gumFail=n;__m.openScr('settings');__m.mc.start();},name);
   await p.waitForTimeout(300);
   const t=await p.evaluate(()=>({st:__m.mc.state,tx:__m.micErrText(__m.mc.err)}));
   chk(t.st=='error'&&t.tx.includes(want),'mic error '+name+' says: '+t.tx.slice(0,50));
-  await p.evaluate(()=>{__gumFail=null;__m.mc.cancel();});
+  await p.evaluate(()=>{__ios.gumFail=null;__m.mc.cancel();});
  }
  // reset
  await p.evaluate(()=>{__m.openScr('settings');__m.mc.reset();});

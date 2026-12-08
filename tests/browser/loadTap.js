@@ -1,6 +1,7 @@
 // B-24: tapping Play before the late bundle (practice worlds, bosses) has loaded must show the loading screen at once,
 // ignore a second tap, then start the run. Serves the repo root over http and holds back tavi-late.js for 2 s.
 // Usage: node tests/browser/loadTap.js
+require('./guard'); // hard timeout: a hang fails fast and says which step
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const dir = path.resolve(__dirname, '..', '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/json' };
