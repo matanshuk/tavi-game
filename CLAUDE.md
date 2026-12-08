@@ -5,6 +5,7 @@ This is the single source for how we work and develop. Bar and Matan work only t
 > ## ⚠️ Needs Matan (repo admin): one setting
 > **Matan, please do this once:** GitHub → this repo → **Settings → Pages → Build and deployment → Branch: `deploy`, folder `/ (root)` → Save.**
 > Why: we work on `main` and publish with `npm run deploy`, which pushes a tested `main` to `deploy` (same as Bar's other app). Until Pages publishes `deploy`, every push to `main` is live at once.
+> **Matan, also:** your branch `claude/project-thread-8h2q46` (story script for chapters 4–7) numbers its backlog items B-26 to B-30, which Bar's items already use. Before merging it, renumber them from **B-1001** (see section 11, Working together) and pull `main` first.
 > **Claude:** if `gh api repos/matanshuk/tavi-game/pages --jq .source.branch` still says `main`, remind the person you're working with (especially Matan) about this at the start of the session. When it says `deploy`, delete this box and record it in the progress log.
 
 ## 1. What Tavi is
@@ -121,6 +122,16 @@ QA cares most about loading time, smoothness, and text fitting its box with padd
 - Never commit API keys or tokens (PixelLab, Gemini or anything else). Art generation runs outside this repo with the token kept on the generating machine; only the resulting PNGs come here.
 - In docs, refer to Bar and Matan by name or "they"; dates only in logs (progress, done, QA).
 
-## 11. Where information lives
+## 11. Working together (Bar and Matan)
+
+Bar and Matan work in separate Claude sessions, often at the same time, so their changes can collide. These rules come from collisions we actually had; **when working in parallel causes a new problem, add the lesson here in the same change that fixes it.**
+
+- **Who you work for:** a session knows from the GitHub login (`gh api user --jq .login`): `barshuker` is Bar, `matanshuk` is Matan.
+- **Separate numbers, never clashing:** Bar's items use 1–999 (`B-36`, `T-5`, `M-6`…), Matan's start at 1001 (`B-1001`, `T-1001`, `M-1001`…). Each tracking file keeps one "next number" per person. Numbers stay never reused.
+- **Pull before you write, push soon after:** `git pull --rebase origin main` before adding to the backlog, roadmap or logs; doc changes go to `main` right away instead of waiting on a long-lived branch.
+- **Lessons so far:**
+  - Matan's branch `claude/project-thread-8h2q46` and Bar's `main` both created B-26 to B-30 on the same day, because the branch never pulled `main` → per-person number ranges, and pull before writing.
+
+## 12. Where information lives
 
 The doc map (every doc file, what it holds and when to read it) is in [README.md](README.md#doc-map).
