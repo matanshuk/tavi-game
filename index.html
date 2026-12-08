@@ -2459,7 +2459,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Today',Math.min(n,goal())+'/'+goal()+' chords'],['Level',TIERS[opt.tier].name],['Input',{auto:'Auto',mic:'Mic',midi:'MIDI',keys:'Keys',demo:'Demo'}[opt.input]],['Tempo',opt.bpm?opt.bpm+' BPM':'Auto ('+TIERS[opt.tier].bpm+' BPM)']];
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={};
-const TAVI_VERSION='v0.3.1 · d7f6308';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.3.1 · c796557';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}SCR[k](B);$('scr').querySelector('.panel').scrollTop=0;}
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
@@ -2638,7 +2638,8 @@ SCR.story=B=>{$('scrT').textContent='Story';
     for(const o of pins)if(o!==nd&&hit(r,o.getBoundingClientRect(),2))bad+=60;
     if(!best||bad<best.bad)best={bad,sp};if(!bad)break;}
    Object.assign(b.style,best.sp);}}
- requestAnimationFrame(()=>requestAnimationFrame(placeLabels));
+ // place now (Safari can hold back animation frames for a while), again after two frames and once the fonts are in, since label widths depend on them
+ placeLabels();requestAnimationFrame(()=>requestAnimationFrame(placeLabels));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeLabels);
  let rq=0;addEventListener('resize',function rs(){if(!mp.isConnected){removeEventListener('resize',rs);return;}cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(mp.clientWidth&&mp.clientWidth!=bw){bw=mp.clientWidth;mapBuild(mp,bw,{H,r0});}placeLabels();});});
  // the scroll hint goes away once the player has scrolled (or when nothing scrolls); on open the map scrolls to where the player is
  const pnl=$('scr').querySelector('.panel');let auto=true;pnl.onscroll=()=>{if(!auto&&pnl.scrollTop>30)hint.hidden=true;};

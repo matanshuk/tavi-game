@@ -2634,7 +2634,8 @@ SCR.story=B=>{$('scrT').textContent='Story';
     for(const o of pins)if(o!==nd&&hit(r,o.getBoundingClientRect(),2))bad+=60;
     if(!best||bad<best.bad)best={bad,sp};if(!bad)break;}
    Object.assign(b.style,best.sp);}}
- requestAnimationFrame(()=>requestAnimationFrame(placeLabels));
+ // place now (Safari can hold back animation frames for a while), again after two frames and once the fonts are in, since label widths depend on them
+ placeLabels();requestAnimationFrame(()=>requestAnimationFrame(placeLabels));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeLabels);
  let rq=0;addEventListener('resize',function rs(){if(!mp.isConnected){removeEventListener('resize',rs);return;}cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(mp.clientWidth&&mp.clientWidth!=bw){bw=mp.clientWidth;mapBuild(mp,bw,{H,r0});}placeLabels();});});
  // the scroll hint goes away once the player has scrolled (or when nothing scrolls); on open the map scrolls to where the player is
  const pnl=$('scr').querySelector('.panel');let auto=true;pnl.onscroll=()=>{if(!auto&&pnl.scrollTop>30)hint.hidden=true;};
