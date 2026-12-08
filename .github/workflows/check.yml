@@ -3,7 +3,7 @@ on:
   pull_request:
     paths-ignore: ['**.md', 'docs/**']
   push:
-    branches: [main, dev]
+    branches: [main]
     paths-ignore: ['**.md', 'docs/**']
 jobs:
   build-and-smoke:

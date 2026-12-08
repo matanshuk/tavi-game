@@ -2,6 +2,11 @@
 
 This is the single source for how we work on this repo and how to develop it. Bar and Matan develop only through Claude sessions, so everything a session needs is here. **When we agree on something new about how we work, update this file in the same change.** Dates belong only in the logs (progress, done, QA), not here.
 
+> ## ⚠️ Needs Matan (repo admin): one setting
+> **Matan, please do this once:** GitHub → this repo → **Settings → Pages → Build and deployment → Branch: `deploy`, folder `/ (root)` → Save.**
+> Why: we work on `main` and publish with `npm run deploy`, which pushes a tested `main` to `deploy` (same as Bar's other app). Until Pages publishes `deploy`, every push to `main` is live at once.
+> **Claude:** if `gh api repos/matanshuk/tavi-game/pages --jq .source.branch` still says `main`, remind the person you're working with (especially Matan) about this at the start of the session. When it says `deploy`, delete this box and record it in the progress log.
+
 ## 1. What Tavi is
 
 A pixel-art piano chord adventure: the player plays real chords (MIDI keyboard, microphone or on-screen keys) to bring music back to the world. It is a static page with no server. This repo is the single source of truth: there is one version, the one built here and served at https://matanshuk.github.io/tavi-game/. What the game is and how it plays: [docs/product/vision.md](docs/product/vision.md), [docs/product/game-design.md](docs/product/game-design.md).
@@ -17,7 +22,7 @@ A pixel-art piano chord adventure: the player plays real chords (MIDI keyboard, 
 | `assets/` | Every source image and sound the build reads (only files actually used): `aa/` PixelLab characters, boss, world, UI, effects · `fx2/` PixelLab fix pass · `nw/` extra chapter-1 art · `pl/` UI kits, practice worlds, tree boss, boss fx, streak buddy · `sal/` Salamander piano samples (mp3). |
 | `tests/checks/` | No-browser checks (`check-data.js`, `check-assets.js`). |
 | `tests/browser/` | Playwright tests (`visual.js`, `detect.js`, `layout.js`, `play.js`). Screenshots land in `screens/` (git-ignored). |
-| `scripts/deploy.js` | `npm run deploy`: fast-forwards `main` to `dev`. |
+| `scripts/deploy.js` | `npm run deploy`: fast-forwards `deploy` (the published branch) to a tested `main`. |
 | `.github/workflows/check.yml` | CI. |
 | `docs/` | Product, tracking and QA docs; map in [docs/README.md](docs/README.md). |
 | `.nojekyll`, `package.json`, `package-lock.json`, `requirements.txt` | Pages config and dependencies. `requirements.txt` pins Pillow. |
@@ -42,15 +47,14 @@ A pixel-art piano chord adventure: the player plays real chords (MIDI keyboard, 
 
 ## 4. Branches and deploy
 
-- **`dev` is where all work happens.** Small changes are pushed straight to `dev`; PRs target `dev` (pick `dev` as the base on GitHub, which still defaults to `main`).
-- **`main` is the live site.** GitHub Pages publishes `main`, so nobody pushes to it by hand. Go live with `npm run deploy` (`--dry-run` to check only). It refuses unless you are on a clean `dev` that matches `origin/dev`, `main` has nothing that `dev` lacks, and `npm test` passes (it runs the tests locally); then it fast-forwards `main` to `dev`. Pages republishes in about a minute.
+- **`main` is where all work happens.** Small changes are pushed straight to `main`; PRs target `main`.
+- **`deploy` is the live site.** GitHub Pages publishes `deploy` (once Matan switches the setting, see the box at the top), so nobody pushes to it by hand. Go live with `npm run deploy` (`--dry-run` to check only). It refuses unless you are on a clean `main` that matches `origin/main`, `deploy` has nothing that `main` lacks, and `npm test` passes (it runs the tests locally); then it fast-forwards `deploy` to `main` and warns if Pages still publishes another branch. Pages republishes in about a minute.
 - **When to deploy:** once at the end of a round, or for a fix to something broken on the live site. Claude deploys at the end of a round when the checks pass, and tells Bar.
-- **Matan:** please work on `dev` too. A push straight to `main` goes live at once, and the next deploy stops until it is merged into `dev`.
-- Pages must publish `main` because switching the Pages branch needs repo admin; that is why work moved to `dev` instead of using a separate `deploy` branch.
+- This is the same model as Bar's other app (work on `main`, publish a `deploy` branch).
 
 ## 5. Small change or PR
 
-- **Straight to `dev`, no PR:** docs, story text and wording, new progression or world data, a small bug fix with a known cause. Before pushing: `npm test` passes, then `git pull --rebase origin dev` and `git push origin dev`. If the rebase hits a conflict, don't overwrite someone else's change; if it isn't clear what's right, ask.
+- **Straight to `main`, no PR:** docs, story text and wording, new progression or world data, a small bug fix with a known cause. Before pushing: `npm test` passes, then `git pull --rebase origin main` and `git push origin main`. If the rebase hits a conflict, don't overwrite someone else's change; if it isn't clear what's right, ask.
 - **A branch and a PR:** a round of several backlog items (so they land and get tested together); anything touching chord detection, audio, the beat clock, the build, CI or how the site is published; a new screen, mode, boss or chapter; a refactor; anything you are unsure about.
 - **CI** (`.github/workflows/check.yml`) builds, warns if `index.html` differs from a fresh build, and runs `npm test`. It skips changes that touch only `.md` files or `docs/`, stops by itself after 15 minutes, and caches the Playwright browser. Whoever owns the change merges the PR when CI is green; it doesn't wait for a second person. Don't hold a low-risk merge for a slow CI run: deploy re-runs `npm test` locally anyway.
 - **Progress log:** every bug fix, feature, refactor or other change adds a row at the top of [docs/tracking/progress.md](docs/tracking/progress.md) in the same commit or PR: date and hour in Israel time, type, what, who asked (Bar or Matan, never Claude), and the commit, PR or B-n. Get the time with `node -e "console.log(new Date().toLocaleString('sv-SE',{timeZone:'Asia/Jerusalem'}).slice(0,16))"` (plain `date` gets the zone wrong on Windows). With a PR, fill in the PR number and use the merge time. A change with no row isn't finished.
