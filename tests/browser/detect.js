@@ -13,12 +13,13 @@ const VEL=.63; // what the game's own piano voice uses (0.7*0.9)
 const CASES=[
  {n:'C major triad',  play:'C',    ask:'C',    vel:VEL, expect:'hit'},
  {n:'G7 (7th)',       play:'G7',   ask:'G7',   vel:VEL, expect:'hit'},
- {n:'C/E (inversion)',play:'C/E',  ask:'C/E',  vel:VEL, expect:'hit', known:'Dm11 template outscores C by >.025 (chroma has no bass info); fix with B-10/detector work, then delete this flag'},
+ {n:'C/E (inversion)',play:'C/E',  ask:'C/E',  vel:VEL, expect:'hit'},
+ {n:'C played, C/E asked',play:'C',ask:'C/E',vel:VEL, expect:'nohit'},
  {n:'Csus4',          play:'Csus4',ask:'Csus4',vel:VEL, expect:'hit'},
  {n:'F played, C asked',play:'F',  ask:'C',    vel:VEL, expect:'nohit'},
  {n:'Am played, C asked',play:'Am', ask:'C',   vel:VEL, expect:'nohit'},
  {n:'silence',        play:null,   ask:'C',    vel:0,   expect:'none'},
- {n:'room noise',     play:'noise',ask:'C',    vel:.02, expect:'nohit', known:'white noise at this level reads as a chord (G13 sim>=.74) so the HUD may say Hearing: ...; asked chord is still rejected'},
+ {n:'room noise',     play:'noise',ask:'C',    vel:.02, expect:'none'},
 ];
 const SOFT=[.4,.25,.16,.1,.06,.04,.025,.015,.01]; // C at decreasing volume (sample gain; normal is .63)
 (async()=>{
@@ -36,8 +37,7 @@ const SOFT=[.4,.25,.16,.1,.06,.04,.025,.015,.01]; // C at decreasing volume (sam
     const s=tc.createBufferSource();s.buffer=PB[best];s.playbackRate.value=2**((m-best)/12);const g=tc.createGain();g.gain.value=vel/Math.sqrt(midis.length/3);s.connect(g).connect(dest);s.start();live.push({s,g});}};
   window.__noise=vel=>{tc.resume();const len=tc.sampleRate*4,buf=tc.createBuffer(1,len,tc.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
    const s=tc.createBufferSource();s.buffer=buf;s.loop=true;const g=tc.createGain();g.gain.value=vel;s.connect(g).connect(dest);s.start();live.push({s,g});};
-  // same rule as micMatch() in the game (micMatch itself is not exported)
-  window.__probe=ask=>{const d=__m.det,c=__m.CH[ask];let ok=false;if(d.active&&d.ready){const s=d.sims[c.key]||0;ok=s>=.74;if(ok)for(const o in d.sims){if(o==c.key||(/7|sus|aug|dim/.test(o)&&!/7|sus|aug|dim/.test(c.key)))continue;if(d.sims[o]>s+.025){ok=false;break;}}}
+  window.__probe=ask=>{const d=__m.det,c=__m.CH[ask];const ok=__m.micMatch(c);
    let rival=null;if(d.active)for(const o in d.sims)if(o!=c.key&&d.sims[o]>(d.sims[c.key]||0)+.025&&(!rival||d.sims[o]>d.sims[rival]))rival=o;
    return {ok,best:d.active?d.best:null,sim:d.active?d.bestSim:0,own:d.sims[c.key]||0,rival};};
  });

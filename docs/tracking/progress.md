@@ -11,6 +11,9 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 18:35 | feature | "MIDI" option in "How do you play?" (asks for MIDI once, then plays with the keyboard only); fits at 320 px | Bar | B-12 |
+| 2026-12-08 18:35 | bug | Microphone: inversions (C/E) accepted by checking the lowest pitch; extended chords (9, 11, 13) need a clearer match before the HUD names them; noise no longer shows as a chord; detection test has no `known` cases and now calls the game's own `micMatch` | Bar | B-11 |
+| 2026-12-08 18:35 | bug | A chord already held when its sign arms now clears the sign (keys, MIDI, mic); `play.js held` is part of `npm test` | Bar | B-9 |
 | 2026-12-08 18:25 | docs | Rounds take every ready item; B-10 (mic check) joins round 2 | Bar | CLAUDE.md |
 | 2026-12-08 18:21 | docs | B-10 becomes a mic check in settings (tune to the player's piano); B-15 decided: phones landscape only; M-3 detection stats from many players added to the roadmap | Bar | backlog, roadmap |
 | 2026-12-08 18:04 | workflow | Docs reorganised, one purpose per file: README is intro + doc map, new LICENSE and docs/credits.md, docs/README.md removed, vision and game-design de-duplicated, same header block on every tracking doc | Bar | direct |

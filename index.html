@@ -208,6 +208,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .sech{font:13px var(--px);margin:6px 0 2px;color:#5a2e08}.bigfree{width:100%;min-height:72px;margin-top:12px;display:grid;gap:6px;font-size:15px;align-content:center}.bigfree small{font:9px/1.4 var(--px);opacity:.8}
 .imp{color:#fff!important;text-shadow:1px 1px 0 #000;filter:hue-rotate(-40deg) saturate(1.6) brightness(.8)}
 .seg4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.seg5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.bdg{display:grid;justify-items:center;gap:2px;padding:6px;background:rgba(122,74,38,.10);text-align:center;opacity:.55}.bdg.got{opacity:1;background:rgba(255,213,107,.28)}.bdg img{width:32px;height:32px;image-rendering:pixelated}.bdg b{font:7px/1.4 var(--px);color:#5a2e08}.bdg small{font:10px/1.3 var(--sk);color:#6b4a2a}
 /* the buttons of a list item sit under its text, so the text never ends up in a narrow column */
 .item{grid-template-columns:minmax(0,1fr)}.item .acts{justify-content:flex-start}
@@ -239,7 +240,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .jmap .nd.lr b{left:auto;right:50%;transform:none}.jmap .nd.ll b{left:50%;transform:none}
 .jmap .dt{position:absolute;width:8px;height:8px;transform:translate(-50%,-50%);image-rendering:pixelated}
 /* phones: 4-5 option rows (input, difficulty) become two columns so the labels and subtitles fit */
-@media (max-width:520px){.seg,.seg4,.seg3.seg4{grid-template-columns:repeat(2,minmax(0,1fr))}.seg3.tiers,.seg3.seg4.tiers{grid-template-columns:1fr}}
+@media (max-width:520px){.seg.seg5{grid-template-columns:repeat(3,minmax(0,1fr))}.seg,.seg4,.seg3.seg4{grid-template-columns:repeat(2,minmax(0,1fr))}.seg3.tiers,.seg3.seg4.tiers{grid-template-columns:1fr}}
 @media (max-width:420px){.row{grid-template-columns:1fr}}
 /* loading screen: the only thing visible until images, UI kit and fonts are ready */
 #boot{display:none}
@@ -348,7 +349,8 @@ const SP=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 function trans(name,k){if(!k)return name;return name.split('/').map(s=>{const m=/^([A-G][#b]?)(.*)$/.exec(s);return SP[(pcOf(m[1])+k+12)%12]+m[2];}).join('/');}
 function tpl(r,iv){const t=new Float32Array(12);for(const i of iv){const n=(r+i)%12;t[n]+=1;t[(n+7)%12]+=.22;t[(n+4)%12]+=.08;}t[r]+=.15;let s=0;for(const v of t)s+=v*v;s=Math.sqrt(s);return t.map(v=>v/s);}
 const TPL={};for(let r=0;r<12;r++)for(const ty in TYPES)TPL[LET[r]+ty]=tpl(r,TYPES[ty]);
-const PEN=new Set(Object.keys(TPL).filter(n=>/7|sus|aug|dim/.test(n)));
+const PEN=new Set(Object.keys(TPL).filter(n=>/[679]|11|13|add|sus|aug|dim/.test(n)));
+const EXT_RE=/9|11|13/; // extended chords: rarely asked, so they need a clearer match before the HUD names them
 const PROGP=[['C','Am','Dm','G7','C'],['Csus4','C','Caug','F'],['Bdim','C','Em','F'],['Gsus4','G','G7','C'],['Am','Bdim','Caug','C'],['Csus4','Am','F','G'],['G7','Am','F','C']];
 
 // ---------- images ----------
@@ -401,7 +403,7 @@ const VOICE={Narrator:[330,'triangle',.05],Kid:[880,'square',.025],Metronome:[60
 function blip(who,i){const v=VOICE[who]||VOICE[''];let f=v[0];if(who=='Kid')f*=1+((i*7)%5)*.04;if(who=='Metronome')f=i%2?v[0]:v[0]*.75;if(who=='Dimi')f*=1+Math.random()*.4;if(who=='Mino')f*=1+((i*3)%4)*.03;tone(f,0,.035,v[2],v[1]);if(who=='Willow')tone(f*.98,.09,.035,v[2]*.4,v[1]);if(who=='Magnets')tone(f*.8,0,.035,v[2],v[1]);}
 
 // ---------- microphone (chroma) ----------
-const det={on:false,ready:false,cal:0,calN:0,chroma:new Float32Array(12),floor:new Float32Array(128),rmsFloor:0,rms:0,rmsAvg:0,onsetT:-9,active:false,best:null,bestSim:0,sims:{}};
+const det={on:false,ready:false,cal:0,calN:0,chroma:new Float32Array(12),floor:new Float32Array(128),rmsFloor:0,rms:0,rmsAvg:0,onsetT:-9,bass:-1,active:false,best:null,bestSim:0,sims:{}};
 let an=null,fft=null,td=null;const sem=new Float32Array(128),sb=new Float32Array(128),cc=new Float32Array(12);
 async function startMic(){ensureAudio();if(det.on)return;if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;an.minDecibels=-120;an.maxDecibels=0;src.connect(an);fft=new Float32Array(an.frequencyBinCount);td=new Float32Array(an.fftSize);det.on=true;det.cal=1.2;det.calN=0;det.ready=false;}
 function analyse(dt){
@@ -415,15 +417,18 @@ function analyse(dt){
  if(det.rms>det.rmsAvg*1.7&&det.rms>Math.max(.004,det.rmsFloor*3))det.onsetT=T;
  det.rmsAvg+=(det.rms-det.rmsAvg)*.15;
  for(let m=36;m<=96;m++)sb[m]=Math.max(0,sem[m]-det.floor[m]*2.2);
+ det.bass=bassPc();
  cc.fill(0);let tot=0;
  for(let m=40;m<=92;m++){let v=sb[m]-.4*sb[m-12]-.35*sb[m-19]-.15*sb[m-24];if(v<=0)continue;v=Math.sqrt(v)*(m<45?.5:m>84?.5:1);cc[m%12]+=v;tot+=v;}
  const gate=det.rms>Math.max(.0025,det.rmsFloor*2.5)&&tot>0;
  if(gate)for(let k=0;k<12;k++)cc[k]/=tot;
  for(let k=0;k<12;k++)det.chroma[k]+=((gate?cc[k]:0)-det.chroma[k])*(gate?.55:.25);
  det.active=gate;let n=0;for(let k=0;k<12;k++)n+=det.chroma[k]**2;n=Math.sqrt(n);det.best=null;det.bestSim=0;
- if(n>1e-4&&gate){for(const nm in TPL){const t=TPL[nm];let d=0;for(let k=0;k<12;k++)d+=t[k]*det.chroma[k];d/=n;det.sims[nm]=d;const dd=d-(PEN.has(nm)?.04:0);if(dd>det.bestSim){det.bestSim=dd;det.best=nm;}}}else for(const nm in TPL)det.sims[nm]=0;
+ if(n>1e-4&&gate){for(const nm in TPL){const t=TPL[nm];let d=0;for(let k=0;k<12;k++)d+=t[k]*det.chroma[k];d/=n;det.sims[nm]=d;const dd=d-(EXT_RE.test(nm)?.12:PEN.has(nm)?.04:0);if(dd>det.bestSim){det.bestSim=dd;det.best=nm;}}}else for(const nm in TPL)det.sims[nm]=0;
 }
-function micMatch(c){if(!det.active||!det.ready)return false;const s=det.sims[c.key]||0;if(s<.74)return false;for(const o in det.sims){if(o==c.key||(PEN.has(o)&&!PEN.has(c.key)))continue;if(det.sims[o]>s+.025)return false;}return true;}
+// lowest strong pitch (MIDI 36-66, from sb): its pitch class is the bass of the chord, or -1. The chroma has no octave, so this is how an inversion (C/E) is told from the root position.
+function bassPc(){let mx=0;for(let m=36;m<=66;m++)if(sb[m]>mx)mx=sb[m];if(mx<=0)return -1;for(let m=36;m<=66;m++)if(sb[m]>=.3*mx&&sb[m]>=sb[m-1]&&sb[m]>=sb[m+1])return m%12;return -1;}
+function micMatch(c){if(!det.active||!det.ready)return false;const s=det.sims[c.key]||0;if(s<.74)return false;if(c.bass!=null)return det.bass==c.bass;for(const o in det.sims){if(o==c.key||(PEN.has(o)&&!PEN.has(c.key)))continue;if(det.sims[o]>s+.025)return false;}return true;}
 
 // ---------- keys / MIDI ----------
 const held=new Map(),recent=new Map();let midiCount=0,inputNow='keys';
@@ -431,7 +436,7 @@ function press(m,src){const x=held.get(m);if(x){x.t=T;return;}let v=null;if(src!
 function release(m){const x=held.get(m);if(!x)return;noteOff(x.v);held.delete(m);recent.set(m,{t:x.t,r:T});paintKb();}
 function releaseAll(){for(const m of [...held.keys()])release(m);}
 function freshPcs(since){const s=new Set();for(const [m,x] of held)if(x.t>=since)s.add(m%12);for(const [m,x] of recent)if(x.t>=since&&T-x.r<.25)s.add(m%12);return s;}
-function keysMatch(c,since){const s=freshPcs(since);if(!s.size)return false;const all=new Set(s);for(const [m] of held)all.add(m%12);const need=c.pcs.length>=5&&all.size==c.pcs.length-1&&!all.has((c.root+7)%12)?c.pcs.filter(p=>p!=(c.root+7)%12):c.pcs;if(all.size!=need.length)return false;if(!(need.every(p=>all.has(p))&&[...s].some(p=>c.pcs.includes(p))))return false;
+function keysMatch(c,since){const s=freshPcs(since);if(!s.size&&!held.size)return false;const all=new Set(s);for(const [m] of held)all.add(m%12);const need=c.pcs.length>=5&&all.size==c.pcs.length-1&&!all.has((c.root+7)%12)?c.pcs.filter(p=>p!=(c.root+7)%12):c.pcs;if(all.size!=need.length)return false;if(!need.every(p=>all.has(p)))return false;
  if(c.bass==null)return true;let lo=999;for(const [m] of held)lo=Math.min(lo,m);for(const [m,x] of recent)if(x.t>=since&&T-x.r<.25)lo=Math.min(lo,m);return lo%12==c.bass;}
 const KEYMAP={KeyA:60,KeyW:61,KeyS:62,KeyE:63,KeyD:64,KeyF:65,KeyT:66,KeyG:67,KeyY:68,KeyH:69,KeyU:70,KeyJ:71,KeyK:72,KeyO:73,KeyL:74,KeyP:75,Semicolon:76,Quote:77};
 addEventListener('keydown',e=>{
@@ -848,7 +853,7 @@ function endPanel(s){G.state='menu';const st=stars(),C=G.chap;$('oX').innerHTML=
 // chords count even if pressed up to half a second before the sign is armed
 function matchNow(c,since){
  if(inputNow=='demo'){if(G.boss&&G.boss.open)return T-since>.3&&Math.abs(beatOff(G.boss))<.025;return T-since>.5+((c.root*7)%5)*.08;}
- if(inputNow=='mic'){if(det.onsetT<since-.5)return false;return micMatch(c);}
+ if(inputNow=='mic')return micMatch(c);
  return keysMatch(c,since-.5);
 }
 let stableT=0;
@@ -1646,7 +1651,8 @@ const syncMute=()=>{const i=$('bMute').querySelector('img');if(i)i.src=UIK[opt.m
 cw.addEventListener('pointerdown',()=>{if(G.paused&&$('cp').hidden)pause(false);});
 async function begin(cfg){
  ensureAudio();try{await ac.resume();}catch(e){}
- inputNow=opt.input=='demo'?'demo':opt.input=='keys'?'keys':(opt.input=='auto'&&midiCount>0)?'midi':'mic';
+ if(opt.input=='midi')initMidi();
+ inputNow=opt.input=='demo'?'demo':opt.input=='keys'?'keys':opt.input=='midi'?'midi':(opt.input=='auto'&&midiCount>0)?'midi':'mic';
  if(inputNow=='mic'){try{await startMic();}catch(err){if(opt.input=='auto'){inputNow='keys';}else{toMenu((err?.name=='NotAllowedError'||err?.message=='nomedia')?'The microphone is blocked here. Open the game in Chrome and allow access, or choose Keys or Demo in Settings.':'Could not start the microphone.');return;}}}
  await ready;
  for(const id of ['menu','over','scr','pz'])$(id).hidden=true;$('bRetry').textContent='Try again';
@@ -1746,7 +1752,7 @@ drawLogo();
 function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const k in attrs){if(k=='on')for(const ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else if(k=='html')e.innerHTML=attrs.html;else e.setAttribute(k,attrs[k]);}for(const c of kids)if(c!=null)e.append(c);return e;}
 const btn=(txt,f,cls='ghost')=>el('button',{class:cls,on:{click:f}},txt);
 function seg(opts,val,set,cls='seg3'){const box=el('div',{class:cls});const sync=()=>{for(const b of box.children)b.setAttribute('aria-pressed',String(b.dataset.v==String(val())));};opts.forEach(([v,t,s])=>{const b=el('button',{'data-v':String(v)},t,s?el('small',{},s):null);b.onclick=()=>{set(v);sync();};box.append(b);});sync();return box;}
-function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak();$('hubInfo').textContent=(sk?'🔥 '+sk+'-day streak · ':'')+'Today '+Math.min(n,goal())+'/'+goal()+' chords · '+'Level: '+TIERS[opt.tier].name+' · Input: '+{auto:'Auto',mic:'Mic',keys:'Keys',demo:'Demo'}[opt.input]+' · Tempo: '+(opt.bpm?opt.bpm+' BPM':'auto ('+TIERS[opt.tier].bpm+' BPM)');}
+function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak();$('hubInfo').textContent=(sk?'🔥 '+sk+'-day streak · ':'')+'Today '+Math.min(n,goal())+'/'+goal()+' chords · '+'Level: '+TIERS[opt.tier].name+' · Input: '+{auto:'Auto',mic:'Mic',midi:'MIDI',keys:'Keys',demo:'Demo'}[opt.input]+' · Tempo: '+(opt.bpm?opt.bpm+' BPM':'auto ('+TIERS[opt.tier].bpm+' BPM)');}
 const SCR={};
 function openScr(k){$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();SCR[k](B);$('scr').querySelector('.panel').scrollTop=0;}
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
@@ -1839,7 +1845,7 @@ SCR.settings=B=>{$('scrT').textContent='Settings';
  const syncT=()=>{auto.checked=!opt.bpm;sl.disabled=!opt.bpm;sl.value=opt.bpm||TIERS[opt.tier].bpm;tv.textContent=(opt.bpm||TIERS[opt.tier].bpm)+' BPM';};
  sl.oninput=()=>{opt.bpm=+sl.value;saveOpt();syncT();};auto.onchange=()=>{opt.bpm=auto.checked?0:TIERS[opt.tier].bpm;saveOpt();syncT();};
  B.append(el('div',{class:'lab'},'Story tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,tv),el('label',{class:'chk'},auto,'Auto: set by the difficulty'));syncT();
- B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto','MIDI or mic'],['mic','Mic','real piano'],['keys','Keys','on screen'],['demo','Demo','just watch']],()=>opt.input,v=>{opt.input=v;saveOpt();},'seg'));
+ B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto','MIDI or mic'],['mic','Mic','real piano'],['midi','MIDI','piano'],['keys','Keys','on screen'],['demo','Demo','just watch']],()=>opt.input,v=>{opt.input=v;saveOpt();if(v=='midi')initMidi();},'seg seg5'));
  const mn=el('p',{class:'note midiNote'}),mb=el('button',{class:'ghost midiBtn',type:'button',on:{click:initMidi}},'Connect MIDI piano');B.append(mn,mb);midiStatus();
  const hc=el('input',{type:'checkbox'});hc.checked=opt.hints;hc.onchange=()=>{opt.hints=hc.checked;saveOpt();};
  B.append(el('label',{class:'chk'},hc,'Show chord hints (notes under each sign, keys light up)'));
@@ -1871,7 +1877,7 @@ requestAnimationFrame(frame);
  Promise.race([Promise.all([ready,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={micMatch,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>
