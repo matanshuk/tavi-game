@@ -60,7 +60,12 @@ How we work (when to open a PR, the progress log, backlog and rounds, checks and
 
 If two branches both changed `index.html` and git reports a conflict there, don't resolve it by hand: merge the source files, then run `python build.py` and commit the fresh `index.html`.
 
-Game data lives in the player's browser (`localStorage` keys `tavi-ch1`, `tavi-ch1-prog`, `tavi-stats`); there is no server.
+Game data lives in the player's browser; there is no server. `localStorage` keys:
+- `tavi-ch1`: settings (input, level, onboarding done…)
+- `tavi-ch1-prog`: progress (chapter stars, badges, daily log, streak)
+- `tavi-stats`: per-chord right/wrong counts (weak-chord practice)
+- `tavi-free`: the last free-practice choices
+- `tavi-sk`: test-only flag; automated browsers skip the streak screen unless it's set
 
 ## Secrets
 

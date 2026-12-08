@@ -97,17 +97,19 @@ The smoke test plays with injected key presses. It can't test the **microphone**
 
 ## 5. Agents and choosing a model
 
-Every task gets the **cheapest model that does it well**. The strong model is kept for what really needs it.
+Every task gets the **cheapest model that does it well**. **Tokens are our bottleneck** (Bar, 2026-12-08), so the bar for Opus is high.
 
 | Model | When | Examples in this project |
 |---|---|---|
-| **Opus** (strongest, most expensive) | Planning, changes that touch many parts of the game, hard bugs, chord detection and timing, merges that need judgment | The detection engine, the beat clock, a new boss's fight logic, restructuring the template |
-| **Sonnet** (default) | A well-defined feature, content, tests, a bug whose cause is known, QA in the browser | A new practice world, new progressions, story text, a check in `check-data.js`, the QA agent |
+| **Opus** (strongest, most expensive) | **Only** when Sonnet already tried and failed, or the task is a hard design decision where a mistake costs more than the tokens (and say why in one sentence). Not for "it touches a lot" or "it's important" alone | Redesigning chord detection or the beat clock after a Sonnet attempt didn't work; planning the big split (T-1) |
+| **Sonnet** (default for real work) | Features, bugs, refactors, tests, QA in the browser, detection tests and tuning with data | Every backlog item, unless it's mechanical |
 | **Haiku** (cheap and fast) | Mechanical work | Searching the code, running scripts and summing up the output, doc updates, renames |
 
+- **Don't spawn an agent for a tiny edit.** An agent starts cold and re-reads context; a one-line doc fix is cheaper done in the main chat.
+- **Prefer continuing an agent that already has the context** (same file, next item) over starting a new one.
 - **The main chat coordinates, agents do the work.** The main chat decides, splits the round into tasks and checks the results.
 - **Each agent gets a model on purpose.** Claude says which model it uses for each agent and why, in one sentence.
-- **Not too many agents at once:** 2–3 at most, and only one of them on Opus.
+- **Not too many agents at once:** 2–3 at most, and Opus only by the rule above.
 - **Agents mostly can't work in parallel on the game code**, because almost everything is in one file (see [T-1](docs/tech-debt.md)). Parallel agents are fine for work in different files (docs, checks, assets, `build.py`); two agents editing `src/tavi.tpl.html` at the same time will conflict.
 - **Continue a stopped agent** (for example after hitting a limit) instead of starting a new one, which starts from zero again.
 - **The prompt for an agent points to the item, it doesn't copy it:** "Read WORKFLOW.md and do B-4 and B-6 in docs/backlog.md". The details live in the item, where they can be read and fixed before starting. The prompt only adds what isn't in the backlog: decisions from the chat, and what other agents are doing right now (which files not to touch).

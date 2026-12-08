@@ -14,6 +14,6 @@ Read [WORKFLOW.md](WORKFLOW.md): it is how we work on this repo. The short versi
 - Things that work but will cost us later go into `docs/tech-debt.md` (T-n). Suggest them at a good moment; don't do them unasked.
 - Run `npm test` (data check + Playwright smoke test) before pushing; it must print "data ok" and "no page errors". New kinds of game data get a rule in `tests/check-data.js`.
 - QA has two kinds (WORKFLOW.md section 4): automated checks in `npm test` as much as possible (no tokens; anything interactive QA finds that a script could catch becomes a script), and now and then an interactive QA agent (Sonnet) that covers what changed plus 2–3 randomly picked focus areas, findings in `docs/QA.md`.
-- Give every agent a model on purpose (Opus / Sonnet / Haiku, see WORKFLOW.md section 5), at most 2–3 agents at once, and never two agents editing `src/tavi.tpl.html` at the same time.
+- Tokens are the bottleneck: Sonnet is the default for real work, Haiku for mechanical work, Opus only after Sonnet failed or for a hard design decision (say why). At most 2–3 agents at once, never two editing `src/tavi.tpl.html` at the same time, and no agent for a tiny edit.
 - When we agree on something new about how we work, update WORKFLOW.md in the same change.
 - Game UI text is English.
