@@ -1,0 +1,85 @@
+// Layout check (B-5): visits every HTML screen at phone and desktop sizes and fails when text or elements
+// are out of bounds, text touches the border of its button/panel, or the page scrolls sideways.
+// Usage: node tests/layout.js        (prints screen, width, selector, problem; exit 1 on any problem)
+const path=require('path');
+const { chromium } = require('playwright');
+const SIZES=[[320,568],[375,667],[430,932],[844,390],[1280,720]];
+const PAD=6;// minimum distance between text and the inner (padding-box) edge of its button/panel
+const SCREENS=[
+  ['welcome',()=>__m.openScr('onb')],
+  ['menu',()=>__m.toMenu()],
+  ['story map',()=>__m.openScr('story')],
+  ['story map info',()=>{__m.openScr('story');document.querySelector('.jmap .nd:not([disabled])').click();}],
+  ['practice',()=>{__m.openScr('practice');document.querySelectorAll('.more').forEach(m=>m.hidden=false);}],
+  ['free practice',()=>__m.openScr('free')],
+  ['challenges (daily, speed)',()=>__m.openScr('chal')],
+  ['progress, badges',()=>__m.openScr('progress')],
+  ['settings',()=>__m.openScr('settings')],
+  ['settings (master)',()=>{__m.prog.master=true;__m.openScr('settings');}],
+  ['streak',()=>{__m.toMenu();__m.streakScreen();}],
+  ['results',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});__m.G.score=12345;__m.G.stats={ok:30,miss:1};__m.endPanel('12,345');}],
+  ['story dialog',()=>{__m.toMenu();__m.story([['s2','Kid','Where am I? Everything is grey and quiet here, and I cannot hear a single note anywhere at all.'],['s5','Metronome','Tick. Tock. Nobody plays out of time in my meadow!']],()=>{});}],
+  ['pause',()=>{__m.toMenu();document.getElementById('pz').hidden=false;}],
+];
+// runs in the page: returns a list of [selector, problem]
+function inspect(PAD){
+  const out=[];
+  const vis=e=>{if(!e.getClientRects().length)return false;for(let x=e;x&&x!==document.body;x=x.parentElement){const s=getComputedStyle(x);if(x.hidden||s.display=='none'||s.visibility=='hidden')return false;}return true;};
+  const name=e=>{let s=e.tagName.toLowerCase();if(e.id)s+='#'+e.id;else if(e.classList.length)s+='.'+[...e.classList].join('.');const t=(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,24);return s+(t?' "'+t+'"':'');};
+  const BOX='button,.panel,.item,.tile,.warn,.res,.pstat>div,.bdg,.jinfo,.cap,.who,.weak span,.chipb';
+  const SCROLLERS=new Set(['panel','ov']);
+  const inner=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e),bw=p=>parseFloat(s['border'+p+'Width'])||0;return {l:r.left+bw('Left'),r:r.right-bw('Right'),t:r.top+bw('Top'),b:r.bottom-bw('Bottom')};};
+  const seen=new Set(),add=(e,m)=>{const k=name(e)+m;if(!seen.has(k)){seen.add(k);out.push([name(e),m]);}};
+  const ov=[...document.querySelectorAll('.ov')].filter(vis).slice(-1);// only the topmost overlay is what the player sees
+  if(document.documentElement.scrollWidth>innerWidth+1||document.body.scrollWidth>innerWidth+1)out.push(['page','scrolls sideways ('+document.documentElement.scrollWidth+' > '+innerWidth+')']);
+  for(const o of ov){
+    const all=[o,...o.querySelectorAll('*')].filter(e=>vis(e)&&!['CANVAS','IMG','INPUT','svg'].includes(e.tagName)||(e.tagName=='IMG'&&vis(e)));
+    for(const e of all){
+      const r=e.getBoundingClientRect(),cs=getComputedStyle(e);
+      if(e!==o&&(r.left<-1||r.right>innerWidth+1))add(e,'sticks out of the screen sideways');
+      if(cs.display=='inline'||e.tagName=='IMG'||e.closest('.jmap'))continue;
+      const ownText=[...e.childNodes].some(c=>c.nodeType==3&&c.textContent.trim());if(!ownText&&!e.matches(BOX))continue;// containers are explained by their children
+      const sw=e.scrollWidth>e.clientWidth+1,sh=e.scrollHeight>e.clientHeight+1;
+      if(e.clientWidth&&sw)add(e,'text overflows its box horizontally (scrollWidth '+e.scrollWidth+' > '+e.clientWidth+')');
+      if(e.clientHeight&&sh&&![...e.classList].some(c=>SCROLLERS.has(c))&&e.id!='scrB'&&e.id!='sCap'&&!e.matches('.jmap.long'))add(e,'text overflows its box vertically (scrollHeight '+e.scrollHeight+' > '+e.clientHeight+')');
+            // children must stay inside the padding box of their button/panel
+      if(e!==o&&!e.matches('.panel')){const box=e.parentElement&&e.parentElement.closest(BOX);
+        if(box&&box!==e&&cs.position!='absolute'&&ov.some(x=>x.contains(box))){const b=inner(box),horizOnly=box.matches('.panel,.ov');
+          if(r.left<b.l-1||r.right>b.r+1||(!horizOnly&&(r.top<b.t-1||r.bottom>b.b+1)))add(e,'sticks out of '+name(box));}}
+    }
+    // text must keep PAD px from the inner edge of its button/panel
+    const w=document.createTreeWalker(o,NodeFilter.SHOW_TEXT);
+    for(let n;n=w.nextNode();){
+      if(!n.textContent.trim()||!n.parentElement||!vis(n.parentElement))continue;
+      const box=n.parentElement.closest(BOX);if(!box||box.closest('.jmap'))continue;
+      const rg=document.createRange();rg.selectNodeContents(n);const rs=[...rg.getClientRects()].filter(q=>q.width>0);if(!rs.length)continue;
+      const b=inner(box),panel=box.matches('.panel');
+      const l=Math.min(...rs.map(q=>q.left)),r=Math.max(...rs.map(q=>q.right)),t=Math.min(...rs.map(q=>q.top)),bt=Math.max(...rs.map(q=>q.bottom));
+      const dl=l-b.l,dr=b.r-r,dt=t-b.t,db=b.b-bt;
+      const bad=[];if(dl<PAD-.5)bad.push('left '+dl.toFixed(1));if(dr<PAD-.5)bad.push('right '+dr.toFixed(1));
+      if(!panel&&dt<PAD-.5)bad.push('top '+dt.toFixed(1));if(!panel&&db<PAD-.5)bad.push('bottom '+db.toFixed(1));
+      if(bad.length)add(n.parentElement,'text too close to the edge of '+name(box)+' ('+bad.join(', ')+' px)');
+    }
+  }
+  return out;
+}
+(async()=>{
+  const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
+  const bad=[],errs=[];
+  for(const [w,h] of SIZES){
+    const ctx=await b.newContext(w<=844?{viewport:{width:w,height:h},isMobile:true,hasTouch:true}:{viewport:{width:w,height:h}});
+    await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true}));localStorage.setItem('tavi-sk','1');});
+    const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
+    await p.goto('file://'+path.resolve(__dirname,'..','index.html'));await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(500);
+    for(const [nm,fn] of SCREENS){
+      try{await p.evaluate(fn);await p.waitForTimeout(250);
+        for(const [sel,msg] of await p.evaluate(inspect,PAD))bad.push([nm,w+'x'+h,sel,msg]);}
+      catch(e){bad.push([nm,w+'x'+h,'-','test error: '+String(e).split('\n')[0]]);}
+    }
+    await ctx.close();
+  }
+  await b.close();
+  if(errs.length)console.log('page errors:',errs);
+  if(bad.length){console.log('LAYOUT PROBLEMS ('+bad.length+'):');for(const r of bad)console.log('  ['+r[0]+'] '+r[1]+'  '+r[2]+'  -> '+r[3]);process.exit(1);}
+  console.log('layout ok: '+SCREENS.length+' screens x '+SIZES.length+' sizes');if(errs.length)process.exit(1);
+})();
