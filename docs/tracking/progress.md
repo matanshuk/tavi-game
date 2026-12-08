@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 22:07 | release | Round 3 merged and deployed as v0.3 (B-18 to B-28, B-34, noise gate) | Bar | PR #9 |
 | 2026-12-08 22:20 | bug | B-34: results board on a landscape phone is two columns (board left, buttons right), so Play again and Main menu show without scrolling at 844x390, 667x375, 568x320; check added to phone.js | Bar | PR #9, B-34 |
 | 2026-12-08 21:55 | tests | Round 3 interactive QA pass: phone flow with orientation changes (chords still count after each step), overflow scan at 320/375/430; logged B-34 (results board in landscape phone), B-35 | Bar | direct (round-3) |
 | 2026-12-08 21:40 | bug | Mic noise gate: broadband noise (clap, fan, rain) lit most semitones and reached chord similarity .75 (dim7/aug7 shapes) in 30 seeded noise runs, enough to show "Hearing: ..." and risk accepting a dim7/aug chord; frames where over 60 % of semitones are lit now count as noise (`NOISE_FLAT`). `detect.js` noise is seeded (5 fixed seeds incl. the worst two; `NOISE_SWEEP=30` runs the sweep); soft-playing limit unchanged (0.015) | Bar | B-11 |
