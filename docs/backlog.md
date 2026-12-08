@@ -2,7 +2,7 @@
 
 > Ideas and fixes that come up while playing collect here. **We don't start on them right away.** When we decide to start a round, the chosen items are done together: one branch, one build, one run of the checks, one QA pass, one PR. See [WORKFLOW.md](../WORKFLOW.md#3-backlog-and-rounds).
 >
-> **Every item has a fixed number** (`B-12`) so an agent can be told "do B-12" and read only that item. **Next number: B-14.** A number is never reused.
+> **Every item has a fixed number** (`B-12`) so an agent can be told "do B-12" and read only that item. **Next number: B-15.** A number is never reused.
 >
 > **Every item stands on its own, without the chat it came from:** what to change · where (screen and code) · how · done when (and how to check) · size (small / medium / large) · who asked and when.
 >
@@ -52,3 +52,11 @@
 - [ ] **B-12 · An explicit "MIDI" choice in "How do you play?"** · Found while doing B-6, round 1. Today the input choice has Auto ("MIDI or mic"), Mic and Keys, so the "Connect MIDI piano" button stands in for picking MIDI. · **How:** add a MIDI option to the `.seg` input grid (5 columns, check it fits at 320 px per B-5) and to the input logic in `begin()`; choosing it asks for MIDI permission (B-6's `initMidi()`). · **Done when:** choosing MIDI asks once and then plays with the keyboard only; fits at every width. · **Size:** small · Claude (B-6), 2026-12-08
 
 - [ ] **B-13 · Faster first load: move images and piano samples out of the 2.5 MB inline script** · Found in round 1 (B-3): with the new loading screen nothing looks broken, but on a Fast 4G connection the menu still takes ~2.0 s, because everything is base64 inside one 2.5 MB `index.html` that can't be cached separately. · **How:** have `build.py` write the sprites, UI kit and samples as separate files (or one or two bundles) next to `index.html`, loaded in parallel and cached between visits; self-host the three fonts. Goes well with B-8's deploy branch and T-2 (build in CI). · **Done when:** Fast 4G first visit shows the finished menu in clearly under 2 s, and a repeat visit is near-instant (numbers in `docs/QA.md`). · **Size:** medium · Claude (B-3), 2026-12-08
+
+- [ ] **B-14 · Standardise the repo layout and restructure all `.md` docs** · Bar, 2026-12-08 · **Why:** a clean structure with clear file locations and purposes helps orientation, and the `.md` files are how we keep the game's concept, goals, workflow, progress and ideas. · **Do as its own PR right after round 1 is merged.** · **How:**
+  - Layout (use `git mv` to keep history): root keeps only `README.md`, `CLAUDE.md`, `index.html` (Pages), `.nojekyll`, configs; `build/` (build.py, pianokeys.py); `scripts/` (deploy.js); `tests/checks/` (no-browser checks) and `tests/browser/` (smoke, detect, layout, play); update `package.json`, CI, README and every path in the docs.
+  - Docs: `docs/README.md` (map: what each doc is for, when to update it); `docs/product/` (vision.md: concept, audience, goals · game-design.md: modes, chapters, tiers, inputs, detection, scoring, storage · roadmap.md); `docs/process/workflow.md`; `docs/tracking/` (progress.md, backlog.md, done.md, tech-debt.md); `docs/qa/` (qa.md, shots/, items/B-n/).
+  - Every doc starts with the same header (what it is, who updates it, when) and one fixed format per entry type (B, T, M, progress row). Rewrite WORKFLOW short and by topic; dates only in logs. CLAUDE.md stays short and points to the new paths.
+  - Commit `package-lock.json` and use `npm ci` in CI.
+  - Mechanical moves and link fixes: Haiku. Rewrites: Sonnet. `game-design.md` needs reading the game code (most of the tokens); it can be split into its own item if the round is tight.
+  · **Done when:** the tree matches the plan, `npm test` and CI pass, no broken links in the docs (a quick link check), and Bar finds his way around from README → docs/README.md. · **Size:** medium · Bar, 2026-12-08
