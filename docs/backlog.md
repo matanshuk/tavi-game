@@ -59,4 +59,4 @@
   - Every doc starts with the same header (what it is, who updates it, when) and one fixed format per entry type (B, T, M, progress row). Rewrite WORKFLOW short and by topic; dates only in logs. CLAUDE.md stays short and points to the new paths.
   - Commit `package-lock.json` and use `npm ci` in CI.
   - Mechanical moves and link fixes: Haiku. Rewrites: Sonnet. `game-design.md` needs reading the game code (most of the tokens); it can be split into its own item if the round is tight.
-  · **Done when:** the tree matches the plan, `npm test` and CI pass, no broken links in the docs (a quick link check), and Bar finds his way around from README → docs/README.md. · **Size:** medium · Bar, 2026-12-08
+  · **Done when:** the tree matches the plan, `npm test` and CI pass, no broken links in the docs (a quick link check), and Bar can find their way around from README → docs/README.md. · **Size:** medium · Bar, 2026-12-08
