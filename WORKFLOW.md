@@ -69,15 +69,20 @@ Whoever owns the change merges the PR when CI is green; it doesn't need to wait 
 - **`npm test`**: the data check, then the Playwright smoke test on desktop and phone. It must end with "no page errors". CI runs it on every PR.
 - **A new kind of data gets a check.** When we add a new table (a chapter, a world list, a new mode), we add a rule for it to `check-data.js` in the same round. Bugs where data is defined but never wired up are easy to miss by playing and cheap to catch by a script.
 
-### QA pass (once per round)
-- **When:** after a round with visible changes (a new screen, a new mode, a layout change). Not for every small change.
-- **How:** Claude starts a background agent (Sonnet, see section 5) that opens the built `index.html` in a browser, plays through what changed and what is near it, and takes screenshots. It checks only what changed and what it touches. Work goes on while it runs.
-- **Where the findings go:** a new section at the top of [`docs/QA.md`](docs/QA.md), with screenshots. Real bugs become backlog items.
-- **Focus (Bar, 2026-12-08): how smooth the game feels, how fast it loads, and that all text fits inside its box with room to breathe.** Every QA pass measures these, not only when something changed.
-- **The checklist, every QA pass:** phone widths 320, 375 and 430 (portrait and landscape) and desktop:
+### Two kinds of QA (Bar, 2026-12-08)
+
+**1. Automated: as much as possible, because it costs no tokens.** Scripts in `npm test` that run on every change and in CI: the data check, the smoke test, and (as they are added) the layout check (B-5), load-time measurement (B-3), detection with recorded audio (B-2), and one gameplay check per bug we fix (B-9). **Rule: whenever interactive QA finds something a script could catch, that script is added**, so the same problem is caught for free next time.
+
+**2. Interactive: a QA agent (Sonnet) that plays the game in a browser, now and then, to go deeper.**
+- **When:** at the end of a round with visible changes, before a deploy, or when Bar asks. Not on every change.
+- **Focus, not everything:** each pass covers
+  - what changed in the round, and what it touches (always);
+  - **2–3 focus areas picked at random** from the list below, preferring the ones checked longest ago. The pass says which areas it picked and why, at the top of its `docs/QA.md` section.
+- **Focus areas:** first load and loading screen · text fit and padding on every screen · smoothness (fps in runs, boss fights, heavy effects) · screen changes and menus · fresh player (empty storage: welcome, level test, first run) · each chapter's stages and boss · practice worlds · daily run and speed climb · progress, badges and streaks · settings and input choice (mic / MIDI / keys) · phone portrait and landscape · desktop sizes (B-7) · audio (piano, backing music, sound effects).
+- **Findings** go in a new section at the top of [`docs/QA.md`](docs/QA.md), with screenshots and the measured numbers. Real bugs become backlog items.
+- **The checklist** for whatever is in focus, at phone widths 320, 375 and 430 (portrait and landscape) and desktop:
   - **Nothing out of bounds:** no text or element sticks out of its button, panel or the screen (chord names on signs, story text, buttons, subtitles, menus). No sideways scroll, no cut-off text, no text squeezed into a narrow column.
   - **Headroom:** text never touches the border of its button, plank or panel; there is visible padding on all sides (Bar, 2026-12-08, [B-5](docs/backlog.md)). Buttons in the same list are the same height.
-  - Check **every screen**, not only the ones that changed, together with the loading and smoothness measurements below (Bar, 2026-12-08).
   - Long chord names (`Cmaj7#11`, `G7sus4`, `C/E`) fit on signs and in the on-screen keys.
   - The on-screen piano doesn't cover the sign the player has to read.
   - Story dialogs and the results board fit on a small phone.

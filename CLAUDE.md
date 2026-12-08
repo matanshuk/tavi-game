@@ -10,10 +10,10 @@ Read [WORKFLOW.md](WORKFLOW.md): it is how we work on this repo. The short versi
 - Ideas and small fixes go into `docs/backlog.md` as numbered items (B-n) and are done in rounds. A remark or a question ("I noticed…", "did you fix…?") means log it or answer it, not start working, unless asked to do it now.
 - Big things wanted eventually but not ready (need decisions or a server first) go into `docs/roadmap.md` as milestones (M-n), not the backlog. Don't work on a milestone directly; when we start one, break it into backlog items.
 - Do mini refactors as you go: tidy only the code a change already touches, with no behaviour change, and give it a `refactor` row in PROGRESS.md. The big split of the game file (T-1) is an option to suggest at the right moment, not something to start.
-- QA focuses on smoothness and loading time (first-time visitor, throttled phone, fps, screen-change speed) and on text fitting its box with padding on every screen (nothing out of bounds, nothing touching a border); write the numbers and findings in docs/QA.md every pass.
+- QA cares most about loading time, smoothness, and text fitting its box with padding; write the numbers and findings in docs/QA.md.
 - Things that work but will cost us later go into `docs/tech-debt.md` (T-n). Suggest them at a good moment; don't do them unasked.
 - Run `npm test` (data check + Playwright smoke test) before pushing; it must print "data ok" and "no page errors". New kinds of game data get a rule in `tests/check-data.js`.
-- After a round with visible changes, run a QA pass in a background agent (Sonnet) and write the findings and the real-device list in `docs/QA.md`.
+- QA has two kinds (WORKFLOW.md section 4): automated checks in `npm test` as much as possible (no tokens; anything interactive QA finds that a script could catch becomes a script), and now and then an interactive QA agent (Sonnet) that covers what changed plus 2–3 randomly picked focus areas, findings in `docs/QA.md`.
 - Give every agent a model on purpose (Opus / Sonnet / Haiku, see WORKFLOW.md section 5), at most 2–3 agents at once, and never two agents editing `src/tavi.tpl.html` at the same time.
 - When we agree on something new about how we work, update WORKFLOW.md in the same change.
 - Game UI text is English.
