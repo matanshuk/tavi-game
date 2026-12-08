@@ -24,12 +24,17 @@ Screenshots or recordings that belong to a backlog item go in `docs/B-12/` (the 
 
 ## 2. git and deploys
 
-Edit `src/tavi.tpl.html` (never `index.html`), run `python build.py`, commit the source and the fresh `index.html` together. **The live site is the `deploy` branch, not `main`** ([B-8](docs/done.md)). Go live with `npm run deploy` (`--dry-run` to check only): it refuses unless you're on a clean `main` that matches `origin/main` and `npm test` passes, then pushes `main` to `deploy`. Deploy once at the end of a round, or for a fix to something broken on the live site; Claude deploys at the end of a round when the checks pass, and tells Bar. Never push to `deploy` by hand. **Until Matan switches Settings → Pages → Branch to `deploy`, Pages still publishes `main`**, so until then every push to `main` is live.
+Edit `src/tavi.tpl.html` (never `index.html`), run `python build.py`, commit the source and the fresh `index.html` together. **Two branches** (Bar, 2026-12-08):
+- **`dev` is where all work happens.** Small changes are pushed straight to `dev`; PRs target `dev` (pick `dev` as the base on GitHub, which still defaults to `main`).
+- **`main` is the live site.** GitHub Pages publishes `main`, so nothing is pushed to `main` by hand. Go live with `npm run deploy` (`--dry-run` to check only): it refuses unless you're on a clean `dev` that matches `origin/dev`, `main` has nothing that `dev` lacks, and `npm test` passes; then it fast-forwards `main` to `dev`.
+- **When:** once at the end of a round, or for a fix to something broken on the live site. Claude deploys at the end of a round when the checks pass, and tells Bar.
+- **Matan:** please work on `dev` too. A push straight to `main` goes live at once, and the next deploy stops until it's merged into `dev`.
+- Why not a separate `deploy` branch for Pages: switching the Pages branch needs repo admin, so `main` stays the published branch and work moved instead.
 
-**Straight to `main`, no PR**, for small changes: docs (`WORKFLOW.md`, backlog, QA, progress log), story text and wording, a new progression or world data, a small bug fix with a known cause. Before pushing: `npm test` passes, then
+**Straight to `dev`, no PR**, for small changes: docs (`WORKFLOW.md`, backlog, QA, progress log), story text and wording, a new progression or world data, a small bug fix with a known cause. Before pushing: `npm test` passes, then
 ```
-git pull --rebase origin main
-git push origin main
+git pull --rebase origin dev
+git push origin dev
 ```
 If the rebase hits a conflict, don't overwrite someone else's change; if it isn't clear what's right, ask.
 

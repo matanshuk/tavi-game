@@ -2,7 +2,7 @@ name: check
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, dev]
 jobs:
   build-and-smoke:
     runs-on: ubuntu-latest

@@ -1,16 +1,17 @@
 # Progress log
 
-> One line for every bug fix, feature, refactor or other change that lands on `main`. **Newest first:** add a new row just under the table header.
+> One line for every bug fix, feature, refactor or other change that lands on `dev`. **Newest first:** add a new row just under the table header.
 > - **When:** date and time it landed, Israel time (`YYYY-MM-DD HH:MM`).
 > - **Type:** `feature` · `bug` · `refactor` · `content` (progressions, story, worlds) · `art` · `sound` · `tests` · `workflow` (docs, process, CI).
 > - **Who:** who asked for it or owns it (Bar / Matan). Claude writes the row but is not the "who".
-> - **Ref:** the PR (`#12`) and the backlog / tech-debt item (B-n, T-n) if there is one. A change pushed straight to `main` can't hold its own commit hash, so it shows `direct` (find it in `git log` by the time).
+> - **Ref:** the PR (`#12`) and the backlog / tech-debt item (B-n, T-n) if there is one. A change pushed straight to `dev` can't hold its own commit hash, so it shows `direct` (find it in `git log` by the time).
 > - Updating this file is part of every change; it goes in the same commit (see [WORKFLOW.md](WORKFLOW.md#2-git-and-deploys)).
 >
 > Rows before 2026-12-08 15:16 were filled in from the git history; changes made in Matan's Claude sessions are listed under Matan.
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 17:27 | workflow | Work moves to `dev`; `main` stays the live site and `npm run deploy` fast-forwards it to a checked `dev` (no admin needed); CI runs on `dev` too | Bar | PR |
 | 2026-12-08 17:18 | workflow | Logged B-16 (CI time limit, faster browser install); B-11 note: C/E result flips between machines | Bar | direct |
 | 2026-12-08 16:48 | bug | B-5: 236 text-fit problems fixed (welcome cards, buttons, grids at 320 px, map labels); shared button padding and subtitle style (refactor) | Bar | #3 |
 | 2026-12-08 16:48 | feature | B-7: the world fills any screen size around the same play area, no stretching | Bar | #3 |
