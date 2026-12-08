@@ -1444,7 +1444,7 @@ function makeRun(cfg){
  if(cfg.mode=='lib'){const F=FAMOUS.find(f=>f.id==cfg.id);
   return {...base,world:'pop',music:F.id=='blues12'?'blues':F.id=='twofive'||F.id=='royal'?'jazz':F.id=='andalusian'||F.id=='sadaxis'?'cine':'pop',bpm:tierBpm(),stages:st(24,[4,3,2][tier]),src:()=>F.p.map(x=>simplify(x,tier)),free:true,len:24,title:F.name,fam:F};}
  if(cfg.mode=='daily'){const d=dayNum(),F=FAMOUS[Math.floor(rng(d*7919)()*FAMOUS.length)];
-  return {...base,world:['pop','blues','jazz'][d%3],music:['pop','blues','jazz'][d%3],bpm:tierBpm(),stages:st(20,[4,3,3][tier]),src:()=>F.p.map(x=>simplify(x,tier)),lives:3,title:'Daily run',fam:F,day:d};}
+  return {...base,world:['pop','blues','jazz'][d%3],music:['pop','blues','jazz'][d%3],bpm:cfg.tier!=null&&!opt.bpm?TIERS[tier].bpm:tierBpm(),stages:st(20,[4,3,3][tier]),src:()=>F.p.map(x=>simplify(x,tier)),lives:3,title:'Daily run',fam:F,day:d};}
  if(cfg.mode=='place')return {...base,world:'meadow',music:'meadow',bpm:66,stages:st(PLACE.length,4,.2,.3),src:()=>PLACE.slice(),free:true,len:PLACE.length,title:'Level test',tier:2};
  if(cfg.mode=='bonus'){const C=CHAPTERS[cfg.ch],B=BONUS[cfg.kind],P=C.pools[tier][Math.min(B.pool,C.pools[tier].length-1)];
   return {...base,chap:C,world:C.world,music:C.world,party:cfg.ch==3?['min']:cfg.ch==2?['min']:[],bpm:Math.round(tierBpm()*B.tempo),stages:st(B.n,B.gb[tier],.35,.2),src:()=>pick(P).map(x=>simplify(x,tier)),lives:B.lives,title:'Bonus: '+B.name,bonus:cfg.kind,ch:cfg.ch};}
@@ -1499,11 +1499,11 @@ function runEnd(win){
  if(G.mode=='bonus'){const id=R_.ch+R_.bonus;$('oT').textContent=win?'Bonus star: '+BONUS[R_.bonus].name+'!':'Not this time';if(win){prog.bonus=prog.bonus||{};prog.bonus[id]=1;saveProg();}
   {const b=document.createElement('div');b.className='bstars';const i=new Image();i.src=UIK[win?'star_big_full':'star_big_empty']||'';b.append(i);o.append(b);}o.append('Chapter '+R_.ch+' · '+BONUS[R_.bonus].desc);x.append(res);
   const mb=document.createElement('button');mb.className='ghost';mb.textContent='Back to story';mb.onclick=()=>{toMenu();openScr('story');};x.append(mb);$('bRetry').textContent='Try again';G.retry='again';$('over').hidden=false;return;}
- if(G.mode=='daily'){$('oT').textContent='Daily run #'+(R_.day-20793);const best=prog.daily[R_.day]||0;prog.daily[R_.day]=Math.max(best,G.stats.ok);saveProg();
+ if(G.mode=='daily'){$('oT').textContent='Daily run #'+(R_.day-20793);const best=prog.daily[R_.day+'.'+G.tier]||0;prog.daily[R_.day+'.'+G.tier]=Math.max(best,G.stats.ok);saveProg();
   o.append(starEl(win?st:1),R_.fam.name+' · '+G.stats.ok+' of '+R_.stages[0].n+(win?'':' (out of hearts)'));
   const share='Tavi Daily #'+(R_.day-20793)+' · '+R_.fam.name+'\n'+G.trail.map(v=>v?'🟩':'🟥').join('')+'\n'+G.stats.ok+'/'+R_.stages[0].n+' · '+TIERS[G.tier].name;
   const sb=document.createElement('button');sb.className='ghost';sb.textContent='Copy result to share';sb.onclick=()=>{navigator.clipboard?.writeText(share).then(()=>sb.textContent='Copied ✓',()=>sb.textContent='Copy failed');};x.append(res,sb);}
- else if(G.mode=='speed'){$('oT').textContent='Speed climb';const best=prog.speed||0;prog.speed=Math.max(best,BPM);saveProg();o.append('You reached '+BPM+' BPM'+(BPM>best?' · new best!':' · best '+best+' BPM'));x.append(res);}
+ else if(G.mode=='speed'){$('oT').textContent='Speed climb';const sk='speed'+G.tier,best=prog[sk]||0;prog[sk]=Math.max(best,BPM);saveProg();o.append('You reached '+BPM+' BPM'+(BPM>best?' · new best!':' · best '+best+' BPM'));x.append(res);}
  else{$('oT').textContent=R_.title+' complete!';if(G.mode=='lib'){const id=R_.fam.id;prog.lib[id]=Math.max(prog.lib[id]||0,st);saveProg();}
   o.append(starEl(st),R_.fam?R_.fam.name+(R_.fam.heard?' · heard in '+R_.fam.heard:''):'');x.append(res);
   if(weak.length){const wb=document.createElement('button');wb.className='ghost';wb.textContent='Drill my weak chords';wb.onclick=()=>{$('over').hidden=true;begin({mode:'practice',world:'free',src:'weak',len:24,bpm:BPM});};x.append(wb);}}
@@ -1552,8 +1552,8 @@ document.querySelectorAll('img[data-ui]').forEach(i=>{if(UIK[i.dataset.ui])i.src
 function drawLogo(){const c=$('logo');if(!c)return;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,256,96);const e=UIIMG.logo_emblem;
  const F5={T:'11111001000010000100001000010000100',A:'01110100011000111111100011000110001',V:'10001100011000110001010100101000100',I:'11111001000010000100001000010011111'};
  const pf5=(s,X,Y,sc,col,hi)=>{for(const ch of s){const m=F5[ch];for(let i=0;i<35;i++)if(m[i]=='1'){const cx=X+(i%5)*sc,cy=Y+((i/5)|0)*sc;x.fillStyle=col;x.fillRect(cx,cy,sc,sc);if(hi){const up=((i/5)|0)==0||m[i-5]!='1';if(up){x.fillStyle=hi;x.fillRect(cx,cy,sc,2);}}}X+=6*sc;}};
- const go=()=>{x.drawImage(e,0,0);const s='TAVI',sc=5,w=s.length*6*sc-sc,X=Math.round(128-w/2),Y=40;
-  pf5(s,X+3,Y+3,sc,'#2b1a12');pf5(s,X-1,Y,sc,'#2b1a12');pf5(s,X+1,Y,sc,'#2b1a12');pf5(s,X,Y-1,sc,'#2b1a12');pf5(s,X,Y+1,sc,'#2b1a12');pf5(s,X,Y,sc,'#d4502a','#ffc23d');};
+ const go=()=>{x.drawImage(e,0,0);const s='TAVI',sc=5,w=s.length*6*sc-sc,X=Math.floor(128-w/2),Y=Math.round(48-7*sc/2)-1;
+  pf5(s,X+2,Y+2,sc,'#2b1a12');pf5(s,X-1,Y,sc,'#2b1a12');pf5(s,X+1,Y,sc,'#2b1a12');pf5(s,X,Y-1,sc,'#2b1a12');pf5(s,X,Y+1,sc,'#2b1a12');pf5(s,X,Y,sc,'#d4502a','#ffc23d');};
  e.complete?go():e.onload=go;}
 drawLogo();
 // ---------- menus ----------
@@ -1614,10 +1614,10 @@ SCR.free=B=>{$('scrT').textContent='Free practice';const save=()=>{try{localStor
   el('div',{class:'lab'},'Length'),seg([[16,'16 chords'],[32,'32 chords'],[1e9,'Endless']],()=>FREE.len,v=>{FREE.len=v;save();},'chips'),
   el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.inv;c.onchange=()=>{FREE.inv=c.checked;save();};return c;})(),'Inversions (C/E means: C chord with E as the lowest note)'),
   btn('Start practice',()=>begin({mode:'practice',world:'free',...FREE,bpm:FREE.bpm||tierBpm()}),'go'));};
-SCR.chal=B=>{$('scrT').textContent='Challenges';const d=dayNum(),F=FAMOUS[Math.floor(rng(d*7919)()*FAMOUS.length)];
+SCR.chal=B=>{$('scrT').textContent='Challenges';const lvl=f=>el('div',{class:'acts'},...[0,1,2].map(t=>btn(TIERS[t].name,()=>f(t),t==opt.tier?'go':'ghost')));const d=dayNum(),F=FAMOUS[Math.floor(rng(d*7919)()*FAMOUS.length)];
  const L=el('div',{class:'list'});
- L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Daily run #'+(d-20793)),el('p',{},'Today: '+F.name+' ('+F.p.slice(0,8).map(x=>simplify(x,opt.tier)).join(' ')+'). 20 chords, 3 hearts, same for everyone today.'),el('p',{},prog.daily[d]!=null?'Your best today: '+prog.daily[d]+'/20':'Not played today')),el('div',{class:'acts'},btn('Play',()=>begin({mode:'daily'}),'go'))));
- L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Speed climb'),el('p',{},'Starts at 60 BPM and gets faster every 4 chords. 3 hearts.'),el('p',{},prog.speed?'Best: '+prog.speed+' BPM':'No record yet')),el('div',{class:'acts'},btn('Play',()=>begin({mode:'speed'}),'go'))));
+ L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Daily run #'+(d-20793)),el('p',{},'Today: '+F.name+' ('+F.p.slice(0,8).map(x=>simplify(x,opt.tier)).join(' ')+'). 20 chords, 3 hearts, same for everyone today.'),el('p',{},[0,1,2].map(t=>TIERS[t].name+' '+(prog.daily[d+'.'+t]!=null?prog.daily[d+'.'+t]+'/20':'–')).join(' · '))),lvl(t=>begin({mode:'daily',tier:t}))));
+ L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Speed climb'),el('p',{},'Starts at 60 BPM and gets faster every 4 chords. 3 hearts.'),el('p',{},'Best: '+[0,1,2].map(t=>TIERS[t].name+' '+(prog['speed'+t]?prog['speed'+t]+' BPM':'–')).join(' · '))),lvl(t=>begin({mode:'speed',tier:t}))));
  B.append(L);};
 
 SCR.progress=B=>{$('scrT').textContent='Progress';const D=prog.days||{},today=dayNum(),r=D[today]||{n:0,ok:0},sk=streak();
@@ -1648,7 +1648,9 @@ SCR.settings=B=>{$('scrT').textContent='Settings';
  const mu=el('input',{type:'checkbox'});mu.checked=opt.music!==false;mu.onchange=()=>{opt.music=mu.checked;saveOpt();};
  B.append(el('label',{class:'chk'},mu,'Backing music: bass and light drums (always off with the microphone)'));
  B.append(el('div',{class:'row'},btn('Take the level test',()=>begin({mode:'place'})),btn('Ask my level again',()=>openScr('onb'))));
- B.append(el('div',{class:'row'},btn('Reset progress',()=>{if(confirm('Delete all stars, records and chord stats on this device?')){for(const k of ['tavi-ch1-prog','tavi-stats'])localStorage.removeItem(k);location.reload();}})));
+ B.append(el('div',{class:'row'},btn('Reset progress',()=>{const w=$('rsConf');if(w){w.hidden=false;w.scrollIntoView({block:'nearest'});}})),
+  el('div',{class:'warn',id:'rsConf',hidden:'',style:'flex-basis:100%'},el('p',{style:'margin:0 0 8px'},'Delete ALL your stars, records, streak and chord stats on this device? This cannot be undone.'),
+   el('div',{class:'row'},btn('Cancel',()=>{$('rsConf').hidden=true;},'go'),btn('Yes, delete everything',()=>{for(const k of ['tavi-ch1-prog','tavi-stats'])localStorage.removeItem(k);location.reload();}))));
  B.append(el('p',{class:'note'},'Piano sound: Salamander Grand Piano by Alexander Holm (CC BY 3.0).'));};
 SCR.onb=B=>{$('scrT').textContent='Welcome!';let t=opt.tier;
  B.append(el('p',{class:'sub'},'How comfortable are you with piano chords? This sets the chords and the tempo. You can change it any time in Settings.'));
