@@ -180,7 +180,7 @@ for fam,wt,fn in FONTS:
 _v=json.load(open(os.path.join(ROOT,'package.json')))['version']
 try: _c=subprocess.check_output(['git','rev-parse','--short','HEAD'],cwd=ROOT,stderr=subprocess.DEVNULL).decode().strip()
 except Exception: _c='local'
-VERSION='v%s \u00b7 %s'%('.'.join(_v.split('.')[:2]),_c)
+VERSION='v%s · %s'%(_v[:-2] if _v.endswith('.0') else _v,_c)   # 'v0.3' for a round, 'v0.3.1' for a fix between rounds
 t=open(os.path.join(ROOT,'src','tavi.tpl.html'),encoding='utf-8').read()
 t=t.replace('/*FONTS*/','\n'.join(ff)).replace('/*VERSION*/',VERSION)
 t=t.replace('/*CORE*/',core_src).replace('/*BUNDLES*/',json.dumps({'late':late_src,'piano':smp_src}))

@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 22:29 | bug | B-36: mic refused on iPhone without a prompt: iOS audio session was left in 'playback' (from B-22); now 'play-and-record' while the mic is on; clear error messages; version shows patch (v0.3.1) | Bar | B-36 |
 | 2026-12-08 22:27 | docs | B-36 (mic check says blocked without asking, iPhone) and B-37 (no MIDI button on iPhone) logged | Bar | B-36, B-37 |
 | 2026-12-08 22:17 | docs | Working together section in CLAUDE.md: per-person number ranges (Bar 1–999, Matan 1001+), pull before writing, lessons log; note to Matan about B-26..B-30 on Matan's branch | Bar | CLAUDE.md |
 | 2026-12-08 22:07 | release | Round 3 merged and deployed as v0.3 (B-18 to B-28, B-34, noise gate) | Bar | PR #9 |
