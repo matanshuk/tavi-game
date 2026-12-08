@@ -12,7 +12,10 @@ const PLAY=[[V.C,.63],[V.G7,.63],[V['C/E'],.63],[V.C,.06],[V.C,.63]]; // per cho
  await p.addInitScript(()=>{
   localStorage.setItem('tavi-ch1',JSON.stringify({input:'mic',tier:1,onb:true}));
   const tc=new AudioContext(),dest=tc.createMediaStreamDestination();window.__tc=tc;window.__dest=dest;
-  navigator.mediaDevices.getUserMedia=async()=>dest.stream.clone();
+  // like iOS Safari (B-36): with audioSession 'playback' the mic is refused without a prompt
+  window.__sess={type:'auto',log:[]};Object.defineProperty(navigator,'audioSession',{value:{get type(){return __sess.type;},set type(t){__sess.type=t;__sess.log.push(t);}}});
+  window.__gumFail=null;
+  navigator.mediaDevices.getUserMedia=async()=>{if(__gumFail)throw new DOMException('x',__gumFail);if(__sess.type=='playback')throw new DOMException('session','NotAllowedError');return dest.stream.clone();};
   let live=[];
   window.__stop=()=>{for(const s of live){try{s.g.gain.cancelScheduledValues(tc.currentTime);s.g.gain.setTargetAtTime(0,tc.currentTime,.02);s.s.stop(tc.currentTime+.2);}catch(e){}}live=[];};
   window.__play=(midis,vel)=>{tc.resume();const PB=__m.PB,ks=Object.keys(PB).map(Number);
@@ -57,6 +60,19 @@ const PLAY=[[V.C,.63],[V.G7,.63],[V['C/E'],.63],[V.C,.06],[V.C,.63]]; // per cho
  chk(await p.evaluate(()=>__m.det.on),'mic on during the check');
  await p.evaluate(()=>{__m.toMenu();});
  chk(await p.evaluate(()=>!__m.det.on&&__m.mc.state=='idle'),'leaving Settings mid-check stops the mic');
+ // B-36: iOS audio session switches to play-and-record for the mic and back to playback after
+ await p.evaluate(()=>{__m.openScr('settings');__m.mc.start();});await until('wait',15000);
+ chk(await p.evaluate(()=>__m.det.on&&__sess.type=='play-and-record'),'mic starts with the session in play-and-record (iOS)');
+ await p.evaluate(()=>__m.mc.cancel());
+ chk(await p.evaluate(()=>__sess.type=='playback'),'session back to playback after the check');
+ // B-36: messages: "blocked" only when the player denied it; otherwise the real reason
+ for(const [name,want] of [['NotAllowedError','blocked'],['NotReadableError','NotReadableError']]){
+  await p.evaluate(n=>{__gumFail=n;__m.openScr('settings');__m.mc.start();},name);
+  await p.waitForTimeout(300);
+  const t=await p.evaluate(()=>({st:__m.mc.state,tx:__m.micErrText(__m.mc.err)}));
+  chk(t.st=='error'&&t.tx.includes(want),'mic error '+name+' says: '+t.tx.slice(0,50));
+  await p.evaluate(()=>{__gumFail=null;__m.mc.cancel();});
+ }
  // reset
  await p.evaluate(()=>{__m.openScr('settings');__m.mc.reset();});
  const z=await p.evaluate(()=>({c:__m.micCfg(),has:'mic' in JSON.parse(localStorage.getItem('tavi-ch1'))}));
