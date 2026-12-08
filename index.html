@@ -1350,7 +1350,7 @@ function drawHud(){
   if(G.hold&&Math.floor(T*2)%2==0)txt('Play the chord on the sign',W/2,100,8,'#fff6c2',3);
   const b=G.boss;
   if(b&&b.open){const sh=Math.round(META.sign.fh*.6);b.seq.forEach((c,i)=>{const x=W/2+(i-1.5)*56,y=56-(i==b.si&&T>=b.st-.3?2:0)+Math.round(sh*.56)+8,sz=c.name.length<=3?16:c.name.length<=5?12:8;txt(c.name,x,y,sz,i<b.si?'#7be08a':i==b.call?'#9fd3ff':i==b.si&&T>=b.st-.3?'#ffd56b':'#fff4dc',4);});
-   if(T<b.st-.3){const n=Math.floor((T-b.cnt)/BEAT)+1;if(b.kind=='willow')txt(n>=1&&n<=4?'Listen...':'She is about to sing...',W/2,160,8,'#bfe6ff',3);else if(n>=1&&n<=4){const I=UIIMG.countdown_bg,p=1+Math.max(0,.15-((T-b.cnt)%BEAT))*1.2;if(I&&I.complete){h.imageSmoothingEnabled=false;h.save();h.translate(W/2,152);h.scale(p,p);h.drawImage(I,-48,-49,96,96);h.restore();}txt(String(n),W/2,164,32,n==4?'#c8402a':'#6b3a12',0);}else txt('Get ready...',W/2,160,8,'#fff6c2',3);}
+   if(T<b.st-.3){const n=Math.floor((T-b.cnt)/BEAT)+1;if(b.kind=='willow')txt(n>=1&&n<=4?'Listen...':'She is about to sing...',W/2,160,8,'#bfe6ff',3);else if(n>=1&&n<=4){const I=UIIMG.countdown_bg,p=1+Math.max(0,.15-((T-b.cnt)%BEAT))*1.2;h.imageSmoothingEnabled=false;h.save();h.translate(W/2,152);h.scale(p,p);if(I&&I.complete)h.drawImage(I,-48,-49,96,96);h.font='32px '+PX;h.textAlign='left';h.textBaseline='alphabetic';const ns=String(n),mm=h.measureText(ns),gx=(mm.actualBoundingBoxLeft-mm.actualBoundingBoxRight)/2,gy=(mm.actualBoundingBoxAscent-mm.actualBoundingBoxDescent)/2;h.fillStyle=n==4?'#c8402a':'#6b3a12';h.fillText(ns,Math.round(gx),Math.round(gy));h.textAlign='center';h.restore();}else txt('Get ready...',W/2,160,8,'#fff6c2',3);}
    else if(b.kind=='willow'&&b.si==0)txt('Now echo it!',W/2,160,8,'#ffd56b',3);}
   if(b&&b.fin&&b.fin.st=='prompt'){const p=1+Math.sin(T*8)*.05;h.save();h.translate(W/2,128);h.scale(p,p);txt('FORTISSIMO!',0,0,16,'#ff8f6b',4);h.restore();txt('Play  '+G.fin,W/2,156,16,'#ffd56b',4);txt(G.party.length?'Everyone together, loud!':'One last chord, loud!',W/2,176,8,'#fff6c2',3);}
   let lab='';if(inputNow=='mic')lab=!det.ready?'Calibrating mic... a moment of quiet':det.best&&det.bestSim>.74?'Hearing: '+det.best:'Listening to your piano...';else if(inputNow=='midi')lab='MIDI connected';else if(inputNow=='demo')lab='DEMO · playing by itself';
@@ -1662,7 +1662,7 @@ SCR.onb=B=>{$('scrT').textContent='Welcome!';let t=opt.tier;
 initMidi();resize();ready.then(()=>{G.color=.2;});hubInfo();
 if(!opt.onb)openScr('onb');
 requestAnimationFrame(frame);
-window.__m={HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},storySrc,worldShot,openChord,signAt,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>
