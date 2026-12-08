@@ -1,7 +1,7 @@
 # QA
 
-> Findings from the QA agent that plays the built game in a browser (see [WORKFLOW.md](../WORKFLOW.md#4-checks-and-qa)). **Every pass adds a new section at the top.** When a finding is handled, mark it ✅, or move it to the [backlog](backlog.md) as a B item and link it.
-> Screenshots go in `docs/qa-shots/YYYY-MM-DD/`.
+> Findings from the QA agent that plays the built game in a browser (see [docs/process/workflow.md](../process/workflow.md#4-checks-and-qa)). **Every pass adds a new section at the top.** When a finding is handled, mark it ✅, or move it to the [backlog](../tracking/backlog.md) as a B item and link it.
+> Screenshots go in `docs/qa/shots/YYYY-MM-DD/`.
 
 <!-- One section per pass:
 ## YYYY-MM-DD: what was checked (commit abc1234, round / PR)
@@ -32,21 +32,21 @@ How: browsers and widths, what was played.
 | Before (live site), unthrottled | 0.45 s | same unstyled menu | 0.65 s | 0.65 s |
 | After, unthrottled (local server, not like-for-like) | 0.07 s | loading screen only | 0.39 s | 0.15 s |
 
-Screenshots: [`qa-shots/round-1/`](qa-shots/round-1/) (`B-3-before-*`, `B-3-after-*`). The 2.5 MB inline script is still what limits the 2 s on 4G (see backlog).
+Screenshots: [`shots/round-1/`](shots/round-1/) (`B-3-before-*`, `B-3-after-*`). The 2.5 MB inline script is still what limits the 2 s on 4G (see backlog).
 
 ### B-7 · Screen sizes (B-7 agent, screenshots checked)
 No black bars and no stretching at 1920×1080, 1366×768, 2560×1440, 3440×1440 (21:9), iPad 1024×768 and 768×1024, phone 844×390: the world is drawn wider/taller around the same 640×360 play area. Screenshots `B-7-*`. Left: story cutscenes are still 16:9 on black; tall screens get a flat dark band under the ground; scale isn't whole-number (same as before); no fps measurement on 4K yet.
 
-### B-5 · Text fit (new `tests/layout.js`: 14 screens × 5 sizes)
+### B-5 · Text fit (new `tests/browser/layout.js`: 14 screens × 5 sizes)
 Before: **236 problems** (39 on the welcome screen): subtitles beside titles sticking out of buttons, unequal heights, text under 6 px from edges on hub cards and buttons, input/difficulty grids overflowing at 320 px, map labels pushing the Story panel sideways. After: 0. Shared button padding and subtitle style instead of per-screen copies; welcome cards with subtitle under the title; 2-column grids on phones. Screenshots `B-5-*` (before/after). Canvas text (signs, HUD) is not measured by the test.
 
-### B-9 · Gameplay test (`tests/play.js`)
+### B-9 · Gameplay test (`tests/browser/play.js`)
 First 4 signs of chapter 1 played on time, early and late with keys: all cleared. **Reproduced the bug with a held chord** (see B-9 in the backlog).
 
 
 ### Interactive QA (Sonnet)
 **Focus areas:** what changed this round (B-3, B-5, B-6, B-7), plus two picked at random: **practice worlds** and **daily run and speed climb**.
-**How:** throwaway Playwright script (Chromium, `file://` build, localStorage seeded like `tests/visual.js`, `__m` helpers), with `navigator.requestMIDIAccess` stubbed to count calls. Sizes 1280×720, 3440×1440, 375×667 portrait, 844×390 landscape (fps also at 2560×1440). Screenshots `qa-shots/round-1/QA-*` (menu, practice, challenges, settings, story, onboarding, daily, speed, jazz with on-screen keys, pop/jazz/blues/free worlds). Not done: throttled-network load timing (B-3 agent already measured it), boss fight, results board, 320/430 widths (covered by `tests/layout.js`).
+**How:** throwaway Playwright script (Chromium, `file://` build, localStorage seeded like `tests/browser/visual.js`, `__m` helpers), with `navigator.requestMIDIAccess` stubbed to count calls. Sizes 1280×720, 3440×1440, 375×667 portrait, 844×390 landscape (fps also at 2560×1440). Screenshots `shots/round-1/QA-*` (menu, practice, challenges, settings, story, onboarding, daily, speed, jazz with on-screen keys, pop/jazz/blues/free worlds). Not done: throttled-network load timing (B-3 agent already measured it), boss fight, results board, 320/430 widths (covered by `tests/browser/layout.js`).
 
 **Worth fixing**
 - [ ] 🟡 Settings, difficulty cards at 375 px: the card text is squeezed into a narrow column ("THREE-" / "NOTE" / "CHORDS, SLOW" on Easy), and Hard's six-line description touches the card edges. This is the "no text squeezed into a narrow column" case from the checklist, and the layout test didn't flag it. `QA-settings-375x667.png`

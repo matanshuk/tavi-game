@@ -1,5 +1,5 @@
 import base64,io,json,os,glob,sys
-ROOT=os.path.dirname(os.path.abspath(__file__))
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AS=os.path.join(ROOT,'assets')
 from PIL import Image
 A=AS+'/aa';F=AS+'/fx2';NW=AS+'/nw'
@@ -84,7 +84,7 @@ def maghalves():
 maghalves()
 w=A+'/5_world/'
 single('sky',w+'5a_sky_tileable.png');single('hills',w+'5b_mid_hills_tileable.png',(0,0,720,286))
-sys.path.insert(0,os.path.join(ROOT,'tools'))
+sys.path.insert(0,os.path.join(ROOT,'build'))
 from pianokeys import fixkeys
 _g=fixkeys(Image.open(F+'/1_ground/ground_strip.png'));_gb=io.BytesIO();_g.save(_gb,'PNG');_gb.seek(0);single('ground',_gb)
 for k,p in [('tree1','tree_1'),('tree2','tree_2'),('bush1','bush_1'),('bush2','bush_2')]: single(k,w+'props/'+p+'.png')

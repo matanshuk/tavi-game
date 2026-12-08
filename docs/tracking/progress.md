@@ -5,7 +5,7 @@
 > - **Type:** `feature` · `bug` · `refactor` · `content` (progressions, story, worlds) · `art` · `sound` · `tests` · `workflow` (docs, process, CI).
 > - **Who:** who asked for it or owns it (Bar / Matan). Claude writes the row but is not the "who".
 > - **Ref:** the PR (`#12`) and the backlog / tech-debt item (B-n, T-n) if there is one. A change pushed straight to `dev` can't hold its own commit hash, so it shows `direct` (find it in `git log` by the time).
-> - Updating this file is part of every change; it goes in the same commit (see [WORKFLOW.md](WORKFLOW.md#2-git-and-deploys)).
+> - Updating this file is part of every change; it goes in the same commit (see [docs/process/workflow.md](../process/workflow.md#2-git-and-deploys)).
 >
 > Rows before 2026-12-08 15:16 were filled in from the git history; changes made in Matan's Claude sessions are listed under Matan.
 
@@ -25,9 +25,9 @@
 | 2026-12-08 15:45 | workflow | Logged B-6 (MIDI permission only when the player picks MIDI) and B-7 (fill any screen size without stretching) | Bar | direct |
 | 2026-12-08 15:43 | workflow | Logged B-5 (text out of bounds / touching borders, app-wide sweep and automatic layout check, same round as B-3); QA checks text fit and padding on every screen | Bar | direct |
 | 2026-12-08 15:41 | workflow | Mini refactors as we go (big split T-1 kept as an option); QA now measures loading and smoothness every pass; logged B-3 (first load and loading screen) and B-4 | Bar | direct |
-| 2026-12-08 15:29 | workflow | Roadmap for big future milestones (`docs/roadmap.md`): M-1 accounts with Google sign-in and cloud saves, M-2 multiplayer | Bar | direct |
+| 2026-12-08 15:29 | workflow | Roadmap for big future milestones (`docs/product/roadmap.md`): M-1 accounts with Google sign-in and cloud saves, M-2 multiplayer | Bar | direct |
 | 2026-12-08 15:22 | workflow | Small changes go straight to `main`, PRs only for rounds and bigger or riskier changes; this progress log, updated with every change | Bar | direct |
-| 2026-12-08 15:16 | workflow | WORKFLOW.md, backlog / done / tech-debt / QA docs, and the game-data check (`npm run check`, first step of `npm test`) | Bar | #2 (`7cc5f78`) |
+| 2026-12-08 15:16 | workflow | docs/process/workflow.md, backlog / done / tech-debt / QA docs, and the game-data check (`npm run check`, first step of `npm test`) | Bar | #2 (`7cc5f78`) |
 | 2026-12-08 13:21 | workflow | Full game source, assets, build script, smoke test and README in the repo | Matan | #1 (`2d8b33e`) |
 | 2026-12-08 12:08 | art | PixelLab boss effects (metronome crack, tree sing, new bell sprite) and buddy reactions for each stage | Matan | `30fe93e` |
 | 2026-12-08 12:02 | feature | Tree boss sprites in chapter 2; streak fire buddy (streak screen, follows the hero, grows, freezes, goes out) | Matan | `9d30b6e` |

@@ -1,6 +1,6 @@
 // Chord-detection test: plays real Salamander piano chords (the game's own samples) into the game's microphone
 // path (getUserMedia is stubbed with a WebAudio MediaStreamDestination) and checks what det/micMatch decide.
-// Usage: node tests/detect.js        Exit 1 if any expectation fails. Env: CHROME=<exe>, FLIP=1 (invert one expectation, to prove it can fail)
+// Usage: node tests/browser/detect.js        Exit 1 if any expectation fails. Env: CHROME=<exe>, FLIP=1 (invert one expectation, to prove it can fail)
 const path=require('path');
 const { chromium } = require('playwright');
 const N={C:0,Db:1,D:2,Eb:3,E:4,F:5,Gb:6,G:7,Ab:8,A:9,Bb:10,B:11};
@@ -41,7 +41,7 @@ const SOFT=[.4,.25,.16,.1,.06,.04,.025,.015,.01]; // C at decreasing volume (sam
    let rival=null;if(d.active)for(const o in d.sims)if(o!=c.key&&d.sims[o]>(d.sims[c.key]||0)+.025&&(!rival||d.sims[o]>d.sims[rival]))rival=o;
    return {ok,best:d.active?d.best:null,sim:d.active?d.bestSim:0,own:d.sims[c.key]||0,rival};};
  });
- await p.goto('file://'+path.resolve(__dirname,'..','index.html'));await p.waitForTimeout(2000);
+ await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));await p.waitForTimeout(2000);
  await p.evaluate(()=>{__m.opt.input='mic';__m.begin({mode:'practice',world:'pop',src:'random',quals:['maj','min'],roots:'all',len:30,bpm:60});});
  // wait for mic calibration (1.2 s of silence) and for the piano samples to decode
  await p.waitForFunction(()=>__m.det.on&&__m.det.ready&&Object.keys(__m.PB).length>=15,null,{timeout:15000});
