@@ -443,8 +443,8 @@ function sfx(k){if(!ac)return;
  else if(k=='fanfare'){[523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(f,i*.06,.6,.05,'triangle'));}
 }
 // typewriter voices, one per speaker
-const VOICE={Narrator:[330,'triangle',.05],Kid:[880,'square',.025],Metronome:[600,'square',.03],Mino:[220,'triangle',.06],Dimi:[300,'sawtooth',.02],Willow:[262,'sine',.06],Red:[1100,'square',.02],Blue:[820,'square',.02],Magnets:[960,'square',.022],Bell:[196,'sine',.07],Seve:[1250,'square',.02],Jukebox:[150,'sawtooth',.035],'':[440,'triangle',.04]};
-function blip(who,i){const v=VOICE[who]||VOICE[''];let f=v[0];if(who=='Kid')f*=1+((i*7)%5)*.04;if(who=='Metronome')f=i%2?v[0]:v[0]*.75;if(who=='Dimi')f*=1+Math.random()*.4;if(who=='Seve')f*=1+Math.random()*.3;if(who=='Mino')f*=1+((i*3)%4)*.03;tone(f,0,.035,v[2],v[1]);if(who=='Willow')tone(f*.98,.09,.035,v[2]*.4,v[1]);if(who=='Magnets')tone(f*.8,0,.035,v[2],v[1]);}
+const VOICE={Narrator:[330,'triangle',.05],Kid:[880,'square',.025],Metronome:[600,'square',.03],Mino:[220,'triangle',.06],Dimi:[300,'sawtooth',.02],Willow:[262,'sine',.06],Red:[1100,'square',.02],Blue:[820,'square',.02],Magnets:[960,'square',.022],Bell:[196,'sine',.07],Seve:[1250,'square',.02],Jukebox:[150,'sawtooth',.035],Shadow:[110,'sawtooth',.04],'':[440,'triangle',.04]};
+function blip(who,i){const v=VOICE[who]||VOICE[''];let f=v[0];if(who=='Kid')f*=1+((i*7)%5)*.04;if(who=='Metronome')f=i%2?v[0]:v[0]*.75;if(who=='Dimi')f*=1+Math.random()*.4;if(who=='Seve')f*=1+Math.random()*.3;if(who=='Shadow')f*=1+Math.random()*.15;if(who=='Mino')f*=1+((i*3)%4)*.03;tone(f,0,.035,v[2],v[1]);if(who=='Willow')tone(f*.98,.09,.035,v[2]*.4,v[1]);if(who=='Magnets')tone(f*.8,0,.035,v[2],v[1]);}
 
 // iOS (and any browser) can suspend or interrupt the AudioContext when the phone is turned, a call comes in, the tab is hidden or the mic opens. Nothing is heard
 // (the mic analyser goes stale and the piano is silent) until resume() runs, and iOS only allows that inside a tap. So: re-arm on every tap and when the page comes
@@ -600,7 +600,7 @@ const GB=[[[4],[4],[3]],[[4],[3],[3,3,2]],[[3],[3,2],[2]]];
 // strip what a tier cannot play yet: Easy has no 7ths or inversions, Medium has no inversions.
 // B-1001: from chapter 4 on (ch = the story chapter) Easy keeps plain dominant 7ths (G7, C7, D7; root position, no m7 or maj7)
 function simplify(n,tier,ch=0){if(tier>=2)return n;n=n.split('/')[0];if(tier==1)return n;if(ch>=4&&/^[A-G][#b]?7$/.test(n))return n;return n.replace(/maj7$/,'').replace(/m7$/,'m').replace(/7sus4$/,'sus4').replace(/7$/,'');}
-const qc=c=>c.q=='m'||c.q=='m7'?'min':c.q=='dim'?'dim':c.q=='aug'?'aug':/sus/.test(c.q)?'sus':c.q=='7'?'sev':'maj';
+const qc=c=>c.q=='m'||c.q=='m7'?'min':c.q=='dim'||c.q=='dim7'||c.q=='m7b5'?'dim':c.q=='aug'?'aug':/sus/.test(c.q)?'sus':c.q=='7'?'sev':'maj';
 
 const CHAPTERS={
  1:{n:1,title:'The Major Meadow',world:'meadow',boss:'metro',bossName:'THE BROKEN METRONOME',fin:'C',
@@ -639,6 +639,15 @@ const CHAPTERS={
   last:[['Dm','G7','C','C'],['Dm','G7','C','C'],['Dm7','G7','Cmaj7','Cmaj7']],
   join:[[['G7','C'],['C7','F'],['D7','G']],[['G7','C'],['D7','G'],['E7','Am']],[['Dm7','G7','Cmaj7'],['Em7','A7','Dm7']]],
   imp:[.25,.35,.4],flower:[.2,.15,.1]},
+ // chapter 5: dim chords that step up. sink = a dim sign sinks into the mud while it comes (see drawObs); the boss shifts the signs by three keys each phase (see bossPhase)
+ 5:{n:5,title:'The Diminished Swamp',world:'swamp',music:'cine',boss:'shadow',bossName:"DIMI'S SHADOW",fin:'C',sink:1,
+  learn:['Bdim to C','dim chords that step up to the next chord','dim7 and m7b5, inversions'],
+  pools:[
+   [[['Bdim','C','Bdim','C'],['C','Bdim','C','C'],['F','Bdim','C','G7']],[['Bdim','C','G#dim','Am'],['G#dim','Am','Bdim','C'],['Am','G#dim','Am','F']],[['C','F','Bdim','C'],['Am','G#dim','Am','G7'],['G#dim','Am','Bdim','C']]],
+   [[['Bdim','C','Bdim','C'],['G#dim','Am','G#dim','Am'],['Dm','Bdim','C','C'],['F','G#dim','Am','Am']],[['C#dim','Dm','F#dim','G'],['Dm','C#dim','Dm','G'],['G','F#dim','G','C'],['Bdim','C','C#dim','Dm']],[['C#dim','Dm','G#dim','Am'],['F#dim','G','Bdim','C'],['Am','G#dim','Am','F'],['Bdim','C','F#dim','G']]],
+   [[['G#dim7','Am','Am','F'],['Bdim7','C','Bdim7','C'],['C#dim7','Dm','G7','C']],[['Bm7b5','E7','Am7','Am7'],['F#dim7','G','C#dim7','Dm'],['Bm7b5','E7','G#dim7','Am']],[['G#dim7/B','Am/C','Bm7b5','E7/G#'],['C#dim7','Dm7','F#dim7','G7'],['Bm7b5','E7','G#dim7','Am']]]],
+  seq:[['C','F','Bdim','C'],['C#dim','Dm','G#dim','Am'],['Bm7b5','E7','G#dim7','Am']],
+  imp:[.2,.3,.3],flower:[.2,.15,.1]},
 };
 
 // practice worlds: their own progressions and groove, painted from the same art
@@ -752,7 +761,11 @@ function startStage(i){
  {const bn=G.run.banner?G.run.banner[i]:[G.run.title,G.mode=='speed'?'It gets faster every 4 chords':G.mode=='daily'?G.run.fam.name+' · 3 hearts':'Play the chord on each sign'];const b=typeof bn=='function'?bn():bn;G.banner={t:T,a:b[0],b:b[1]};}$('btns').hidden=false;
 }
 // tension and its release: sus to its own chord, V7 to I (or i)
-function resolves(a,b){if(!a||!b)return false;if(/sus/.test(a.q))return a.root==b.root&&!/sus/.test(b.q)&&(a.q=='sus2'?(b.q==''||b.q=='m'):a.q=='7sus4'?(b.q=='7'||b.q==''):(b.q==''||b.q=='7'));return a.q=='7'&&(a.root+5)%12==b.root&&['','maj7','m','m7'].includes(b.q);}
+function resolves(a,b){if(!a||!b)return false;
+ // B-1003: a shaky dim chord steps up a half step (Bdim to C, G#dim7 to Am); a half-diminished m7b5 goes up a fourth to its dominant (Bm7b5 to E7)
+ if(a.q=='dim'||a.q=='dim7')return (a.root+1)%12==b.root&&qc(b)!='dim';
+ if(a.q=='m7b5')return (a.root+5)%12==b.root&&b.q=='7';
+if(/sus/.test(a.q))return a.root==b.root&&!/sus/.test(b.q)&&(a.q=='sus2'?(b.q==''||b.q=='m'):a.q=='7sus4'?(b.q=='7'||b.q==''):(b.q==''||b.q=='7'));return a.q=='7'&&(a.root+5)%12==b.root&&['','maj7','m','m7'].includes(b.q);}
 function spawn(arr){
  const S=STAGES[G.stage],r=Math.random();
  let type=r<S.imp?'imp':r<S.imp+S.flower?'flower':'rock';
@@ -764,8 +777,10 @@ function spawn(arr){
  if(G.pendGap){type='plank';gap=G.pendGap;G.pendGap=null;}
  else if(G.run.gaps&&/sus/.test(c.q)&&G.queue.length&&resolves(c,CH[G.queue[0]])){type='gap';gap={st:'open',t:0};G.pendGap=gap;}
  if(G.pendGap&&type!='gap')G.pendGap=null;
+ // swamp: a dim sign is a rock that sinks into the mud as it comes; play it, then the step up, before it is gone
+ const sink=!!(G.chap&&G.chap.sink&&G.state=='play'&&qc(c)=='dim');if(sink)type='rock';
  const x=TX+20+(S.v+(type=='imp'?20:0))*Math.max(0,arr-T);
- const o={type,ch:c,x,rock:Math.random()<.5?'rock1':'rock2',st:'come',t:0,hp:1,fr:0,tut:G.tutor&&G.stage==0&&G.spawned<2,gap};
+ const o={type,sink:sink?1:0,ch:c,x,rock:Math.random()<.5?'rock1':'rock2',st:'come',t:0,hp:1,fr:0,tut:G.tutor&&G.stage==0&&G.spawned<2,gap};
  if(type=='gap')gap.a=o;if(type=='plank')gap.b=o;
  if(G.prevSp&&resolves(G.prevSp.ch,c))o.rope=G.prevSp;
  G.prevSp=o;G.spawned++;
@@ -834,13 +849,13 @@ function success(o){
  // no jumping at all: every obstacle, the boss pendulum too, is answered with an attack
  fire(o,c,mult);
  if(mult>1)popText('Resolved! x2',TX+20,FY-118,'#ffd56b');
- popText(o.type=='flower'?(G.world=='forest'?'Glow!':G.world=='city'?'Light up!':'Bloom!'):o.type=='rock'?'Poof!':o.type=='swing'?'Blocked!':o.type=='gap'?'Lifted...':o.type=='plank'?'Landed!':'Nice!',o.x,FY-96,'#fff6c2');
+ popText(o.type=='flower'?(G.world=='forest'?'Glow!':G.world=='city'?'Light up!':G.world=='swamp'?'Firefly!':'Bloom!'):o.type=='rock'?'Poof!':o.type=='swing'?'Blocked!':o.type=='gap'?'Lifted...':o.type=='plank'?'Landed!':'Nice!',o.x,FY-96,'#fff6c2');
 }
 function demoPlay(c){if(inputNow!='demo'||!ac)return;for(const pc of c.pcs){const v=noteOn(60+pc,.5);setTimeout(()=>noteOff(v),420);}}
 function fail(o,why){
  o.st='bad';o.t=T;G.combo=0;G.stats.miss++;G.last=null;stat(o.ch.name,false);buddyReact(false);hitFx('miss',o);
  if(G.help.mag||G.help.sev)loseTension();
- if(o.type=='flower'){popText(G.world=='forest'||G.world=='city'?'Still dark...':'Still grey...',o.x,FY-90,'#ddd');return;}
+ if(o.type=='flower'){popText(G.world=='forest'||G.world=='city'||G.world=='swamp'?'Still dark...':'Still grey...',o.x,FY-90,'#ddd');return;}
  if(o.type=='plank'){const gp=o.gap;gp.st='fell';gp.t=T;after(.7,()=>{gp.st='built';gp.t=T;gp.grey=1;});}
  if(o.type=='imp')o.att=T;
  if(!G.run.free)G.lives--;hero.hurt=.7;hero.kx=o.type=='rock'?-26:-14;if(o.type=='rock')hero.kt=0;G.shake=7;G.sdx=-1;G.flash=1;G.stop=.06;sfx('hurt');
@@ -855,8 +870,8 @@ const hfx=[];function hitFx(k,o){if(o&&o.sx!=null)hfx.push({k,x:o.sx,y:o.sy+o.sh
 function burst(x,y,n,cols){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=40+Math.random()*110;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:1,col:cols[i%cols.length]});}}
 
 // ---------- bosses: the metronome (sprites), the echo willow and the giant bell (drawn in code) ----------
-const BOSS={metro:{hp:6,x:530,cx:-6,cy:-70},willow:{hp:6,x:520,cx:0,cy:-92},bell:{hp:6,x:520,cx:0,cy:-148},jukebox:{hp:6,x:520,cx:0,cy:-78}};
-const tc=s=>s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+const BOSS={metro:{hp:6,x:530,cx:-6,cy:-70},willow:{hp:6,x:520,cx:0,cy:-92},bell:{hp:6,x:520,cx:0,cy:-148},jukebox:{hp:6,x:520,cx:0,cy:-78},shadow:{hp:6,x:490,cx:0,cy:-120}};
+const tc=s=>s.toLowerCase().replace(/(^|\s)\w/g,c=>c.toUpperCase());
 // boss difficulty by tier (advisor r9): more HP and phases, faster each phase, key changes and memory signs on Hard
 const BT=[{hp:1,ph:2,def:3,refill:9,bpm:0,win:[.13,.24],key:0,fade:0,heal:0},{hp:1.5,ph:3,def:4,refill:2,bpm:8,win:[.13,.24],key:1,fade:0,heal:0},{hp:2,ph:4,def:4,refill:1,bpm:12,win:[.10,.20],key:2,fade:1,heal:.5}];
 function startBoss(){
@@ -864,13 +879,14 @@ function startBoss(){
  Object.assign(G,{state:'boss',obs:[],lives:G.run.lives,combo:0,armed:null,queue:[],last:null,last2:null,paused:false,beat0:T,hold:false,ev:null});
  G.boss={bt,phase:0,seqK:0,bpm0:BPM,kind:C.boss,D,hp:Math.round(D.hp*bt.hp),max:Math.round(D.hp*bt.hp),beat0:T,anim:'b_idle',at:0,next:2.4,streak:0,open:false,seq:null,si:0,st:0,cnt:0,cn:0,x:VX1+140,dead:0,flash:0,act:null,fin:null,lift:0,ring:-9,call:-1};
  const sq=G.run.seq.join(' ');
- G.banner={t:T,a:tc(C.bossName)+(bt.ph>2?' · '+bt.ph+' phases':''),b:C.boss=='willow'?'Defend '+bt.def+' times. Then echo her phrase on the beat':C.boss=='bell'?'Defend '+bt.def+' times. Then lift and drop him: '+sq:C.boss=='jukebox'?'Defend '+bt.def+' times. Then finish his song on the beat: '+sq:'Defend '+bt.def+' times. Then play '+sq+' ON THE BEAT'};
+ G.banner={t:T,a:tc(C.bossName)+(bt.ph>2?' · '+bt.ph+' phases':''),b:C.boss=='willow'?'Defend '+bt.def+' times. Then echo her phrase on the beat':C.boss=='bell'?'Defend '+bt.def+' times. Then lift and drop him: '+sq:C.boss=='jukebox'?'Defend '+bt.def+' times. Then finish his song on the beat: '+sq:C.boss=='shadow'?'Defend '+bt.def+' times. Then freeze him and land him: '+sq:'Defend '+bt.def+' times. Then play '+sq+' ON THE BEAT'};
  sfx('stage');$('btns').hidden=false;Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1});
 }
 function bossHeal(b){if(!b.bt||!b.bt.heal)return;const floor=b.max*(1-b.phase/b.bt.ph);const nh=Math.min(floor,b.hp+b.bt.heal);if(nh>b.hp){b.hp=nh;popText('The boss heals!',b.x-40,FY-190,'#ff8f6b');}}
 function bossPhase(b,ph){b.phase=ph;b.crackT=T;const bt=b.bt;G.lives=Math.min(G.run.lives,G.lives+bt.refill);
  if(bt.bpm){setBpm(BPM+bt.bpm);G.beat0=T;b.beat0=T;}
  let kmsg='';if(bt.key==1)b.seqK=[0,5,7,0][ph%4];else if(bt.key==2)b.seqK=1+Math.floor(Math.random()*11);if(bt.key){kmsg=' · key of '+CH[trans(G.run.seq[0],b.seqK)].name.replace(/m.*$/,'m').replace(/7|maj|sus.*$/g,'');}
+ if(b.kind=='shadow'){b.seqK=bt.key?(ph*3)%12:0;kmsg=bt.key?' · the shadow slides: signs shift 3 keys':' · the shadow slides';b.x=b.D.x+(ph%2?44:-44);b.freeze=0;}
  b.streak=Math.max(0,b.streak-1);b.next=2.2;bossAnim(b,'b_hit');b.flash=.3;G.shake=8;sfx('stage');
  G.banner={t:T,a:'Phase '+(ph+1)+' of '+bt.ph,b:(bt.bpm?'Faster: '+BPM+' BPM':'')+kmsg+(b.fadeNext=bt.fade&&ph>=2?' · remember the chords!':'')+(bt.refill<9?' · +'+bt.refill+' heart'+(bt.refill>1?'s':''):' · hearts refilled')+(lastSong(b)?' · the last song: ii V I':''),boss:1};}
 // the Stuck Jukebox ends on a ii V I in its last phase
@@ -897,6 +913,7 @@ function bossUpdate(dt){
   const c=b.seq[b.si];hint=new Set(c?c.pcs:[]);
   if(c&&matchNow(c,b.si==0?b.st-.3:b.st)){const off=beatOff(b,inputNow=='mic'?.12:inputNow=='keys'?.03:0),ao=Math.abs(off);const W_=b.bt?b.bt.win:[.13,.24],r=ao<W_[0]?'perfect':ao<W_[1]?'good':'off';b.si++;b.st=T;demoPlay(c);hero.atk=.45;
    if(b.kind=='bell'){if(/sus/.test(c.q))b.liftT=1;else{b.liftT=0;b.ring=T;sfx('bell');}}
+   if(b.kind=='shadow'){const pv=b.si>=2?b.seq[b.si-2]:null;if(qc(c)=='dim'){b.freeze=T;popText('Frozen!',b.x-40,FY-200,'#9fd3ff');sfx('count');}else if(pv&&resolves(pv,c)){b.freeze=0;b.land=T;popText('Landed!',b.x-40,FY-200,'#7be08a');sfx('hearts');}}
    if(b.kind=='jukebox'){const pv=b.si>=2?b.seq[b.si-2]:null;if(c.q=='7')popText('Stuck on a 7...',b.x-40,FY-190,'#ff9fd0');else if(pv&&resolves(pv,c)){popText('Home!',b.x-40,FY-190,'#7be08a');sfx('hearts');}}
    if(r=='off'){popText('Off beat!',b.x-40,FY-170,'#ddd');sfx('hurt');bossHeal(b);}
    else{sfx('ok');const dmg=r=='perfect'?1:.5,cp=coreXY(b);shots.push({n:'x7a',x:TX+26,y:FY-46,o:{type:'core',x:cp.x,y:cp.y,dmg},c,t:0,mult:r=='perfect'?3:1});popText(r=='perfect'?'PERFECT!':'Good',W/2,104,r=='perfect'?'#ffd56b':'#9fd3ff');if(r=='perfect')fx.push({n:'x7e',x:W/2,y:H-34,t:0,fps:16,sc:.7});G.colorT=Math.min(1,G.colorT+.02);G.score+=r=='perfect'?300:150;}
@@ -909,7 +926,7 @@ function bossUpdate(dt){
  if(b.act){const a=b.act;
   if(a.k=='warn'){bossAnim(b,'b_warn');if(T-b.at>.65){a.k=a.kind;b.at=T;bossAnim(b,a.kind=='swing'?'b_swing':'b_spit');
     if(a.kind=='swing'){G.obs.push({type:'swing',ch:nextChord(),x:b.x-80,v:130+lost*48+(b.phase||0)*14,st:'come',t:0});sfx('swish');}
-    else{const n=1+(lost>.3?1:0)+(lost>.6?1:0)+(b.phase>=3?1:0),y0=b.kind=='bell'?FY-120:b.kind=='jukebox'?24:FY-150;for(let i=0;i<n;i++)G.obs.push({type:'note',ch:nextChord(),x:b.x-60-i*70,y:y0,y0,vx:-(95+lost*36),st:'come',t:0,w:i});}}}
+    else{const n=1+(lost>.3?1:0)+(lost>.6?1:0)+(b.phase>=3?1:0),y0=b.kind=='bell'?FY-120:b.kind=='jukebox'?24:b.kind=='shadow'?FY-130:FY-150;for(let i=0;i<n;i++)G.obs.push({type:'note',ch:nextChord(),x:b.x-60-i*70,y:y0,y0,vx:-(95+lost*36),st:'come',t:0,w:i});}}}
   else if(T-b.at>.7){b.act=null;bossAnim(b,'b_idle');}
   return;
  }
@@ -972,7 +989,7 @@ function judge(dt){
  if((dist<win||early)&&G.armed!==f){G.armed=f;f.armT=T;f.win=Math.max(win,dist);stableT=0;}
  if(G.armed===f){hint=new Set(f.ch.pcs);
   if(matchNow(f.ch,f.armT)){stableT+=dt;if(stableT>=(inputNow=='mic'?.1:0)){success(f);if(G.boss)G.boss.streak++;}}else stableT=0;}
- if(f.st=='come'&&dist<(f.type=='note'?4:2)){const bk=G.boss&&G.boss.kind;fail(f,f.type=='imp'?'Imp attack!':f.type=='note'?(bk=='jukebox'?'Neon crash!':'Broken note!'):f.type=='swing'?(bk=='willow'?'Roots!':bk=='bell'?'Gust!':bk=='jukebox'?'Record!':'Pendulum!'):f.type=='rock'||f.type=='gap'?'Bonk!':f.type=='plank'?'The stones fell!':null);}
+ if(f.st=='come'&&dist<(f.type=='note'?4:2)){const bk=G.boss&&G.boss.kind;fail(f,f.type=='imp'?'Imp attack!':f.type=='note'?(bk=='jukebox'?'Neon crash!':bk=='shadow'?'Shadow!':'Broken note!'):f.type=='swing'?(bk=='willow'?'Roots!':bk=='bell'?'Gust!':bk=='jukebox'?'Record!':bk=='shadow'?'Claws!':'Pendulum!'):f.sink?'It sank!':f.type=='rock'||f.type=='gap'?'Bonk!':f.type=='plank'?'The stones fell!':null);}
 }
 
 // ---------- music: a groove per world; with the mic only high ticks, so it never confuses detection ----------
@@ -1036,7 +1053,7 @@ function update(rdt){
  }else if(G.state=='boss'){
   // at the boss the world stands still: the fight happens in place
   for(const o of G.obs){if(o.type=='swing'&&!o.dead)o.x-=o.v*dt;
-   if(o.type=='note'&&o.st=='come'){o.x+=o.vx*dt;const k=Math.max(0,Math.min(1,(o.x-TX)/(G.boss.x-60-TX)));o.y=G.boss.kind=='bell'||G.boss.kind=='jukebox'?o.y0+(FY-26-o.y0)*(1-k)-Math.sin(T*6+o.w)*4:FY-26-Math.sin(k*Math.PI*.5)*120-Math.sin(T*6+o.w)*4;}}
+   if(o.type=='note'&&o.st=='come'){o.x+=o.vx*dt;const k=Math.max(0,Math.min(1,(o.x-TX)/(G.boss.x-60-TX)));o.y=G.boss.kind=='bell'||G.boss.kind=='jukebox'||G.boss.kind=='shadow'?o.y0+(FY-26-o.y0)*(1-k)-Math.sin(T*6+o.w)*4:FY-26-Math.sin(k*Math.PI*.5)*120-Math.sin(T*6+o.w)*4;}}
   if(!G.boss.open&&!G.boss.dead&&!G.boss.fin)judge(dt);
   bossUpdate(dt);
  }
@@ -1152,8 +1169,10 @@ const PAL={
  jazz:{lit:{sky:['#05081a','#0f1838','#26386a'],far:'#121a36',farW:'#ffd98a',mid:'#1c2342',midE:'#2a335a',brick:'#5a2e2e',brickD:'#3e1f22',tank:'#4a3a30',neon:'#ff6fae',neon2:'#ffd56b',rail:'#0d1224',gf:'#0c1022'}},
 };
 PAL.city={lit:{sky:['#0e0824','#2a1450','#5a2a78'],gf:'#10143a'},dark:{sky:['#07050f','#120a24','#241040'],gf:'#0a0a1c'}};
+PAL.swamp={lit:{sky:['#0e0a2a','#2a1a4e','#4a3a78'],gf:'#1a1030'},dark:{sky:['#07050f','#120a24','#241040'],gf:'#0f0a1c'}};
 const PAINT={
  city:{layers:[]},
+ swamp:{layers:[]},
  forest:{rain:1,flies:1,moon:1,layers:[
   {sp:.08,y:GY-170,h:180,f(c,P,r){for(let i=0;i<46;i++){const x=r()*TWD,h=60+r()*70;wrap(x-30,60,X=>pine(c,X+30,180,h,P.far,P.farE));}R(c,0,170,TWD,10,P.far);}},
   {sp:.22,y:GY-196,h:204,f(c,P,r){for(let i=0;i<22;i++){const x=r()*TWD,h=110+r()*80;wrap(x-50,100,X=>pine(c,X+50,204,h,P.mid,P.midE));}R(c,0,190,TWD,14,P.mid);}},
@@ -1224,7 +1243,7 @@ const PAINT={
      R(c,X+120,96,22,30,'#3a2a22');R(c,X+122,82,18,16,'#2f6b4a');R(c,X+126,76,10,8,'#3f8a5e');});}}}]},
 };
 // paint every layer once per world (lit and, where needed, dark)
-const GTINT={city:(r,g,b,l)=>[l*.3+18,l*.32+20,l*.5+b*.15+46],pop:(r,g,b,l)=>[l*.5+r*.15+30,l*.3+g*.1+14,l*.55+b*.25+44],blues:(r,g,b,l)=>[l*.62+r*.25+20,l*.42+g*.1+8,l*.3+6],jazz:(r,g,b,l)=>[l*.3+12,l*.36+18,l*.55+b*.2+40]};
+const GTINT={swamp:(r,g,b,l)=>[l*.34+24,l*.3+16,l*.42+b*.12+38],city:(r,g,b,l)=>[l*.3+18,l*.32+20,l*.5+b*.15+46],pop:(r,g,b,l)=>[l*.5+r*.15+30,l*.3+g*.1+14,l*.55+b*.25+44],blues:(r,g,b,l)=>[l*.62+r*.25+20,l*.42+g*.1+8,l*.3+6],jazz:(r,g,b,l)=>[l*.3+12,l*.36+18,l*.55+b*.2+40]};
 const PCACHE={};
 function painted(w){if(PCACHE[w])return PCACHE[w];const D_=PAINT[w],o={lit:[],dark:[]};PCACHE[w]=o;
  for(const v of D_.always?['lit']:['lit','dark']){const P=PAL[w][v];
@@ -1233,7 +1252,7 @@ function painted(w){if(PCACHE[w])return PCACHE[w];const D_=PAINT[w],o={lit:[],da
  return o;}
 
 // PixelLab practice worlds: sky, far and mid layers plus props on the ground line
-const PLW={pop:{far:.08,mid:.25,fy:16,my:6},blues:{far:.08,mid:.25,fy:10,my:4},jazz:{far:.08,mid:.25,fy:12,my:4},city:{far:.08,mid:.25,fy:12,my:4}};
+const PLW={pop:{far:.08,mid:.25,fy:16,my:6},blues:{far:.08,mid:.25,fy:10,my:4},jazz:{far:.08,mid:.25,fy:12,my:4},city:{far:.08,mid:.25,fy:12,my:4},swamp:{far:.08,mid:.25,fy:12,my:4}};
 // remix worlds (graded mixes of pop / blues / jazz): [far source, mid source, ground tint source]
 const REMIX={bayou_dawn:['blues','blues','blues'],rooftop_sunset:['jazz','jazz','jazz'],festival_midnight:['pop','pop','pop'],city_bayou:['jazz','blues','blues'],ember_rooftops:['pop','jazz','jazz'],storm_bayou:['blues','blues','blues']};
 function plProps(w){const k='wp_'+w+'_';return Object.keys(META).filter(n=>n.startsWith(k));}
@@ -1251,20 +1270,30 @@ function cityPoster(c,x,y,w,h){const sc=w>=44?3:2,l1='G7',l2='SOON',w1=pfW(l1,sc
 function cityGrade(c,k){const dk=1-k;if(dk>.001){c.fillStyle='rgba(8,5,26,'+(.64*dk).toFixed(3)+')';c.fillRect(VX0,VY0,LW,LH);}
  if(k>.02){c.globalCompositeOperation='lighter';for(let x=Math.floor(VX0/48)*48;x<VX1;x+=48){c.globalAlpha=k*(.07+G.pulse*.14);c.fillStyle=['#ff4fa8','#4fe6ff','#ffd56b'][(((x/48|0)+Math.floor(T*2))%3+3)%3];c.fillRect(x+4,GY+6,40,6);}c.globalAlpha=1;c.globalCompositeOperation='source-over';}
  drawAmb(c,'city',k);}
+// the swamp: murky and dark with eyes blinking in the trees; fireflies light up as the meter fills
+function swampGrade(c,k){const dk=1-k;if(dk>.001){c.fillStyle='rgba(10,5,28,'+(.6*dk).toFixed(3)+')';c.fillRect(VX0,VY0,LW,LH);}
+ // low fog drifting over the mud, thinner as the swamp wakes up
+ c.fillStyle='rgba(90,120,110,'+(.05+.1*dk).toFixed(3)+')';for(let j=0;j<3;j++){const y=GY-34+j*14,off=(G.dist*(.3+j*.1)+T*(8+j*5))%96;for(let x=VX0-96-off;x<VX1;x+=96)c.fillRect(Math.round(x),y,70,5);}
+ drawAmb(c,'swamp',k);
+ const n=Math.round(k*26);if(n>0){c.globalCompositeOperation='lighter';
+  for(let i=0;i<n;i++){const hs=Math.abs(Math.sin(i*12.9898)*43758.5)%1,hs2=Math.abs(Math.sin(i*78.233)*12543.1)%1,span=LW+80;
+   let x=((i/26)*span+hs*60-G.dist*(.18+hs*.12))%span;if(x<0)x+=span;x+=VX0-40;const y=70+hs2*190+Math.sin(T*.9+i*1.7)*10,tw=.5+.5*Math.sin(T*2.4+i*2.3);
+   c.globalAlpha=.16*tw+.05;pxDisc(c,Math.round(x),Math.round(y),6,'#b8ff6a');c.globalAlpha=.55+.4*tw;c.fillStyle='#e8ffa0';c.fillRect(Math.round(x)-1,Math.round(y)-1,3,3);}
+  c.globalAlpha=1;c.globalCompositeOperation='source-over';}}
 // PixelLab foreground layer + ambient loops for the pop / blues / jazz worlds
-const AMB={city:{n:'amb_city',f:8,fw:24,sc:1,cnt:9,ymin:50,ymax:230,fps:8,sp:.4},pop:{n:'amb_pop',f:8,fw:32,sc:1,cnt:7,ymin:40,ymax:200,fps:8,sp:.35},blues:{n:'amb_blues',f:6,fw:16,sc:1,cnt:10,ymin:150,ymax:280,fps:6,sp:.5},jazz:{n:'amb_jazz',f:8,fw:48,sc:1,cnt:3,ymin:236,ymax:250,fps:7,sp:.55}};
+const AMB={swamp:{n:'amb_swamp',f:8,fw:24,sc:1,cnt:7,ymin:120,ymax:262,fps:6,sp:.45},city:{n:'amb_city',f:8,fw:24,sc:1,cnt:9,ymin:50,ymax:230,fps:8,sp:.4},pop:{n:'amb_pop',f:8,fw:32,sc:1,cnt:7,ymin:40,ymax:200,fps:8,sp:.35},blues:{n:'amb_blues',f:6,fw:16,sc:1,cnt:10,ymin:150,ymax:280,fps:6,sp:.5},jazz:{n:'amb_jazz',f:8,fw:48,sc:1,cnt:3,ymin:236,ymax:250,fps:7,sp:.55}};
 for(const [k,[f,m,gt]] of Object.entries(REMIX)){PLW[k]={far:.08,mid:.25,fy:PLW[f].fy,my:PLW[m].my};PAINT[k]=PAINT[m];PAL[k]=PAL[m];GTINT[k]=GTINT[gt];AMB[k]=AMB[gt];}
 PLW.storm_bayou.rain=1;
 function drawAmb(c,w,k=1){const A=AMB[w],I=A&&UIIMG[A.n];if(!A||!I||!I.complete)return;const span=LW+120;
  for(let i=0;i<A.cnt;i++){const hs=Math.abs(Math.sin(i*12.9898+w.length*7.1)*43758.5)%1,hs2=Math.abs(Math.sin(i*78.233)*12543.1)%1;
   let x=((i/A.cnt)*span+hs*80-G.dist*A.sp)%span;if(x<0)x+=span;x+=VX0-60;let y=A.ymin+hs2*(A.ymax-A.ymin);
   if(A.n=='amb_blues'){x+=Math.sin(T*.7+i)*10;y+=Math.sin(T*1.1+i*2)*6;}
-  const fr=Math.floor(T*A.fps+i*3)%A.f,d=A.fw*A.sc;c.globalAlpha=w=='blues'?.6+.4*Math.sin(T*3+i):w=='city'?.25+.75*k:1;c.drawImage(I,fr*A.fw,0,A.fw,I.height,Math.round(x),Math.round(y),d,Math.round(I.height*A.sc));}c.globalAlpha=1;}
+  const fr=Math.floor(T*A.fps+i*3)%A.f,d=A.fw*A.sc;c.globalAlpha=w=='blues'?.6+.4*Math.sin(T*3+i):w=='city'?.25+.75*k:w=='swamp'?1-.6*k:1;c.drawImage(I,fr*A.fw,0,A.fw,I.height,Math.round(x),Math.round(y),d,Math.round(I.height*A.sc));}c.globalAlpha=1;}
 function drawFG(c){const w=G.world,I=UIIMG['fg_'+w];if(!PLW[w]||!I||!I.complete)return;const sc=.75,fw=Math.round(I.width*sc),fh=Math.round(I.height*sc),off=Math.floor((G.dist*1.35)%fw);
- c.globalAlpha=w=='city'?.5+.42*G.color:.92;for(let x=tileX0(off,fw);x<VX1;x+=fw)c.drawImage(I,x,VY1-fh+4,fw,fh);c.globalAlpha=1;}
+ c.globalAlpha=w=='city'||w=='swamp'?.5+.42*G.color:.92;for(let x=tileX0(off,fw);x<VX1;x+=fw)c.drawImage(I,x,VY1-fh+4,fw,fh);c.globalAlpha=1;}
 function drawPainted(c,full){
  const w=G.world,D_=PAINT[w],usePL=PLW[w]&&im['w_'+w+'_sky'],pc=usePL?{lit:[],dark:[]}:painted(w),k=D_.always||full?1:G.color;
- if(usePL){drawPL(c,w,D_);if(w!='city')drawAmb(c,w);pc.lit.gf=PAL[w].lit.gf;if(PAL[w].dark)pc.dark.gf=PAL[w].dark.gf;}else{
+ if(usePL){drawPL(c,w,D_);if(w!='city'&&w!='swamp')drawAmb(c,w);pc.lit.gf=PAL[w].lit.gf;if(PAL[w].dark)pc.dark.gf=PAL[w].dark.gf;}else{
  const layer=(fn)=>{if(k<1&&pc.dark.length){fn(pc.dark);}if(k>0){c.globalAlpha=(k<1&&pc.dark.length)?k:1;fn(pc.lit);c.globalAlpha=1;}};
  layer(v=>skyFill(c,v.sky));
  // sky details
@@ -1278,6 +1307,7 @@ function drawPainted(c,full){
  c.fillStyle=(k>.5?pc.lit.gf:(pc.dark.gf||pc.lit.gf));c.fillRect(VX0-10,GY+30,LW+20,VY1-GY-30+10);
  {const m=META.ground,ww=m.fw,off=Math.floor(G.dist%ww);if(GTINT[w]){const gk='ground@'+w;if(!im[gk])im[gk]=remap(im.ground,GTINT[w]);for(let x=tileX0(off,ww);x<VX1+ww;x+=ww)c.drawImage(im[gk],x,GY-m.ty);}else for(let x=tileX0(off,ww);x<VX1+ww;x+=ww)wimg(c,'ground',x,GY-m.ty,ww,m.fh,full||D_.always);}
  if(w=='city')cityGrade(c,k);
+ if(w=='swamp')swampGrade(c,k);
  if(w=='pop'){// LED floor glow on the beat
   for(let x=Math.floor(VX0/32)*32;x<VX1;x+=32){const col=['#ff7ad9','#5ce0e6','#ffd56b'][(((x/32|0)+Math.floor(T*2))%3+3)%3];c.globalAlpha=.12+G.pulse*.25;c.fillStyle=col;c.fillRect(x+2,GY+4,28,4);}c.globalAlpha=1;}
  if(D_.rain){for(const d of RAIN){const x=Math.round(d.x),y=Math.round(d.y);if(!full&&k<1){c.globalAlpha=(1-k)*.45;c.fillStyle='#a8b2c8';c.fillRect(x,y,1,6);}if(full||k>0){c.globalAlpha=full?1:k;c.fillStyle=d.i%5?'#ffe7a0':'#bfe6ff';c.fillRect(x,y+3,2,2);c.globalAlpha=(full?1:k)*.4;c.fillRect(x,y,1,3);}}c.globalAlpha=1;}
@@ -1443,6 +1473,50 @@ function drawJukebox(b){const I=jukeImgs(),healed=b.anim=='b_healed',warn=b.anim
  if(spit||warn){const k=spit?1:Math.min(1,(T-(b.at||0))/.65);drawNeonSign(cx,oy+JBT-4-k*18);}
 }
 
+// ---------- chapter 5 boss: Dimi's Shadow, drawn in code (a huge shadow with tree-long claws, little Dimi holding it up at its feet) ----------
+function pxLine(x0,y0,x1,y1,th,col){const n=Math.max(1,Math.round(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))/2));g.fillStyle=col;for(let i=0;i<=n;i++){const t=i/n;g.fillRect(Math.round(x0+(x1-x0)*t-th/2),Math.round(y0+(y1-y0)*t-th/2),th,th);}}
+// a broken note of the shadow: a dark wisp with glowing eyes
+function drawWisp(x,y){x=Math.round(x);y=Math.round(y);const w=Math.round(Math.sin(T*8+x*.05)*2);
+ for(let i=1;i<5;i++)R(g,x+8+i*6,y-2+w*(i%2?1:-1),6-i,4-(i>2?1:0),i<3?'#1a0e2e':'#2e1850');
+ pxDisc(g,x,y,11,'#1a0e2e');pxDisc(g,x+w,y+2,8,'#2e1850');R(g,x-7,y-4,5,4,'#d8ff6a');R(g,x+2,y-4,5,4,'#d8ff6a');R(g,x-6,y-3,2,2,'#2a1450');R(g,x+3,y-3,2,2,'#2a1450');}
+// the claws swipe along the ground toward the hero
+function drawClawSwipe(x){x=Math.round(x);for(let i=0;i<4;i++){const y=FY-72+i*15,sw=Math.round(Math.sin(T*18+i)*2);pxLine(x+34,y-10,x-18+sw,y+14,5,'#2a1450');pxLine(x+10,y-2,x-18+sw,y+14,3,'#d9c6ff');}
+ g.fillStyle='rgba(170,120,255,.3)';for(let i=0;i<6;i++)g.fillRect(x+40+i*8,FY-58+((i*17)%60),6,2);}
+function shadowArm(sx,sy,hx,hy,fall,col,rim,claw,frozen){
+ const mx=(sx+hx)/2+(hy-sy)*.18*(sx<0?-1:1),my=(sy+hy)/2-(hx-sx)*.1;
+ pxLine(sx,sy,mx,my,12,col);pxLine(mx,my,hx,hy,9,col);pxLine(sx-3,sy-3,mx-3,my-3,3,rim);pxLine(mx-3,my-3,hx-3,hy-3,2,rim);
+ pxDisc(g,Math.round(hx),Math.round(hy),8,col);
+ const a0=Math.atan2(hy-my,hx-mx);for(let i=0;i<4;i++){const a=a0+(i-1.5)*.32+(frozen?0:Math.sin(T*3+i+fall)*.06),L=56+(i%2)*12,tx=hx+Math.cos(a)*L,ty=hy+Math.sin(a)*L;
+  pxLine(hx,hy,hx+(tx-hx)*.6,hy+(ty-hy)*.6,6,col);pxLine(hx+(tx-hx)*.55,hy+(ty-hy)*.55,tx,ty,4,claw);}}
+function drawShadow(b){
+ const healed=b.anim=='b_healed',hk=healed?Math.min(1,(T-(b.at||0))/2.2):0,warn=b.anim=='b_warn',swing=b.anim=='b_swing',spit=b.anim=='b_spit',hit=b.anim=='b_hit'&&T-(b.at||0)<.3,
+  frozen=!!(b.freeze&&b.open&&!healed),open=!healed&&(b.open||(b.fin&&b.fin.st=='prompt')),cx=Math.round(b.x),ease=hk*hk*(3-2*hk);
+ const col=b.flash>0?'#cdb8ff':frozen?'#1c2a54':'#190d2b',rim=frozen?'#79b8ff':'#4b2a7a',claw=frozen?'#e8f6ff':'#d9c6ff',eye=frozen?'#bfe6ff':open||warn?'#ff7a6a':'#d8ff6a';
+ shadow(b.x,FY+2,150*(1-ease*.75));
+ const sc=1-ease*.95;
+ if(sc>.12){const sw=frozen?0:Math.sin(T*1.3)*5,jit=hit?Math.round(Math.sin(T*60)*3):warn?Math.round(Math.sin(T*50)*2):0,bx=cx+jit+Math.round(ease*26),by=FY+2-34*(1-ease);
+  g.save();g.translate(bx,by);g.scale(sc,sc);g.globalAlpha=1-ease*.5;
+  // arms first (behind the body): idle they hang with the claws almost to the ground, a warning raises them, a swing throws them toward the hero
+  {const t_=T-(b.at||0),wk=warn?Math.min(1,t_/.65):0,sk=swing?Math.min(1,t_/.22):0,bob=frozen?0:Math.sin(T*1.4)*5,bob2=frozen?0:Math.sin(T*1.4+1)*5;
+   let hx=-98,hy=-96+bob;if(warn){hx=-98+28*wk;hy=-96+bob+(-186+96-bob)*wk;}else if(swing){hx=-70+(-206+70)*sk;hy=-186+(-20+186)*sk;}else if(spit){hx=-92;hy=-170;}
+   shadowArm(-62,-112,hx,hy,0,col,rim,claw,frozen);
+   const rx=98,ry=-98+bob2-(warn?wk*60:0)-(spit?40:0);shadowArm(62,-112,rx,ry,2,col,rim,claw,frozen);}
+  // body: a tall ragged shape, the sway moves the top most
+  for(let y=-204;y<0;y+=2){const t=(y+204)/204,u=(t-.17)/.17,hw=(t<.34?38*Math.sqrt(Math.max(0,1-u*u))+4:38+(t-.34)/.66*36)+(frozen?0:Math.sin(y*.19+T*2)*2)-(y>-18?((y*7)%9+9)%9:0),sh=Math.round(sw*(-y)/204);
+   if(hw<1)continue;R(g,-hw+sh,y,hw*2,2,col);R(g,-hw+sh,y,3,2,rim);R(g,hw-3+sh,y,3,2,rim);}
+  // eyes, glowing; mouth with teeth
+  {const sh=Math.round(sw*.25);g.globalAlpha=.3*(1-ease);pxDisc(g,-18+sh,-150,15,eye);pxDisc(g,18+sh,-150,15,eye);g.globalAlpha=1-ease*.5;
+   R(g,-26+sh,-158,16,6,eye);R(g,-22+sh,-152,11,4,eye);R(g,10+sh,-158,16,6,eye);R(g,11+sh,-152,11,4,eye);R(g,-20+sh,-156,5,5,'#2a1450');R(g,15+sh,-156,5,5,'#2a1450');
+   const mo=warn||spit||open?10:6;R(g,-24+sh,-128,48,mo,'#0a0414');for(let x=-22;x<22;x+=8){R(g,x+sh,-128,4,5,'#e8e0ff');R(g,x+4+sh,-128+mo-4,4,4,'#e8e0ff');}
+   if(open){g.globalAlpha=.35;pxDisc(g,sh,-96,22+Math.sin(T*8)*3,'#ff8a6a');g.globalAlpha=.9;pxDisc(g,sh,-96,8,'#fff4c8');g.globalAlpha=1;}
+   if(frozen){g.fillStyle='#e8f6ff';for(let i=0;i<9;i++)g.fillRect(-48+i*12+sh,-176+((i*37)%120),3,3);}}
+  g.restore();g.globalAlpha=1;}
+ // little Dimi at its feet, shaking, holding the shadow up with both hands (his own tiny shadow when healed)
+ {const shk=healed?0:Math.round(Math.sin(T*38)*1),dx=cx-8+shk,jy=healed?Math.round(-Math.abs(Math.sin(T*3))*5):0;spr('dim_idle',Math.floor(T*(healed?5:3)),dx,FY+2+jy,1.05);
+  if(!healed){for(const k of [-1,1])pxLine(dx+k*9,FY-42,cx+k*18,FY-40,3,col);}
+  if(healed){g.fillStyle='rgba(20,8,40,.55)';g.fillRect(dx-20,FY-1,40,4);g.fillRect(dx-12,FY-3,24,2);for(let i=0;i<9;i++){const a=T*1.2+i*.7,r=34+i%3*10;g.globalAlpha=.4+.4*Math.sin(T*3+i);g.fillStyle='#d8ff6a';g.fillRect(Math.round(dx+Math.cos(a)*r),Math.round(FY-40+Math.sin(a*1.3)*r*.5-i*3),3,3);}g.globalAlpha=1;}}
+}
+
 function willowImgs(){if(!WIL&&im.gtree1){const dk=(r,g2,b,l)=>{const v=l*.55;return [v*.5+14,v*.62+18,v*.9+40];},hl=(r,g2,b,l)=>[l*.25+20,l*.62+40,l*.55+70];WIL={dark:remap(im.gtree1,dk),heal:remap(im.gtree1,hl)};WIL.white=toWhite(WIL.dark);}return WIL;}
 function drawWillow(b){const healed=b.anim=='b_healed',sing=b.open&&b.cnt&&T>=b.cnt&&T<b.st,A=sing?'wt_sing':{b_idle:'wt_idle',b_core:'wt_idle',b_warn:'wt_warn',b_swing:'wt_slam',b_spit:'wt_throw',b_hit:'wt_hit',b_defeat:'wt_defeat',b_healed:'wt_defeat'}[b.anim]||'wt_idle';const m=META[A];if(!m)return;
  const sc=1.7,el=T-(b.at||0);let fr;
@@ -1512,6 +1586,14 @@ function drawLight(x){R(g,x-3,FY-150,6,150,'#14121e');R(g,x-12,FY-190,24,60,'#14
  for(const [dy,c,on] of [[-184,'#e8323c',0],[-166,'#ffd23a',1],[-148,'#4acb7a',0]]){pxDisc(g,x,FY+dy+6,7,on?c:'#2a1820');if(on){g.globalAlpha=.3;pxDisc(g,x,FY+dy+6,16,c);g.globalAlpha=1;}}}
 function drawLift(x){R(g,x-32,FY-210,64,210,'#1c1830');for(let y=FY-200;y<FY-16;y+=18)for(const dx of [-24,-4+14,10+14])if(dx!=-24||y%36)R(g,x+dx-4,y,8,8,(y*7+dx)%5?'#2a2848':'#5a4a30');
  R(g,x-9,FY-190,18,170,'#0a0810');R(g,x-8,FY-132,16,24,'#ffd23a');R(g,x-8,FY-132,16,3,'#fff0a0');R(g,x-1,FY-130,2,20,'#8a6a1a');pfText(g,'STUCK',x-19,FY-206,2,'#ff6b6b');}
+// chapter 5 scene props: Dimi's crooked house (windows full of shadows), a glow of solid mud, the far volcano
+function drawHouse(x,open){g.save();g.translate(x,FY+2);g.rotate(-.07);
+ R(g,-60,-110,120,110,'#2a1c3a');R(g,-60,-110,6,110,'#3d2a54');R(g,54,-110,6,110,'#1a1026');
+ g.fillStyle='#1a1026';g.beginPath();g.moveTo(-76,-108);g.lineTo(0,-176);g.lineTo(76,-108);g.closePath();g.fill();R(g,-76,-110,152,6,'#3d2a54');
+ for(const wx of [-42,22]){R(g,wx,-86,28,30,'#0a0414');R(g,wx+2,-84,24,26,open?'#ffd56b':'#3a5a2a');for(let i=0;i<3;i++)R(g,wx+4+i*8,-84,3,26,'#0a0414');R(g,wx+8,-76,4,6,'#0a0414');R(g,wx+16,-76,4,6,'#0a0414');R(g,wx+11,-66,6,8,'#0a0414');}
+ R(g,-12,-52,24,52,'#0a0414');R(g,-10,-50,20,50,open?'#ffd56b':'#14081e');R(g,6,-26,3,3,'#e8d27a');g.restore();}
+function drawVolcano(x,w,h){g.fillStyle='#120a1e';g.beginPath();g.moveTo(x-w/2,GY+8);g.lineTo(x-w*.1,GY+8-h);g.lineTo(x+w*.1,GY+8-h);g.lineTo(x+w/2,GY+8);g.closePath();g.fill();
+ const gr=g.createRadialGradient(x,GY-h,4,x,GY-h,70);gr.addColorStop(0,'rgba(255,120,60,.75)');gr.addColorStop(1,'rgba(255,60,40,0)');g.fillStyle=gr;g.fillRect(x-90,GY-h-80,180,160);R(g,x-w*.1,GY+8-h,w*.2,4,'#ff7a3a');}
 const SPECIAL=new Set();// Gemini art only for special moments
 function storySrc(k){if(SPECIAL.has(k)&&IMG[k])return IMG[k];return SCN[k]||(SCN[k]=SCENES[k]?renderScene(k):IMG[k]||'');}
 function drawKey(x,y){g.fillStyle='#ffd56b';g.fillRect(x,y,14,4);g.fillRect(x+10,y+4,2,4);g.fillRect(x+6,y+4,2,3);g.fillStyle='#ffd56b';g.fillRect(x-8,y-4,8,12);g.fillStyle='#1a1424';g.fillRect(x-6,y-1,4,6);}
@@ -1548,6 +1630,15 @@ const SCENES={
  c6:{w:'city',lit:0,draw(){g.fillStyle='rgba(4,3,12,.55)';g.fillRect(0,0,W,H);spr('h_idle',1,160,FY,1.15);spr('sev_fly',3,250,FY-100,1.2);spr('dim_run',2,470,FY-2,1.4);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(430,FY-120,2,6);g.fillRect(500,FY-130,2,6);}},
  c7:{w:'city',lit:0,draw(){drawJukebox({x:480,anim:'b_warn',at:-9,flash:0,open:0});spr('h_idle',0,160,FY,1.15);spr('min_idle',0,100,FY,.9);spr('sev_fly',1,240,FY-100,1.1);}},
  c8:{w:'city',lit:1,draw(){drawJukebox({x:480,anim:'b_healed',at:-9,flash:0});spr('h_victory',4,200,FY,1.2);spr('min_idle',2,130,FY,.95);spr('sev_fly',4,300,FY-110,1.2);for(let i=0;i<14;i++){const x=(i*47)%W,y=40+(i*61)%160;g.fillStyle=['#ff4fa8','#4fe6ff','#ffd56b'][i%3];g.fillRect(x,y,4,4);g.fillRect(x+3,y-8,1,9);}}},
+ d1:{w:'swamp',lit:.3,draw(){spr('h_idle',0,190,FY,1.25);spr('min_idle',0,120,FY,.95);spr('sev_fly',0,270,FY-110,1.2);}},
+ d2:{w:'swamp',lit:.1,draw(){drawHouse(470,0);spr('h_idle',1,170,FY,1.2);spr('min_idle',1,105,FY,.95);spr('sev_fly',1,250,FY-110,1.1);}},
+ d3:{w:'swamp',lit:0,splat:[400,FY-30,220],draw(){spr('h_attack',5,230,FY,1.25);spr('min_idle',2,130,FY,.9);for(let i=0;i<8;i++){const x=280+i*20,y=FY-60-Math.sin(i*.8)*14;g.fillStyle='#b8ff6a';g.fillRect(x,y,4,4);g.fillRect(x+3,y-8,1,9);}}},
+ d4:{w:'swamp',lit:.05,draw(){for(let i=0;i<12;i++){const x=300+(i*53)%300,y=70+(i*37)%190;g.fillStyle='rgba(184,255,106,.8)';g.fillRect(x,y,3,3);g.fillStyle='rgba(184,255,106,.25)';g.fillRect(x-2,y-2,7,7);}spr('h_idle',2,170,FY,1.2);spr('min_idle',1,110,FY,.95);}},
+ d5:{w:'swamp',lit:.1,draw(){drawHouse(540,1);spr('dim_idle',2,400,FY,1.25,true);spr('h_idle',0,170,FY,1.2);spr('min_idle',2,110,FY,.95);}},
+ d6:{w:'swamp',lit:0,draw(){drawShadow({x:480,anim:'b_warn',at:-9,flash:0,open:0});spr('h_idle',0,150,FY,1.1);spr('min_idle',0,95,FY,.9);spr('sev_fly',1,210,FY-100,1.1);}},
+ d7:{w:'swamp',lit:1,draw(){drawShadow({x:420,anim:'b_healed',at:-9,flash:0});spr('h_victory',4,200,FY,1.2);spr('min_idle',2,130,FY,.95);spr('sev_fly',4,290,FY-110,1.2);}},
+ d8:{w:'swamp',lit:.6,draw(){spr('dim_idle',1,330,FY,1.3);spr('h_idle',2,190,FY,1.2);spr('min_idle',1,120,FY,.95);spr('sev_fly',2,420,FY-110,1.1);}},
+ d9:{w:'swamp',lit:.8,draw(){drawVolcano(560,220,90);for(let i=0;i<3;i++)pfText(g,'Z',506+i*16,GY-150-i*16,2+i,'rgba(255,255,255,.7)');spr('dim_idle',2,330,FY,1.25);spr('h_idle',0,190,FY,1.2);spr('min_idle',2,120,FY,.95);spr('sev_fly',3,260,FY-110,1.1);}},
  c9:{w:'city',lit:1,draw(){const gr=g.createLinearGradient(330,0,540,0);gr.addColorStop(0,'rgba(40,20,70,0)');gr.addColorStop(1,'rgba(28,14,50,.94)');g.fillStyle=gr;g.fillRect(330,0,W-330,H);
   R(g,430,GY+8,W-430,H-GY-8,'#2a1a3e');for(let i=0;i<7;i++){R(g,440+i*28,GY+16+(i%3)*10,18,2,'#5a3a7a');R(g,452+i*26,GY+30+(i%2)*8,10,2,'#6aa07a');}
   g.fillStyle='rgba(150,110,200,.25)';for(let j=0;j<4;j++)g.fillRect(380,GY-26+j*10,W-380,8);
@@ -1671,20 +1762,25 @@ function drawParty(){
   if(m.mode=='apart'){const r=5+Math.sin(T*10)*1.5;g.fillStyle='rgba(255,213,107,.35)';g.beginPath();g.arc(Math.round(m.x+14),Math.round(m.y-20),r+4,0,7);g.fill();g.fillStyle='#fff1a8';g.beginPath();g.arc(Math.round(m.x+14),Math.round(m.y-20),r,0,7);g.fill();}}
 }
 function drawObs(o){
+ const sk=o.sink?Math.max(0,Math.min(1,(VX1-o.x)/(VX1-TX))):0;
  const fade=o.st=='bad'&&o.type!='flower'&&o.type!='imp'?Math.max(0,1-(T-o.t)/1.2):1;
  if(o.type=='rock'||o.type=='gap'){const rn=tn(o.rock),m=META[o.rock],s=o.rock=='rock1'?.8:.9,w=Math.round(m.fw*s),hh=Math.round(m.fh*s),X=Math.round(o.x-w/2),Y=Math.round(FY-m.by*s);o.top=FY-(m.by-m.ty)*s;
   if(o.dead){const k=(T-o.dead)/.32;if(k<1){const sq=Math.round(hh*k*.4);g.globalAlpha=1-k;g.drawImage(im[rn],X,Y+sq,w,hh-sq);if(k<.4){g.globalAlpha=(1-k/.4)*.8;g.drawImage(wht(rn),X,Y+sq,w,hh-sq);}g.globalAlpha=1;}}
+  else if(o.sink){const dn=Math.round(sk*hh*.55);o.top+=dn;shadow(o.x,FY,w*.7);g.save();g.beginPath();g.rect(VX0-20,VY0-20,LW+40,FY+1-VY0+20);g.clip();g.globalAlpha=fade;g.drawImage(im[rn],X,Y+dn,w,hh);g.globalAlpha=1;g.restore();mudRings(o.x,sk,fade);}
   else{shadow(o.x,FY,w*.7);g.globalAlpha=fade;g.drawImage(im[rn],X,Y,w,hh);g.globalAlpha=1;}}
  else if(o.type=='plank'){o.top=FY-30;}
  else if(o.type=='flower'){const gm=META.grass;if(o.bloom){const k=Math.min(1,(T-o.bloom)*3),w=Math.round(gm.fw*.7*k);if(w>0)g.drawImage(im[tn('grass')],Math.round(o.x-w/2),Math.round(FY-gm.by*.7+2),w,Math.round(gm.fh*.7));
    if(G.world=='forest'){const gl=.5+.3*Math.sin(T*4+o.x);g.globalAlpha=gl*.35;pxDisc(g,o.x,FY-34,14,'#bfe6ff');g.globalAlpha=1;}}
   let n='fl_a';if(o.bloom){const k=(T-o.bloom)*8;n=k<1?'fl_b':k<2?'fl_c':'fl_d';}const sc=.9,stem={fl_a:26,fl_b:20,fl_c:8.5,fl_d:7.5}[n];spr(tn(n),0,o.x+(24-stem)*sc,FY-(o.bloom?6:0),sc);o.top=FY-40;}
  else if(o.type=='imp'){let n='imp_walk',fr=Math.floor(T*10),a=1;if(o.dead){n='imp_death';fr=Math.floor((T-o.dead)*14);a=Math.max(0,1-(T-o.dead-.35)/.3);}else if(o.att&&T-o.att<.6){n='imp_attack';fr=Math.floor((T-o.att)*14);}if(a>.3)shadow(o.x,FY,30);spr(tn(n),fr,o.x,FY,.8,false,a,o.flash);o.top=FY-50;}
- else if(o.type=='swing'){const bk=G.boss?G.boss.kind:'metro';if(!o.dead&&o.x>TX-40){const al=o.x<TX?Math.max(0,(o.x-TX+40)/40):1;if(bk=='willow'){g.globalAlpha=al;drawRoot(o);g.globalAlpha=1;}else if(bk=='bell'){g.globalAlpha=al;drawGust(o);g.globalAlpha=1;}else if(bk=='jukebox'){g.globalAlpha=al;g.fillStyle='rgba(232,50,60,.4)';for(let i=0;i<4;i++)g.fillRect(Math.round(o.x+14+i*7),Math.round(FY-40-Math.abs(Math.sin(T*6+o.x*.03))*12)+i*3-4,6-i,2);drawRecord(o.x,FY-40-Math.abs(Math.sin(T*6+o.x*.03))*12,T*14,15);g.globalAlpha=1;}else fxDraw('x7k',Math.floor(T*12)%6,o.x,FY-38,.8,al);}o.top=FY-80;}
+ else if(o.type=='swing'){const bk=G.boss?G.boss.kind:'metro';if(!o.dead&&o.x>TX-40){const al=o.x<TX?Math.max(0,(o.x-TX+40)/40):1;if(bk=='willow'){g.globalAlpha=al;drawRoot(o);g.globalAlpha=1;}else if(bk=='bell'){g.globalAlpha=al;drawGust(o);g.globalAlpha=1;}else if(bk=='shadow'){g.globalAlpha=al;drawClawSwipe(o.x);g.globalAlpha=1;}else if(bk=='jukebox'){g.globalAlpha=al;g.fillStyle='rgba(232,50,60,.4)';for(let i=0;i<4;i++)g.fillRect(Math.round(o.x+14+i*7),Math.round(FY-40-Math.abs(Math.sin(T*6+o.x*.03))*12)+i*3-4,6-i,2);drawRecord(o.x,FY-40-Math.abs(Math.sin(T*6+o.x*.03))*12,T*14,15);g.globalAlpha=1;}else fxDraw('x7k',Math.floor(T*12)%6,o.x,FY-38,.8,al);}o.top=FY-80;}
  else if(o.type=='note'){if(!o.dead)drawNote(o.x,o.y,G.boss&&G.boss.kind);o.top=o.y-30;}
  // chord sign: plank above the obstacle, text on the HUD layer
- if(o.st=='come'||(o.st=='ok'&&T-o.t<.4)){const m=META.sign,s=.75,w=signW(o.ch.name),hh=Math.round(m.fh*s);const sy=Math.round(Math.min(o.top-6,FY-70)-hh+(o===G.armed?Math.sin(T*8):0));o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;g.globalAlpha=fade;sign3(g,Math.round(o.x-w/2),sy,w,hh);g.globalAlpha=1;}
+ if(o.st=='come'||(o.st=='ok'&&T-o.t<.4)){const m=META.sign,s=.75,w=signW(o.ch.name),hh=Math.round(m.fh*s);const sy=Math.round(Math.min(o.top-6,FY-70)-hh+(o===G.armed?Math.sin(T*8):0)+(o.sink?Math.round(sk*34):0));o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;g.globalAlpha=fade;sign3(g,Math.round(o.x-w/2),sy,w,hh);g.globalAlpha=1;}
 }
+// mud rings and bubbles where a dim sign is sinking: more of them the lower it is
+function mudRings(x,k,a=1){g.lineWidth=2;for(let i=0;i<2;i++){const r=((T*14+i*14)%28),al=(1-r/28)*(.25+.6*k)*a;g.strokeStyle='rgba(170,140,230,'+al.toFixed(3)+')';g.beginPath();g.ellipse(Math.round(x),FY+2,6+r,2+r*.28,0,0,7);g.stroke();}
+ g.fillStyle='rgba(200,255,150,'+(.25+.6*k).toFixed(2)+')';for(let i=0;i<3;i++){const t=(T*1.3+i*.37)%1;g.fillRect(Math.round(x-14+i*14),Math.round(FY-2-t*16*(.4+k)),2,2);}}
 // a golden rope ties a tense sign (sus or 7) to the sign that resolves it
 // a sign wide enough for its chord name (3-slice: the wooden ends keep their shape, the middle stretches)
 function signW(n){const sz=n.length<=3?16:n.length<=5?12:8;return Math.max(63,n.length*sz+16);}
@@ -1698,8 +1794,8 @@ function drawBeat(){const b=G.boss,open=b&&b.open,cx=W/2,y=H-34,hw=110;g.fillSty
  g.fillStyle=pu>.5?'#fff':'#ffd56b';g.fillRect(cx-6-Math.round(pu*2),y-7-Math.round(pu*2),12+Math.round(pu*4),14+Math.round(pu*4));g.fillStyle='#2b1a12';g.fillRect(cx-3,y-4,6,8);
  for(let i=0;i<3;i++){const d=(1-p+i)*hw/2.2;if(d>hw)continue;g.globalAlpha=pz*(1-d/hw*.6);g.fillStyle=open?'#ff8f6b':'#fff4dc';g.fillRect(Math.round(cx-d)-2,y-5,4,10);g.fillRect(Math.round(cx+d)-2,y-5,4,10);}g.globalAlpha=1;}
 // broken boss notes, drawn in pixels so they read on any background
-function drawNote(x,y,k){x=Math.round(x);y=Math.round(y);if(k=='jukebox'){drawNeonSign(x,y);return;}const P=['....XXX','....X.XX','....X..X','....X...','....X...','.XXXX...','XXXXX...','XXXXX...','.XXX....'];const cl=k=='willow'?['#d8f0ff','#1d4a5c','#9fd3ff']:k=='bell'?['#fff4c8','#6b4a14','#ffb347']:['#fff4dc','#3a1640','#e8323c'];g.fillStyle=cl[0];for(let r=0;r<P.length;r++)for(let c=0;c<7;c++)if(P[r][c]=='X')g.fillRect(x-8+c*2-1,y-14+r*2-1,4,4);g.fillStyle=cl[1];for(let r=0;r<P.length;r++)for(let c=0;c<7;c++)if(P[r][c]=='X')g.fillRect(x-8+c*2,y-14+r*2,2,2);g.fillStyle=cl[2];g.fillRect(x-4,y-1,2,2);g.fillRect(x+1,y-6,2,2);}
-function drawBoss(){const b=G.boss;if(b.kind=='willow'){drawWillow(b);return;}if(b.kind=='bell'){drawBell(b);return;}if(b.kind=='jukebox'){drawJukebox(b);return;}const m=META[b.anim];let fr;
+function drawNote(x,y,k){x=Math.round(x);y=Math.round(y);if(k=='jukebox'){drawNeonSign(x,y);return;}if(k=='shadow'){drawWisp(x,y);return;}const P=['....XXX','....X.XX','....X..X','....X...','....X...','.XXXX...','XXXXX...','XXXXX...','.XXX....'];const cl=k=='willow'?['#d8f0ff','#1d4a5c','#9fd3ff']:k=='bell'?['#fff4c8','#6b4a14','#ffb347']:['#fff4dc','#3a1640','#e8323c'];g.fillStyle=cl[0];for(let r=0;r<P.length;r++)for(let c=0;c<7;c++)if(P[r][c]=='X')g.fillRect(x-8+c*2-1,y-14+r*2-1,4,4);g.fillStyle=cl[1];for(let r=0;r<P.length;r++)for(let c=0;c<7;c++)if(P[r][c]=='X')g.fillRect(x-8+c*2,y-14+r*2,2,2);g.fillStyle=cl[2];g.fillRect(x-4,y-1,2,2);g.fillRect(x+1,y-6,2,2);}
+function drawBoss(){const b=G.boss;if(b.kind=='willow'){drawWillow(b);return;}if(b.kind=='bell'){drawBell(b);return;}if(b.kind=='jukebox'){drawJukebox(b);return;}if(b.kind=='shadow'){drawShadow(b);return;}const m=META[b.anim];let fr;
  // idle: the pendulum swings with the beat (one side per beat)
  if(b.anim=='b_idle')fr=Math.floor((((T-b.beat0)/(2*BEAT))%1+1)%1*m.n);
  else if(b.anim=='b_healed')fr=Math.floor((T-b.at)*5);
@@ -1812,6 +1908,19 @@ const C_BOSS=[['c7','Narrator','In the main square stood a giant jukebox, glowin
 const C_END=[['c8','Jukebox','...and C. THE END. Oh, what a lovely ending. Thank you!'],['c8','Narrator','The lights turned green. The elevators went ding. The whole city sighed, and started to dance.'],
  ['c9','Seve','Hey, hey, look down there! The shadow!'],['c9','Narrator','Far below, Dimi was running to the edge of the city, where the ground turned purple and wet.'],['c9','Mino','The swamp. He is scared of something.'],
  ['c9','Kid','Then we follow him. Not to fight him. To find out why.'],['c9','Narrator','Chapter 4 complete.']];
+// chapter 5: the Diminished Swamp (script: docs/product/story-ch4-7.md)
+const defN=()=>BT[tdx(G.tier)].def;
+const D_INTRO=[['d1','Narrator','South of the city, the lights gave up. The ground turned soft, purple and wet.'],['d1','Narrator','In the Diminished Swamp, nothing stood still. The trees leaned one way, then the other.'],['d1','Kid','Everything here feels like it is about to fall over.'],['d1','Seve','Bzz... I do not like it. Nothing wants to stay put.'],
+ ['d2','Narrator','A crooked house stood in the middle of the mud. Its windows were full of shadows.'],['d2','Dimi','GO AWAY! This is MY swamp! No music here!'],['d2','Mino','That voice. From the cage.'],
+ ['d3','Narrator','The boy played a diminished chord. It sounded scared, like a question nobody answers.'],['d3','Narrator','Then he played the chord one step up, and the mud turned solid under his feet.'],['d3','Kid','It is scary on its own. But it knows exactly where it wants to go.'],
+ ['d3','',()=>'A diminished chord is a shaky step. Play it, then step up to the chord it leads to: '+G.chap.learn[tdx(G.tier)]+'. Do not stop on it.']];
+const D_AFTER=[['d4','Narrator','The swamp tilted. The fireflies scattered, and the path slid away.'],['d4','Mino','He locked me in that cage, you know.'],['d4','Kid','I know. Are you angry?'],['d4','Mino','I was. But when he locked it, his hands were shaking. Like mine do, before I play.'],
+ ['d5','Dimi','Hee... hee... You think you can fix everything? Nobody can fix ME.'],['d5','Kid','Nobody said you were broken.'],['d5','','The swamp is shifting. Shaky signs sink if you wait. Play the dim chord, then step up, fast.']];
+const D_BOSS=[['d6','Narrator','The door of the crooked house flew open. A huge shadow rose up, with claws as long as trees.'],['d6','Shadow','I AM THE SHADOW OF THE SWAMP! TURN BACK!'],['d6','Seve','Uh... look at the bottom. The shadow is coming out of... him.'],['d6','Narrator','At its feet stood Dimi. Small, purple, holding the shadow up with both shaking hands.'],['d6','Kid','Dimi. You do not have to be big to be brave.'],
+ ['d6','',()=>'Defend '+defN()+' times. Then show him where he is going: '+seqTxt()+'. Every shaky chord steps up and lands.']];
+const D_END=[['d7','Narrator','The shadow shrank, and shrank, until it was only Dimi\'s own little shadow again.'],['d7','Dimi','That chord... it went somewhere. Did I... land? I never land.'],['d7','Kid','You just did. With us.'],
+ ['d8','Dimi','Wait. I have to tell you something. About the great concert.'],['d8','Dimi','Static was conducting. My chord was supposed to lead him home, to the very last chord.'],['d8','Dimi','But everyone was watching. I got scared. I did not play.'],['d8','Dimi','Static froze on the chord before the end. Everyone laughed at him. It was my fault.'],['d8','Mino','So he promised you quiet. Because in the quiet, nobody can make a mistake.'],['d8','Kid','Then let us go and finish that song. All of us. You too.'],['d8','','Dimi joins the orchestra! Every diminished chord now calls his shadow claws.'],
+ ['d9','Dimi','Static is in the volcano. But first we need one more friend. Someone who is still dreaming.'],['d9','Narrator','Chapter 5 complete.']];
 const ST={
  1:{intro:S1,after:{0:nx=>story(S4,nx)},preboss:S5,end:END,meter:'COLOR',lose:'The meadow is waiting.',bossLose:'The metronome is still ticking wrong. Try the fight again.',healed:'The beat is back!',
   banner:[()=>['Stage 1 of 3',G.tutor?'Take your time: play the chord on the sign':'Play the chord on the sign'],['Stage 2 of 3','Noise Imps! Show them some harmony'],['Stage 3 of 3','Feel the beat: signs land on it']]},
@@ -1821,12 +1930,14 @@ const ST={
   banner:[['Stage 1 of 3','A sus chord lifts the stones. Resolve it to land them'],['Stage 2 of 3','The magnets help: resolve the sus for a double hit'],['Stage 3 of 3','Sus and resolve, on the beat']]},
  4:{intro:C_INTRO,after:{0:nx=>story(C_POLE,()=>startPole(()=>{G.help.sev=true;story(C_JOIN,()=>story(C_DARK,nx));}))},preboss:C_BOSS,end:C_END,meter:'NEON',lose:'The city is still waiting at the yellow light.',bossLose:'The jukebox is still stuck on the last chord. Try again.',healed:'The song is over!',
   banner:[['Stage 1 of 3','Play the 7th, then send it home'],['Stage 2 of 3','Seve is with you: a 7th that goes home zaps twice'],['Stage 3 of 3','Sevenths and home, on the beat']]},
+ 5:{intro:D_INTRO,after:{0:nx=>story(D_AFTER,nx)},preboss:D_BOSS,end:D_END,meter:'FIREFLIES',lose:'The swamp is still sliding.',bossLose:'The shadow is still standing. Try again.',healed:'Dimi has landed!',
+  banner:[['Stage 1 of 3','A shaky chord: play it, then step up'],['Stage 2 of 3','The swamp shifts: never stop on a shaky chord'],['Stage 3 of 3','Step up and land, on the beat']]},
 };
-const WHO={Narrator:'',Kid:'The kid',Willow:'Echo Willow',Bell:'Giant Bell',Jukebox:'Stuck Jukebox',Red:'Red magnet',Blue:'Blue magnet'};
-const POR={Kid:'h_idle',Metronome:'b_idle',Red:'mag_r',Blue:'mag_b',Mino:'min_idle',Dimi:'dim_idle',Seve:'sev_fly'},porCache={};
-function portrait(who){const c=$('sPor'),n=POR[who],I=n&&im[n],m=n&&META[n];if(!I||!m||!I.complete){c.hidden=true;return;}c.hidden=false;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,64,64);
+const WHO={Narrator:'',Kid:'The kid',Willow:'Echo Willow',Bell:'Giant Bell',Jukebox:'Stuck Jukebox',Shadow:'Dimi\'s Shadow',Red:'Red magnet',Blue:'Blue magnet'};
+const POR={Kid:'h_idle',Metronome:'b_idle',Red:'mag_r',Blue:'mag_b',Mino:'min_idle',Dimi:'dim_idle',Seve:'sev_fly',Shadow:'dim_idle@sh'},porCache={};
+function portrait(who){const c=$('sPor'),n=POR[who];if(n=='dim_idle@sh'&&!im[n]&&im.dim_idle){im[n]=remap(im.dim_idle,(r,g_,b,l)=>[l*.28+16,l*.1+6,l*.45+34]);META[n]=META.dim_idle;}const I=n&&im[n],m=n&&META[n];if(!I||!m||I.complete===false){c.hidden=true;return;}c.hidden=false;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,64,64);
  let bb=porCache[n];if(!bb){const t=document.createElement('canvas');t.width=m.fw;t.height=m.fh;const tx=t.getContext('2d');tx.drawImage(I,0,0,m.fw,m.fh,0,0,m.fw,m.fh);const d=tx.getImageData(0,0,m.fw,m.fh).data;let x0=m.fw,y0=m.fh,x1=0,y1=0;for(let y=0;y<m.fh;y++)for(let xx=0;xx<m.fw;xx++)if(d[(y*m.fw+xx)*4+3]>40){x0=Math.min(x0,xx);x1=Math.max(x1,xx);y0=Math.min(y0,y);y1=Math.max(y1,y);}bb=porCache[n]=[x0,y0,x1-x0+1,y1-y0+1];}
- const [bx,by,bw,bh]=bb,head=n=='h_idle'||n=='min_idle'||n=='dim_idle'?Math.min(bh,Math.round(bw*1.05)):bh,sz=Math.max(bw,head),cx=bx+bw/2;
+ const [bx,by,bw,bh]=bb,head=n=='h_idle'||n=='min_idle'||n=='dim_idle'||n=='dim_idle@sh'?Math.min(bh,Math.round(bw*1.05)):bh,sz=Math.max(bw,head),cx=bx+bw/2;
  const F=UIIMG.portrait_frame;if(F&&F.complete)x.drawImage(F,0,0);else{x.fillStyle='#2a1838';x.fillRect(14,14,36,36);}x.drawImage(I,Math.round(cx-sz/2),by,sz,sz,14,14,36,36);}
 let SQ=[],SD=null,cur=null,typ=0,shown=0,lastImg='',tpause=0;
 function story(list,done){SQ=list.map(s=>[s[0],s[1],typeof s[2]=='function'?s[2]():s[2]]);SD=done;G.state='story';$('btns').hidden=true;$('story').hidden=false;nextSlide();}
@@ -1849,6 +1960,8 @@ function freePool(c){if(c.src=='weak'){const w=weakList(8);if(w.length>=2)return
 const SPEED_LV=['triads','all keys + 7ths','jazz 7ths','extended chords','IMPOSSIBLE'];
 function speedPool(lv){const all=q=>[...Array(12).keys()].flatMap(r=>q.map(x=>SP[r]+x));
  return lv==0?['C','F','G','Am','Dm','Em']:lv==1?['C','F','G','Am','Dm','Em','G7','D','A','E','Bm','C7','Bb','Eb','F#m','D7']:lv==2?all(['maj7','m7','7','m7b5']):lv==3?all(['maj9','m9','9','6','m6','add9','dim7','m7b5']):all(['7b9','7#9','m11','13','maj7#11','mmaj7','aug7','m7b5','dim7']);}
+// who is with the player in chapter n: Mino from chapter 2 (the story run starts chapter 2 without him), Dimi from chapter 6 on (he joins at the end of chapter 5)
+const partyFor=n=>['min','dim'].filter((_,i)=>n>=[2,6][i]);
 function makeRun(cfg){
  const tier=cfg.tier!=null?cfg.tier:opt.tier;
  if(cfg.mode=='story'||cfg.mode=='party'){
@@ -1856,7 +1969,7 @@ function makeRun(cfg){
   const stages=[0,1,2].map(i=>({n:[8,10,12][i],v:[70,82,92][i],imp:party?[.2,.4,.45][i]:tier>=2?0:C.imp[i],flower:party?[.3,.25,.2][i]:C.flower[i],gb:party?[[4],[3],[3,3,2]][i]:GB[tdx(tier)][i],P:party?PROGP:C.pools[tdx(tier)][Math.min(i,C.pools[tdx(tier)].length-1)]}));
   return {chap:C,world:C.world,music:C.music||C.world,bpm:party?76:tierBpm(),stages,lives:cfg.lives||5,tier,
    src:()=>pick(STAGES[Math.min(G.stage,2)].P).map(x=>party?x:tier>=3&&Math.random()<.6?upgrade(x):simplify(x,tier,n)),
-   party:party?['min','dim','aug']:n>=3?['min']:[],help:party?{sev:true,mag:true}:{sev:false,mag:n>=4},
+   party:party?['min','dim','aug']:n>=3?partyFor(n):[],help:party?{sev:true,mag:true}:{sev:n>=5,mag:n>=4},
    bossParty:n==2?['min']:null,bossHelp:n==3?{sev:false,mag:true}:n>=4?{sev:true,mag:true}:null,helpLate:n>=4?{sev:true,mag:true}:null,gaps:!!C.gaps&&!party,
    seq:party?['C','F','G','C']:C.seq[tdx(tier)].map(x=>simplify(x,tier,n)),last:!party&&C.last?C.last[tdx(tier)].map(x=>simplify(x,tier,n)):null,fin:C.fin,
    banner:party?[0,1,2].map(i=>['Party test · '+(i+1)+' of 3','Each chord quality calls its own player']):S_.banner,
@@ -1876,7 +1989,7 @@ function makeRun(cfg){
   return {...base,world:dw.skin,music:dw.music,bpm:cfg.tier!=null&&!opt.bpm?TIERS[tier].bpm:tierBpm(),stages:st(20,[4,3,3,2][tier]),src:()=>F.p.map(x=>{let y=simplify(trans(x,dk),tier);if(tier>=3&&dr()<.7)y=upgrade(y);return y;}),lives:3,title:'Daily run',fam:F,day:d};}
  if(cfg.mode=='place')return {...base,world:'meadow',music:'meadow',bpm:66,stages:st(PLACE.length,4,.2,.3),src:()=>PLACE.slice(),free:true,len:PLACE.length,title:'Level test',tier:2};
  if(cfg.mode=='bonus'){const C=CHAPTERS[cfg.ch],B=BONUS[cfg.kind],P=C.pools[tdx(tier)][Math.min(B.pool,C.pools[tdx(tier)].length-1)];
-  return {...base,chap:C,world:C.world,music:C.music||C.world,party:cfg.ch>=2?['min']:[],help:cfg.ch>=4?{sev:true,mag:true}:base.help,bpm:Math.round(tierBpm()*B.tempo),stages:st(B.n,B.gb[tdx(tier)],.35,.2),src:()=>pick(P).map(x=>simplify(x,tier,cfg.ch)),lives:B.lives,title:'Bonus: '+B.name,bonus:cfg.kind,ch:cfg.ch};}
+  return {...base,chap:C,world:C.world,music:C.music||C.world,party:partyFor(cfg.ch),help:cfg.ch>=4?{sev:true,mag:true}:base.help,bpm:Math.round(tierBpm()*B.tempo),stages:st(B.n,B.gb[tdx(tier)],.35,.2),src:()=>pick(P).map(x=>simplify(x,tier,cfg.ch)),lives:B.lives,title:'Bonus: '+B.name,bonus:cfg.kind,ch:cfg.ch};}
  if(cfg.mode=='speed'){const sl=Math.min(tier,4);
   return {...base,tier:Math.min(tier,3),world:['pop','festival_midnight','ember_rooftops','storm_bayou','storm_bayou'][sl],music:['pop','pop','jazz','cine','cine'][sl],bpm:[60,72,84,96,112][sl],stages:st(1e9,2,.2,.1),src:()=>{const lv=Math.min(4,sl+Math.floor(G.stats.ok/12));if(lv!=G.spLv){if(G.spLv!=null){popText('Harder chords: '+SPEED_LV[lv]+'!',W/2,112,'#ff9f4a');}G.spLv=lv;}return walk(speedPool(lv),4,lv>=4);},lives:sl>=4?2:3,title:sl>=4?'Speed climb · Impossible':'Speed climb',speedLv:sl};}
 }

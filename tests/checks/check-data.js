@@ -27,7 +27,7 @@ function grab(name) {
 }
 
 const NAMES = ['LET', 'TYPES', 'RPC', 'pcOf', 'chord', 'SP', 'trans', 'UPG', 'simplify', 'CHAPTERS', 'PWORLDS', 'FAMOUS',
-  'keyChords', 'PQUAL', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'ST'];
+  'keyChords', 'PQUAL', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'ST', 'partyFor'];
 const code = NAMES.map(grab).join(';\n') + ';\n({' + NAMES.join(',') + '})';
 const D = vm.runInNewContext(code, { W: 640, H: 360, GY: 294, FY: 306, TX: 170 });
 
@@ -145,6 +145,26 @@ D.PWORLDS.forEach((w, i) => {
   (w.progs || []).forEach((p, j) => { if (isProg(p, W + '.progs[' + j + ']')) p.forEach(c => { for (let t = Math.min(w.lvl, 2); t < nTiers; t++) asPlayed(c, W + '.progs[' + j + ']', t); }); });
   if (!w.progs || !w.progs.length) bad(W, 'no progressions');
 });
+
+// ---------- B-1003: chapter worlds have art, sinking dim signs always get their step up, Dimi joins from chapter 6 ----------
+for (const [n, C] of Object.entries(D.CHAPTERS)) {
+  const W = 'CHAPTERS[' + n + ']';
+  if (+n >= 4 && C.world && !painted.has(C.world)) bad(W, 'world "' + C.world + '" has no PixelLab art in build.py');
+  if (!C.sink) continue;
+  const isDim = c => /^(dim|dim7|m7b5)$/.test(D.chord(c).q), up = (a, b) => { const x = D.chord(a), y = D.chord(b); return x.q === 'm7b5' ? (x.root + 5) % 12 === y.root && y.q === '7' : (x.root + 1) % 12 === y.root && !isDim(b); };
+  const progs = [];
+  (C.pools || []).forEach((tp, t) => tp.forEach((st, s) => st.forEach((p, i) => progs.push([p, W + '.pools[' + t + '][' + s + '][' + i + ']']))));
+  (C.seq || []).forEach((p, t) => progs.push([p, W + '.seq[' + t + ']']));
+  for (const [p, w] of progs) {
+    if (!Array.isArray(p) || !p.every(c => { try { D.chord(c); return true; } catch (e) { return false; } })) continue;
+    p.forEach((c, k) => { if (!isDim(c)) return; if (k === p.length - 1) bad(w, '"' + c + '" ends the list: a sinking dim sign needs its step up after it'); else if (!up(c, p[k + 1])) bad(w, '"' + c + '" is followed by "' + p[k + 1] + '", which is not its step up'); });
+  }
+  if (!progs.some(([p]) => p.some(c => { try { return isDim(c); } catch (e) { return false; } }))) bad(W, 'sink chapter without any dim chord');
+}
+{
+  const P = n => D.partyFor(n).join(',');
+  if (P(1) !== '' || P(2) !== 'min' || P(5) !== 'min' || P(6) !== 'min,dim' || P(7) !== 'min,dim') bad('partyFor', 'Mino from chapter 2, Dimi from chapter 6: found ' + [1, 2, 5, 6, 7].map(P).join(' | '));
+}
 
 // ---------- famous progressions, level test, speed climb, practice keys ----------
 const fids = new Set();
