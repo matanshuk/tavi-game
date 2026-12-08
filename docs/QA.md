@@ -19,3 +19,18 @@ How: browsers and widths, what was played.
 **Still to check on a real device** (microphone, MIDI keyboard, iPhone Safari audio, feel)
 - ...
 -->
+
+## 2026-12-08: round 1 (branch `round-1`)
+
+**Focus:** loading (B-3), MIDI prompt (B-6), screen sizes (B-7), text fit (B-5).
+
+### B-3 · First load (measured by the B-3 agent, fresh browser context, 1280×720)
+| | first paint | what the player sees | menu finished | ready to play |
+|---|---|---|---|---|
+| Before (live site), Fast 4G | 0.50 s | unstyled menu with empty image boxes until 2.0 s | 2.0 s | 2.1 s |
+| After, Fast 4G (local server with gzip, like Pages) | 0.12 s | loading screen only | 2.0 s, shown at once | 1.9 s |
+| Before (live site), unthrottled | 0.45 s | same unstyled menu | 0.65 s | 0.65 s |
+| After, unthrottled (local server, not like-for-like) | 0.07 s | loading screen only | 0.39 s | 0.15 s |
+
+Screenshots: [`qa-shots/round-1/`](qa-shots/round-1/) (`B-3-before-*`, `B-3-after-*`). The 2.5 MB inline script is still what limits the 2 s on 4G (see backlog).
+

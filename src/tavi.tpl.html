@@ -1,12 +1,16 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" class="boot">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1a1020">
 <title>Tavi · Piano Chord Adventure</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Fonts load without blocking the first paint (the loading screen shows at once); the game waits for them before revealing the menu. -->
+<link id="gf" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all';window.gfOk=1">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet"></noscript>
+<script>setTimeout(function(){document.documentElement.classList.remove('boot');},15000);// last-resort: never stay on the loading screen</script>
 <style>
 /* VOICE: an indie pixel storybook where music is the world.
    IDEA: Chapter 1, the Major Meadow lost its color; the kid conductor paints it back chord by chord.
@@ -223,9 +227,17 @@ input[type=range]::-moz-range-track{background:transparent}
 .jmap .nd:hover img{transform:translateY(-2px)}.jmap .nd[disabled]{cursor:default;opacity:.85}
 .jmap .nd b{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font:7px var(--px);color:#4a2410}
 .jmap .dt{position:absolute;width:8px;height:8px;transform:translate(-50%,-50%);image-rendering:pixelated}
+/* loading screen: the only thing visible until images, UI kit and fonts are ready */
+#boot{display:none}
+html.boot #stage{visibility:hidden}
+html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:center;justify-content:center;gap:10px;background:#1a1020}
+#boot i{width:14px;height:14px;background:#ff6b4a;box-shadow:3px 3px 0 #2b1a12;animation:bootHop .9s steps(4) infinite}
+#boot i:nth-child(2){background:#ffc23d;animation-delay:.12s}#boot i:nth-child(3){background:#1fb5a5;animation-delay:.24s}#boot i:nth-child(4){background:#fff4dc;animation-delay:.36s}
+@keyframes bootHop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-14px)}}
 </style>
 </head>
 <body>
+<div id="boot" aria-label="Loading"><i></i><i></i><i></i><i></i></div>
 <div id="stage">
  <div id="box">
   <canvas id="cw" width="640" height="360" aria-label="Tavi game"></canvas>
@@ -1819,6 +1831,16 @@ SCR.onb=B=>{$('scrT').textContent='Welcome!';let t=opt.tier;
 $('midiBtn').onclick=initMidi;initMidiIfAllowed();midiStatus();resize();ready.then(()=>{G.color=.2;});hubInfo();
 if(!opt.onb)openScr('onb');
 requestAnimationFrame(frame);
+// Reveal the finished menu at once: images decoded, UI kit decoded, fonts loaded (or a hard timeout, so it never hangs).
+{
+ const BOOT_TIMEOUT=8000;
+ const fontsReady=new Promise(res=>{const g=$('gf');if(window.gfOk)res();else{g.addEventListener('load',res);g.addEventListener('error',res);}})
+  .then(()=>Promise.all(['9px "Press Start 2P"','12px Silkscreen','bold 12px Silkscreen','600 20px "Pixelify Sans"','700 20px "Pixelify Sans"'].map(f=>document.fonts.load(f).catch(()=>{}))));
+ const uiDecoded=Promise.all([...Object.values(UIIMG),...document.querySelectorAll('img[data-ui]')].map(i=>i.decode?i.decode().catch(()=>{}):0));
+ const shown=()=>{document.documentElement.classList.remove('boot');};
+ Promise.race([Promise.all([ready,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
+  .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
+}
 window.__m={logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
