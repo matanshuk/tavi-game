@@ -12,7 +12,6 @@
 -->
 
 
-- [ ] **B-10 · Mic check in settings: tune detection to the player's piano** · Bar, 2026-12-08: the bar for getting a chord right feels too high, maybe volume-wise; lowering it blindly risks recognising wrong chords. **Decided (Bar, 2026-12-08):** instead of tuning from our own recordings, add a short **mic check** to the options: the game names a chord, the player plays it, the game shows what it heard and asks "Was that the chord you played?" (yes / no). It runs through a handful of chords (a triad, a 7th, an inversion, a soft and a loud take, and a few seconds of silence for room noise). · **How:** a new card in the settings (`src/tavi.tpl.html`); record per take the similarity, loudness and margin from `det` / `analyse()` plus the player's yes/no; from the takes set a per-player threshold and noise floor (saved in `localStorage`, used by `micMatch` instead of the fixed .74 / .025, with safe limits) and a "Reset to default" button. Keep the takes locally so we can also see whether the default is right (summary in `docs/qa/qa.md` from Bar's and Matan's pianos). Sending takes from many players is M-3. · **Done when:** after the check, soft playing of the right chord is accepted on Bar's piano and wrong chords and noise still aren't (B-2 detection tests still pass with the default); the card fits at 320 px. · **Size:** medium · Bar, 2026-12-08
 
 
 

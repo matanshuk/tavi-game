@@ -420,7 +420,7 @@ function analyse(dt){
  det.bass=bassPc();
  cc.fill(0);let tot=0;
  for(let m=40;m<=92;m++){let v=sb[m]-.4*sb[m-12]-.35*sb[m-19]-.15*sb[m-24];if(v<=0)continue;v=Math.sqrt(v)*(m<45?.5:m>84?.5:1);cc[m%12]+=v;tot+=v;}
- const gate=det.rms>Math.max(.0025,det.rmsFloor*2.5)&&tot>0;
+ const gate=det.rms>Math.max(micCfg().gate,det.rmsFloor*2.5)&&tot>0;
  if(gate)for(let k=0;k<12;k++)cc[k]/=tot;
  for(let k=0;k<12;k++)det.chroma[k]+=((gate?cc[k]:0)-det.chroma[k])*(gate?.55:.25);
  det.active=gate;let n=0;for(let k=0;k<12;k++)n+=det.chroma[k]**2;n=Math.sqrt(n);det.best=null;det.bestSim=0;
@@ -428,7 +428,32 @@ function analyse(dt){
 }
 // lowest strong pitch (MIDI 36-66, from sb): its pitch class is the bass of the chord, or -1. The chroma has no octave, so this is how an inversion (C/E) is told from the root position.
 function bassPc(){let mx=0;for(let m=36;m<=66;m++)if(sb[m]>mx)mx=sb[m];if(mx<=0)return -1;for(let m=36;m<=66;m++)if(sb[m]>=.3*mx&&sb[m]>=sb[m-1]&&sb[m]>=sb[m+1])return m%12;return -1;}
-function micMatch(c){if(!det.active||!det.ready)return false;const s=det.sims[c.key]||0;if(s<.74)return false;if(c.bass!=null)return det.bass==c.bass;for(const o in det.sims){if(o==c.key||(PEN.has(o)&&!PEN.has(c.key)))continue;if(det.sims[o]>s+.025)return false;}return true;}
+// Per-player mic settings from the mic check (opt.mic). No check done: the defaults. Always clamped, so a bad check can't make wrong chords pass:
+// thr (chord similarity) never above the default and not below .68 (wrong chords score about .6); gate (quietest sound counted) .0025 to .02.
+const MIC_DEF={thr:.74,gate:.0025},MIC_LIM={thr:[.68,.74],gate:[.0025,.02]};
+function micCfg(){const m=opt.mic||{},c=(v,l,d)=>typeof v=='number'&&isFinite(v)?Math.min(l[1],Math.max(l[0],v)):d;return {thr:c(m.thr,MIC_LIM.thr,MIC_DEF.thr),gate:c(m.gate,MIC_LIM.gate,MIC_DEF.gate)};}
+function micFit(takes,quiet){const ok=takes.filter(t=>t.yes&&t.peak>=.6),c=(v,l)=>Math.min(l[1],Math.max(l[0],v));
+ return {thr:ok.length?c(Math.min(...ok.map(t=>t.peak))-.08,MIC_LIM.thr):MIC_DEF.thr,gate:quiet>0?c(quiet*1.5,MIC_LIM.gate):MIC_DEF.gate};}
+function micMatch(c){if(!det.active||!det.ready)return false;const s=det.sims[c.key]||0;if(s<micCfg().thr)return false;if(c.bass!=null)return det.bass==c.bass;for(const o in det.sims){if(o==c.key||(PEN.has(o)&&!PEN.has(c.key)))continue;if(det.sims[o]>s+.025)return false;}return true;}
+
+// ---------- mic check (settings): a few takes, the player confirms each, then thr/gate are fitted and saved ----------
+const MC_STEPS=[['C','Play a C chord (C, E and G).'],['G7','Play a G7 chord (G, B, D and F).'],['C/E','Play C with E as the lowest note.'],['C','Play a C chord softly.'],['C','Play a C chord loudly.'],[null,'Stay quiet for 3 seconds.']];
+const MC_LISTEN=1500,MC_QUIET=3000;
+const mc={state:'idle',i:0,takes:[],quiet:0,cur:null,t0:0,iv:0,render:null,
+ async start(){mc.takes=[];mc.quiet=0;mc.i=0;mc.state='calib';mc.cur=null;mc.render&&mc.render();
+  try{await startMic();}catch(e){mc.state='error';mc.render&&mc.render();return;}
+  clearInterval(mc.iv);mc.iv=setInterval(mc.tick,50);},
+ next(){mc.i++;mc.cur=null;mc.state='wait';if(mc.i>=MC_STEPS.length){mc.finish();return;}if(!MC_STEPS[mc.i][0]){mc.state='quiet';mc.t0=performance.now();mc.cur={rms:0};}mc.render&&mc.render();},
+ tick(){const now=performance.now(),st=MC_STEPS[mc.i];
+  if(mc.state=='calib'&&det.ready){mc.i=-1;mc.next();return;}
+  if(mc.state=='wait'&&det.active){mc.state='listen';mc.t0=now;mc.cur={ask:st[0],peak:0,best:{}};}
+  if(mc.state=='listen'){const c=mc.cur;if(det.active){c.peak=Math.max(c.peak,det.sims[CH[c.ask].key]||0);if(det.best)c.best[det.best]=(c.best[det.best]||0)+1;}
+   if(now-mc.t0>MC_LISTEN){const b=Object.keys(c.best).sort((x,y)=>c.best[y]-c.best[x])[0];c.heard=b||'nothing clear';mc.state='confirm';mc.render&&mc.render();}}
+  if(mc.state=='quiet'){mc.cur.rms=Math.max(mc.cur.rms,det.rms);if(now-mc.t0>MC_QUIET){mc.quiet=mc.cur.rms;mc.next();}}},
+ answer(yes){if(mc.state!='confirm')return;const c=mc.cur;mc.takes.push({ask:c.ask,yes:!!yes,peak:+c.peak.toFixed(3),heard:c.heard});mc.next();},
+ finish(){clearInterval(mc.iv);const f=micFit(mc.takes,mc.quiet);opt.mic={thr:+f.thr.toFixed(3),gate:+f.gate.toFixed(4),takes:mc.takes,quiet:+mc.quiet.toFixed(4)};saveOpt();mc.state='done';mc.render&&mc.render();},
+ cancel(){clearInterval(mc.iv);mc.state='idle';mc.render&&mc.render();},
+ reset(){clearInterval(mc.iv);delete opt.mic;saveOpt();mc.state='idle';mc.render&&mc.render();}};
 
 // ---------- keys / MIDI ----------
 const held=new Map(),recent=new Map();let midiCount=0,inputNow='keys';
@@ -1526,7 +1551,7 @@ function drawHud(){
    if(T<b.st-.3){const n=Math.floor((T-b.cnt)/BEAT)+1;if(b.kind=='willow')txt(n>=1&&n<=4?'Listen...':'She is about to sing...',W/2,160,8,'#bfe6ff',3);else if(n>=1&&n<=4){const I=UIIMG.countdown_bg,p=1+Math.max(0,.15-((T-b.cnt)%BEAT))*1.2;h.imageSmoothingEnabled=false;h.save();h.translate(W/2,152);h.scale(p,p);if(I&&I.complete)h.drawImage(I,-48,-49,96,96);h.font='32px '+PX;h.textAlign='left';h.textBaseline='alphabetic';const ns=String(n),mm=h.measureText(ns),gx=(mm.actualBoundingBoxLeft-mm.actualBoundingBoxRight)/2,gy=(mm.actualBoundingBoxAscent-mm.actualBoundingBoxDescent)/2;h.fillStyle=n==4?'#c8402a':'#6b3a12';h.fillText(ns,Math.round(gx),Math.round(gy));h.textAlign='center';h.restore();}else txt('Get ready...',W/2,160,8,'#fff6c2',3);}
    else if(b.kind=='willow'&&b.si==0)txt('Now echo it!',W/2,160,8,'#ffd56b',3);}
   if(b&&b.fin&&b.fin.st=='prompt'){const p=1+Math.sin(T*8)*.05;h.save();h.translate(W/2,128);h.scale(p,p);txt('FORTISSIMO!',0,0,16,'#ff8f6b',4);h.restore();txt('Play  '+G.fin,W/2,156,16,'#ffd56b',4);txt(G.party.length?'Everyone together, loud!':'One last chord, loud!',W/2,176,8,'#fff6c2',3);}
-  let lab='';if(inputNow=='mic')lab=!det.ready?'Calibrating mic... a moment of quiet':det.best&&det.bestSim>.74?'Hearing: '+det.best:'Listening to your piano...';else if(inputNow=='midi')lab='MIDI connected';else if(inputNow=='demo')lab='DEMO · playing by itself';
+  let lab='';if(inputNow=='mic')lab=!det.ready?'Calibrating mic... a moment of quiet':det.best&&det.bestSim>micCfg().thr?'Hearing: '+det.best:'Listening to your piano...';else if(inputNow=='midi')lab='MIDI connected';else if(inputNow=='demo')lab='DEMO · playing by itself';
   if(lab)txt(lab,W/2,H-8,8,'#fff6c2',3);
  }
  h.imageSmoothingEnabled=false;for(let i=hfx.length-1;i>=0;i--){const f=hfx[i],a=T-f.t,fr=Math.floor(a/.06);if(fr>=6||a<0){hfx.splice(i,1);continue;}const I=UIIMG['fx_'+f.k];if(I&&I.complete)h.drawImage(I,fr*64,0,64,64,Math.round(f.x-48),Math.round(f.y-48),96,96);
@@ -1847,6 +1872,17 @@ SCR.settings=B=>{$('scrT').textContent='Settings';
  B.append(el('div',{class:'lab'},'Story tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,tv),el('label',{class:'chk'},auto,'Auto: set by the difficulty'));syncT();
  B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto','MIDI or mic'],['mic','Mic','real piano'],['midi','MIDI','piano'],['keys','Keys','on screen'],['demo','Demo','just watch']],()=>opt.input,v=>{opt.input=v;saveOpt();if(v=='midi')initMidi();},'seg seg5'));
  const mn=el('p',{class:'note midiNote'}),mb=el('button',{class:'ghost midiBtn',type:'button',on:{click:initMidi}},'Connect MIDI piano');B.append(mn,mb);midiStatus();
+ {const box=el('div',{class:'item mcbox'}),tx=el('p',{}),res=el('p',{class:'note'}),row=el('div',{class:'row'});box.append(tx,res,row);
+  const sync=()=>{row.innerHTML='';const st=mc.state,S=MC_STEPS[mc.i],m=micCfg(),custom=!!opt.mic;res.textContent='';
+   if(st=='idle'){tx.textContent=custom?'Mic check done: your piano is tuned in.':'Mic check: tune the microphone to your piano (about 1 minute).';row.append(btn(custom?'Run it again':'Start mic check',mc.start,'go'));if(custom)row.append(btn('Reset to default',mc.reset));}
+   else if(st=='calib')tx.textContent='Getting ready. Please stay quiet for a moment...';
+   else if(st=='error'){tx.textContent='The microphone is blocked here. Allow it in your browser, then try again.';row.append(btn('Back',mc.cancel));}
+   else if(st=='wait'){tx.textContent='Step '+(mc.i+1)+' of '+MC_STEPS.length+': '+S[1];row.append(btn('Cancel',mc.cancel));}
+   else if(st=='listen')tx.textContent='Listening...';
+   else if(st=='quiet')tx.textContent='Step '+(mc.i+1)+' of '+MC_STEPS.length+': '+S[1];
+   else if(st=='confirm'){tx.textContent='I heard: '+mc.cur.heard+'. Was that the chord you played?';row.append(btn('Yes',()=>mc.answer(true),'go'),btn('No',()=>mc.answer(false)));}
+   else if(st=='done'){tx.textContent='Done! Your piano is tuned in.';res.textContent='Chord match '+m.thr.toFixed(2)+' (default '+MIC_DEF.thr+'), quiet level '+m.gate+'.';row.append(btn('OK',mc.cancel,'go'),btn('Reset to default',mc.reset));}};
+  const draw=()=>{sync();row.style.gridTemplateColumns=row.children.length>1?'':'1fr';};mc.render=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);}
  const hc=el('input',{type:'checkbox'});hc.checked=opt.hints;hc.onchange=()=>{opt.hints=hc.checked;saveOpt();};
  B.append(el('label',{class:'chk'},hc,'Show chord hints (notes under each sign, keys light up)'));
  B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'20 chords','about 3 min'],[40,'40 chords','about 6 min'],[80,'80 chords','about 12 min']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();}));
@@ -1877,7 +1913,7 @@ requestAnimationFrame(frame);
  Promise.race([Promise.all([ready,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={micMatch,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={micMatch,micCfg,micFit,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>
