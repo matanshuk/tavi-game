@@ -2456,7 +2456,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={};
 const TAVI_VERSION='/*VERSION*/';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
-function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}SCR[k](B);$('scr').querySelector('.panel').scrollTop=0;}
+function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
 // ---------- story map (B-1011): a winding road through the 7 worlds, painted in code ----------
