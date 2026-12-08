@@ -12,7 +12,7 @@ const PLAY=[[V.C,.63],[V.G7,.63],[V['C/E'],.63],[V.C,.06],[V.C,.63]]; // per cho
  await p.addInitScript(()=>{
   localStorage.setItem('tavi-ch1',JSON.stringify({input:'mic',tier:1,onb:true}));
   const tc=new AudioContext(),dest=tc.createMediaStreamDestination();window.__tc=tc;window.__dest=dest;
-  navigator.mediaDevices.getUserMedia=async()=>dest.stream;
+  navigator.mediaDevices.getUserMedia=async()=>dest.stream.clone();
   let live=[];
   window.__stop=()=>{for(const s of live){try{s.g.gain.cancelScheduledValues(tc.currentTime);s.g.gain.setTargetAtTime(0,tc.currentTime,.02);s.s.stop(tc.currentTime+.2);}catch(e){}}live=[];};
   window.__play=(midis,vel)=>{tc.resume();const PB=__m.PB,ks=Object.keys(PB).map(Number);
@@ -23,7 +23,7 @@ const PLAY=[[V.C,.63],[V.G7,.63],[V['C/E'],.63],[V.C,.06],[V.C,.63]]; // per cho
  });
  await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'));
  await p.evaluate(()=>{__m.opt.input='mic';__m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:60});}); // loads the piano samples
- await p.waitForFunction(()=>Object.keys(__m.PB).length>=15&&__m.det.ready,null,{timeout:20000});await p.evaluate(()=>__m.toMenu());
+ await p.waitForFunction(()=>Object.keys(__m.PB).length>=15&&__m.det.ready,null,{timeout:20000});await p.evaluate(()=>{__m.toMenu();__m.stopMic();});
  const st=()=>p.evaluate(()=>__m.mc.state);
  const until=(s,t=12000)=>p.waitForFunction(x=>__m.mc.state==x,s,{timeout:t});
  chk(await p.evaluate(()=>{const c=__m.micCfg();return c.thr==.74&&c.gate==.0025;}),'no check done: defaults .74 / .0025');
@@ -51,6 +51,12 @@ const PLAY=[[V.C,.63],[V.G7,.63],[V['C/E'],.63],[V.C,.06],[V.C,.63]]; // per cho
  chk(lim.b.thr==.74&&lim.b.gate==.0025&&lim.c.thr==.74,'"No" takes and junk takes (<.6) leave the defaults');
  chk(lim.d.thr==.74,'a strong take never makes the bar stricter than the default');
  chk(await p.evaluate(()=>{__m.opt.mic={thr:.1,gate:5};const c=__m.micCfg();return c.thr==.68&&c.gate==.02;}),'a corrupted saved value is clamped');
+ chk(await p.evaluate(()=>!__m.det.on),'mic is off again when the check ends');
+ // leaving Settings mid-check releases the mic
+ await p.evaluate(()=>{__m.openScr('settings');__m.mc.start();});await until('wait',15000);
+ chk(await p.evaluate(()=>__m.det.on),'mic on during the check');
+ await p.evaluate(()=>{__m.toMenu();});
+ chk(await p.evaluate(()=>!__m.det.on&&__m.mc.state=='idle'),'leaving Settings mid-check stops the mic');
  // reset
  await p.evaluate(()=>{__m.openScr('settings');__m.mc.reset();});
  const z=await p.evaluate(()=>({c:__m.micCfg(),has:'mic' in JSON.parse(localStorage.getItem('tavi-ch1'))}));
