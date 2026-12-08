@@ -1,7 +1,8 @@
 # QA
 
-> Findings from the QA agent that plays the built game in a browser (see [docs/process/workflow.md](../process/workflow.md#4-checks-and-qa)). **Every pass adds a new section at the top.** When a finding is handled, mark it ✅, or move it to the [backlog](../tracking/backlog.md) as a B item and link it.
-> Screenshots go in `docs/qa/shots/YYYY-MM-DD/`.
+> **What it is:** findings from QA passes on the built game, newest first, and the real-device list. Rules and checklist: [CLAUDE.md](../../CLAUDE.md), QA.
+> **Who updates it:** the QA agent, after each pass (Claude, for the real-device list). **When:** at the end of a round with visible changes, before a deploy, or when Bar asks.
+> **Entry format:** one section per pass (below). When a finding is handled, mark it ✅, or move it to the [backlog](../tracking/backlog.md) as a B item and link it. Screenshots go in `shots/<date or round>/`; material for one backlog item in `items/B-n/`.
 
 <!-- One section per pass:
 ## YYYY-MM-DD: what was checked (commit abc1234, round / PR)

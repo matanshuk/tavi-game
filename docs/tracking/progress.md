@@ -1,16 +1,18 @@
 # Progress log
 
-> One line for every bug fix, feature, refactor or other change that lands on `dev`. **Newest first:** add a new row just under the table header.
+> **What it is:** one row for every bug fix, feature, refactor or other change that lands on `dev`, newest first.
+> **Who updates it:** Claude, in the same commit or PR as the change (see [CLAUDE.md](../../CLAUDE.md), Small change or PR). **When:** every change; a change with no row isn't finished.
+> **Entry format:** a table row `When | Type | What | Who | Ref`.
 > - **When:** date and time it landed, Israel time (`YYYY-MM-DD HH:MM`).
 > - **Type:** `feature` · `bug` · `refactor` · `content` (progressions, story, worlds) · `art` · `sound` · `tests` · `workflow` (docs, process, CI).
-> - **Who:** who asked for it or owns it (Bar / Matan). Claude writes the row but is not the "who".
-> - **Ref:** the PR (`#12`) and the backlog / tech-debt item (B-n, T-n) if there is one. A change pushed straight to `dev` can't hold its own commit hash, so it shows `direct` (find it in `git log` by the time).
-> - Updating this file is part of every change; it goes in the same commit (see [docs/process/workflow.md](../process/workflow.md#2-git-and-deploys)).
+> - **Who:** who asked for it or owns it (Bar or Matan); Claude writes the row but is not the "who".
+> - **Ref:** the PR (`#12`) and the backlog or tech-debt item (B-n, T-n) if there is one. A change pushed straight to `dev` can't hold its own commit hash, so it shows `direct` (find it in `git log` by the time).
 >
 > Rows before 2026-12-08 15:16 were filled in from the git history; changes made in Matan's Claude sessions are listed under Matan.
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 17:43 | workflow | Repo restructured: `build/`, `tests/checks` + `tests/browser`, docs split into product / tracking / qa; CLAUDE.md is now the single how-we-work doc; new README, docs map, vision and game-design; CI: 15 min limit, docs-only skip, `npm ci`, Playwright cache | Bar | B-14, B-16 |
 | 2026-12-08 17:27 | workflow | Work moves to `dev`; `main` stays the live site and `npm run deploy` fast-forwards it to a checked `dev` (no admin needed); CI runs on `dev` too | Bar | PR |
 | 2026-12-08 17:18 | workflow | Logged B-16 (CI time limit, faster browser install); B-11 note: C/E result flips between machines | Bar | direct |
 | 2026-12-08 16:48 | bug | B-5: 236 text-fit problems fixed (welcome cards, buttons, grids at 320 px, map labels); shared button padding and subtitle style (refactor) | Bar | #3 |
@@ -27,7 +29,7 @@
 | 2026-12-08 15:41 | workflow | Mini refactors as we go (big split T-1 kept as an option); QA now measures loading and smoothness every pass; logged B-3 (first load and loading screen) and B-4 | Bar | direct |
 | 2026-12-08 15:29 | workflow | Roadmap for big future milestones (`docs/product/roadmap.md`): M-1 accounts with Google sign-in and cloud saves, M-2 multiplayer | Bar | direct |
 | 2026-12-08 15:22 | workflow | Small changes go straight to `main`, PRs only for rounds and bigger or riskier changes; this progress log, updated with every change | Bar | direct |
-| 2026-12-08 15:16 | workflow | docs/process/workflow.md, backlog / done / tech-debt / QA docs, and the game-data check (`npm run check`, first step of `npm test`) | Bar | #2 (`7cc5f78`) |
+| 2026-12-08 15:16 | workflow | WORKFLOW.md, backlog / done / tech-debt / QA docs, and the game-data check (`npm run check`, first step of `npm test`) | Bar | #2 (`7cc5f78`) |
 | 2026-12-08 13:21 | workflow | Full game source, assets, build script, smoke test and README in the repo | Matan | #1 (`2d8b33e`) |
 | 2026-12-08 12:08 | art | PixelLab boss effects (metronome crack, tree sing, new bell sprite) and buddy reactions for each stage | Matan | `30fe93e` |
 | 2026-12-08 12:02 | feature | Tree boss sprites in chapter 2; streak fire buddy (streak screen, follows the hero, grows, freezes, goes out) | Matan | `9d30b6e` |
