@@ -22,6 +22,53 @@ How: browsers and widths, what was played.
 - ...
 -->
 
+## 2026-12-08: round 2 interactive QA pass (branch `round-2`, Sonnet QA agent)
+How: headless Chromium (Playwright) from `file://` and a local http server; phone sizes 320x568, 375x667, 430x932 with touch and mobile emulation; screenshots in [`shots/round-2/`](shots/round-2/).
+
+**Focus:** the round's changes (B-9, B-10, B-11, B-12, B-13, B-15, B-17), plus two areas not looked at in earlier passes: **fresh player** (empty storage: welcome, first menu) and **progress, badges and streaks** (seeded data: 9-day streak, stats, badges, stars). Picked because neither appears in any earlier section of this file.
+
+**Worth fixing**
+- [ ] 🟡 Tapping Play right after the menu appears: the menu sits unchanged until `tavi-late.js` has loaded (1.7 s on Fast 4G, 8.5 s at 1.6 Mbit), no loading state, so it looks frozen. Nothing was missing once the run started (story stage 1 and the jazz world, from file:// and http; no page errors). Logged as [B-24](../tracking/backlog.md).
+
+**Polish** (all in [B-25](../tracking/backlog.md))
+- [ ] 🟢 Welcome title flush left at the top of the panel at 320 px (`shots/round-2/fresh-320-first.png`).
+- [ ] 🟢 Settings at 320: Hard button subtitle touches the bottom edge, "Start mic check" label tight (`settings-320.png`, `settings-input-320.png`).
+- [ ] 🟢 Progress "Needs practice" lists C/E 90 % and C 93 % (`progress-seeded-320-a.png`).
+
+**What passed**
+1. Held chords (B-9): `play.js held` and the default `play.js` run pass (first 4 signs cleared early, on time, late; second C sign while C is held). The mic path can't be tested here.
+2. Mic check card (B-10): present in Settings, fits at 320/375/430 with no sideways overflow; `micCheck.js` covers the takes.
+3. MIDI option (B-12): the input grid shows Auto, Mic, MIDI, Keys, Demo; five buttons fit at 320. Choosing MIDI in headless (permission denied) shows the "MIDI is blocked, how to allow it" text, no errors.
+4. Split bundles (B-13): index.html, the favicons, apple-touch-icon, the manifest and its 192/512 icons all return 200 over http, no failed requests. Starting story stage 1 and the jazz world right after the menu shows (http at Fast 4G and 1.6 Mbit, and file://) works, no page errors; the run starts 1.7 s (Fast 4G) and 8.6 s (1.6 Mbit) after the tap.
+5. Rotate screen (B-15) at 320, 375, 430: menu in landscape shows "Turn your phone upright", a run in portrait shows "Turn your phone sideways", turning back removes it, no page errors (`rot-*.png`, `run-landscape-*.png`).
+6. Fresh player: first screen is the Welcome level choice at all three widths; no sideways scroll, nothing out of bounds (script checks every element's box).
+7. Progress with seeded data at 320 and 375: streak, today bar, 14-day chart, chips, stars and badges fit, no overflow.
+8. Load numbers are in the B-13 section below (not re-measured).
+
+**Still to check on a real device**
+- The list in the section below, plus: tap Play straight after the menu on a slow mobile connection (B-24).
+
+## 2026-12-08: round 2, loading (B-13), rotate screen (B-15), app icon (B-17) (branch `round-2`, by the round agent, not a full QA pass)
+
+### B-13 · Load time, Fast 4G (9 Mbit/s, 150 ms), fresh context, 1280x720, local server with gzip, ETag and max-age 600 like Pages (`node tests/browser/load.js`, median of 3 to 5 runs)
+| | first paint | first visit: finished menu | transferred | repeat visit (cached) |
+|---|---|---|---|---|
+| Before (one 2.5 MB `index.html`) | 0.22 s | 2.19 s | 1819 KB | 0.23 s |
+| After (`index.html` 217 KB + `tavi-core.js` 685 KB; late 1364 KB and piano 256 KB load after the menu shows) | 0.21 s | 1.17 s | 620 KB | 0.17 s |
+
+Fonts still come from Google Fonts in both (B-23). The repeat visit here is within the 10 min Pages cache time; after that the browser revalidates (small 304 replies). Slow 3G-like connections now pay only for core before the menu.
+
+### B-15 · Rotate screen
+`tests/browser/layout.js` checks at 320x568, 375x667, 430x932 (phones) and 1024x768, 768x1024, 1280x720 (never shown): menu portrait ok, menu landscape shows "turn upright", run portrait shows "turn sideways" and pauses, turning resumes, leaving the run in portrait shows the menu. Screenshots: `items/B-15/`.
+
+### B-17 · Icon
+`apple-touch-icon.png`, favicons, manifest written by `build.py`. Looked at the 180 px icon only; not tried on a device.
+
+**Still to check on a real device**
+- iPhone Safari: Add to Home Screen shows the hero icon and the name "Tavi" and opens without the address bar; Android Chrome install prompt shows the icon.
+- Phone: turn the phone in the menu and in a run (rotate screen appears, run pauses and resumes, the music and notes behave); on iOS the rotate lock may keep it from rotating at all, check the screen is still usable.
+- Phone on a mobile connection: finished menu time, and that nothing in the first world is missing while the late bundle loads (start a boss or practice world right after the menu shows).
+
 ## 2026-12-08: round 1 (branch `round-1`)
 
 **Focus:** loading (B-3), MIDI prompt (B-6), screen sizes (B-7), text fit (B-5).

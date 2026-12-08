@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1a1020">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tavi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Tavi · Piano Chord Adventure</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,8 +73,14 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .k.on.w{background:#8ff0e2}.k.on.b{background:#1fb5a5}
 .k small{font:7px var(--px);opacity:.55;margin-top:4px}.k.b small{color:#ddd}
 .stars{font:28px/1.2 var(--px);color:#e8a317;letter-spacing:6px;text-shadow:2px 2px 0 var(--ink)}
-#rot{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;z-index:9;background:#1a1020;font:12px/1.8 var(--px)}
-@media (orientation:portrait) and (max-width:700px){#rot.show{display:grid}}
+/* rotate screen: phones only (script decides). Menus want portrait, runs and boss fights want landscape. */
+#rot{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;padding:24px;z-index:60;background:#1a1020;color:#fff4dc;font:12px/1.8 var(--px)}
+#rot.show{display:flex}
+#rot .ph{width:56px;height:96px;box-sizing:border-box;border:6px solid #ffc23d;background:#2b1a12;box-shadow:4px 4px 0 #000,inset 0 -10px 0 #1fb5a5;animation:rotTurn 1.8s steps(6) infinite}
+#rot[data-want=landscape] .ph{animation-name:rotTurnL}
+#rot b{display:block;font-size:14px;color:#ffc23d;margin-bottom:6px}
+@keyframes rotTurn{0%,20%{transform:rotate(90deg)}80%,100%{transform:rotate(0)}}
+@keyframes rotTurnL{0%,20%{transform:rotate(0)}80%,100%{transform:rotate(90deg)}}
 
 .panel h2{margin:0;font:clamp(10px,3.2vw,18px)/1.3 var(--px);color:var(--coral);text-shadow:2px 2px 0 var(--ink)}
 .hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -199,7 +213,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .hub{grid-template-columns:repeat(2,minmax(0,1fr))}
 /* phones: menus use the whole screen, bigger touch targets */
 @media (pointer:coarse){#btns button{min-width:52px;min-height:46px}#btns button img{width:30px;height:30px}.item .acts button{min-height:44px}.chipb{min-height:40px}}
-@media (orientation:portrait){.ov{position:fixed;z-index:20}#rot.show{display:none!important}#btns{bottom:4px;left:4px;gap:4px}#btns button{min-width:34px!important;min-height:30px!important}#btns button img{width:18px!important;height:18px!important}}
+@media (orientation:portrait){.ov{position:fixed;z-index:20}#btns{bottom:4px;left:4px;gap:4px}#btns button{min-width:34px!important;min-height:30px!important}#btns button img{width:18px!important;height:18px!important}}
 
 /* PixelLab kit 2 */
 .more[hidden]{display:none}.more{margin-bottom:6px}
@@ -208,6 +222,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .sech{font:13px var(--px);margin:6px 0 2px;color:#5a2e08}.bigfree{width:100%;min-height:72px;margin-top:12px;display:grid;gap:6px;font-size:15px;align-content:center}.bigfree small{font:9px/1.4 var(--px);opacity:.8}
 .imp{color:#fff!important;text-shadow:1px 1px 0 #000;filter:hue-rotate(-40deg) saturate(1.6) brightness(.8)}
 .seg4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.seg5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.bdg{display:grid;justify-items:center;gap:2px;padding:6px;background:rgba(122,74,38,.10);text-align:center;opacity:.55}.bdg.got{opacity:1;background:rgba(255,213,107,.28)}.bdg img{width:32px;height:32px;image-rendering:pixelated}.bdg b{font:7px/1.4 var(--px);color:#5a2e08}.bdg small{font:10px/1.3 var(--sk);color:#6b4a2a}
 /* the buttons of a list item sit under its text, so the text never ends up in a narrow column */
 .item{grid-template-columns:minmax(0,1fr)}.item .acts{justify-content:flex-start}
@@ -239,7 +254,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .jmap .nd.lr b{left:auto;right:50%;transform:none}.jmap .nd.ll b{left:50%;transform:none}
 .jmap .dt{position:absolute;width:8px;height:8px;transform:translate(-50%,-50%);image-rendering:pixelated}
 /* phones: 4-5 option rows (input, difficulty) become two columns so the labels and subtitles fit */
-@media (max-width:520px){.seg,.seg4,.seg3.seg4{grid-template-columns:repeat(2,minmax(0,1fr))}.seg3.tiers,.seg3.seg4.tiers{grid-template-columns:1fr}}
+@media (max-width:520px){.seg.seg5{grid-template-columns:repeat(3,minmax(0,1fr))}.seg,.seg4,.seg3.seg4{grid-template-columns:repeat(2,minmax(0,1fr))}.seg3.tiers,.seg3.seg4.tiers{grid-template-columns:1fr}}
 @media (max-width:420px){.row{grid-template-columns:1fr}}
 /* loading screen: the only thing visible until images, UI kit and fonts are ready */
 #boot{display:none}
@@ -314,17 +329,18 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
     <button class="ghost" id="bMenu">Main menu</button>
    </div>
   </div>
-  <div id="rot">Rotate your phone<br>to landscape</div>
+  <div id="rot" role="alert"><div class="ph"></div><div id="rotT"></div></div>
  </div>
 </div>
 <div id="kb"></div>
 
+<!-- Images and UI kit come from a script next to this page (written by build/build.py): fetched in parallel, cached between visits. -->
+<script src="/*CORE*/"></script>
 <script>
 {
-const IMG={/*IMAGES*/};
-const META=/*META*/;
-const UIK=/*UI*/;
-const SMP=/*SMP*/;// Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0
+const IMG={...TAVI.IMG},META=TAVI.META,UIK=TAVI.UI;
+const BUNDLES=/*BUNDLES*/;// later scripts: practice worlds, bosses and streak buddy (late), then the piano samples (piano; Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0)
+const loadScript=src=>new Promise(res=>{const s=document.createElement('script');s.src=src;s.onload=()=>res(true);s.onerror=()=>res(false);document.head.append(s);});
 const $=id=>document.getElementById(id);
 const cw=$('cw'),ch=$('ch'),h=ch.getContext('2d');let g=cw.getContext('2d');
 g.imageSmoothingEnabled=false;
@@ -348,7 +364,8 @@ const SP=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 function trans(name,k){if(!k)return name;return name.split('/').map(s=>{const m=/^([A-G][#b]?)(.*)$/.exec(s);return SP[(pcOf(m[1])+k+12)%12]+m[2];}).join('/');}
 function tpl(r,iv){const t=new Float32Array(12);for(const i of iv){const n=(r+i)%12;t[n]+=1;t[(n+7)%12]+=.22;t[(n+4)%12]+=.08;}t[r]+=.15;let s=0;for(const v of t)s+=v*v;s=Math.sqrt(s);return t.map(v=>v/s);}
 const TPL={};for(let r=0;r<12;r++)for(const ty in TYPES)TPL[LET[r]+ty]=tpl(r,TYPES[ty]);
-const PEN=new Set(Object.keys(TPL).filter(n=>/7|sus|aug|dim/.test(n)));
+const PEN=new Set(Object.keys(TPL).filter(n=>/[679]|11|13|add|sus|aug|dim/.test(n)));
+const EXT_RE=/9|11|13/; // extended chords: rarely asked, so they need a clearer match before the HUD names them
 const PROGP=[['C','Am','Dm','G7','C'],['Csus4','C','Caug','F'],['Bdim','C','Em','F'],['Gsus4','G','G7','C'],['Am','Bdim','Caug','C'],['Csus4','Am','F','G'],['G7','Am','F','C']];
 
 // ---------- images ----------
@@ -357,7 +374,13 @@ function mk(w,hh){const c=document.createElement('canvas');c.width=w;c.height=hh
 function toGrey(img){const c=mk(img.width,img.height),x=c.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const l=a[i]*.3+a[i+1]*.59+a[i+2]*.11,v=l*.78+30;a[i]=v;a[i+1]=v;a[i+2]=v*1.05;}x.putImageData(d,0,0);return c;}
 function toWhite(img){const c=mk(img.width,img.height),x=c.getContext('2d');x.drawImage(img,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return c;}
 const GREY=/^(sky|hills|ground|tree|bush)/;
-const ready=Promise.all(Object.keys(IMG).filter(n=>!/^s\d/.test(n)).map(n=>new Promise(res=>{const i=new Image();i.onload=()=>{im[n]=i;try{if(GREY.test(n))grey[n]=toGrey(i);}catch(e){}res();};i.onerror=()=>{console.warn('image failed',n);res();};i.src=IMG[n];}))).then(()=>{allLoaded=true;});
+const loadImgs=names=>Promise.all(names.filter(n=>!/^s\d/.test(n)).map(n=>new Promise(res=>{const i=new Image();i.onload=()=>{im[n]=i;try{if(GREY.test(n))grey[n]=toGrey(i);}catch(e){}res();};i.onerror=()=>{console.warn('image failed',n);res();};i.src=IMG[n];})));
+// Two stages: coreReady (menu and first world, what the loading screen waits for), then ready = everything (started once the menu shows, or by begin()).
+let coreLoaded=false,lateStarted=false,readyRes;
+const coreReady=loadImgs(Object.keys(IMG)).then(()=>{coreLoaded=true;});
+const ready=new Promise(r=>{readyRes=r;});
+let pianoJs=null;const loadPianoJs=()=>pianoJs||(pianoJs=loadScript(BUNDLES.piano));
+function loadLate(){if(lateStarted)return;lateStarted=true;coreReady.then(()=>loadScript(BUNDLES.late)).then(()=>{Object.assign(IMG,window.TAVI_LATE||{});return loadImgs(Object.keys(window.TAVI_LATE||{}));}).then(()=>{allLoaded=true;readyRes();loadPianoJs();});}
 function wht(n){return white[n]||(white[n]=toWhite(im[n]));}
 
 // ---------- settings ----------
@@ -369,7 +392,7 @@ let ac=null,master=null,bus=null;
 function ensureAudio(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.8;const c=ac.createDynamicsCompressor();master.connect(c).connect(ac.destination);bus=ac.createGain();bus.gain.value=opt.mute?0:1;bus.connect(master);loadPiano();}
 // ---------- real piano: Salamander Grand samples, pitched to the nearest note ----------
 const PB={};let pbLoading=false;const SNOTE={C:0,Ds:3,Fs:6,A:9};
-function loadPiano(){if(pbLoading||!ac)return;pbLoading=true;for(const k in SMP){const m=/^([A-Z]s?)(\d)$/.exec(k);const midi=12*(+m[2]+1)+SNOTE[m[1]];Promise.resolve().then(()=>{const s=atob(SMP[k].split(',')[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return ac.decodeAudioData(u.buffer);}).then(buf=>{PB[midi]=buf;}).catch(()=>{});}}
+function loadPiano(){if(pbLoading||!ac)return;pbLoading=true;loadPianoJs().then(()=>{const SMP=window.TAVI_SMP||{};for(const k in SMP){const m=/^([A-Z]s?)(\d)$/.exec(k);const midi=12*(+m[2]+1)+SNOTE[m[1]];Promise.resolve().then(()=>{const s=atob(SMP[k].split(',')[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return ac.decodeAudioData(u.buffer);}).then(buf=>{PB[midi]=buf;}).catch(()=>{});}});}
 function pianoVoice(m,vel,dt=0,dest){const ks=Object.keys(PB);if(!ks.length)return null;let best=null,bd=99;for(const k of ks){const d=Math.abs(m-k);if(d<bd){bd=d;best=+k;}}
  const t=ac.currentTime+dt,s=ac.createBufferSource();s.buffer=PB[best];s.playbackRate.value=2**((m-best)/12);const e=ac.createGain();e.gain.setValueAtTime(vel*.9,t);s.connect(e).connect(dest||master);s.start(t);return {e,os:[s]};}
 function noteOn(m,vel=.7){const pv=pianoVoice(m,vel);if(pv)return pv;const t=ac.currentTime,f=440*2**((m-69)/12);const o1=ac.createOscillator(),o2=ac.createOscillator();o1.type='triangle';o1.frequency.value=f;o2.type='square';o2.frequency.value=f;const g2=ac.createGain();g2.gain.value=.07;const e=ac.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(vel*.2,t+.005);e.gain.exponentialRampToValueAtTime(vel*.06,t+.35);e.gain.exponentialRampToValueAtTime(.0001,t+2);o1.connect(e);o2.connect(g2).connect(e);e.connect(master);o1.start(t);o2.start(t);o1.stop(t+2.1);o2.stop(t+2.1);return {e,os:[o1,o2]};}
@@ -401,9 +424,11 @@ const VOICE={Narrator:[330,'triangle',.05],Kid:[880,'square',.025],Metronome:[60
 function blip(who,i){const v=VOICE[who]||VOICE[''];let f=v[0];if(who=='Kid')f*=1+((i*7)%5)*.04;if(who=='Metronome')f=i%2?v[0]:v[0]*.75;if(who=='Dimi')f*=1+Math.random()*.4;if(who=='Mino')f*=1+((i*3)%4)*.03;tone(f,0,.035,v[2],v[1]);if(who=='Willow')tone(f*.98,.09,.035,v[2]*.4,v[1]);if(who=='Magnets')tone(f*.8,0,.035,v[2],v[1]);}
 
 // ---------- microphone (chroma) ----------
-const det={on:false,ready:false,cal:0,calN:0,chroma:new Float32Array(12),floor:new Float32Array(128),rmsFloor:0,rms:0,rmsAvg:0,onsetT:-9,active:false,best:null,bestSim:0,sims:{}};
+const det={on:false,ready:false,cal:0,calN:0,chroma:new Float32Array(12),floor:new Float32Array(128),rmsFloor:0,rms:0,rmsAvg:0,onsetT:-9,bass:-1,active:false,best:null,bestSim:0,sims:{}};
 let an=null,fft=null,td=null;const sem=new Float32Array(128),sb=new Float32Array(128),cc=new Float32Array(12);
-async function startMic(){ensureAudio();if(det.on)return;if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;an.minDecibels=-120;an.maxDecibels=0;src.connect(an);fft=new Float32Array(an.frequencyBinCount);td=new Float32Array(an.fftSize);det.on=true;det.cal=1.2;det.calN=0;det.ready=false;}
+let micStream=null;
+function stopMic(){if(!det.on)return;det.on=false;det.ready=false;det.active=false;det.best=null;det.bestSim=0;if(micStream)for(const t of micStream.getTracks())t.stop();micStream=null;an=null;} // releases the microphone (the browser's recording indicator goes off)
+async function startMic(){ensureAudio();if(det.on)return;if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');const st=micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;an.minDecibels=-120;an.maxDecibels=0;src.connect(an);fft=new Float32Array(an.frequencyBinCount);td=new Float32Array(an.fftSize);det.on=true;det.cal=1.2;det.calN=0;det.ready=false;}
 function analyse(dt){
  if(!det.on)return;an.getFloatFrequencyData(fft);an.getFloatTimeDomainData(td);
  let ss=0;for(let i=td.length-4096;i<td.length;i++)ss+=td[i]*td[i];det.rms=Math.sqrt(ss/4096);
@@ -415,15 +440,46 @@ function analyse(dt){
  if(det.rms>det.rmsAvg*1.7&&det.rms>Math.max(.004,det.rmsFloor*3))det.onsetT=T;
  det.rmsAvg+=(det.rms-det.rmsAvg)*.15;
  for(let m=36;m<=96;m++)sb[m]=Math.max(0,sem[m]-det.floor[m]*2.2);
+ det.bass=bassPc();
  cc.fill(0);let tot=0;
  for(let m=40;m<=92;m++){let v=sb[m]-.4*sb[m-12]-.35*sb[m-19]-.15*sb[m-24];if(v<=0)continue;v=Math.sqrt(v)*(m<45?.5:m>84?.5:1);cc[m%12]+=v;tot+=v;}
- const gate=det.rms>Math.max(.0025,det.rmsFloor*2.5)&&tot>0;
+ const gate=det.rms>Math.max(micCfg().gate,det.rmsFloor*2.5)&&tot>0;
  if(gate)for(let k=0;k<12;k++)cc[k]/=tot;
  for(let k=0;k<12;k++)det.chroma[k]+=((gate?cc[k]:0)-det.chroma[k])*(gate?.55:.25);
  det.active=gate;let n=0;for(let k=0;k<12;k++)n+=det.chroma[k]**2;n=Math.sqrt(n);det.best=null;det.bestSim=0;
- if(n>1e-4&&gate){for(const nm in TPL){const t=TPL[nm];let d=0;for(let k=0;k<12;k++)d+=t[k]*det.chroma[k];d/=n;det.sims[nm]=d;const dd=d-(PEN.has(nm)?.04:0);if(dd>det.bestSim){det.bestSim=dd;det.best=nm;}}}else for(const nm in TPL)det.sims[nm]=0;
+ if(n>1e-4&&gate){for(const nm in TPL){const t=TPL[nm];let d=0;for(let k=0;k<12;k++)d+=t[k]*det.chroma[k];d/=n;det.sims[nm]=d;const dd=d-(EXT_RE.test(nm)?.12:PEN.has(nm)?.04:0);if(dd>det.bestSim){det.bestSim=dd;det.best=nm;}}}else for(const nm in TPL)det.sims[nm]=0;
 }
-function micMatch(c){if(!det.active||!det.ready)return false;const s=det.sims[c.key]||0;if(s<.74)return false;for(const o in det.sims){if(o==c.key||(PEN.has(o)&&!PEN.has(c.key)))continue;if(det.sims[o]>s+.025)return false;}return true;}
+// lowest strong pitch (MIDI 36-66, from sb): its pitch class is the bass of the chord, or -1. The chroma has no octave, so this is how an inversion (C/E) is told from the root position.
+function bassPc(){let mx=0;for(let m=36;m<=66;m++)if(sb[m]>mx)mx=sb[m];if(mx<=0)return -1;for(let m=36;m<=66;m++)if(sb[m]>=.3*mx&&sb[m]>=sb[m-1]&&sb[m]>=sb[m+1])return m%12;return -1;}
+// Per-player mic settings from the mic check (opt.mic). No check done: the defaults. Always clamped, so a bad check can't make wrong chords pass:
+// thr (chord similarity) never above the default and not below .68 (wrong chords score about .6); gate (quietest sound counted) .0025 to .02.
+const MIC_DEF={thr:.74,gate:.0025},MIC_LIM={thr:[.68,.74],gate:[.0025,.02]};
+function micCfg(){const m=opt.mic||{},c=(v,l,d)=>typeof v=='number'&&isFinite(v)?Math.min(l[1],Math.max(l[0],v)):d;return {thr:c(m.thr,MIC_LIM.thr,MIC_DEF.thr),gate:c(m.gate,MIC_LIM.gate,MIC_DEF.gate)};}
+function micFit(takes,quiet){const ok=takes.filter(t=>t.yes&&t.peak>=.6),c=(v,l)=>Math.min(l[1],Math.max(l[0],v));
+ return {thr:ok.length?c(Math.min(...ok.map(t=>t.peak))-.08,MIC_LIM.thr):MIC_DEF.thr,gate:quiet>0?c(quiet*1.5,MIC_LIM.gate):MIC_DEF.gate};}
+function micMatch(c){if(!det.active||!det.ready)return false;const s=det.sims[c.key]||0;if(s<micCfg().thr)return false;if(c.bass!=null)return det.bass==c.bass;for(const o in det.sims){if(o==c.key||(PEN.has(o)&&!PEN.has(c.key)))continue;if(det.sims[o]>s+.025)return false;}return true;}
+
+// ---------- mic check (settings): a few takes, the player confirms each, then thr/gate are fitted and saved ----------
+const MC_STEPS=[['C','Play a C chord (C, E and G).'],['G7','Play a G7 chord (G, B, D and F).'],['C/E','Play C with E as the lowest note.'],['C','Play a C chord softly.'],['C','Play a C chord loudly.'],[null,'Stay quiet for 3 seconds.']];
+const MC_LISTEN=1500,MC_QUIET=3000;
+const mc={state:'idle',i:0,takes:[],quiet:0,cur:null,t0:0,iv:0,render:null,
+ async start(){mc.ownMic=!det.on;mc.takes=[];mc.quiet=0;mc.i=0;mc.state='calib';mc.cur=null;mc.render&&mc.render();
+  try{await startMic();}catch(e){mc.state='error';mc.release();mc.render&&mc.render();return;}
+  clearInterval(mc.iv);mc.iv=setInterval(mc.tick,50);},
+ next(){mc.i++;mc.cur=null;mc.state='wait';if(mc.i>=MC_STEPS.length){mc.finish();return;}if(!MC_STEPS[mc.i][0]){mc.state='quiet';mc.t0=performance.now();mc.cur={rms:0};}mc.render&&mc.render();},
+ tick(){const now=performance.now(),st=MC_STEPS[mc.i];
+  if(mc.state=='calib'&&det.ready){mc.i=-1;mc.next();return;}
+  if(mc.state=='wait'&&det.active){mc.state='listen';mc.t0=now;mc.cur={ask:st[0],peak:0,best:{}};}
+  if(mc.state=='listen'){const c=mc.cur;if(det.active){c.peak=Math.max(c.peak,det.sims[CH[c.ask].key]||0);if(det.best)c.best[det.best]=(c.best[det.best]||0)+1;}
+   if(now-mc.t0>MC_LISTEN){const b=Object.keys(c.best).sort((x,y)=>c.best[y]-c.best[x])[0];c.heard=b||'nothing clear';mc.state='confirm';mc.render&&mc.render();}}
+  if(mc.state=='quiet'){mc.cur.rms=Math.max(mc.cur.rms,det.rms);if(now-mc.t0>MC_QUIET){mc.quiet=mc.cur.rms;mc.next();}}},
+ answer(yes){if(mc.state!='confirm')return;const c=mc.cur;mc.takes.push({ask:c.ask,yes:!!yes,peak:+c.peak.toFixed(3),heard:c.heard});mc.next();},
+ // the check turns the mic off again when it ends, unless a run with the mic is going
+ release(){clearInterval(mc.iv);if(mc.ownMic&&!(playing()&&inputNow=='mic'))stopMic();mc.ownMic=false;},
+ leave(){if(mc.state!='idle')mc.cancel();},
+ finish(){mc.release();const f=micFit(mc.takes,mc.quiet);opt.mic={thr:+f.thr.toFixed(3),gate:+f.gate.toFixed(4),takes:mc.takes,quiet:+mc.quiet.toFixed(4)};saveOpt();mc.state='done';mc.render&&mc.render();},
+ cancel(){mc.release();mc.state='idle';mc.render&&mc.render();},
+ reset(){mc.release();delete opt.mic;saveOpt();mc.state='idle';mc.render&&mc.render();}};
 
 // ---------- keys / MIDI ----------
 const held=new Map(),recent=new Map();let midiCount=0,inputNow='keys';
@@ -431,7 +487,7 @@ function press(m,src){const x=held.get(m);if(x){x.t=T;return;}let v=null;if(src!
 function release(m){const x=held.get(m);if(!x)return;noteOff(x.v);held.delete(m);recent.set(m,{t:x.t,r:T});paintKb();}
 function releaseAll(){for(const m of [...held.keys()])release(m);}
 function freshPcs(since){const s=new Set();for(const [m,x] of held)if(x.t>=since)s.add(m%12);for(const [m,x] of recent)if(x.t>=since&&T-x.r<.25)s.add(m%12);return s;}
-function keysMatch(c,since){const s=freshPcs(since);if(!s.size)return false;const all=new Set(s);for(const [m] of held)all.add(m%12);const need=c.pcs.length>=5&&all.size==c.pcs.length-1&&!all.has((c.root+7)%12)?c.pcs.filter(p=>p!=(c.root+7)%12):c.pcs;if(all.size!=need.length)return false;if(!(need.every(p=>all.has(p))&&[...s].some(p=>c.pcs.includes(p))))return false;
+function keysMatch(c,since){const s=freshPcs(since);if(!s.size&&!held.size)return false;const all=new Set(s);for(const [m] of held)all.add(m%12);const need=c.pcs.length>=5&&all.size==c.pcs.length-1&&!all.has((c.root+7)%12)?c.pcs.filter(p=>p!=(c.root+7)%12):c.pcs;if(all.size!=need.length)return false;if(!need.every(p=>all.has(p)))return false;
  if(c.bass==null)return true;let lo=999;for(const [m] of held)lo=Math.min(lo,m);for(const [m,x] of recent)if(x.t>=since&&T-x.r<.25)lo=Math.min(lo,m);return lo%12==c.bass;}
 const KEYMAP={KeyA:60,KeyW:61,KeyS:62,KeyE:63,KeyD:64,KeyF:65,KeyT:66,KeyG:67,KeyY:68,KeyH:69,KeyU:70,KeyJ:71,KeyK:72,KeyO:73,KeyL:74,KeyP:75,Semicolon:76,Quote:77};
 addEventListener('keydown',e=>{
@@ -848,7 +904,7 @@ function endPanel(s){G.state='menu';const st=stars(),C=G.chap;$('oX').innerHTML=
 // chords count even if pressed up to half a second before the sign is armed
 function matchNow(c,since){
  if(inputNow=='demo'){if(G.boss&&G.boss.open)return T-since>.3&&Math.abs(beatOff(G.boss))<.025;return T-since>.5+((c.root*7)%5)*.08;}
- if(inputNow=='mic'){if(det.onsetT<since-.5)return false;return micMatch(c);}
+ if(inputNow=='mic')return micMatch(c);
  return keysMatch(c,since-.5);
 }
 let stableT=0;
@@ -1347,7 +1403,7 @@ function renderScene(k){const D_=SCENES[k];if(!D_)return '';const c=mk(W,H),x=c.
 const cl=mk(W,H),cx=cl.getContext('2d');cx.imageSmoothingEnabled=false;
 function draw(){
  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#1a1020';g.fillRect(0,0,LW,LH);g.setTransform(1,0,0,1,OX,OY);
- if(!allLoaded)return;
+ if(!coreLoaded)return;
  // directional shake: a kick along the hit, then it settles
  if(G.shake>0){const s=G.shake;const dx=G.sdx?G.sdx*s*(.3+Math.random()*.7)*(Math.floor(T*60)%2?1:-.4):(Math.random()-.5)*s;g.translate(Math.round(dx),Math.round((Math.random()-.5)*s*.5));}
  drawWorld(g,false);
@@ -1521,7 +1577,7 @@ function drawHud(){
    if(T<b.st-.3){const n=Math.floor((T-b.cnt)/BEAT)+1;if(b.kind=='willow')txt(n>=1&&n<=4?'Listen...':'She is about to sing...',W/2,160,8,'#bfe6ff',3);else if(n>=1&&n<=4){const I=UIIMG.countdown_bg,p=1+Math.max(0,.15-((T-b.cnt)%BEAT))*1.2;h.imageSmoothingEnabled=false;h.save();h.translate(W/2,152);h.scale(p,p);if(I&&I.complete)h.drawImage(I,-48,-49,96,96);h.font='32px '+PX;h.textAlign='left';h.textBaseline='alphabetic';const ns=String(n),mm=h.measureText(ns),gx=(mm.actualBoundingBoxLeft-mm.actualBoundingBoxRight)/2,gy=(mm.actualBoundingBoxAscent-mm.actualBoundingBoxDescent)/2;h.fillStyle=n==4?'#c8402a':'#6b3a12';h.fillText(ns,Math.round(gx),Math.round(gy));h.textAlign='center';h.restore();}else txt('Get ready...',W/2,160,8,'#fff6c2',3);}
    else if(b.kind=='willow'&&b.si==0)txt('Now echo it!',W/2,160,8,'#ffd56b',3);}
   if(b&&b.fin&&b.fin.st=='prompt'){const p=1+Math.sin(T*8)*.05;h.save();h.translate(W/2,128);h.scale(p,p);txt('FORTISSIMO!',0,0,16,'#ff8f6b',4);h.restore();txt('Play  '+G.fin,W/2,156,16,'#ffd56b',4);txt(G.party.length?'Everyone together, loud!':'One last chord, loud!',W/2,176,8,'#fff6c2',3);}
-  let lab='';if(inputNow=='mic')lab=!det.ready?'Calibrating mic... a moment of quiet':det.best&&det.bestSim>.74?'Hearing: '+det.best:'Listening to your piano...';else if(inputNow=='midi')lab='MIDI connected';else if(inputNow=='demo')lab='DEMO · playing by itself';
+  let lab='';if(inputNow=='mic')lab=!det.ready?'Calibrating mic... a moment of quiet':det.best&&det.bestSim>micCfg().thr?'Hearing: '+det.best:'Listening to your piano...';else if(inputNow=='midi')lab='MIDI connected';else if(inputNow=='demo')lab='DEMO · playing by itself';
   if(lab)txt(lab,W/2,H-8,8,'#fff6c2',3);
  }
  h.imageSmoothingEnabled=false;for(let i=hfx.length-1;i>=0;i--){const f=hfx[i],a=T-f.t,fr=Math.floor(a/.06);if(fr>=6||a<0){hfx.splice(i,1);continue;}const I=UIIMG['fx_'+f.k];if(I&&I.complete)h.drawImage(I,fr*64,0,64,64,Math.round(f.x-48),Math.round(f.y-48),96,96);
@@ -1534,7 +1590,7 @@ function drawHud(){
   txt(G.banner.a,W/2,Math.round(cy-(L2?10:4)),ts,boss?'#ff8f6b':'#ffc23d',4);txt(L1,W/2,Math.round(cy+(L2?8:14)),8,'#fff4dc',3);if(L2)txt(L2,W/2,Math.round(cy+19),8,'#fff4dc',3);h.globalAlpha=1;}
 }
 function acc(){const n=G.stats.ok+G.stats.miss;return n?Math.round(G.stats.ok/n*100):100;}
-let TS=1;function frame(ts){const dt=Math.min(.05,(ts-last)/1000)*TS;last=ts;try{update(dt);draw();}catch(e){console.error(e);}requestAnimationFrame(frame);}
+let TS=1;function frame(ts){const dt=Math.min(.05,(ts-last)/1000)*TS;last=ts;try{syncRot();update(dt);draw();}catch(e){console.error(e);}requestAnimationFrame(frame);}
 function resize(){
  // Scale is the same as before (play area fits the box, uniform); the canvas covers the whole box, so the rest is filled with scenery, not bars.
  const r=$('box').getBoundingClientRect(),sc=Math.min(r.width/W,r.height/H);if(!(sc>0))return;
@@ -1543,8 +1599,16 @@ function resize(){
  if(cw.width!=LW||cw.height!=LH){cw.width=cl.width=LW;cw.height=cl.height=LH;g.imageSmoothingEnabled=false;cx.imageSmoothingEnabled=false;buildStars();}
  cw.style.width=ch.style.width=LW*sc+'px';cw.style.height=ch.style.height=LH*sc+'px';
  dpr=Math.min(2,devicePixelRatio||1);ch.width=Math.max(1,Math.round(LW*sc*dpr));ch.height=Math.max(1,Math.round(LH*sc*dpr));K=ch.width/LW;
- $('rot').classList.toggle('show',innerHeight>innerWidth);
 }
+// Phones only (touch screen, short side 500 px or less): menus are portrait, runs and boss fights are landscape.
+// When the phone is the wrong way round a full-screen rotate screen shows, and a run pauses until it is turned.
+const coarse=matchMedia('(pointer:coarse)');let rotPaused=false;
+function syncRot(){const phone=coarse.matches&&Math.min(innerWidth,innerHeight)<=500,port=innerHeight>innerWidth,play=playing();
+ const need=phone&&(play?port:!port),r=$('rot'),want=play?'landscape':'portrait';
+ if(r.classList.contains('show')!=need)r.classList.toggle('show',need);
+ if(r.dataset.want!=want){r.dataset.want=want;$('rotT').innerHTML=want=='landscape'?'<b>Turn your phone sideways</b>to play (landscape)':'<b>Turn your phone upright</b>for the menus (portrait)';}
+ if(need&&play&&!G.paused){G.paused=true;rotPaused=true;$('pz').hidden=true;releaseAll();}
+ else if(!need&&rotPaused){rotPaused=false;if(G.paused&&playing())pause(false);}}
 new ResizeObserver(resize).observe($('box'));addEventListener('resize',()=>{resize();if(kb.classList.contains('on'))buildKb();});
 
 // ---------- story ----------
@@ -1646,9 +1710,10 @@ const syncMute=()=>{const i=$('bMute').querySelector('img');if(i)i.src=UIK[opt.m
 cw.addEventListener('pointerdown',()=>{if(G.paused&&$('cp').hidden)pause(false);});
 async function begin(cfg){
  ensureAudio();try{await ac.resume();}catch(e){}
- inputNow=opt.input=='demo'?'demo':opt.input=='keys'?'keys':(opt.input=='auto'&&midiCount>0)?'midi':'mic';
+ if(opt.input=='midi')initMidi();
+ inputNow=opt.input=='demo'?'demo':opt.input=='keys'?'keys':opt.input=='midi'?'midi':(opt.input=='auto'&&midiCount>0)?'midi':'mic';
  if(inputNow=='mic'){try{await startMic();}catch(err){if(opt.input=='auto'){inputNow='keys';}else{toMenu((err?.name=='NotAllowedError'||err?.message=='nomedia')?'The microphone is blocked here. Open the game in Chrome and allow access, or choose Keys or Demo in Settings.':'Could not start the microphone.');return;}}}
- await ready;
+ loadLate();await ready;
  for(const id of ['menu','over','scr','pz'])$(id).hidden=true;$('bRetry').textContent='Try again';
  if(cfg.mode!='place')await streakScreen();
  G.lastCfg=cfg;const R_=makeRun(cfg);G.run=R_;setBpm(R_.bpm);G.runT0=performance.now();
@@ -1697,7 +1762,7 @@ function runEnd(win){
  $('bRetry').textContent='Again';G.retry='again';$('over').hidden=false;}
 $('bRetry').onclick=()=>{$('over').hidden=true;if(G.retry=='again'){begin({...G.lastCfg,how:G.lastCfg.how=='story'?'story':G.lastCfg.how});return;}if(inputNow=='keys')showKb(true);if(G.retry=='boss'){G.colorT=G.color=.85;startBoss();}else startStage(G.retry);};
 $('bMenu').onclick=()=>toMenu();
-function toMenu(warn){$('cp').hidden=true;timers.length=0;G.state='menu';G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
+function toMenu(warn){mc.leave();$('cp').hidden=true;timers.length=0;G.state='menu';G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
  for(const id of ['over','scr','pz','story'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
  G.world='meadow';G.music='meadow';G.party=[];G.help={sev:false,mag:false};G.color=G.colorT=.2;
  $('warn').hidden=!warn;if(warn)$('warn').textContent=warn;hubInfo();}
@@ -1746,9 +1811,9 @@ drawLogo();
 function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const k in attrs){if(k=='on')for(const ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else if(k=='html')e.innerHTML=attrs.html;else e.setAttribute(k,attrs[k]);}for(const c of kids)if(c!=null)e.append(c);return e;}
 const btn=(txt,f,cls='ghost')=>el('button',{class:cls,on:{click:f}},txt);
 function seg(opts,val,set,cls='seg3'){const box=el('div',{class:cls});const sync=()=>{for(const b of box.children)b.setAttribute('aria-pressed',String(b.dataset.v==String(val())));};opts.forEach(([v,t,s])=>{const b=el('button',{'data-v':String(v)},t,s?el('small',{},s):null);b.onclick=()=>{set(v);sync();};box.append(b);});sync();return box;}
-function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak();$('hubInfo').textContent=(sk?'🔥 '+sk+'-day streak · ':'')+'Today '+Math.min(n,goal())+'/'+goal()+' chords · '+'Level: '+TIERS[opt.tier].name+' · Input: '+{auto:'Auto',mic:'Mic',keys:'Keys',demo:'Demo'}[opt.input]+' · Tempo: '+(opt.bpm?opt.bpm+' BPM':'auto ('+TIERS[opt.tier].bpm+' BPM)');}
+function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak();$('hubInfo').textContent=(sk?'🔥 '+sk+'-day streak · ':'')+'Today '+Math.min(n,goal())+'/'+goal()+' chords · '+'Level: '+TIERS[opt.tier].name+' · Input: '+{auto:'Auto',mic:'Mic',midi:'MIDI',keys:'Keys',demo:'Demo'}[opt.input]+' · Tempo: '+(opt.bpm?opt.bpm+' BPM':'auto ('+TIERS[opt.tier].bpm+' BPM)');}
 const SCR={};
-function openScr(k){$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();SCR[k](B);$('scr').querySelector('.panel').scrollTop=0;}
+function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();SCR[k](B);$('scr').querySelector('.panel').scrollTop=0;}
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
 SCR.story=B=>{$('scrT').textContent='Story';
@@ -1839,8 +1904,19 @@ SCR.settings=B=>{$('scrT').textContent='Settings';
  const syncT=()=>{auto.checked=!opt.bpm;sl.disabled=!opt.bpm;sl.value=opt.bpm||TIERS[opt.tier].bpm;tv.textContent=(opt.bpm||TIERS[opt.tier].bpm)+' BPM';};
  sl.oninput=()=>{opt.bpm=+sl.value;saveOpt();syncT();};auto.onchange=()=>{opt.bpm=auto.checked?0:TIERS[opt.tier].bpm;saveOpt();syncT();};
  B.append(el('div',{class:'lab'},'Story tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,tv),el('label',{class:'chk'},auto,'Auto: set by the difficulty'));syncT();
- B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto','MIDI or mic'],['mic','Mic','real piano'],['keys','Keys','on screen'],['demo','Demo','just watch']],()=>opt.input,v=>{opt.input=v;saveOpt();},'seg'));
+ B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto','MIDI or mic'],['mic','Mic','real piano'],['midi','MIDI','piano'],['keys','Keys','on screen'],['demo','Demo','just watch']],()=>opt.input,v=>{opt.input=v;saveOpt();if(v=='midi')initMidi();},'seg seg5'));
  const mn=el('p',{class:'note midiNote'}),mb=el('button',{class:'ghost midiBtn',type:'button',on:{click:initMidi}},'Connect MIDI piano');B.append(mn,mb);midiStatus();
+ {const box=el('div',{class:'item mcbox'}),tx=el('p',{}),res=el('p',{class:'note'}),row=el('div',{class:'row'});box.append(tx,res,row);
+  const sync=()=>{row.innerHTML='';const st=mc.state,S=MC_STEPS[mc.i],m=micCfg(),custom=!!opt.mic;res.textContent='';
+   if(st=='idle'){tx.textContent=custom?'Mic check done: your piano is tuned in.':'Mic check: tune the microphone to your piano (about 1 minute).';row.append(btn(custom?'Run it again':'Start mic check',mc.start,'go'));if(custom)row.append(btn('Reset to default',mc.reset));}
+   else if(st=='calib')tx.textContent='Getting ready. Please stay quiet for a moment...';
+   else if(st=='error'){tx.textContent='The microphone is blocked here. Allow it in your browser, then try again.';row.append(btn('Back',mc.cancel));}
+   else if(st=='wait'){tx.textContent='Step '+(mc.i+1)+' of '+MC_STEPS.length+': '+S[1];row.append(btn('Cancel',mc.cancel));}
+   else if(st=='listen')tx.textContent='Listening...';
+   else if(st=='quiet')tx.textContent='Step '+(mc.i+1)+' of '+MC_STEPS.length+': '+S[1];
+   else if(st=='confirm'){tx.textContent='I heard: '+mc.cur.heard+'. Was that the chord you played?';row.append(btn('Yes',()=>mc.answer(true),'go'),btn('No',()=>mc.answer(false)));}
+   else if(st=='done'){tx.textContent='Done! Your piano is tuned in.';res.textContent='Chord match '+m.thr.toFixed(2)+' (default '+MIC_DEF.thr+'), quiet level '+m.gate+'.';row.append(btn('OK',mc.cancel,'go'),btn('Reset to default',mc.reset));}};
+  const draw=()=>{sync();row.style.gridTemplateColumns=row.children.length>1?'':'1fr';};mc.render=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);}
  const hc=el('input',{type:'checkbox'});hc.checked=opt.hints;hc.onchange=()=>{opt.hints=hc.checked;saveOpt();};
  B.append(el('label',{class:'chk'},hc,'Show chord hints (notes under each sign, keys light up)'));
  B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'20 chords','about 3 min'],[40,'40 chords','about 6 min'],[80,'80 chords','about 12 min']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();}));
@@ -1858,7 +1934,7 @@ SCR.onb=B=>{$('scrT').textContent='Welcome!';let t=opt.tier;
  L.append(el('button',{class:'card lvl hot',on:{click:()=>begin({mode:'place'})}},el('b',{},'Not sure? Take the 1-minute test'),el('small',{},'Play 12 chords at your own pace. We pick the level for you.')));
  B.append(L,el('p',{class:'note'},'Tip: a MIDI piano is the most accurate. The microphone works with a real piano in Chrome.'));};
 
-$('midiBtn').onclick=initMidi;initMidiIfAllowed();midiStatus();resize();ready.then(()=>{G.color=.2;});hubInfo();
+$('midiBtn').onclick=initMidi;initMidiIfAllowed();midiStatus();resize();coreReady.then(()=>{G.color=.2;});hubInfo();
 if(!opt.onb)openScr('onb');
 requestAnimationFrame(frame);
 // Reveal the finished menu at once: images decoded, UI kit decoded, fonts loaded (or a hard timeout, so it never hangs).
@@ -1867,11 +1943,11 @@ requestAnimationFrame(frame);
  const fontsReady=new Promise(res=>{const g=$('gf');if(window.gfOk)res();else{g.addEventListener('load',res);g.addEventListener('error',res);}})
   .then(()=>Promise.all(['9px "Press Start 2P"','12px Silkscreen','bold 12px Silkscreen','600 20px "Pixelify Sans"','700 20px "Pixelify Sans"'].map(f=>document.fonts.load(f).catch(()=>{}))));
  const uiDecoded=Promise.all([...Object.values(UIIMG),...document.querySelectorAll('img[data-ui]')].map(i=>i.decode?i.decode().catch(()=>{}):0));
- const shown=()=>{document.documentElement.classList.remove('boot');};
- Promise.race([Promise.all([ready,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
+ const shown=()=>{document.documentElement.classList.remove('boot');loadLate();};
+ Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={stopMic,micMatch,micCfg,micFit,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>

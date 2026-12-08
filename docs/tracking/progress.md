@@ -11,28 +11,43 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
-| 2026-12-08 18:21 | docs | B-10 becomes a mic check in settings (tune to the player's piano); B-15 decided: phones landscape only; M-3 detection stats from many players added to the roadmap | Bar | backlog, roadmap |
-| 2026-12-08 18:04 | workflow | Docs reorganised, one purpose per file: README is intro + doc map, new LICENSE and docs/credits.md, docs/README.md removed, vision and game-design de-duplicated, same header block on every tracking doc | Bar | direct |
-| 2026-12-08 17:55 | workflow | Back to the same model as Bar's other app: work on `main`, `npm run deploy` publishes to a `deploy` branch; `dev` removed; CLAUDE.md asks Matan to switch Pages to `deploy` | Bar | #6 |
-| 2026-12-08 17:48 | workflow | Logged B-17 (app icon for Add to Home Screen) | Bar | direct |
-| 2026-12-08 17:43 | workflow | Repo restructured: `build/`, `tests/checks` + `tests/browser`, docs split into product / tracking / qa; CLAUDE.md is now the single how-we-work doc; new README, docs map, vision and game-design; CI: 15 min limit, docs-only skip, `npm ci`, Playwright cache | Bar | #5, B-14, B-16 |
-| 2026-12-08 17:27 | workflow | Work moves to `dev`; `main` stays the live site and `npm run deploy` fast-forwards it to a checked `dev` (no admin needed); CI runs on `dev` too | Bar | #4 |
-| 2026-12-08 17:18 | workflow | Logged B-16 (CI time limit, faster browser install); B-11 note: C/E result flips between machines | Bar | direct |
-| 2026-12-08 16:48 | bug | B-5: 236 text-fit problems fixed (welcome cards, buttons, grids at 320 px, map labels); shared button padding and subtitle style (refactor) | Bar | #3 |
-| 2026-12-08 16:48 | feature | B-7: the world fills any screen size around the same play area, no stretching | Bar | #3 |
-| 2026-12-08 16:48 | feature | B-3: clean loading screen until images, UI kit and fonts are ready (first paint 0.50 s → 0.12 s on 4G, no unstyled flash) | Bar | #3 |
-| 2026-12-08 16:48 | feature | B-6: MIDI permission asked only via "Connect MIDI piano" (or if already allowed) | Bar | #3 |
-| 2026-12-08 16:48 | tests | B-1 asset check, B-2 mic detection test (real piano samples), B-5 layout test (14 screens × 5 sizes), B-9 gameplay test; all in `npm test` | Bar | #3 |
-| 2026-12-08 16:48 | workflow | B-8: `npm run deploy` pushes a checked `main` to the `deploy` branch (live once Matan switches Pages to `deploy`); stricter Opus rule; B-4 README lists all storage keys | Bar | #3 |
-| 2026-12-08 15:54 | workflow | Logged B-10 (tune mic detection threshold with data, after B-2); detection sensitivity added to QA focus areas | Bar | direct |
-| 2026-12-08 15:52 | workflow | Logged B-9 (C recognised but sign not cleared, blocking); QA split into automated checks and interactive passes with 2–3 random focus areas | Bar | direct |
-| 2026-12-08 15:49 | workflow | Logged B-8 (deploy branch, `npm run deploy`; needs Matan to switch the Pages branch) | Bar | direct |
-| 2026-12-08 15:45 | workflow | Logged B-6 (MIDI permission only when the player picks MIDI) and B-7 (fill any screen size without stretching) | Bar | direct |
-| 2026-12-08 15:43 | workflow | Logged B-5 (text out of bounds / touching borders, app-wide sweep and automatic layout check, same round as B-3); QA checks text fit and padding on every screen | Bar | direct |
-| 2026-12-08 15:41 | workflow | Mini refactors as we go (big split T-1 kept as an option); QA now measures loading and smoothness every pass; logged B-3 (first load and loading screen) and B-4 | Bar | direct |
-| 2026-12-08 15:29 | workflow | Roadmap for big future milestones (`docs/product/roadmap.md`): M-1 accounts with Google sign-in and cloud saves, M-2 multiplayer | Bar | direct |
-| 2026-12-08 15:22 | workflow | Small changes go straight to `main`, PRs only for rounds and bigger or riskier changes; this progress log, updated with every change | Bar | direct |
-| 2026-12-08 15:16 | workflow | WORKFLOW.md, backlog / done / tech-debt / QA docs, and the game-data check (`npm run check`, first step of `npm test`) | Bar | #2 (`7cc5f78`) |
+| 2026-12-08 19:30 | feature | App icon: hero face icon, apple-touch-icon, favicons, web app manifest, iOS full-screen tags | Bar | B-17 |
+| 2026-12-08 19:30 | feature | Phones: rotate screen (menus portrait, runs landscape, run pauses while wrong way round); layout.js covers both directions | Bar | B-15 |
+| 2026-12-08 19:30 | feature | Faster first load: images, worlds/bosses and piano moved out of index.html into cached scripts; menu on Fast 4G 2.2 s to 1.2 s | Bar | B-13 |
+| 2026-12-08 19:00 | docs | B-19: map must scroll up and down only | Bar | B-19 |
+| 2026-12-08 18:59 | docs | Rounds: items raised during a running round go to the next round unless said otherwise (B-21, B-22 wait for round 3) | Bar | CLAUDE.md |
+| 2026-12-08 18:58 | docs | B-21 (on-screen keys don't play on iPhone) and B-22 (music too quiet, volume slider) logged | Bar | B-21, B-22 |
+| 2026-12-08 18:55 | docs | B-20 logged: no double-tap zoom on phones | Bar | B-20 |
+| 2026-12-08 18:53 | docs | B-19 updated (title position, difficulty only); B-15 changed: phones portrait in menus, landscape in gameplay | Bar | B-15, B-19 |
+| 2026-12-08 18:52 | docs | B-19 logged: story map screen polish | Bar | B-19 |
+| 2026-12-08 18:51 | docs | B-18 logged: main menu alignment and info line | Bar | B-18 |
+| 2026-12-08 19:00 | feature | Mic check in Settings: 5 chord takes (confirmed yes/no) and 3 s of quiet fit a per-player chord-match threshold (.68 to .74) and noise gate (.0025 to .02), saved in `localStorage` with "Reset to default"; no check = defaults .74 / .0025; new test `tests/browser/micCheck.js` in `npm test`, card checked at 320 px; the mic is released when the check ends or Settings is left | Bar | B-10|
+| 2026-12-08 18:35 | feature | "MIDI" option in "How do you play?" (asks for MIDI once, then plays with the keyboard only); fits at 320 px || B-12 |
+| 2026-12-08 18:35 | bug | Microphone: inversions (C/E) accepted by checking the lowest pitch; extended chords (9, 11, 13) need a clearer match before the HUD names them; noise no longer shows as a chord; detection test has no `known` cases and now calls the game's own `micMatch` || B-11 |
+| 2026-12-08 18:35 | bug | A chord already held when its sign arms now clears the sign (keys, MIDI, mic); `play.js held` is part of `npm test` || B-9 |
+| 2026-12-08 18:25 | docs | Rounds take every ready item;(mic check) joins round 2 | Bar | CLAUDE.md |
+| 2026-12-08 18:21 | docs |becomes a mic check in settings (tune to the player's piano); B-15 decided: phones landscape only; M-3 detection stats from many players added to the roadmap | Bar | backlog, roadmap |
+| 2026-12-08 18:04 | workflow | Docs reorganised, one purpose per file: README is intro + doc map, new LICENSE and docs/credits.md, docs/README.md removed, vision and game-design de-duplicated, same header block on every tracking doc || direct |
+| 2026-12-08 17:55 | workflow | Back to the same model as Bar's other app: work on `main`, `npm run deploy` publishes to a `deploy` branch; `dev` removed; CLAUDE.md asks Matan to switch Pages to `deploy` || #6 |
+| 2026-12-08 17:48 | workflow | Logged B-17 (app icon for Add to Home Screen) || direct |
+| 2026-12-08 17:43 | workflow | Repo restructured: `build/`, `tests/checks` + `tests/browser`, docs split into product / tracking / qa; CLAUDE.md is now the single how-we-work doc; new README, docs map, vision and game-design; CI: 15 min limit, docs-only skip, `npm ci`, Playwright cache || #5, B-14, B-16 |
+| 2026-12-08 17:27 | workflow | Work moves to `dev`; `main` stays the live site and `npm run deploy` fast-forwards it to a checked `dev` (no admin needed); CI runs on `dev` too || #4 |
+| 2026-12-08 17:18 | workflow | Logged B-16 (CI time limit, faster browser install); B-11 note: C/E result flips between machines || direct |
+| 2026-12-08 16:48 | bug | B-5: 236 text-fit problems fixed (welcome cards, buttons, grids at 320 px, map labels); shared button padding and subtitle style (refactor) || #3 |
+| 2026-12-08 16:48 | feature | B-7: the world fills any screen size around the same play area, no stretching || #3 |
+| 2026-12-08 16:48 | feature | B-3: clean loading screen until images, UI kit and fonts are ready (first paint 0.50 s → 0.12 s on 4G, no unstyled flash) || #3 |
+| 2026-12-08 16:48 | feature | B-6: MIDI permission asked only via "Connect MIDI piano" (or if already allowed) || #3 |
+| 2026-12-08 16:48 | tests | B-1 asset check, B-2 mic detection test (real piano samples), B-5 layout test (14 screens × 5 sizes), B-9 gameplay test; all in `npm test` || #3 |
+| 2026-12-08 16:48 | workflow | B-8: `npm run deploy` pushes a checked `main` to the `deploy` branch (live once Matan switches Pages to `deploy`); stricter Opus rule; B-4 README lists all storage keys || #3 |
+| 2026-12-08 15:54 | workflow | Logged(tune mic detection threshold with data, after B-2); detection sensitivity added to QA focus areas | Bar | direct |
+| 2026-12-08 15:52 | workflow | Logged B-9 (C recognised but sign not cleared, blocking); QA split into automated checks and interactive passes with 2–3 random focus areas || direct |
+| 2026-12-08 15:49 | workflow | Logged B-8 (deploy branch, `npm run deploy`; needs Matan to switch the Pages branch) || direct |
+| 2026-12-08 15:45 | workflow | Logged B-6 (MIDI permission only when the player picks MIDI) and B-7 (fill any screen size without stretching) || direct |
+| 2026-12-08 15:43 | workflow | Logged B-5 (text out of bounds / touching borders, app-wide sweep and automatic layout check, same round as B-3); QA checks text fit and padding on every screen || direct |
+| 2026-12-08 15:41 | workflow | Mini refactors as we go (big split T-1 kept as an option); QA now measures loading and smoothness every pass; logged B-3 (first load and loading screen) and B-4 || direct |
+| 2026-12-08 15:29 | workflow | Roadmap for big future milestones (`docs/product/roadmap.md`): M-1 accounts with Google sign-in and cloud saves, M-2 multiplayer || direct |
+| 2026-12-08 15:22 | workflow | Small changes go straight to `main`, PRs only for rounds and bigger or riskier changes; this progress log, updated with every change || direct |
+| 2026-12-08 15:16 | workflow | WORKFLOW.md, backlog / done / tech-debt / QA docs, and the game-data check (`npm run check`, first step of `npm test`) || #2 (`7cc5f78`) |
 | 2026-12-08 13:21 | workflow | Full game source, assets, build script, smoke test and README in the repo | Matan | #1 (`2d8b33e`) |
 | 2026-12-08 12:08 | art | PixelLab boss effects (metronome crack, tree sing, new bell sprite) and buddy reactions for each stage | Matan | `30fe93e` |
 | 2026-12-08 12:02 | feature | Tree boss sprites in chapter 2; streak fire buddy (streak screen, follows the hero, grows, freezes, goes out) | Matan | `9d30b6e` |

@@ -5,18 +5,19 @@ const path=require('path');
 const { chromium } = require('playwright');
 const RUNS=[['on time (tutorial holds the sign)',{played:false,when:'hero'}],['early (as soon as the sign appears)',{played:true,when:'early'}],['late (just before it reaches the hero)',{played:true,when:'late'}]];
 const SIGNS=4;
-// `node tests/browser/play.js held` runs the B-9 reproduction: C is kept held from one C sign to the next C sign (not part of npm test until the bug is fixed).
+// `node tests/browser/play.js held` runs the B-9 reproduction: C is kept held from one C sign to the next C sign (part of npm test).
 async function held(){
   const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});const p=await b.newPage();
   await p.addInitScript(()=>localStorage.setItem('tavi-ch1',JSON.stringify({input:'keys',tier:0,onb:true})));
   await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'));
   const r=await p.evaluate(async()=>{__m.opt.input='keys';__m.prog.played=true;await __m.begin({mode:'story',ch:1,how:'play',stage:0});
-    let pressed=false,second=null;const t0=performance.now();
-    await new Promise(res=>{const iv=setInterval(()=>{const G=__m.G,f=G.obs.filter(o=>o.st=='come').sort((a,b)=>a.x-b.x)[0];
-      if(f&&G.armed===f&&f.ch.name=='C'){if(!pressed){for(const m of [60,64,67])__m.press(m);pressed=true;}else if(!second)second={f,t:performance.now()};}
-      if(second&&(second.f.st=='ok'||performance.now()-second.t>3000)||performance.now()-t0>40000){clearInterval(iv);res();}},30);});
-    return second?second.f.st:'no second C sign came';});
-  await b.close();console.log('second C sign while C is still held: '+r);if(r!='ok'){console.log('FAIL (B-9 reproduced: held C is "heard" but not counted as fresh)');process.exit(1);}
+    let first=null,second=null,t2=0;const t0=performance.now();
+    await new Promise(res=>{const iv=setInterval(()=>{const G=__m.G,now=performance.now(),cs=G.obs.filter(o=>o.ch&&o.ch.name=='C');
+      if(!first){const f=cs.find(o=>G.armed===o);if(f){first=f;for(const m of [60,64,67])__m.press(m);}}
+      else if(!second){second=cs.find(o=>o!==first&&G.armed===o)||null;if(second)t2=now;}
+      if(second&&(second.st=='ok'||now-t2>3000)||now-t0>40000){clearInterval(iv);res();}},15);});
+    return second?second.st:'no second C sign came';});
+  await b.close();console.log('second C sign while C is still held: '+r);if(r!='ok'){console.log('FAIL (B-9: a chord already held when the sign arms is not counted)');process.exit(1);}
 }
 if(process.argv[2]=='held'){held();return;}
 (async()=>{

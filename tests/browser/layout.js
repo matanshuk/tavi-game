@@ -15,6 +15,9 @@ const SCREENS=[
   ['challenges (daily, speed)',()=>__m.openScr('chal')],
   ['progress, badges',()=>__m.openScr('progress')],
   ['settings',()=>__m.openScr('settings')],
+  ['settings (mic check asking)',()=>{__m.openScr('settings');__m.mc.i=2;__m.mc.cur={heard:'Cmaj7#11'};__m.mc.state='confirm';__m.mc.render();}],
+  ['settings (mic check step)',()=>{__m.openScr('settings');__m.mc.i=2;__m.mc.state='wait';__m.mc.render();}],
+  ['settings (mic check done)',()=>{__m.opt.mic={thr:.7,gate:.0123};__m.openScr('settings');__m.mc.state='done';__m.mc.render();}],
   ['settings (master)',()=>{__m.prog.master=true;__m.openScr('settings');}],
   ['streak',()=>{__m.toMenu();__m.streakScreen();}],
   ['results',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});__m.G.score=12345;__m.G.stats={ok:30,miss:1};__m.endPanel('12,345');}],
@@ -95,8 +98,33 @@ function inspect(PAD,ART){
     }
     await ctx.close();
   }
+  // B-15: on phones the menus are portrait and runs are landscape; the other way round shows the rotate screen (and pauses a run). Desktop and tablets never see it.
+  const PH=[[320,568],[375,667],[430,932]],TAB=[[1024,768],[768,1024],[1280,720]],fs=require('fs');
+  fs.mkdirSync(path.resolve(__dirname,'..','..','screens'),{recursive:true});
+  const rotState=p=>p.evaluate(()=>{const r=document.getElementById('rot'),c=getComputedStyle(r),b=r.getBoundingClientRect();return {show:c.display!='none',want:r.dataset.want,paused:!!__m.G.paused,full:b.width>=innerWidth-1&&b.height>=innerHeight-1,fit:r.scrollWidth<=r.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1};});
+  for(const [w,h,phone] of [...PH.map(x=>[...x,true]),...TAB.map(x=>[...x,false])]){
+    const ctx=await b.newContext({viewport:{width:w,height:h},isMobile:phone||w<1200,hasTouch:phone||w<1200});
+    await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true}));localStorage.setItem('tavi-sk','1');});
+    const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
+    await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(400);
+    const chk=async(label,exp)=>{await p.waitForTimeout(300);const st=await rotState(p);
+      for(const k in exp)if(st[k]!==exp[k])bad.push(['rotate: '+label,w+'x'+h,k,'expected '+exp[k]+', got '+st[k]]);
+      if(st.show&&(!st.full||!st.fit))bad.push(['rotate: '+label,w+'x'+h,'-','rotate screen does not fill the screen or overflows']);return st;};
+    const shot=n=>p.screenshot({path:path.resolve(__dirname,'..','..','screens','rot-'+n+'-'+w+'x'+h+'.png')});
+    const L=[Math.max(w,h),Math.min(w,h)],P=[Math.min(w,h),Math.max(w,h)];
+    await p.evaluate(()=>__m.toMenu());
+    await p.setViewportSize({width:P[0],height:P[1]});await chk('menu in portrait',{show:false});
+    await p.setViewportSize({width:L[0],height:L[1]});await chk('menu in landscape',phone?{show:true,want:'portrait'}:{show:false});if(phone)await shot('menu-landscape');
+    await p.setViewportSize({width:P[0],height:P[1]});
+    await p.evaluate(()=>{__m.begin({mode:'place'});});await p.waitForTimeout(1200);
+    await chk('run in portrait',phone?{show:true,want:'landscape',paused:true}:{show:false});if(phone)await shot('run-portrait');
+    await p.setViewportSize({width:L[0],height:L[1]});await chk('run turned to landscape',{show:false,paused:false});
+    await p.setViewportSize({width:P[0],height:P[1]});await chk('run back in portrait',phone?{show:true,paused:true}:{show:false});
+    await p.evaluate(()=>__m.toMenu());await chk('menu after leaving the run',{show:false,paused:false});
+    await ctx.close();
+  }
   await b.close();
   if(errs.length)console.log('page errors:',errs);
   if(bad.length){console.log('LAYOUT PROBLEMS ('+bad.length+'):');for(const r of bad)console.log('  ['+r[0]+'] '+r[1]+'  '+r[2]+'  -> '+r[3]);process.exit(1);}
-  console.log('layout ok: '+SCREENS.length+' screens x '+SIZES.length+' sizes');if(errs.length)process.exit(1);
+  console.log('layout ok: '+SCREENS.length+' screens x '+SIZES.length+' sizes, rotate screen on '+(PH.length+TAB.length)+' sizes');if(errs.length)process.exit(1);
 })();
