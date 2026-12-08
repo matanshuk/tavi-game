@@ -1,0 +1,9 @@
+screens/
+node_modules/
+__pycache__/
+*.pyc
+.env
+*.token
+secrets*
+.DS_Store
+Thumbs.db

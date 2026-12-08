@@ -1,0 +1,150 @@
+import base64,io,json,os,glob,sys
+ROOT=os.path.dirname(os.path.abspath(__file__))
+AS=os.path.join(ROOT,'assets')
+from PIL import Image
+A=AS+'/aa';F=AS+'/fx2';NW=AS+'/nw'
+IMG={};META={}
+def put(name,im,q=None):
+    b=io.BytesIO()
+    if q: im.convert('RGB').save(b,'WEBP',quality=q,method=6)
+    else: im.save(b,'WEBP',lossless=True,method=6)
+    IMG[name]='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
+def strip(name,path,n=None,drop=()):
+    im=Image.open(path).convert('RGBA')
+    if n is None:
+        d=os.path.join(os.path.dirname(path),os.path.basename(path).replace('_strip.png',''))
+        n=len(glob.glob(d+'/*.png')) if os.path.isdir(d) else im.width//im.height
+    fw=im.width//n;fh=im.height
+    keep=[i for i in range(n) if i not in drop]
+    out=Image.new('RGBA',(fw*len(keep),fh))
+    for j,i in enumerate(keep): out.paste(im.crop((i*fw,0,i*fw+fw,fh)),(j*fw,0))
+    bb=out.getbbox() or (0,0,fw,fh)
+    put(name,out);META[name]={'fw':fw,'fh':fh,'n':len(keep),'by':bb[3],'ty':bb[1],'lx':bb[0],'rx':bb[2]}
+def single(name,path,crop=None):
+    im=Image.open(path).convert('RGBA')
+    if crop: im=im.crop(crop)
+    bb=im.getbbox() or (0,0,im.width,im.height)
+    put(name,im);META[name]={'fw':im.width,'fh':im.height,'n':1,'by':bb[3],'ty':bb[1],'lx':bb[0],'rx':bb[2]}
+def fxsheet(name,base):
+    d=json.load(open(base+'.json'));im=Image.open(base+'.png').convert('RGBA')
+    fr=[f['frame'] for f in d['frames']];fw,fh=fr[0]['w'],fr[0]['h']
+    out=Image.new('RGBA',(fw*len(fr),fh))
+    for j,f in enumerate(fr): out.paste(im.crop((f['x'],f['y'],f['x']+fw,f['y']+fh)),(j*fw,0))
+    put(name,out);META[name]={'fw':fw,'fh':fh,'n':len(fr)}
+h=A+'/hero/'
+strip('h_idle',h+'idle_strip.png',4);strip('h_run',h+'run_strip.png',8);strip('h_jump',h+'jump_strip.png',8,drop=(5,))
+strip('h_attack',h+'attack_strip.png',8);strip('h_victory',h+'victory_strip.png',8);strip('h_hurt',F+'/4_hero_hurt/hurt_strip.png',6)
+strip('imp_walk',A+'/3a_noise_imp/walk_strip.png',8);strip('imp_attack',A+'/3a_noise_imp/attack_strip.png',8);strip('imp_death',A+'/3a_noise_imp/death_strip.png',8)
+b=A+'/4a_boss_metronome/'
+strip('b_idle',b+'idle_strip.png',6);strip('b_swing',b+'swing_attack_strip.png',8);strip('b_core',b+'core_open_strip.png',8);strip('b_defeat',b+'defeat_strip.png',8)
+strip('b_hit',F+'/5_6_boss/hit_strip.png',6);strip('b_warn',F+'/5_6_boss/warning_strip.png',8);strip('b_spit',F+'/5_6_boss/spit_notes_strip.png',8)
+PL=AS+'/pl'
+T2=PL+'/boss_tree/'
+for k,f,n in [('wt_idle','idle',6),('wt_warn','warning',7),('wt_slam','root_slam',9),('wt_throw','throw_notes',9),('wt_hit','hit',5),('wt_defeat','defeat',9)]: strip(k,T2+f+'.png',n)
+SB=PL+'/streak_buddy/'
+for k,f,n in [('sb1','stage1_float',6),('sb2','stage2_float',6),('sb3','stage3_float',6),('sb4','stage4_float',6),('sb_hatch','hatch',9),('sb2_happy','happy',7),('sb2_sad','sad',5),('sb2_freeze','freeze',7),('sb_out','go_out',6),
+ ('sb1_happy','stage1_happy',7),('sb1_sad','stage1_sad',5),('sb1_freeze','stage1_freeze',7),('sb3_happy','stage3_happy',7),('sb3_sad','stage3_sad',5),('sb3_freeze','stage3_freeze',7),('sb4_happy','stage4_happy',7),('sb4_sad','stage4_sad',5),('sb4_freeze','stage3_freeze',7)]: strip(k,SB+f+'.png',n)
+BF=PL+'/boss_fx/'
+strip('bf_crack',BF+'metronome_crack.png',9);strip('wt_sing',BF+'tree_sing.png',9);strip('bell_ring',BF+'bell_ring.png',9);single('bell_base',BF+'bell_base.png')
+strip('min_run',A+'/2a_minor/run_strip.png',8);strip('min_idle',A+'/2a_minor/idle_strip.png',4);strip('dim_idle',A+'/2e_diminished/idle_strip.png',4);strip('min_atk',A+'/2a_minor/attack_strip.png',8)
+strip('dim_run',A+'/2e_diminished/run_strip.png',8);strip('dim_atk',A+'/2e_diminished/attack_strip.png',8)
+strip('aug_run',F+'/9_augmented/run_strip.png',8);strip('aug_atk',F+'/9_augmented/attack_strip.png',8)
+strip('sev_fly',A+'/2b_helper7/fly_strip.png',6);strip('sev_dive',A+'/2b_helper7/dive_strip.png',8)
+strip('mag_hug',A+'/2c_sus_magnets/hug_fly_strip.png',6);strip('mag_sep',F+'/7_magnets/separate_code_strip.png',10);strip('mag_re',A+'/2c_sus_magnets/reunion_strip.png',8);strip('mag_red',A+'/2c_sus_magnets/red_help_strip.png',6);strip('mag_blue',A+'/2c_sus_magnets/blue_sad_strip.png',6)
+
+# the two magnets cut out of the hugging pair, so apart they look exactly like they do together
+def maghalves():
+    im=Image.open(A+'/2c_sus_magnets/hug_fly/00.png').convert('RGBA');w,h=im.size;px=im.load()
+    best=w//2
+    for x in range(10,w-10):
+        r=sum(1 for y in range(h) if px[x,y][3]>20 and px[x,y][0]>px[x,y][2]+40)
+        bl=sum(1 for y in range(h) if px[x,y][3]>20 and px[x,y][2]>px[x,y][0]+40)
+        if bl>r and bl>2: best=x;break
+    seen=set();comps=[]
+    for y in range(h):
+        for x in range(w):
+            if px[x,y][3]<20 or (x,y) in seen: continue
+            st=[(x,y)];seen.add((x,y));c=[]
+            while st:
+                a,bb=st.pop();c.append((a,bb))
+                for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)):
+                    q=(a+dx,bb+dy)
+                    if 0<=q[0]<w and 0<=q[1]<h and q not in seen and px[q][3]>=20: seen.add(q);st.append(q)
+            comps.append(c)
+    comps.sort(key=len,reverse=True);body=set(comps[0])
+    for c in comps[1:]:
+        if len(c)>40: body|=set(c)
+    for name,left in (('mag_r',True),('mag_b',False)):
+        o=Image.new('RGBA',(w,h));op=o.load()
+        for (x,y) in body:
+            if (x<best)==left: op[x,y]=px[x,y]
+            if (x<best)==left and x in (best-1,best): op[x,y]=(20,14,24,255)
+        o=o.crop(o.getbbox())
+        put(name,o);META[name]={'fw':o.width,'fh':o.height,'n':1,'by':o.height,'ty':0,'lx':0,'rx':o.width}
+maghalves()
+w=A+'/5_world/'
+single('sky',w+'5a_sky_tileable.png');single('hills',w+'5b_mid_hills_tileable.png',(0,0,720,286))
+sys.path.insert(0,os.path.join(ROOT,'tools'))
+from pianokeys import fixkeys
+_g=fixkeys(Image.open(F+'/1_ground/ground_strip.png'));_gb=io.BytesIO();_g.save(_gb,'PNG');_gb.seek(0);single('ground',_gb)
+for k,p in [('tree1','tree_1'),('tree2','tree_2'),('bush1','bush_1'),('bush2','bush_2')]: single(k,w+'props/'+p+'.png')
+for k in 'abcd': single('fl_'+k,glob.glob(F+'/2_flower_stages/flower_%s_*.png'%k)[0])
+single('gtree1',NW+'/gtree1.png');single('gtree2',NW+'/gtree2.png');single('grass',NW+'/grass.png');strip('b_healed',NW+'/healed_strip.png',8)
+single('rock1',F+'/3_boulders/boulder_large.png');single('rock2',F+'/3_boulders/boulder_small.png')
+single('sign',A+'/6_ui/plank_sign.png',(34,6,118,42));single('heart',A+'/6_ui/heart_full.png');single('heart0',A+'/6_ui/heart_empty.png');single('panel',A+'/6_ui/panel_parchment.png')
+for k in ['7a_grand_conduct_wave','7b_heavy_hit','7c_landing_dust','7d_color_burst','7e_perfect_ring','7f_minor_rain_wave','7g_dim_shadow_claws','7h_aug_spiral_beam','7i_seven_boost_ring','7j_magnets_reunion','7k_boss_pendulum_smear']:
+    fxsheet('x'+k[:2],A+'/7_effects/'+k)
+fxsheet('ffly',A+'/5_world/ambient/firefly')
+# PixelLab practice worlds and UI kit (assets/pl)
+PL=AS+'/pl'
+for wn in ['pop','blues','jazz']:
+    for L in ['sky','far','mid']: single('w_%s_%s'%(wn,L),'%s/worlds/%s/%s.png'%(PL,wn,L))
+    for f in sorted(glob.glob('%s/worlds/%s/prop_*.png'%(PL,wn))): single('wp_%s_%s'%(wn,os.path.basename(f)[5:-4]),f)
+
+# remix worlds: mix skies, layers and props of pop/blues/jazz with a colour grade per world (no PixelLab)
+from PIL import ImageEnhance
+def grade(im,tint,amt,bright=1.0,sat=1.0):
+    im=im.convert('RGBA');a=im.getchannel('A');rgb=im.convert('RGB')
+    if sat!=1.0: rgb=ImageEnhance.Color(rgb).enhance(sat)
+    if bright!=1.0: rgb=ImageEnhance.Brightness(rgb).enhance(bright)
+    t=Image.new('RGB',rgb.size,tint)
+    from PIL import ImageChops
+    m=ImageChops.multiply(rgb,t);scr=ImageChops.screen(rgb,t);mix=Image.blend(m,scr,0.5)
+    rgb=Image.blend(rgb,mix,amt);rgb.putalpha(a);return rgb
+REMIX={
+ 'bayou_dawn':dict(sky='pop',far='blues',mid='blues',props=[('blues','*'),('pop','balloons')],fg='blues',tint=(255,170,205),amt=.35,bright=1.12,sat=1.0),
+ 'rooftop_sunset':dict(sky='blues',far='jazz',mid='jazz',props=[('jazz','*')],fg='jazz',tint=(255,165,90),amt=.4,bright=1.15,sat=1.05),
+ 'festival_midnight':dict(sky='jazz',far='pop',mid='pop',props=[('pop','*')],fg='pop',tint=(90,130,255),amt=.4,bright=.92,sat=.9),
+ 'city_bayou':dict(sky='blues',far='jazz',mid='blues',props=[('blues','*'),('jazz','street_lamp')],fg='blues',tint=(70,210,185),amt=.42,bright=1.0,sat=.95),
+ 'ember_rooftops':dict(sky='pop',far='pop',mid='jazz',props=[('jazz','*')],fg='jazz',tint=(255,70,45),amt=.45,bright=.86,sat=1.1),
+ 'storm_bayou':dict(sky='jazz',far='blues',mid='blues',props=[('blues','*')],fg='blues',tint=(120,140,130),amt=.5,bright=.72,sat=.45),
+}
+def putg(name,im,q=None):
+    bb=im.getbbox() or (0,0,im.width,im.height)
+    put(name,im,q);META[name]={'fw':im.width,'fh':im.height,'n':1,'by':bb[3],'ty':bb[1],'lx':bb[0],'rx':bb[2]}
+REMIX_UI={}
+for rn,d in REMIX.items():
+    g=lambda p:grade(Image.open(p),d['tint'],d['amt'],d['bright'],d['sat'])
+    putg('w_%s_sky'%rn,g('%s/worlds/%s/sky.png'%(PL,d['sky'])).convert('RGB').convert('RGBA'),86)
+    putg('w_%s_far'%rn,g('%s/worlds/%s/far.png'%(PL,d['far'])))
+    putg('w_%s_mid'%rn,g('%s/worlds/%s/mid.png'%(PL,d['mid'])))
+    for src,pn in d['props']:
+        for f in sorted(glob.glob('%s/worlds/%s/prop_%s.png'%(PL,src,pn))):
+            putg('wp_%s_%s'%(rn,os.path.basename(f)[5:-4]),g(f))
+    fgp='%s/ui_kit2/fg_%s.png'%(PL,d['fg'])
+    if os.path.exists(fgp): REMIX_UI['fg_'+rn]=g(fgp)
+    ap='%s/ui_kit2/amb_%s.png'%(PL,d['fg'])
+    if os.path.exists(ap): REMIX_UI['amb_'+rn]=Image.open(ap).convert('RGBA')
+SMP={}
+for f in sorted(glob.glob(AS+'/sal/*.mp3')):
+    SMP[os.path.basename(f)[:-4]]='data:audio/mpeg;base64,'+base64.b64encode(open(f,'rb').read()).decode()
+UI={}
+for f in sorted(glob.glob(PL+'/ui_kit/*.png'))+sorted(glob.glob(PL+'/ui_kit2/*.png')):
+    if 'preview' in f: continue
+    b2=io.BytesIO();Image.open(f).convert('RGBA').save(b2,'PNG',optimize=True);UI[os.path.basename(f)[:-4]]='data:image/png;base64,'+base64.b64encode(b2.getvalue()).decode()
+for k,v in REMIX_UI.items():
+    b2=io.BytesIO();v.save(b2,'PNG',optimize=True);UI[k]='data:image/png;base64,'+base64.b64encode(b2.getvalue()).decode()
+t=open(os.path.join(ROOT,'src','tavi.tpl.html'),encoding='utf-8').read()
+t=t.replace('/*IMAGES*/',','.join('"%s":"%s"'%(k,v) for k,v in IMG.items())).replace('/*META*/',json.dumps(META)).replace('/*UI*/',json.dumps(UI)).replace('/*SMP*/',json.dumps(SMP))
+open(os.path.join(ROOT,'index.html'),'w',encoding='utf-8').write(t)
+print(len(t)//1024,'KB')
