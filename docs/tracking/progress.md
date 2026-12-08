@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 18:53 | docs | B-19 updated (title position, difficulty only); B-15 changed: phones portrait in menus, landscape in gameplay | Bar | B-15, B-19 |
 | 2026-12-08 18:52 | docs | B-19 logged: story map screen polish | Bar | B-19 |
 | 2026-12-08 18:51 | docs | B-18 logged: main menu alignment and info line | Bar | B-18 |
 | 2026-12-08 19:00 | feature | Mic check in Settings: 5 chord takes (confirmed yes/no) and 3 s of quiet fit a per-player chord-match threshold (.68 to .74) and noise gate (.0025 to .02), saved in `localStorage` with "Reset to default"; no check = defaults .74 / .0025; new test `tests/browser/micCheck.js` in `npm test`, card checked at 320 px; the mic is released when the check ends or Settings is left | Bar | B-10|
