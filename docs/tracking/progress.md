@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-08 19:21 | release | Round 2 merged and deployed (B-9, B-10, B-11, B-12, B-13, B-15, B-17) | Bar | PR #7 |
 | 2026-12-08 19:30 | feature | App icon: hero face icon, apple-touch-icon, favicons, web app manifest, iOS full-screen tags | Bar | B-17 |
 | 2026-12-08 19:30 | feature | Phones: rotate screen (menus portrait, runs landscape, run pauses while wrong way round); layout.js covers both directions | Bar | B-15 |
 | 2026-12-08 19:30 | feature | Faster first load: images, worlds/bosses and piano moved out of index.html into cached scripts; menu on Fast 4G 2.2 s to 1.2 s | Bar | B-13 |
