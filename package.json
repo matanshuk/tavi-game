@@ -3,8 +3,12 @@
   "private": true,
   "scripts": {
     "build": "python3 build.py",
-    "check": "node tests/check-data.js",
-    "test": "node tests/check-data.js && node tests/visual.js && node tests/visual.js m"
+    "check": "node tests/check-data.js && node tests/check-assets.js",
+    "test": "node tests/check-data.js && node tests/check-assets.js && node tests/visual.js && node tests/visual.js m && node tests/detect.js && node tests/layout.js && node tests/play.js",
+    "deploy": "node scripts/deploy.js",
+    "test:detect": "node tests/detect.js",
+    "test:layout": "node tests/layout.js",
+    "test:play": "node tests/play.js"
   },
   "devDependencies": {
     "playwright": "^1.50.0"
