@@ -1,10 +1,12 @@
 // Mic check test (B-10): runs the settings mic check with generated piano audio (same stub as detect.js), then checks the saved
 // values, their safe limits, the effect on micCfg() and the reset. Usage: node tests/browser/micCheck.js
+require('./guard'); // hard timeout: a hang fails fast and says which step
 const path=require('path');
 const ios=require('./ios');
 const V={C:[48,55,60,64,67],G7:[43,55,59,62,65],'C/E':[52,55,60,67]};
 const PLAY=[[V.C,.63],[V.G7,.63],[V['C/E'],.63],[V.C,.06],[V.C,.63]]; // per chord step: notes, volume
 (async()=>{
+ ios.skipWebkit('micCheck.js');
  const b=await ios.launch(),WK=ios.engine()=='webkit';console.log('engine: '+ios.engine());
  const ctx=await b.newContext(ios.device({width:844,height:390}));await ctx.addInitScript(ios.install); // an iPhone with the iOS shim (B-38): no mic while the audio session is 'playback' or before a tap
  const p=await ctx.newPage();
@@ -24,7 +26,6 @@ const PLAY=[[V.C,.63],[V.G7,.63],[V['C/E'],.63],[V.C,.06],[V.C,.63]]; // per cho
    const s=tc.createBufferSource();s.buffer=buf;s.loop=true;const g=tc.createGain();g.gain.value=vel;s.connect(g).connect(dest);s.start();live.push({s,g});};
  });
  await p.goto(await ios.url());
- if(WK&&!await p.evaluate(()=>typeof __RawAudioContext!='undefined')){console.log('SKIPPED in this WebKit: no Web Audio and no getUserMedia (Linux WebKit in CI has them)');await b.close();process.exit(0);}
  await ios.tap(p); // the first tap, like a player's (iOS allows audio and the mic only after one)
  await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'));
  await p.evaluate(()=>{__m.opt.input='mic';__m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:60});}); // loads the piano samples

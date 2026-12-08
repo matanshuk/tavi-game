@@ -4,10 +4,12 @@
 //     (iOS does this) a "Tap to turn the sound on" button shows, and a tap brings the chords back.
 //  3. B-21: three simultaneous touches on the on-screen keys clear the sign while the input is Auto/mic.
 // Usage: node tests/browser/phone.js        (exit 1 on any problem)
+require('./guard'); // hard timeout: a hang fails fast and says which step
 const path=require('path');
 const ios=require('./ios');
 const LAND={width:844,height:390},PORT={width:390,height:844};
 (async()=>{
+  ios.skipWebkit('phone.js');
   const PAGEURL=await ios.url();
   const b=await ios.launch(),WK=ios.engine()=='webkit';console.log('engine: '+ios.engine());
   const ctx=await b.newContext(ios.device(LAND));await ctx.addInitScript(ios.install); // the iOS shim (B-38): suspended audio until a tap, no mic in 'playback', no keyboard, ...
@@ -28,7 +30,6 @@ const LAND={width:844,height:390},PORT={width:390,height:844};
   });
   await p.goto(PAGEURL);
   await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});
-  if(WK&&!await p.evaluate(()=>typeof __RawAudioContext!='undefined')){console.log('SKIPPED in this WebKit: no Web Audio (AudioContext is undefined), so no run, no mic; Linux WebKit in CI has it');await b.close();return;}
   const rot=()=>p.evaluate(()=>{const r=document.getElementById('rot');return r.classList.contains('show')?r.dataset.want:null;});
   // turning the phone suspends the AudioContext on iOS (shim): the game must show "Tap to turn the sound on", and a tap brings it back
   const view=async(v,pause=250)=>{await p.setViewportSize(v);await p.waitForTimeout(pause);

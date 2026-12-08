@@ -1,5 +1,6 @@
 // Visual smoke test: opens index.html in Chromium, drives a few screens, saves screenshots to screens/ and prints page errors.
 // Usage: node tests/browser/visual.js      (desktop)   |   node tests/browser/visual.js m   (phone)
+require('./guard'); // hard timeout: a hang fails fast and says which step
 const path=require('path'),fs=require('fs');
 const ios=require('./ios');
 (async()=>{

@@ -1,6 +1,7 @@
 // Gameplay check (B-9): plays the first signs of chapter 1, stage 1 with injected key presses
 // (on time, early and late in the timing window) and fails when a correctly played sign is not cleared.
 // Usage: node tests/browser/play.js
+require('./guard'); // hard timeout: a hang fails fast and says which step
 const path=require('path');
 const { chromium } = require('playwright');
 const RUNS=[['on time (tutorial holds the sign)',{played:false,when:'hero'}],['early (as soon as the sign appears)',{played:true,when:'early'}],['late (just before it reaches the hero)',{played:true,when:'late'}]];

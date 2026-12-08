@@ -1,6 +1,7 @@
 // Layout check (B-5): visits every HTML screen at phone and desktop sizes and fails when text or elements
 // are out of bounds, text touches the border of its button/panel, or the page scrolls sideways.
 // Usage: node tests/browser/layout.js        (prints screen, width, selector, problem; exit 1 on any problem)
+require('./guard'); // hard timeout: a hang fails fast and says which step
 const path=require('path');
 const ios=require('./ios');
 const SIZES=[[320,568],[375,667],[430,932],[844,390],[1280,720]];
