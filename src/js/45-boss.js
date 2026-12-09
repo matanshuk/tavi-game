@@ -1,11 +1,11 @@
 // 45-boss.js (gameplay): Bosses: the metronome, the echo willow and the giant bell; the finale, victory screen and the results panel.
 // ---------- bosses: the metronome (sprites), the echo willow and the giant bell (drawn in code) ----------
-const BOSS={metro:{hp:6,x:530,cx:-6,cy:-70},willow:{hp:6,x:520,cx:0,cy:-92},bell:{hp:6,x:520,cx:0,cy:-148},jukebox:{hp:6,x:520,cx:0,cy:-78},shadow:{hp:6,x:490,cx:0,cy:-120},prism:{hp:6,x:500,cx:0,cy:-124},static:{hp:6,x:500,cx:0,cy:-122}};
+const BOSS={metro:{hp:6,x:530,cx:-6,cy:-70},willow:{hp:6,x:520,cx:0,cy:-92},bell:{hp:6,x:508,cx:0,cy:-90},jukebox:{hp:6,x:520,cx:0,cy:-88},shadow:{hp:6,x:490,cx:0,cy:-100},prism:{hp:6,x:500,cx:0,cy:-124},static:{hp:6,x:500,cx:0,cy:-122}};
 const tc=s=>s.toLowerCase().replace(/(^|\s)\w/g,c=>c.toUpperCase());
 // boss difficulty by tier (advisor r9): more HP and phases, faster each phase, key changes and memory signs on Hard
 const BT=[{hp:1,ph:2,def:3,refill:9,bpm:0,win:[.13,.24],key:0,fade:0,heal:0},{hp:1.5,ph:3,def:4,refill:2,bpm:8,win:[.13,.24],key:1,fade:0,heal:0},{hp:2,ph:4,def:4,refill:1,bpm:12,win:[.10,.20],key:2,fade:1,heal:.5}];
 function startBoss(){
- const C=G.chap,D=BOSS[C.boss],bt=BT[tdx(G.tier||0)];
+ const C=G.chap,D=BOSS[C.boss],bt0=BT[tdx(G.tier||0)],bt=C.boss=='static'?{...bt0,ph:bt0.ph+1}:bt0;   // B-1016: Static has one phase more than the others (Easy 3, Medium 4, Hard 5), the last one is the storm
  Object.assign(G,{state:'boss',obs:[],lives:G.run.lives,combo:0,armed:null,queue:[],last:null,last2:null,paused:false,beat0:T,hold:false,ev:null});
  G.boss={bt,phase:0,seqK:0,bpm0:BPM,kind:C.boss,D,hp:Math.round(D.hp*bt.hp),max:Math.round(D.hp*bt.hp),beat0:T,anim:'b_idle',at:0,next:2.4,streak:0,open:false,seq:null,si:0,st:0,cnt:0,cn:0,x:VX1+140,dead:0,flash:0,act:null,fin:null,lift:0,ring:-9,call:-1};
  if(C.boss=='static'){Object.assign(G.boss,{mech:0,base:0,sw:1});G.world='volcano';G.grey=0;G.stage=0;G.staticT=T;}
@@ -20,29 +20,34 @@ function fakeNames(real,n,near){const r=real.root,base=['','m','7','sus4','dim',
  const seen=new Set([pcKey(real)]),out=[];
  for(const nm of base.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])){const k=pcKey(CH[nm]);if(seen.has(k))continue;seen.add(k);out.push(nm);if(out.length>=n)break;}
  return out;}
-// from phase 3 on Hard the three copies look alike and only the sound of the true chord tells (not with the mic: the game stays silent so the mic is not confused)
+// B-1015: from phase 3 on Hard the two fake copies only show "?" (the true copy keeps its readable name and its chord is also played), so a name is always readable (not with the mic: the game stays silent so the mic is not confused)
 const prismEcho=(b,ph=b.phase)=>!!(b.bt&&b.bt.fade&&ph>=2)&&inputNow!='mic';
 function prismTrio(c,b,live){const echo=prismEcho(b),fk=fakeNames(c,2,!!(b.bt&&b.bt.fade)),slot=Math.floor(Math.random()*3),names=[];let j=0;for(let k=0;k<3;k++)names.push(k==slot?c.name:fk[j++]);
  if(live!=null&&echo)after(live,()=>{if(G.state=='boss')playCall(c);});return {slot,names,echo};}
 // B-1005: Static, the frozen Conductor. One phase per pair of lands (mech = the phase number): 0 the beat swings faster and slower (staticOpen), 1 call and answer (he plays his phrase, you echo it: the willow's count-in),
 // 2 hold and land (a chord that wants home is held, the next one lands it), 3 shaky and growing chords (signs shake, aug signs swell). Each phase asks the chords of its pair of lands (G.stage 0, 0, 1, 2).
-const STATIC_MECH=['tempo swings','call and answer','hold and land','shaky and growing chords'];
+const STATIC_MECH=['tempo swings','call and answer','hold and land','shaky and growing chords','THE STORM: swings, shaking signs and noise together'];
+// B-1016: the last phase of every difficulty is the storm (mech 4); the earlier ones keep their own mechanic in order
+const staticMech=(b,ph)=>ph>=b.bt.ph-1?4:Math.min(3,ph);
 const bCall=b=>b.kind=='willow'||(b.kind=='static'&&b.mech==1);
 // noise may cover part of a sign while it is still far from the hero (it clears for the last ~1 s, and it flickers): 1 = the right half, 2 = the left half
 const staticNz=b=>b.phase>=1&&Math.random()<[.25,.35,.45][tdx(G.tier)]?(Math.random()<.5?1:2):0;
 // the beat swings before each count-in in the first phase, and settles back after the sequence
-function staticOpen(b){b.base=BPM;if(b.mech!=0)return;b.sw=-(b.sw||1);const d=[8,10,12][tdx(G.tier)];setBpm(b.base+b.sw*d);G.beat0=T;b.beat0=T;popText(b.sw>0?'Faster!':'Slower!',W/2,126,'#ffb36b');}
+function staticOpen(b){b.base=BPM;if(b.mech!=0&&b.mech!=4)return;b.sw=-(b.sw||1);const d=[8,10,12][tdx(G.tier)]*(b.mech==4?1.3:1)|0;setBpm(b.base+b.sw*d);G.beat0=T;b.beat0=T;popText(b.sw>0?'Faster!':'Slower!',W/2,126,'#ffb36b');}
 function staticClose(b){if(b.base){setBpm(b.base);G.beat0=T;b.beat0=T;b.base=0;}}
 // stage 1 of the finale: Static warps the tempo a little with every sign, until the Metronome steadies it. The next arrival keeps its place; the beat grid is re-anchored on it
 function warpTempo(){const k=G.warpI=(G.warpI||0)+1,d=[-8,6,-5,8,-7,5,-8,4][k%8];setBpm(G.run.bpm*(1+d*.011));G.beat0=G.nextArr;if(k==1)popText('Static warps the beat!',W/2,126,'#ffb36b');}
 function setStageWorld(i,j){G.world=G.chap.stageWorlds[Math.min(i,2)][j];G.stageHalf=j;G.staticT=T;}
+// B-1016: the mid-fight moment: the colour bursts back, the six healed bosses run in and cheer for a few seconds, then the storm starts
+function staticStorm(b){b.cheerT=T;G.colorT=Math.min(1,G.colorT+.15);G.wflash=.3;G.shake=14;sfx('fanfare');popText('Your friends cheer you on!',W/2,126,'#ffd56b');
+ for(let i=0;i<6;i++)after(i*.15,()=>burst(150+i*70,FY-60-(i%2)*30,18,['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff','#fff']));}
 function bossHeal(b){if(!b.bt||!b.bt.heal)return;const floor=b.max*(1-b.phase/b.bt.ph);const nh=Math.min(floor,b.hp+b.bt.heal);if(nh>b.hp){b.hp=nh;popText('The boss heals!',b.x-40,FY-190,'#ff8f6b');}}
 function bossPhase(b,ph){b.phase=ph;b.crackT=T;const bt=b.bt;G.lives=Math.min(G.run.lives,G.lives+bt.refill);
  if(bt.bpm){setBpm(BPM+bt.bpm);G.beat0=T;b.beat0=T;}
  let kmsg='';if(bt.key==1)b.seqK=[0,5,7,0][ph%4];else if(bt.key==2)b.seqK=1+Math.floor(Math.random()*11);if(bt.key){kmsg=' · key of '+CH[trans(G.run.seq[0],b.seqK)].name.replace(/m.*$/,'m').replace(/7|maj|sus.*$|aug|6/g,'');}
  if(b.kind=='shadow'){b.seqK=bt.key?(ph*3)%12:0;kmsg=bt.key?' · the shadow slides: signs shift 3 keys':' · the shadow slides';b.x=b.D.x+(ph%2?44:-44);b.freeze=0;}
- if(b.kind=='prism'&&prismEcho(b,ph))kmsg+=' · the copies look alike: listen!';
- if(b.kind=='static'){b.mech=Math.min(3,ph);G.stage=[0,0,1,2][b.mech];G.queue=[];kmsg=' · '+STATIC_MECH[b.mech]+kmsg;}
+ if(b.kind=='prism'&&prismEcho(b,ph))kmsg+=' · two copies are fakes (?): play the named one!';
+ if(b.kind=='static'){b.mech=staticMech(b,ph);G.stage=[0,0,1,2,2][b.mech];G.queue=[];kmsg=' · '+STATIC_MECH[b.mech]+kmsg;if(b.mech==4)staticStorm(b);}
  b.streak=Math.max(0,b.streak-1);b.next=2.2;bossAnim(b,'b_hit');b.flash=.3;G.shake=8;sfx('stage');
  G.banner={t:T,a:'Phase '+(ph+1)+' of '+bt.ph,b:(bt.bpm?'Faster: '+BPM+' BPM':'')+kmsg+(b.fadeNext=bt.fade&&ph>=2?' · remember the chords!':'')+(bt.refill<9?' · +'+bt.refill+' heart'+(bt.refill>1?'s':''):' · hearts refilled')+(lastSong(b)?' · the last song: ii V I':''),boss:1};}
 // the Stuck Jukebox ends on a ii V I in its last phase
@@ -109,7 +114,7 @@ function fortissimo(b){
  if(G.help.sev){const s=HELP.sev;s.mode='dive';s.t=T;shots.push({n:'x7a',x:s.x,y:s.y-20,o:tgt(),c:C,t:0,vis:1});}
  if(G.help.mag){const m=HELP.mag;m.mode='re';m.t=T;fx.push({n:'x7j',x:m.hx,y:m.hy-20,t:0,fps:12,sc:1});}
  if(b.kind=='static')for(let i=1;i<5;i++)after(i*.12,()=>burst(tx+(i%2?-30:30),ty-20+i*8,22,['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff','#fff']));
- G.colorT=1;addSplat(TX,700);addSplat(tx,700);G.wflash=.25;G.shake=12;G.sdx=1;sfx('big');sfx('hearts');
+ G.colorT=1;addSplat(TX,700);addSplat(tx,700);G.wflash=b.kind=='static'?.6:.25;G.shake=b.kind=='static'?20:12;G.sdx=1;sfx('big');sfx('hearts');if(b.kind=='static'){after(.4,()=>{G.shake=16;sfx('big');burst(tx,ty,50,['#fff','#ffd56b','#6bc8ff']);});after(.8,()=>{G.wflash=.5;sfx('fanfare');burst(tx,ty,60,['#ff6b8a','#7be08a','#b98aff','#fff']);});}
  burst(tx,ty,40,['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff']);
 }
 function victory(){$('btns').hidden=true;showKb(false);const s=G.score.toLocaleString('en-US');
@@ -120,7 +125,7 @@ function bStars(n,medal){const d=document.createElement('div');d.className='bsta
 function plate(t){$('oPl').textContent='';}
 function masterCheck(st,box){if(st>=3&&G.tier==2&&!prog.master&&G.mode!='place'&&G.mode!='demo'){prog.master=true;saveProg();badge('master');const p=document.createElement('p');p.className='note';p.innerHTML='<b>Master level unlocked!</b> Jazz chords in every key, very fast. Turn it on in Settings.';box.append(p);}}
 function stars(){return G.stats.miss<=2?3:G.stats.miss<=6?2:1;}
-function endPanel(s){G.state='menu';const st=stars(),C=G.chap;$('oX').innerHTML='';const cpm=logRun();
+function endPanel(s){G.state='menu';G.won=true;const st=stars(),C=G.chap;$('oX').innerHTML='';const cpm=logRun();
  if(G.lastCfg&&G.lastCfg.bonus=='boss'){prog.bonus=prog.bonus||{};prog.bonus[C.n+'boss']=1;saveProg();}
  if(G.mode=='story'){const pc=prog.ch[C.n]||(prog.ch[C.n]={});const r=pc[G.tier]||(pc[G.tier]={stars:0,best:0});r.stars=Math.max(r.stars,st);r.best=Math.max(r.best,G.score);prog.played=true;saveProg();}
  $('oT').textContent=G.mode=='party'?'Party test complete!':'Chapter '+C.n+' complete!';const o=$('oS');o.textContent='';const sp=bStars(st,true);plate('CLEAR!');

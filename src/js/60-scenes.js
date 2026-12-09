@@ -94,7 +94,8 @@ const SCENES={
   spr('h_idle',1,175,FY,1.25);spr('min_idle',1,120,FY,.95);spr('dim_idle',2,75,FY,.9);spr('aug_run',0,38,FY,.85);spr('sev_fly',1,215,FY-110,1.15);}},
  v3:{w:'meadow',lit:0,grey:1,draw(){staticNoise(g,.7,4);for(let i=0;i<5;i++){const y=60+((i*83)%200);R(g,0,y,W,3,i%2?'rgba(232,238,244,.5)':'rgba(20,20,26,.5)');}
   spr('h_idle',2,190,FY,1.25);spr('min_idle',1,130,FY,.95);spr('dim_idle',0,85,FY,.9);spr('aug_run',0,45,FY,.85);spr('sev_fly',2,280,FY-110,1.15);}},
- v4:{w:'meadow',lit:.55,draw(){miniAt(300,.5,()=>drawWillow({x:0,anim:'b_healed',at:-9,flash:0}));miniAt(385,.45,()=>drawBell({x:0,anim:'b_healed',lift:0,ring:-9,flash:0}));miniAt(468,.62,()=>drawJukebox({x:0,anim:'b_healed',at:-9,flash:0}));shadow(560,FY+2,90);spr('b_healed',3,560,FY+2,1.0);
+ v4:{w:'meadow',lit:.55,draw(){// B-1020: all six healed bosses come to help; the ground ones stand on the ground line (FY), the Bell and the Prism float
+  drawFriends(FRIENDS_SCENE);
   spr('h_victory',3,175,FY,1.2);spr('min_idle',2,120,FY,.95);spr('dim_idle',1,75,FY,.9);spr('aug_run',0,38,FY,.85);spr('sev_fly',3,225,FY-110,1.1);}},
  v5:{w:'volcano',lit:0,grey:.4,draw(){drawStatic({x:470,anim:'b_idle',at:-9,flash:0,lift:0});spr('h_idle',0,180,FY,1.15);spr('min_idle',0,125,FY,.9);spr('dim_idle',2,80,FY,.85);spr('aug_run',0,40,FY,.8);spr('sev_fly',1,235,FY-100,1.1);}},
  v6:{w:'volcano',lit:.25,draw(){drawStatic({x:480,anim:'b_core',at:-9,flash:0,lift:1,open:1});pfText(g,'G7',520,GY-262,5,'#9fd3ff');spr('h_attack',4,210,FY,1.2);spr('min_atk',4,150,FY,.9);spr('dim_atk',4,100,FY,.85);spr('aug_atk',4,55,FY,.85);spr('sev_fly',3,265,FY-110,1.1);

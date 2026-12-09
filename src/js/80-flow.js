@@ -99,7 +99,7 @@ function stageDone(){
  const af=G.run.after&&G.run.after[k];if(af)af(nx);else nx();
 }
 function runEnd(win){
- G.state='menu';$('btns').hidden=true;showKb(false);releaseAll();
+ G.state='menu';G.won=!!win;$('btns').hidden=true;showKb(false);releaseAll();
  const a=acc(),st=a>=95?3:a>=80?2:1,R_=G.run,o=$('oS'),x=$('oX');o.textContent='';x.innerHTML='';const cpm=logRun();
  const starEl=n=>bStars(n,true);plate(win?'CLEAR!':'RESULTS');
  const res=document.createElement('div');res.className='res';
@@ -128,7 +128,7 @@ function runEnd(win){
 $('bRetry').onclick=()=>{$('over').hidden=true;if(G.retry=='again'){begin({...G.lastCfg,how:G.lastCfg.how=='story'?'story':G.lastCfg.how});return;}if(inputNow=='keys')showKb(true);if(G.retry=='boss'){G.colorT=G.color=.85;startBoss();}else startStage(G.retry);};
 $('bMenu').onclick=()=>toMenu();
 function toMenu(warn){setOver=null;document.documentElement.classList.remove('setOver');mc.leave();stopMic();// B-41: menus hold no microphone, so coming back from another app there never prompts
- $('cp').hidden=true;timers.length=0;G.state='menu';G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
+ $('cp').hidden=true;timers.length=0;G.state='menu';G.won=false;G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
  for(const id of ['over','scr','pz','story','endO'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
  G.world='meadow';G.music='meadow';G.grey=0;G.metro=0;G.party=[];G.help={sev:false,mag:false};G.color=G.colorT=.2;
  $('warn').hidden=!warn;if(warn)$('warn').textContent=warn;hubInfo();}

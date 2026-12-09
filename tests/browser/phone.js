@@ -41,6 +41,7 @@ const LAND={width:844,height:390},PORT={width:390,height:844};
   // ---- B-27: rotate rules
   await p.evaluate(async()=>{__m.opt.input='auto';__m.prog.played=true;await __m.begin({mode:'story',ch:1,how:'story'});});
   if(await p.evaluate(()=>__m.G.state)!='story')fail('story scene did not start');
+  await p.waitForTimeout(150); // let one frame run syncRot after the state change
   await expectRot('story scene, landscape',null);
   await view(PORT);await expectRot('story scene, portrait','landscape');
   await view(LAND);await expectRot('story scene, landscape again',null);

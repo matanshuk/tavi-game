@@ -1,5 +1,5 @@
 // 70-viewport.js (phone layout): The frame loop, resize, and the phone rotation prompt.
-let TS=1;function frame(ts){const dt=Math.min(.05,(ts-last)/1000)*TS;last=ts;try{syncRot();syncSnd();update(dt);draw();}catch(e){console.error(e);}requestAnimationFrame(frame);}
+let TS=1;function frame(ts){const dt=Math.min(.05,(ts-last)/1000)*TS;last=ts;try{syncRot();syncSnd();musicTick();update(dt);draw();}catch(e){console.error(e);}requestAnimationFrame(frame);}
 function resize(){
  // Scale is the same as before (play area fits the box, uniform); the canvas covers the whole box, so the rest is filled with scenery, not bars.
  const r=$('box').getBoundingClientRect(),sc=Math.min(r.width/W,r.height/H);if(!(sc>0))return;

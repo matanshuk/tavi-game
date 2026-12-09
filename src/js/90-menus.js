@@ -263,7 +263,7 @@ SCR.progress=B=>{$('scrT').textContent='Progress';const D=prog.days||{},today=da
  else B.append(el('p',{class:'note'},'Play a few runs and your chord stats show up here.'));
  const L=el('div',{class:'list'});for(const n of Object.keys(CHAPTERS).map(Number)){const pc=prog.ch[n]||{},bb=prog.bonus||{};L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Chapter '+n+': '+CHAPTERS[n].title),el('p',{},[0,1,2].map(t_=>TIERS[t_].name+' '+starTxt(pc[t_]&&pc[t_].stars)).join('   ')+'   · bonus '+['clean','fast','boss'].filter(k=>bb[n+k]).length+'/3'))));}
  B.append(el('div',{class:'lab'},'Stars'),L);
- const bg=prog.badges||{},BG=el('div',{class:'badges'});for(const [id,nm,ds] of BADGES)BG.append(el('div',{class:'bdg'+(bg[id]?' got':''),title:ds},el('img',{src:UIK[bg[id]?(id=='master'||id=='allstars'?'medal_gold':id.startsWith('c')||id.startsWith('combo')?'star_big_full':'medal_silver'):'star_big_empty']||'',alt:''}),el('b',{},nm),el('small',{},ds)));
+ const bg=prog.badges||{},BG=el('div',{class:'badges'});for(const [id,nm,ds] of BADGES)BG.append(el('div',{class:'bdg'+(bg[id]?' got':''),title:ds},el('img',{src:badgeIcon(id,!!bg[id]),alt:''}),el('b',{},nm),el('small',{},ds)));
  B.append(el('div',{class:'lab'},'Badges '+BADGES.filter(b_=>bg[b_[0]]).length+' / '+BADGES.length),BG);};
 SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010: over = opened on top of a run
  if(over){B.append(el('div',{class:'warn',id:'runWarn',hidden:''},el('p',{style:'margin:0 0 8px'},'You changed the level, tempo or input. This run was built with the old ones, so it has to restart to use the new ones. Restart the run now?'),
