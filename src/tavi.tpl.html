@@ -521,48 +521,8 @@ const PB={};let pbLoading=false;const SNOTE={C:0,Ds:3,Fs:6,A:9};
 function loadPiano(){if(pbLoading||!ac)return;pbLoading=true;loadPianoJs().then(()=>{const SMP=window.TAVI_SMP||{};for(const k in SMP){const m=/^([A-Z]s?)(\d)$/.exec(k);const midi=12*(+m[2]+1)+SNOTE[m[1]];Promise.resolve().then(()=>{const s=atob(SMP[k].split(',')[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return ac.decodeAudioData(u.buffer);}).then(buf=>{PB[midi]=buf;}).catch(()=>{});}});}
 function pianoVoice(m,vel,dt=0,dest){const ks=Object.keys(PB);if(!ks.length)return null;let best=null,bd=99;for(const k of ks){const d=Math.abs(m-k);if(d<bd){bd=d;best=+k;}}
  const t=ac.currentTime+dt,s=ac.createBufferSource();s.buffer=PB[best];s.playbackRate.value=2**((m-best)/12);const e=ac.createGain();e.gain.setValueAtTime(vel*.9,t);s.connect(e).connect(dest||master);s.start(t);return {e,os:[s]};}
-function noteOn(m,vel=.7,dt=0){if(isGuitar())return guitarNote(ac,opt.inst,m,vel,ac.currentTime+dt,master);const pv=pianoVoice(m,vel);if(pv)return pv;const t=ac.currentTime,f=440*2**((m-69)/12);const o1=ac.createOscillator(),o2=ac.createOscillator();o1.type='triangle';o1.frequency.value=f;o2.type='square';o2.frequency.value=f;const g2=ac.createGain();g2.gain.value=.07;const e=ac.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(vel*.2,t+.005);e.gain.exponentialRampToValueAtTime(vel*.06,t+.35);e.gain.exponentialRampToValueAtTime(.0001,t+2);o1.connect(e);o2.connect(g2).connect(e);e.connect(master);o1.start(t);o2.start(t);o1.stop(t+2.1);o2.stop(t+2.1);return {e,os:[o1,o2]};}
+function noteOn(m,vel=.7){const pv=pianoVoice(m,vel);if(pv)return pv;const t=ac.currentTime,f=440*2**((m-69)/12);const o1=ac.createOscillator(),o2=ac.createOscillator();o1.type='triangle';o1.frequency.value=f;o2.type='square';o2.frequency.value=f;const g2=ac.createGain();g2.gain.value=.07;const e=ac.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(vel*.2,t+.005);e.gain.exponentialRampToValueAtTime(vel*.06,t+.35);e.gain.exponentialRampToValueAtTime(.0001,t+2);o1.connect(e);o2.connect(g2).connect(e);e.connect(master);o1.start(t);o2.start(t);o1.stop(t+2.1);o2.stop(t+2.1);return {e,os:[o1,o2]};}
 function noteOff(v){if(!v)return;const t=ac.currentTime;try{v.e.gain.cancelScheduledValues(t);v.e.gain.setTargetAtTime(0,t,.07);v.os.forEach(o=>o.stop(t+.4));}catch(e){}}
-// ---------- B-1021: experimental guitars (Settings > Instrument) ----------
-// The player's own notes and chords can sound like a guitar instead of the Salamander piano. No sample files: every note is a Karplus-Strong plucked string, rendered once into a
-// short AudioBuffer (about 2 ms of JS per note, then cached), played through a per-guitar filter bus (body resonance for the acoustics, lowpass and chorus for the electrics) into
-// master, so the volume slider applies. Sound effects and the backing music (comp() uses pianoVoice directly) stay as they are. Output only: mic detection is not touched.
-const INST=[['piano','Piano','grand'],['acoustic','Steel','acoustic'],['nylon','Nylon','acoustic'],['clean','Clean','electric'],['warm','Warm','electric']];
-// a = string brightness (loop damping, .5 dark to 1 bright), pos = pick position along the string, exc = excitation lowpass (1 = raw noise), t60 = ring time in s at E3, k = level
-const GT={acoustic:{a:.66,pos:.14,exc:.8,t60:2.4,k:1.3},nylon:{a:.55,pos:.2,exc:.5,t60:2,k:1.3},clean:{a:.72,pos:.26,exc:.7,t60:3,k:1.05},warm:{a:.58,pos:.3,exc:.45,t60:3,k:1.1}};
-const GUITAR_LEVEL=.5,GUITAR_SECS=2.4,STRUM_GAP=.016,GBUF=new Map();
-const isGuitar=()=>!!GT[opt.inst];
-function ksBuffer(ctx,kind,m){const sr=ctx.sampleRate,key=kind+'|'+sr+'|'+m;let b=GBUF.get(key);if(b)return b;
- const P=GT[kind],f=440*2**((m-69)/12),N=sr/f,a=P.a,L=Math.max(3,Math.floor(N-(1-a)-.5)),F=N-(1-a)-L,c=(1-F)/(1+F),n=Math.floor(sr*GUITAR_SECS);
- const t60=P.t60*Math.min(1.4,Math.max(.5,1.5-(m-40)/50)),g=Math.min(.9995,10**(-3/(t60*f)));
- let seed=m*7919+kind.length*104729;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/2147483648-1;};   // fixed noise: the same note always sounds the same
- const buf=new Float32Array(L);let y=0,mean=0;for(let i=0;i<L;i++){y+=P.exc*(rnd()-y);buf[i]=y;mean+=y;}mean/=L;for(let i=0;i<L;i++)buf[i]-=mean;
- const pp=Math.max(1,Math.round(P.pos*L));for(let i=L-1;i>=pp;i--)buf[i]-=buf[i-pp]*.9;   // pick position: a comb that removes some harmonics
- const out=new Float32Array(n);let i=0,prev=0,apx=0,apy=0;
- for(let k=0;k<n;k++){const s=buf[i];out[k]=s;const lp=a*s+(1-a)*prev;prev=s;const ap=c*lp+apx-c*apy;apx=lp;apy=ap;buf[i]=ap*g;if(++i>=L)i=0;}
- let e=0;const w=Math.min(n,Math.floor(sr*.25));for(let k=0;k<w;k++)e+=out[k]*out[k];const sc=GUITAR_LEVEL*.2/Math.max(1e-4,Math.sqrt(e/w)),fade=Math.floor(sr*.3);
- for(let k=0;k<n;k++){let v=out[k]*sc;if(k>n-fade)v*=(n-k)/fade;out[k]=Math.max(-1,Math.min(1,v));}
- b=ctx.createBuffer(1,n,sr);b.copyToChannel(out,0);if(GBUF.size>=96)GBUF.delete(GBUF.keys().next().value);GBUF.set(key,b);return b;}
-const GBUS=new Map();
-function guitarBus(ctx,kind,dest){const old=GBUS.get(kind);if(old&&old.ctx==ctx)return old.input;
- const fl=(type,f,q,gain)=>{const x=ctx.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q;if(gain!=null)x.gain.value=gain;return x;};
- const chain=kind=='acoustic'?[fl('highpass',70,.7),fl('peaking',105,4,7),fl('peaking',230,3,4),fl('peaking',2600,1,2.5),fl('highshelf',6000,.7,-4)]
-  :kind=='nylon'?[fl('highpass',70,.7),fl('peaking',120,3,6),fl('peaking',280,2,3),fl('lowpass',4200,.7)]
-  :kind=='clean'?[fl('highpass',80,.7),fl('peaking',3000,1,2),fl('lowpass',5500,.7)]
-  :[fl('highpass',70,.7),fl('lowpass',2800,.8),fl('peaking',400,1,2)];
- for(let i=1;i<chain.length;i++)chain[i-1].connect(chain[i]);const tail=chain[chain.length-1],out=ctx.createGain();out.gain.value=1;out.connect(dest);tail.connect(out);
- if(kind=='clean'||kind=='warm'){const wet=ctx.createGain();wet.gain.value=kind=='warm'?.55:.4;wet.connect(out);   // light chorus: two slowly wobbling delays mixed in
-  [[.018,.6],[.026,.83]].forEach(([d,r])=>{const dl=ctx.createDelay(.06);dl.delayTime.value=d;const o=ctx.createOscillator(),dg=ctx.createGain();o.frequency.value=r;dg.gain.value=kind=='warm'?.004:.0025;o.connect(dg).connect(dl.delayTime);o.start();tail.connect(dl).connect(wet);});}
- GBUS.set(kind,{ctx,input:chain[0]});return chain[0];}
-const foldGuitar=m=>{while(m<40)m+=12;while(m>88)m-=12;return m;};
-function guitarNote(ctx,kind,m,vel,t,dest){const s=ctx.createBufferSource();s.buffer=ksBuffer(ctx,kind,foldGuitar(m));const e=ctx.createGain();e.gain.setValueAtTime(vel*GT[kind].k,t);s.connect(e).connect(guitarBus(ctx,kind,dest));s.start(t);return {e,os:[s]};}
-// a chord as guitar strings, low to high: the bass (lowest pitch class given) in E2-D#3, the other notes stacked above it, triads doubled up an octave to fill five or six strings
-function guitarVoicing(ms,bassPc){const pcs=[...new Set(ms.map(m=>((m%12)+12)%12))],bp=bassPc!=null?bassPc:Math.min(...ms)%12,n=pcs.length;
- const rest=pcs.filter(p=>p!=bp).sort((x,y)=>((x-bp+12)%12)-((y-bp+12)%12)),out=[40+(((bp-40)%12)+12)%12];let cur=out[0];
- for(const p of rest){let m=cur+1;while(m%12!=p)m++;out.push(m);cur=m;}
- const want=n==1?3:n<=3?6:n;while(out.length<want)out.push(out[out.length-n]+12);return out;}
-// plays notes as one down-strum; returns the voices. hold = ms before the strings are damped
-function strumPlay(ms,vel,hold,bassPc){const ns=guitarVoicing(ms,bassPc);return ns.map((m,i)=>{const v=noteOn(m,vel*.75*(1-i*.03),i*STRUM_GAP);setTimeout(()=>noteOff(v),hold+i*STRUM_GAP*1000);return v;});}
 function tone(f,dt,d,vol,type='square',f2,out=bus){if(!ac)return;const t=ac.currentTime;const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t+dt);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dt+d);e.gain.setValueAtTime(0,t+dt);e.gain.linearRampToValueAtTime(vol,t+dt+.004);e.gain.exponentialRampToValueAtTime(.0001,t+dt+d);o.connect(e).connect(out);o.start(t+dt);o.stop(t+dt+d+.05);}
 function noise(dt,d,vol,hp=800,out=bus){if(!ac)return;const t=ac.currentTime,n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const e=ac.createGain();e.gain.value=vol;s.connect(f).connect(e).connect(out);s.start(t+dt);}
 // sound effects stay high or short so they do not confuse the mic
@@ -603,12 +563,20 @@ for(const ev of ['pointerdown','touchend','keydown'])addEventListener(ev,wakeAud
 addEventListener('pageshow',wakeAudio);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeAudio();});
 
 // ---------- microphone (chroma) ----------
-const det={on:false,ready:false,cal:0,calN:0,chroma:new Float32Array(12),floor:new Float32Array(128),rmsFloor:0,rms:0,rmsAvg:0,onsetT:-9,bass:-1,active:false,best:null,bestSim:0,sims:{}};
+const det={on:false,ready:false,cal:0,calN:0,chroma:new Float32Array(12),floor:new Float32Array(128),rmsFloor:0,rms:0,rmsAvg:0,onsetT:-9,gateT:-9,bass:-1,active:false,best:null,bestSim:0,sims:{}};
 let an=null,fft=null,td=null;const sem=new Float32Array(128),sb=new Float32Array(128),cc=new Float32Array(12);
 let micStream=null;
 function stopMic(){if(!det.on)return;det.on=false;det.ready=false;det.active=false;det.best=null;det.bestSim=0;if(micStream)for(const t of micStream.getTracks())t.stop();micStream=null;an=null;setSession('playback');} // releases the microphone (the browser's recording indicator goes off)
 async function startMic(){ensureAudio();if(det.on)return;if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');setSession('play-and-record');let st;try{st=micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}catch(e){setSession('playback');throw e;}const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;an.minDecibels=-120;an.maxDecibels=0;src.connect(an);fft=new Float32Array(an.frequencyBinCount);td=new Float32Array(an.fftSize);det.on=true;det.cal=1.2;det.calN=0;det.ready=false;for(const t of st.getTracks())t.onended=syncSnd;wakeAudio();}
 const NOISE_FLAT=.6;// share of semitones that may be lit (0 to 1) before the sound counts as noise, not a chord
+// B-1021: a guitar in front of the mic (opt.play=='guitar', set next to the input choice in Settings). Piano mode never reads these numbers.
+// Guitar: strong overtones (so the harmonic subtraction is heavier), strings arrive 10-40 ms apart (so the chroma settles slower and a match waits for the strum to finish), the sound dies fast
+// (so the last chord is held a little after it falls under the gate), and the low E string (MIDI 40) is a real note, not rumble.
+// sub = [semitones below, weight]: how much of the sound that many semitones lower (its overtone) is taken away. A guitar doubles notes in octaves (an open C has two Cs, two Es), so it takes nothing from the octave (12) and almost nothing from the 3rd harmonic (19),
+// and a lot from the 5th, 6th, 7th and 9th harmonics (28, 31, 34, 38 semitones up from the string), which a guitar has plenty of. The numbers were fitted on synthesized strums (tests/browser/detectGuitar.js).
+const GTR={sub:[[19,.1],[28,.8],[31,.4],[34,.6],[38,.4]],low:40,lowW:.5,rate:.4,settle:.07,hold:.3,bassMin:.08,penRival:true};
+const PNO={sub:[[12,.4],[19,.35],[24,.15]],low:36,lowW:.5,rate:.55,settle:0,hold:0,bassMin:.3,penRival:false};
+const isGtr=()=>opt.play=='guitar',MD=()=>isGtr()?GTR:PNO;
 function analyse(dt){
  if(!det.on)return;an.getFloatFrequencyData(fft);an.getFloatTimeDomainData(td);
  let ss=0;for(let i=td.length-4096;i<td.length;i++)ss+=td[i]*td[i];det.rms=Math.sqrt(ss/4096);
@@ -620,36 +588,51 @@ function analyse(dt){
  if(det.rms>det.rmsAvg*1.7&&det.rms>Math.max(.004,det.rmsFloor*3))det.onsetT=T;
  det.rmsAvg+=(det.rms-det.rmsAvg)*.15;
  for(let m=36;m<=96;m++)sb[m]=Math.max(0,sem[m]-det.floor[m]*2.2);
- det.bass=bassPc();
+ const md=MD();
  cc.fill(0);let tot=0;
- for(let m=40;m<=92;m++){let v=sb[m]-.4*sb[m-12]-.35*sb[m-19]-.15*sb[m-24];if(v<=0)continue;v=Math.sqrt(v)*(m<45?.5:m>84?.5:1);cc[m%12]+=v;tot+=v;}
+ for(let m=40;m<=92;m++){let v=sb[m];for(const [o,w] of md.sub)v-=w*sb[m-o];if(v<=0)continue;v=Math.sqrt(v)*(m<45?md.lowW:m>84?.5:1);cc[m%12]+=v;tot+=v;}
  // broadband noise (a clap, a fan, rain) lights up almost every semitone; a chord lights up only its notes and their overtones
  {let mx=0;for(let m=40;m<=92;m++)if(sb[m]>mx)mx=sb[m];let c=0;if(mx>0)for(let m=40;m<=92;m++)if(sb[m]>.2*mx)c++;det.flat=c/53;}
  const gate=det.rms>Math.max(micCfg().gate,det.rmsFloor*2.5)&&tot>0&&det.flat<NOISE_FLAT;
  if(gate)for(let k=0;k<12;k++)cc[k]/=tot;
- for(let k=0;k<12;k++)det.chroma[k]+=((gate?cc[k]:0)-det.chroma[k])*(gate?.55:.25);
- det.active=gate;let n=0;for(let k=0;k<12;k++)n+=det.chroma[k]**2;n=Math.sqrt(n);det.best=null;det.bestSim=0;
- if(n>1e-4&&gate){for(const nm in TPL){const t=TPL[nm];let d=0;for(let k=0;k<12;k++)d+=t[k]*det.chroma[k];d/=n;det.sims[nm]=d;const dd=d-(EXT_RE.test(nm)?.12:PEN.has(nm)?.04:0);if(dd>det.bestSim){det.bestSim=dd;det.best=nm;}}}else for(const nm in TPL)det.sims[nm]=0;
+ if(gate)det.gateT=T;
+ // guitar: for a moment after the sound drops under the gate, keep the chord (and its bass) that was just heard
+ const held=!gate&&md.hold>0&&T-det.gateT<md.hold,bp=bassPc();if(bp>=0||!held)det.bass=bp;
+ if(!held)for(let k=0;k<12;k++)det.chroma[k]+=((gate?cc[k]:0)-det.chroma[k])*(gate?md.rate:.25);
+ det.active=gate||held;let n=0;for(let k=0;k<12;k++)n+=det.chroma[k]**2;n=Math.sqrt(n);det.best=null;det.bestSim=0;
+ if(n>1e-4&&(gate||held)){for(const nm in TPL){const t=TPL[nm];let d=0;for(let k=0;k<12;k++)d+=t[k]*det.chroma[k];d/=n;det.sims[nm]=d;const dd=d-(EXT_RE.test(nm)?.12:PEN.has(nm)?.04:0);if(dd>det.bestSim){det.bestSim=dd;det.best=nm;}}}else for(const nm in TPL)det.sims[nm]=0;
 }
 // lowest strong pitch (MIDI 36-66, from sb): its pitch class is the bass of the chord, or -1. The chroma has no octave, so this is how an inversion (C/E) is told from the root position.
-function bassPc(){let mx=0;for(let m=36;m<=66;m++)if(sb[m]>mx)mx=sb[m];if(mx<=0)return -1;for(let m=36;m<=66;m++)if(sb[m]>=.3*mx&&sb[m]>=sb[m-1]&&sb[m]>=sb[m+1])return m%12;return -1;}
+function bassPc(){const md=MD();if(isGtr())return bassPcGuitar(md);let mx=0;for(let m=md.low;m<=66;m++)if(sb[m]>mx)mx=sb[m];if(mx<=0)return -1;for(let m=md.low;m<=66;m++)if(sb[m]>=md.bassMin*mx&&sb[m]>=sb[m-1]&&sb[m]>=sb[m+1])return m%12;return -1;}
+// Guitar bass: below E3 the semitone bins of sb are too coarse (the FFT window is ~9 Hz wide, a semitone at 100 Hz only 6 Hz), so F#2 and A2 look like one plateau. Look at the raw FFT bins instead:
+// the lowest real peak (at least bassMin of the strongest, floor taken off), its pitch refined by a parabola through the three bins around it.
+function bassPcGuitar(md){const bin=ac.sampleRate/an.fftSize,k0=Math.ceil(78/bin),k1=Math.floor(400/bin),v=new Float32Array(k1+2);let mx=0;
+ for(let k=k0-1;k<=k1+1;k++){const a=fft[k]>-200?10**(fft[k]/20):0,mm=Math.round(69+12*Math.log2(k*bin/440)),x=Math.max(0,a-(mm>=36&&mm<=70?det.floor[mm]*2.2:0));v[k]=x;if(k>=k0&&k<=k1&&x>mx)mx=x;}
+ if(mx<=0)return -1;for(let k=k0;k<=k1;k++)if(v[k]>=md.bassMin*mx&&v[k]>=v[k-1]&&v[k]>v[k+1]){const l=v[k-1],c=v[k],r=v[k+1],d=l-2*c+r?.5*(l-r)/(l-2*c+r):0;return ((Math.round(69+12*Math.log2((k+d)*bin/440))%12)+12)%12;}return -1;}
 // Per-player mic settings from the mic check (opt.mic). No check done: the defaults. Always clamped, so a bad check can't make wrong chords pass:
 // thr (chord similarity) never above the default and not below .68 (wrong chords score about .6); gate (quietest sound counted) .0025 to .02.
 const MIC_DEF={thr:.74,gate:.0025},MIC_LIM={thr:[.68,.74],gate:[.0025,.02]};
-function micCfg(){const m=opt.mic||{},c=(v,l,d)=>typeof v=='number'&&isFinite(v)?Math.min(l[1],Math.max(l[0],v)):d;return {thr:c(m.thr,MIC_LIM.thr,MIC_DEF.thr),gate:c(m.gate,MIC_LIM.gate,MIC_DEF.gate)};}
+const micKey=()=>isGtr()?'micG':'mic';   // the guitar has its own mic check result
+function micCfg(){const m=opt[micKey()]||{},c=(v,l,d)=>typeof v=='number'&&isFinite(v)?Math.min(l[1],Math.max(l[0],v)):d;return {thr:c(m.thr,MIC_LIM.thr,MIC_DEF.thr),gate:c(m.gate,MIC_LIM.gate,MIC_DEF.gate)};}
 function micFit(takes,quiet){const ok=takes.filter(t=>t.yes&&t.peak>=.6),c=(v,l)=>Math.min(l[1],Math.max(l[0],v));
  return {thr:ok.length?c(Math.min(...ok.map(t=>t.peak))-.08,MIC_LIM.thr):MIC_DEF.thr,gate:quiet>0?c(quiet*1.5,MIC_LIM.gate):MIC_DEF.gate};}
-function micMatch(c){if(!det.active||!det.ready)return false;const s=det.sims[c.key]||0;if(s<micCfg().thr)return false;if(c.bass!=null)return det.bass==c.bass;for(const o in det.sims){if(o==c.key||(PEN.has(o)&&!PEN.has(c.key)))continue;if(det.sims[o]>s+.025)return false;}return true;}
+function micMatch(c){if(!det.active||!det.ready)return false;if(MD().settle&&T-det.onsetT<MD().settle)return false;   // guitar: let the strum finish first
+ const s=det.sims[c.key]||0;if(s<micCfg().thr)return false;if(c.bass!=null)return det.bass==c.bass;
+ // piano: a plain chord asked, a coloured one heard (Dsus4 for D) still counts. Guitar (penRival): every near chord is compared, with the same small penalty the HUD name uses, so Dsus4 is not a D
+ const g=MD().penRival,pen=x=>g?(EXT_RE.test(x)?.12:PEN.has(x)?.04:0):0;
+ for(const o in det.sims){if(o==c.key||(!g&&PEN.has(o)&&!PEN.has(c.key)))continue;if(det.sims[o]-pen(o)>s-pen(c.key)+.025)return false;}return true;}
 
 // ---------- mic check (settings): a few takes, the player confirms each, then thr/gate are fitted and saved ----------
 const MC_STEPS=[['C','Play a C chord (C, E and G).'],['G7','Play a G7 chord (G, B, D and F).'],['C/E','Play C with E as the lowest note.'],['C','Play a C chord softly.'],['C','Play a C chord loudly.'],[null,'Stay quiet for 3 seconds.']];
+const MC_STEPS_G=[['C','Strum an open C chord (x32010).'],['G7','Strum a G7 chord (320001).'],['C/E','Strum C with the low E string open (032010).'],['C','Strum a C chord softly.'],['C','Strum a C chord loudly.'],[null,'Stay quiet for 3 seconds.']];
+const mcSteps=()=>mc.steps||MC_STEPS;
 const MC_LISTEN=1500,MC_QUIET=3000;
 const mc={state:'idle',i:0,takes:[],quiet:0,cur:null,t0:0,iv:0,render:null,
- async start(){mc.ownMic=!det.on;mc.takes=[];mc.quiet=0;mc.i=0;mc.state='calib';mc.cur=null;mc.render&&mc.render();
+ async start(){mc.steps=isGtr()?MC_STEPS_G:MC_STEPS;mc.ownMic=!det.on;mc.takes=[];mc.quiet=0;mc.i=0;mc.state='calib';mc.cur=null;mc.render&&mc.render();
   try{await startMic();}catch(e){mc.err=e;mc.state='error';mc.release();mc.render&&mc.render();return;}
   clearInterval(mc.iv);mc.iv=setInterval(mc.tick,50);},
- next(){mc.i++;mc.cur=null;mc.state='wait';if(mc.i>=MC_STEPS.length){mc.finish();return;}if(!MC_STEPS[mc.i][0]){mc.state='quiet';mc.t0=performance.now();mc.cur={rms:0};}mc.render&&mc.render();},
- tick(){const now=performance.now(),st=MC_STEPS[mc.i];
+ next(){mc.i++;mc.cur=null;mc.state='wait';if(mc.i>=mcSteps().length){mc.finish();return;}if(!mcSteps()[mc.i][0]){mc.state='quiet';mc.t0=performance.now();mc.cur={rms:0};}mc.render&&mc.render();},
+ tick(){const now=performance.now(),st=mcSteps()[mc.i];
   if(mc.state=='calib'&&det.ready){mc.i=-1;mc.next();return;}
   if(mc.state=='wait'&&det.active){mc.state='listen';mc.t0=now;mc.cur={ask:st[0],peak:0,best:{}};}
   if(mc.state=='listen'){const c=mc.cur;if(det.active){c.peak=Math.max(c.peak,det.sims[CH[c.ask].key]||0);if(det.best)c.best[det.best]=(c.best[det.best]||0)+1;}
@@ -659,9 +642,9 @@ const mc={state:'idle',i:0,takes:[],quiet:0,cur:null,t0:0,iv:0,render:null,
  // the check turns the mic off again when it ends, unless a run with the mic is going
  release(){clearInterval(mc.iv);if(mc.ownMic&&!(playing()&&inputNow=='mic'))stopMic();mc.ownMic=false;},
  leave(){if(mc.state!='idle')mc.cancel();},
- finish(){mc.release();const f=micFit(mc.takes,mc.quiet);opt.mic={thr:+f.thr.toFixed(3),gate:+f.gate.toFixed(4),takes:mc.takes,quiet:+mc.quiet.toFixed(4)};saveOpt();mc.state='done';mc.render&&mc.render();},
+ finish(){mc.release();const f=micFit(mc.takes,mc.quiet);opt[micKey()]={thr:+f.thr.toFixed(3),gate:+f.gate.toFixed(4),takes:mc.takes,quiet:+mc.quiet.toFixed(4)};saveOpt();mc.state='done';mc.render&&mc.render();},
  cancel(){mc.release();mc.state='idle';mc.render&&mc.render();},
- reset(){mc.release();delete opt.mic;saveOpt();mc.state='idle';mc.render&&mc.render();}};
+ reset(){mc.release();delete opt[micKey()];saveOpt();mc.state='idle';mc.render&&mc.render();}};
 
 // ---------- keys / MIDI ----------
 const held=new Map(),recent=new Map();let midiCount=0,inputNow='keys';
@@ -1041,7 +1024,7 @@ function success(o){
  if(mult>1)popText('Resolved! x2',TX+20,FY-118,'#ffd56b');
  popText(o.type=='flower'?(G.world=='forest'?'Glow!':G.world=='city'?'Light up!':G.world=='swamp'?'Firefly!':G.world=='isles'?'Sparkle!':'Bloom!'):o.type=='rock'?'Poof!':o.type=='swing'?'Blocked!':o.type=='gap'?(G.world=='isles'?'Growing...':'Lifted...'):o.type=='plank'?(G.world=='isles'?'Ping!':'Landed!'):'Nice!',o.x,FY-96,'#fff6c2');
 }
-function demoPlay(c){if(inputNow!='demo'||!ac)return;if(isGuitar()){strumPlay(c.pcs.map(pc=>60+pc),.5,420,c.pcs[0]);return;}for(const pc of c.pcs){const v=noteOn(60+pc,.5);setTimeout(()=>noteOff(v),420);}}
+function demoPlay(c){if(inputNow!='demo'||!ac)return;for(const pc of c.pcs){const v=noteOn(60+pc,.5);setTimeout(()=>noteOff(v),420);}}
 function fail(o,why){
  o.st='bad';o.t=T;G.combo=0;G.stats.miss++;G.last=null;stat(o.ch.name,false);buddyReact(false);hitFx('miss',o);
  if(G.help.mag||G.help.sev)loseTension();
@@ -1116,7 +1099,7 @@ const lastSong=b=>!!(G.run.last&&b.bt&&b.bt.ph>1&&b.phase>=b.bt.ph-1);
 function bossAnim(b,n){if(b.anim!=n){b.anim=n;b.at=T;}}
 const coreXY=b=>({x:b.x+b.D.cx,y:FY+b.D.cy});
 // the willow plays her phrase before you echo it (a soft chord and its echo)
-function playCall(c){if(!ac||inputNow=='mic')return;if(isGuitar()){const ms=c.pcs.map(pc=>57+((pc-9+12)%12));strumPlay(ms,.45,380,c.pcs[0]);setTimeout(()=>strumPlay(ms,.18,300,c.pcs[0]),260);return;}for(const pc of c.pcs){const m=57+((pc-9+12)%12);const v=noteOn(m,.45);setTimeout(()=>noteOff(v),380);setTimeout(()=>{const w=noteOn(m,.18);setTimeout(()=>noteOff(w),300);},260);}}
+function playCall(c){if(!ac||inputNow=='mic')return;for(const pc of c.pcs){const m=57+((pc-9+12)%12);const v=noteOn(m,.45);setTimeout(()=>noteOff(v),380);setTimeout(()=>{const w=noteOn(m,.18);setTimeout(()=>noteOff(w),300);},260);}}
 function bossUpdate(dt){
  const b=G.boss;b.x+=(b.D.x-b.x)*Math.min(1,dt*2);b.flash=Math.max(0,b.flash-dt);
  b.lift+=((b.liftT||0)-b.lift)*Math.min(1,dt*8);
@@ -2176,7 +2159,7 @@ function drawHud(){
    else if(bCall(b)&&b.si==0)txt('Now echo it!',W/2,160,8,'#ffd56b',3);}
   if(b&&b.kind=='static'&&b.fin&&b.fin.st=='prompt'&&T<b.fin.cnt+4*BEAT-.3){const n=Math.floor((T-b.fin.cnt)/BEAT)+1;txt('STATIC HOLDS G7...',W/2,112,16,'#9fd3ff',4);txt(n>=1&&n<=4?String(n):'...',W/2,148,16,'#fff6c2',4);txt('Then play  '+G.fin+'  on the beat',W/2,176,8,'#fff6c2',3);}
   else if(b&&b.fin&&b.fin.st=='prompt'){const p=1+Math.sin(T*8)*.05;h.save();h.translate(W/2,128);h.scale(p,p);txt('FORTISSIMO!',0,0,16,'#ff8f6b',4);h.restore();txt('Play  '+G.fin,W/2,156,16,'#ffd56b',4);txt(G.party.length?'Everyone together, loud!':'One last chord, loud!',W/2,176,8,'#fff6c2',3);}
-  let lab='';if(inputNow=='mic')lab=!det.ready?'Calibrating mic... a moment of quiet':det.best&&det.bestSim>micCfg().thr?'Hearing: '+det.best:'Listening to your piano...';else if(inputNow=='midi')lab='MIDI connected';else if(inputNow=='demo')lab='DEMO · playing by itself';
+  let lab='';if(inputNow=='mic')lab=!det.ready?'Calibrating mic... a moment of quiet':det.best&&det.bestSim>micCfg().thr?'Hearing: '+det.best:'Listening to your '+(isGtr()?'guitar':'piano')+'...';else if(inputNow=='midi')lab='MIDI connected';else if(inputNow=='demo')lab='DEMO · playing by itself';
   if(lab)txt(lab,W/2,H-8,8,'#fff6c2',3);
  }
  h.imageSmoothingEnabled=false;for(let i=hfx.length-1;i>=0;i--){const f=hfx[i],a=T-f.t,fr=Math.floor(a/.06);if(fr>=6||a<0){hfx.splice(i,1);continue;}const I=UIIMG['fx_'+f.k];if(I&&I.complete)h.drawImage(I,fr*64,0,64,64,Math.round(f.x-48),Math.round(f.y-48),96,96);
@@ -2486,7 +2469,6 @@ function openChord(name){const c=CH[name];if(!c)return;cpChord=c;const was=G.pau
  $('cpF').textContent='Right hand fingers: '+fing.join(' – ')+' (1 = thumb).'+(v.lh!=null?' Left hand: finger 5 on the green bass key.':'')+' Any octave or inversion counts in the game'+(c.bass!=null?', but the bass note must be the lowest.':'.');
  $('cpH').checked=opt.hints;$('cp').hidden=false;$('cp').dataset.was=was?'1':'';cpPlay();}
 function cpPlay(arp){if(!cpChord)return;ensureAudio();const v=voicing(cpChord),ns=(v.lh!=null?[v.lh]:[]).concat(v.rh);
- if(isGuitar()&&!arp){strumPlay(ns,.7,1400,ns[0]%12);return;}
  ns.forEach((m,i)=>setTimeout(()=>{const vo=noteOn(m,.7);setTimeout(()=>noteOff(vo),arp?600:1400);},arp?i*320:i*18));}
 $('cpP').onclick=()=>cpPlay(false);$('cpA').onclick=()=>cpPlay(true);
 $('cpH').onchange=()=>{opt.hints=$('cpH').checked;saveOpt();};
@@ -2774,20 +2756,21 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
  const syncT=()=>{auto.checked=!opt.bpm;sl.disabled=!opt.bpm;sl.value=opt.bpm||TIERS[opt.tier].bpm;tv.textContent=(opt.bpm||TIERS[opt.tier].bpm)+' BPM';};
  sl.oninput=()=>{opt.bpm=+sl.value;saveOpt();syncT();};auto.onchange=()=>{opt.bpm=auto.checked?0:TIERS[opt.tier].bpm;saveOpt();syncT();};
  B.append(el('div',{class:'lab'},'Story tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,tv),el('label',{class:'chk'},auto,'Auto: set by the difficulty'));syncT();
- B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto','MIDI or mic'],['mic','Mic','real piano'],['midi','MIDI','piano'],['keys','Keys','on screen'],['demo','Demo','just watch']],()=>opt.input,v=>{opt.input=v;saveOpt();if(v=='midi')initMidi();},'seg seg5'));
+ B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto','MIDI or mic'],['mic','Mic','real piano'],['midi','MIDI','piano'],['keys','Keys','on screen'],['demo','Demo','just watch']],()=>opt.input,v=>{opt.input=v;saveOpt();if(v=='midi')initMidi();const pr=$('playRow');if(pr)pr.hidden=!(v=='mic'||v=='auto');},'seg seg5'));
+ // B-1021: with the mic, the player says what is in front of it: piano (default) or guitar
+ {const pw=el('div',{},el('div',{class:'lab'},'Playing'),seg([['piano','Piano'],['guitar','Guitar']],()=>opt.play=='guitar'?'guitar':'piano',v=>{opt.play=v;saveOpt();mc.render&&mc.render();},'seg3'));pw.hidden=!(opt.input=='mic'||opt.input=='auto');pw.id='playRow';B.append(pw);}
  const mn=el('p',{class:'note midiNote'}),mb=el('button',{class:'ghost midiBtn',type:'button',on:{click:initMidi}},'Connect MIDI piano');B.append(mn,mb);midiStatus();
  if(!over) {const box=el('div',{class:'item mcbox'}),tx=el('p',{}),res=el('p',{class:'note'}),row=el('div',{class:'row'});box.append(tx,res,row);
-  const sync=()=>{row.innerHTML='';const st=mc.state,S=MC_STEPS[mc.i],m=micCfg(),custom=!!opt.mic;res.textContent='';
-   if(st=='idle'){tx.textContent=custom?'Mic check done: your piano is tuned in.':'Mic check: tune the microphone to your piano (about 1 minute).';row.append(btn(custom?'Run it again':'Start mic check',mc.start,'go'));if(custom)row.append(btn('Reset to default',mc.reset));}
+  const sync=()=>{row.innerHTML='';const st=mc.state,S=mcSteps()[mc.i],m=micCfg(),custom=!!opt[micKey()],gt=isGtr();res.textContent='';
+   if(st=='idle'){tx.textContent=custom?'Mic check done: your '+(gt?'guitar':'piano')+' is tuned in.':'Mic check: tune the microphone to your '+(gt?'guitar':'piano')+' (about 1 minute).';row.append(btn(custom?'Run it again':'Start mic check',mc.start,'go'));if(custom)row.append(btn('Reset to default',mc.reset));}
    else if(st=='calib')tx.textContent='Getting ready. Please stay quiet for a moment...';
    else if(st=='error'){tx.textContent=micErrText(mc.err);row.append(btn('Back',mc.cancel));}
-   else if(st=='wait'){tx.textContent='Step '+(mc.i+1)+' of '+MC_STEPS.length+': '+S[1];row.append(btn('Cancel',mc.cancel));}
+   else if(st=='wait'){tx.textContent='Step '+(mc.i+1)+' of '+mcSteps().length+': '+S[1];row.append(btn('Cancel',mc.cancel));}
    else if(st=='listen')tx.textContent='Listening...';
-   else if(st=='quiet')tx.textContent='Step '+(mc.i+1)+' of '+MC_STEPS.length+': '+S[1];
+   else if(st=='quiet')tx.textContent='Step '+(mc.i+1)+' of '+mcSteps().length+': '+S[1];
    else if(st=='confirm'){tx.textContent='I heard: '+mc.cur.heard+'. Was that the chord you played?';row.append(btn('Yes',()=>mc.answer(true),'go'),btn('No',()=>mc.answer(false)));}
-   else if(st=='done'){tx.textContent='Done! Your piano is tuned in.';res.textContent='Chord match '+m.thr.toFixed(2)+' (default '+MIC_DEF.thr+'), quiet level '+m.gate+'.';row.append(btn('OK',mc.cancel,'go'),btn('Reset to default',mc.reset));}};
+   else if(st=='done'){tx.textContent='Done! Your '+(gt?'guitar':'piano')+' is tuned in.';res.textContent='Chord match '+m.thr.toFixed(2)+' (default '+MIC_DEF.thr+'), quiet level '+m.gate+'.';row.append(btn('OK',mc.cancel,'go'),btn('Reset to default',mc.reset));}};
   const draw=()=>{sync();row.style.gridTemplateColumns=row.children.length>1?'':'1fr';};mc.render=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);}
- B.append(el('div',{class:'lab'},'Instrument (experimental)'),seg(INST,()=>opt.inst||'piano',v=>{opt.inst=v;saveOpt();ensureAudio();if(ac&&ac.state=='suspended')ac.resume().catch(()=>{});strumPlay([60,64,67],.5,900,0);},'seg3'),el('p',{class:'note'},'Changes how your own notes and chords sound. Piano is the default; the guitars are made up in code, so they are an experiment.'));
  const hc=el('input',{type:'checkbox'});hc.checked=opt.hints;hc.onchange=()=>{opt.hints=hc.checked;saveOpt();};
  B.append(el('label',{class:'chk'},hc,'Show chord hints (notes under each sign, keys light up)'));
  B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'20 chords','about 3 min'],[40,'40 chords','about 6 min'],[80,'80 chords','about 12 min']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();}));
@@ -2824,7 +2807,7 @@ requestAnimationFrame(frame);
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={GT,INST,ksBuffer,guitarBus,guitarNote,guitarVoicing,strumPlay,noteOn,noteOff,get instrument(){return isGuitar()?opt.inst:'piano';},prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micCfg,micErrText,micFit,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={isGtr,GTR,PNO,mcSteps,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micCfg,micErrText,micFit,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>

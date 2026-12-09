@@ -3,6 +3,7 @@
 require('./guard'); // hard timeout: a hang fails fast and says which step
 const path=require('path');
 const ios=require('./ios');
+const GT=require('./guitar');
 const V={C:[48,55,60,64,67],G7:[43,55,59,62,65],'C/E':[52,55,60,67]};
 const PLAY=[[V.C,.63],[V.G7,.63],[V['C/E'],.63],[V.C,.06],[V.C,.63]]; // per chord step: notes, volume
 (async()=>{
@@ -25,6 +26,7 @@ const PLAY=[[V.C,.63],[V.G7,.63],[V['C/E'],.63],[V.C,.06],[V.C,.63]]; // per cho
   window.__noise=vel=>{tc.resume();const len=tc.sampleRate*4,buf=tc.createBuffer(1,len,tc.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
    const s=tc.createBufferSource();s.buffer=buf;s.loop=true;const g=tc.createGain();g.gain.value=vel;s.connect(g).connect(dest);s.start();live.push({s,g});};
  });
+ await p.addInitScript(GT.INIT);   // a fake guitar for the guitar-mode check (B-1021)
  await p.goto(await ios.url());
  await ios.tap(p); // the first tap, like a player's (iOS allows audio and the mic only after one)
  await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'));
@@ -83,6 +85,32 @@ const PLAY=[[V.C,.63],[V.G7,.63],[V['C/E'],.63],[V.C,.06],[V.C,.63]]; // per cho
  await p.evaluate(()=>{__m.openScr('settings');__m.mc.reset();});
  const z=await p.evaluate(()=>({c:__m.micCfg(),has:'mic' in JSON.parse(localStorage.getItem('tavi-ch1'))}));
  chk(z.c.thr==.74&&z.c.gate==.0025&&!z.has,'Reset to default restores .74 / .0025 and clears the saved values');
+ // B-1021: the same check with a guitar ("Playing: Guitar"): its own steps and its own saved result (opt.micG); the piano's values stay as they were
+ await p.evaluate(()=>{__m.opt.play='guitar';__m.openScr('settings');});
+ chk(await p.evaluate(()=>!!document.querySelector('#playRow')&&!document.querySelector('#playRow').hidden&&[...document.querySelectorAll('#playRow button')].map(b=>b.dataset.v).join()=='piano,guitar'),'Settings shows "Playing: Piano / Guitar" while the input is Mic');
+ chk(await p.evaluate(()=>__m.isGtr()&&__m.micCfg().thr==.74),'guitar mode: no check done yet, defaults');
+ await p.evaluate(()=>__m.mc.start());
+ const GP=[[GT.SHAPES.C,.5],[GT.SHAPES.G7,.5],[GT.SHAPES['C/E'],.5],[GT.SHAPES.C,.12],[GT.SHAPES.C,1]];
+ chk(await p.evaluate(()=>__m.mcSteps()[0][1])=='Strum an open C chord (x32010).','guitar mode: the mic check asks for strums');
+ for(let i=0;i<GP.length;i++){
+  await until('wait',15000);
+  await p.evaluate(([m,v,i])=>__strum(m,{kind:'steel',dir:'down',gap:20,vel:v,seed:i+1}),[...GP[i],i]);
+  await until('confirm');
+  console.log('     guitar step '+(i+1)+' heard '+await p.evaluate(()=>__m.mc.cur.heard));
+  await p.evaluate(()=>{__stop();__gstop();});await p.waitForTimeout(700);
+  await p.evaluate(()=>__m.mc.answer(true));
+ }
+ await until('quiet',3000);await p.evaluate(()=>__noise(.01));await until('done',8000);await p.evaluate(()=>__stop());
+ const g=await p.evaluate(()=>({g:__m.opt.micG,c:__m.micCfg(),ls:JSON.parse(localStorage.getItem('tavi-ch1')),pianoCfg:(()=>{__m.opt.play='piano';const c=__m.micCfg();__m.opt.play='guitar';return c;})()}));
+ console.log('     guitar saved',JSON.stringify({thr:g.g.thr,gate:g.g.gate,peaks:g.g.takes.map(t=>t.peak)}));
+ chk(g.g.takes.length==5&&g.g.takes.every(t=>t.yes),'guitar: 5 confirmed takes recorded');
+ chk(g.g.takes.slice(0,3).every(t=>t.peak>=.74),'guitar: the first three strums were heard as the asked chords (similarity >= .74): '+g.g.takes.map(t=>t.heard+' '+t.peak).join(', '));
+ chk(g.c.thr>=.68&&g.c.thr<=.74&&g.c.gate>=.0025&&g.c.gate<=.02,'guitar: threshold and gate within limits: '+g.c.thr+' / '+g.c.gate);
+ chk(g.ls.micG&&g.ls.micG.thr==g.g.thr&&!g.ls.mic,'guitar result saved as micG, the piano mic is untouched');
+ chk(g.pianoCfg.thr==.74&&g.pianoCfg.gate==.0025,'back on Piano the defaults still apply');
+ await p.evaluate(()=>{__m.openScr('settings');__m.mc.reset();});
+ chk(await p.evaluate(()=>!('micG' in JSON.parse(localStorage.getItem('tavi-ch1')))),'Reset to default clears the guitar values');
+ await p.evaluate(()=>{__m.opt.play='piano';});
  if(errs.length){console.log('page errors:',errs);fails.push('page errors');}
  await b.close();console.log(fails.length?'FAILED: '+fails.length:'mic check ok');process.exit(fails.length?1:0);
 })();
