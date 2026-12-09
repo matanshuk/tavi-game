@@ -1729,11 +1729,18 @@ function staticCover(c,x,y,w,hh,side,seed){if(Math.floor(T*4+seed*.013)%3==0)ret
 // the Metronome ticks in the corner from stage 2 on: he keeps the beat steady
 function drawMetroHelp(){const m=META.b_idle;if(!m||!im.b_idle)return;spr('b_idle',Math.floor((((T-G.beat0)/(2*BEAT))%1+1)%1*m.n),30,128,.32);}
 // a boss from an earlier chapter, scaled down, for the cameo scene
-// the six healed bosses jump and cheer along the ground (the storm phase of Static)
-function drawCheer(b){const k=T-b.cheerT,al=Math.min(1,k*3,(4.5-k)*3);g.globalAlpha=al*.95;const j=i=>-Math.abs(Math.sin(T*7+i*1.3))*10;
- const L=[[262,.42,()=>drawWillow({x:0,anim:'b_healed',at:-9,flash:0})],[318,.45,()=>drawShadow({x:0,anim:'b_idle',at:0,flash:0,cameo:1})],[374,.38,()=>drawBell({x:0,anim:'b_healed',lift:0,ring:-9,flash:0,mini:1})],[420,.3,()=>drawPrism({x:0,anim:'b_healed',at:-9,flash:0})],[466,.45,()=>drawJukebox({x:0,anim:'b_healed',at:-9,flash:0})],[320,.8,null]];
- L.forEach(([x,sc,fn],i)=>{if(!fn)return;g.save();g.translate(0,j(i));miniAt(x,sc,fn);g.restore();});g.globalAlpha=1;}
+// B-1020: the six healed bosses as friends: Willow, Shadow, Jukebox and the Metronome stand on the ground line (FY) spaced apart, the Bell and the Prism float above them
+// each entry: [who, x, scale, floatY (centre of the floater, none = on the ground)]
+const FRIEND_DRAW={willow:()=>drawWillow({x:0,anim:'b_healed',at:-9,flash:0}),shadow:()=>drawShadow({x:0,anim:'b_idle',at:0,flash:0,cameo:1}),jukebox:()=>drawJukebox({x:0,anim:'b_healed',at:-9,flash:0}),metro:()=>{shadow(0,FY+2,80);spr('b_healed',3,0,FY+2,1);},
+ bell:()=>drawBell({x:0,anim:'b_healed',lift:0,ring:-9,flash:0,mini:1}),prism:()=>drawPrism({x:0,anim:'b_healed',at:-9,flash:0})};
+const FRIEND_CY={bell:150,prism:192};   // where the centre of a floater sits in its own (unscaled) drawing
+const FRIENDS_SCENE=[['willow',282,.42],['shadow',352,.45],['jukebox',436,.5],['metro',548,.8],['bell',330,.5,96],['prism',492,.34,118]];
+const FRIENDS_STORM=[['willow',242,.28],['shadow',294,.3],['jukebox',343,.34],['metro',392,.45],['bell',268,.4,84],['prism',372,.28,100]];
+function drawFriends(lay,jump){lay.forEach(([k,x,sc,fy],i)=>{g.save();if(fy==null){if(jump)g.translate(0,jump(i));miniAt(x,sc,FRIEND_DRAW[k]);}else{g.translate(0,Math.sin(T*2+i)*3);floatAt(x,fy,sc,FRIEND_CY[k],FRIEND_DRAW[k]);}g.restore();});}
+// the six healed bosses jump and cheer (the storm phase of Static)
+function drawCheer(b){const k=T-b.cheerT,al=Math.min(1,k*3,(4.5-k)*3);g.globalAlpha=al*.95;drawFriends(FRIENDS_STORM,i=>-Math.abs(Math.sin(T*7+i*1.3))*10);g.globalAlpha=1;}
 function miniAt(px,sc,fn){g.save();g.translate(px,FY*(1-sc));g.scale(sc,sc);g.imageSmoothingEnabled=false;fn();g.restore();}
+function floatAt(px,py,sc,cy,fn){g.save();g.translate(px,py-cy*sc);g.scale(sc,sc);g.imageSmoothingEnabled=false;fn();g.restore();}
 const stJit=(b,i)=>b.kind=='static'&&(b.mech==3||b.mech==4)?Math.round(Math.sin(T*17+i*2)*2):0,stSwell=(b,c)=>b.kind=='static'&&(b.mech==3||b.mech==4)&&c.q=='aug'?1+.14*Math.sin(T*5):1;
 function willowImgs(){if(!WIL&&im.gtree1){const dk=(r,g2,b,l)=>{const v=l*.55;return [v*.5+14,v*.62+18,v*.9+40];},hl=(r,g2,b,l)=>[l*.25+20,l*.62+40,l*.55+70];WIL={dark:remap(im.gtree1,dk),heal:remap(im.gtree1,hl)};WIL.white=toWhite(WIL.dark);}return WIL;}
 function drawWillow(b){const healed=b.anim=='b_healed',sing=b.open&&b.cnt&&T>=b.cnt&&T<b.st,A=sing?'wt_sing':{b_idle:'wt_idle',b_core:'wt_idle',b_warn:'wt_warn',b_swing:'wt_slam',b_spit:'wt_throw',b_hit:'wt_hit',b_defeat:'wt_defeat',b_healed:'wt_defeat'}[b.anim]||'wt_idle';const m=META[A];if(!m)return;
@@ -1750,7 +1757,7 @@ function drawWillow(b){const healed=b.anim=='b_healed',sing=b.open&&b.cnt&&T>=b.
  if(b.anim=='b_core'||(b.fin&&b.fin.st=='prompt')){const r=8+Math.sin(T*8)*2;g.fillStyle='rgba(159,211,255,.35)';g.beginPath();g.arc(cx,cy,r+8,0,7);g.fill();pxDisc(g,cx,cy,Math.round(r/2)*2,'#e8f6ff');}
 }
 // the Giant Bell hangs from the hook of its wooden holder (a floating gallows; the chain gets shorter when a sus chord lifts the bell)
-const BELL_HOOK=72;
+const BELL_HOOK=112;   // lowered so the holder's top beam stays under the HUD (hearts, HP bar)
 function drawBell(b){const healed=b.anim=='b_healed';
  const px=Math.round(b.x),py=Math.round(BELL_HOOK+34-(b.lift||0)*30);
  const a=healed?Math.sin(T*1)*.03:b.anim=='b_swing'?Math.sin(T*9)*.22:b.anim=='b_warn'?Math.sin(T*30)*.05:Math.sin(T*1.3)*.07;
@@ -1863,7 +1870,7 @@ const SCENES={
  v3:{w:'meadow',lit:0,grey:1,draw(){staticNoise(g,.7,4);for(let i=0;i<5;i++){const y=60+((i*83)%200);R(g,0,y,W,3,i%2?'rgba(232,238,244,.5)':'rgba(20,20,26,.5)');}
   spr('h_idle',2,190,FY,1.25);spr('min_idle',1,130,FY,.95);spr('dim_idle',0,85,FY,.9);spr('aug_run',0,45,FY,.85);spr('sev_fly',2,280,FY-110,1.15);}},
  v4:{w:'meadow',lit:.55,draw(){// B-1020: all six healed bosses come to help; the ground ones stand on the ground line (FY), the Bell and the Prism float
-  miniAt(262,.42,()=>drawWillow({x:0,anim:'b_healed',at:-9,flash:0}));miniAt(318,.45,()=>drawShadow({x:0,anim:'b_idle',at:0,flash:0,cameo:1}));miniAt(374,.38,()=>drawBell({x:0,anim:'b_healed',lift:0,ring:-9,flash:0,mini:1}));miniAt(432,.3,()=>drawPrism({x:0,anim:'b_healed',at:-9,flash:0}));miniAt(494,.5,()=>drawJukebox({x:0,anim:'b_healed',at:-9,flash:0}));shadow(580,FY+2,80);spr('b_healed',3,580,FY+2,.8);
+  drawFriends(FRIENDS_SCENE);
   spr('h_victory',3,175,FY,1.2);spr('min_idle',2,120,FY,.95);spr('dim_idle',1,75,FY,.9);spr('aug_run',0,38,FY,.85);spr('sev_fly',3,225,FY-110,1.1);}},
  v5:{w:'volcano',lit:0,grey:.4,draw(){drawStatic({x:470,anim:'b_idle',at:-9,flash:0,lift:0});spr('h_idle',0,180,FY,1.15);spr('min_idle',0,125,FY,.9);spr('dim_idle',2,80,FY,.85);spr('aug_run',0,40,FY,.8);spr('sev_fly',1,235,FY-100,1.1);}},
  v6:{w:'volcano',lit:.25,draw(){drawStatic({x:480,anim:'b_core',at:-9,flash:0,lift:1,open:1});pfText(g,'G7',520,GY-262,5,'#9fd3ff');spr('h_attack',4,210,FY,1.2);spr('min_atk',4,150,FY,.9);spr('dim_atk',4,100,FY,.85);spr('aug_atk',4,55,FY,.85);spr('sev_fly',3,265,FY-110,1.1);
