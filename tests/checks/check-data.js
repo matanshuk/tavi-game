@@ -197,8 +197,8 @@ for (const [n, C] of Object.entries(D.CHAPTERS)) {
       pair.forEach(w => { if (!lands.has(w) && !painted.has(w)) bad(W + '[' + i + ']', 'land "' + w + '" has no art (not meadow, forest, peaks or a PixelLab world in build.py)'); });
     });
     // the boss plays one phase per pair of lands: a mechanic for each of the four phases the hardest tier plays
-    if (D.STATIC_MECH.length !== 4) bad('STATIC_MECH', 'expected 4 phase mechanics (one per pair of lands), found ' + D.STATIC_MECH.length);
-    D.BT.forEach((bt, t) => { if (bt.ph > D.STATIC_MECH.length) bad('BT[' + t + ']', 'plays ' + bt.ph + ' phases but Static has only ' + D.STATIC_MECH.length); });
+    if (D.STATIC_MECH.length !== 5) bad('STATIC_MECH', 'expected 5 phase mechanics (four per pair of lands plus the storm, B-1016), found ' + D.STATIC_MECH.length);
+    D.BT.forEach((bt, t) => { if (bt.ph + 1 > D.STATIC_MECH.length) bad('BT[' + t + ']', 'plays ' + (bt.ph + 1) + ' phases but Static has only ' + D.STATIC_MECH.length); });
     if (C.boss !== 'static') bad('CHAPTERS[' + n + ']', 'stageWorlds is the finale: boss should be static');
     // hold and land (phase 3, Medium and Hard): the sequence needs a chord that resolves into the next one, or nothing is ever held
     (C.seq || []).forEach((p, t) => {

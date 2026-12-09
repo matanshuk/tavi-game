@@ -51,6 +51,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .note{font:11px/1.5 var(--sk);opacity:.75;margin:0}
 .warn{background:#ffe0d6;border:3px solid var(--coral);padding:8px;font:12px var(--sk)}
 .warn[hidden]{display:none}
+#toast{position:absolute;right:4px;top:52px;z-index:45;max-width:46%;box-sizing:border-box;display:flex;align-items:center;gap:6px;background:#ffc23d;color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);padding:5px 7px;font:8px/1.3 var(--px);pointer-events:none;transform:translateX(120%);transition:transform .35s steps(6)}
+#toast[hidden]{display:none}#toast.on{transform:none}#toast img{width:20px;height:20px;flex:none;image-rendering:pixelated}#toast small{display:block;font-size:7px;opacity:.75}#toast b{overflow-wrap:anywhere}
 #snd{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:50;max-width:92%;background:#ffc23d;color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);padding:8px 12px;font:10px/1.4 var(--px);cursor:pointer}
 #snd[hidden]{display:none}
 #endO h1{margin:0;font:clamp(22px,8vw,44px)/1.25 var(--px);color:#7a3a1a;text-shadow:3px 3px 0 rgba(255,236,200,.8)}#endO .sub{font-size:clamp(11px,3.4vw,18px)}
@@ -305,6 +307,7 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
   <canvas id="ch"></canvas>
   <div id="btns" hidden><button id="bPause" aria-label="Pause" title="Pause"><img data-ui="icon_pause" alt=""></button><button id="bKb" aria-label="On-screen keys" title="Keys"><img data-ui="icon_keyboard" alt=""></button><button id="bMute" aria-label="Sound" title="Sound"><img data-ui="icon_sound_on" alt=""></button><button id="bSet" aria-label="Settings" title="Settings"><img data-ui="icon_gear" alt=""></button><button id="bMenuTop" aria-label="Main menu" title="Main menu"><img data-ui="icon_home" alt=""></button></div>
 
+  <div id="toast" aria-live="polite" hidden></div>
   <button id="snd" hidden>Tap to turn the sound on</button>
   <div class="ov" id="menu">
    <div class="panel">
@@ -436,6 +439,36 @@ function micErrText(e){if(e?.message=='nomedia')return 'This browser cannot use 
 // before the boost it was 14 to 17 dB under a piano chord (RMS .010-.015 against .065), and with the mic only the ticks played (RMS .0005).
 const MUSIC_BOOST=2.5;
 function applyVol(){if(!master)return;master.gain.value=opt.mute?0:Math.min(1,Math.max(0,opt.vol??1));musicBus.gain.value=MUSIC_BOOST*Math.min(1,Math.max(0,opt.musicVol??1));}
+// ---------- B-1017 (playback side): background music outside the playable stages ----------
+// Plays on the menu, map, story and end screens, never during a stage or boss fight (it would clash with the player's chords). It goes through musicBus, so the music volume
+// slider and the Music checkbox apply, and it only starts once the audio context runs (after a tap: iPhone rules). A track is {start(dest)->{stop()}}: the placeholder below is synthesized
+// with oscillators; the real tracks (audio files) later replace it with fileTrack(url) in MUSIC.tracks.main, nothing else changes.
+const MUSIC_FADE_IN=1.4,MUSIC_FADE_OUT=.25;
+// placeholder 8-bit loop: 8 bars in A minor (Am F C G | Am Dm E7 Am), bass + arpeggio + a lead that goes higher in the second half
+function synthTrack(){
+ const BPM_=100,STEP=60/BPM_/2,BARS=[[57,0,3,7],[53,0,4,7],[48,0,4,7],[55,0,4,7],[57,0,3,7],[50,0,3,7],[52,0,4,7,10],[57,0,3,7]],
+  LEAD_A=[[2,0,1,2,1,0,1,null],[2,null,1,0,1,2,2,null]],LEAD_B=[[3,2,3,4,3,2,1,2],[4,3,2,3,4,null,2,0]];
+ const mf=m=>440*2**((m-69)/12);let dest=null,gain=null,nextT=0,step=0,live=true;
+ function note(f,t,d,v,ty){const o=ac.createOscillator(),e=ac.createGain();o.type=ty;o.frequency.value=f;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.008);e.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(e).connect(gain);o.start(t);o.stop(t+d+.02);}
+ function schedule(t,n){const bar=Math.floor(n/8)%8,i=n%8,ch=BARS[bar],r=ch[0],tones=ch.slice(1);
+  if(i%4==0)note(mf(r-12),t,STEP*3.6,.07,'triangle'); if(i==4)note(mf(r-12+7),t,STEP*1.8,.05,'triangle');
+  note(mf(r+12+tones[[0,1,2,1,0,1,2,1][i]%tones.length]),t,STEP*.9,.02,'square');
+  const L=(bar<4?LEAD_A:LEAD_B)[bar%2],d=L[i];if(d!=null)note(mf(r+(bar<4?24:24)+tones[d%tones.length]+(d>=tones.length?12:0)),t,STEP*(L[(i+1)%8]==null?1.9:.95),.035,'square');
+  if(i%2==0)note(mf(r+36),t,.03,.006,'square');}
+ return {start(out){dest=out;gain=ac.createGain();gain.gain.value=1;gain.connect(dest);nextT=ac.currentTime+.08;step=0;
+  return {tick(){if(!live)return;const now=ac.currentTime;if(nextT<now)nextT=now+.05;while(nextT<now+.6){schedule(nextT,step);nextT+=STEP;step++;}},stop(){live=false;try{gain.disconnect();}catch(e){}}};}};}
+// for the real recordings: a looped decoded audio file (url of an mp3/ogg next to index.html)
+function fileTrack(url){return {start(out){const g=ac.createGain();g.connect(out);let src=null,live=true;fetch(url).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(buf=>{if(!live)return;src=ac.createBufferSource();src.buffer=buf;src.loop=true;src.connect(g);src.start();}).catch(()=>{});
+  return {tick(){},stop(){live=false;try{if(src)src.stop();g.disconnect();}catch(e){}}};}};}
+// the first tap anywhere creates and starts the audio (so the menu music can start without opening a screen first); until then nothing plays: iPhone rules
+addEventListener('click',()=>{if(!ac)ensureAudio();if(ac.state=='suspended')ac.resume().catch(()=>{});},true);
+const MUSIC={tracks:{main:synthTrack()},cur:null,fade:null,gain:null,h:null,stopAt:0};
+const musicWanted=()=>!!ac&&ac.state=='running'&&opt.music!==false&&!opt.mute&&!playing()&&G.state!='dying'&&!document.hidden;
+function musicTick(){if(!ac||!musicBus)return;const M=MUSIC,now=ac.currentTime,want=musicWanted();
+ if(want&&!M.h){M.gain=ac.createGain();M.gain.gain.setValueAtTime(0,now);M.gain.gain.linearRampToValueAtTime(1,now+MUSIC_FADE_IN);M.gain.connect(musicBus);M.h=M.tracks.main.start(M.gain);M.stopAt=0;}
+ else if(want&&M.stopAt){M.stopAt=0;M.gain.gain.cancelScheduledValues(now);M.gain.gain.setValueAtTime(M.gain.gain.value,now);M.gain.gain.linearRampToValueAtTime(1,now+MUSIC_FADE_IN*.6);}
+ else if(!want&&M.h&&!M.stopAt){M.stopAt=now+MUSIC_FADE_OUT*4;M.gain.gain.cancelScheduledValues(now);M.gain.gain.setValueAtTime(M.gain.gain.value,now);M.gain.gain.setTargetAtTime(0,now,MUSIC_FADE_OUT);}
+ if(M.h){if(M.stopAt&&now>=M.stopAt){M.h.stop();try{M.gain.disconnect();}catch(e){}M.h=null;M.gain=null;M.stopAt=0;}else M.h.tick();}}
 // ---------- real piano: Salamander Grand samples, pitched to the nearest note ----------
 const PB={};let pbLoading=false;const SNOTE={C:0,Ds:3,Fs:6,A:9};
 function loadPiano(){if(pbLoading||!ac)return;pbLoading=true;loadPianoJs().then(()=>{const SMP=window.TAVI_SMP||{};for(const k in SMP){const m=/^([A-Z]s?)(\d)$/.exec(k);const midi=12*(+m[2]+1)+SNOTE[m[1]];Promise.resolve().then(()=>{const s=atob(SMP[k].split(',')[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return ac.decodeAudioData(u.buffer);}).then(buf=>{PB[midi]=buf;}).catch(()=>{});}});}
@@ -459,7 +492,7 @@ function sfx(k){if(!ac)return;
  else if(k=='stage'){[2093,2637,3136,4186,3136,4186].forEach((f,i)=>tone(f,i*.09,.15,.035));}
  else if(k=='hearts'){[3136,3951,4699].forEach((f,i)=>tone(f,i*.06,.1,.03,'triangle'));}
  else if(k=='zap7'){tone(3600,0,.05,.03);tone(2400,.04,.05,.03);tone(3600,.08,.05,.03);}
- else if(k=='crumble'){noise(0,.18,.12,1500);[3136,3520,4186].forEach((f,i)=>tone(f,.04+i*.05,.1,.025,'triangle'));}
+ else if(k=='crumble'){[3520,3136,2794,2349,1976].forEach((f,i)=>tone(f,i*.075,.2,.02,'triangle',f*.94));} // B-1018: soft descending melt, quieter than the bloom (.03)
  else if(k=='count'){tone(2637,0,.06,.05,'square');}
  else if(k=='fizz'){tone(2400,0,.25,.03,'square',900);noise(0,.15,.03,4000);}
  else if(k=='bell'){[1046,1568,2093,2637].forEach((f,i)=>tone(f,0,1.3-i*.25,.07-i*.012,'sine'));}
@@ -766,7 +799,14 @@ const BADGES=[['first','First chord','Play your first chord right'],['c100','100
  ['speed120','Fast fingers','Reach 120 BPM in Speed climb'],['speed150','Lightning','Reach 150 BPM in Speed climb'],
  ['hard','Hard worker','Get 3 stars on a Hard run'],['master','Maestro','Unlock the Master level'],
  ['ch7','Storyteller','Finish chapter 7'],['allstars','Star collector','3 stars on chapters 1 to 7']];
-function badge(id){prog.badges=prog.badges||{};if(prog.badges[id])return;prog.badges[id]=Date.now();saveProg();const b=BADGES.find(x=>x[0]==id);if(b&&typeof popText=='function'&&playing())popText('Badge: '+b[1]+'!',W/2,120,'#ffd56b');if(typeof sfx=='function')try{sfx('stage');}catch(e){}}
+// B-1019: a small toast slides in at the side with the badge icon and name for a few seconds (several in a row queue up)
+const badgeKey=(id,got)=>!got?'star_big_empty':/^(master|allstars)$/.test(id)?'medal_gold':/^c/.test(id)?'star_big_full':'medal_silver';
+const badgeIcon=(id,got=true)=>UIK[badgeKey(id,got)]||'';
+const toastQ=[];let toastBusy=false;
+function toastNext(){const el=$('toast');if(!el||toastBusy||!toastQ.length)return;toastBusy=true;const [id,nm]=toastQ.shift();el.replaceChildren();const ic=new Image();ic.src=badgeIcon(id);const t=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent='Badge earned!';b.textContent=nm;t.append(sm,b);el.append(ic,t);el.hidden=false;void el.offsetWidth;el.classList.add('on');
+ setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{el.hidden=true;toastBusy=false;toastNext();},450);},3200);}
+function badgeToast(id,nm){toastQ.push([id,nm]);toastNext();}
+function badge(id){prog.badges=prog.badges||{};if(prog.badges[id])return;prog.badges[id]=Date.now();saveProg();const b=BADGES.find(x=>x[0]==id);if(b)badgeToast(id,b[1]);if(typeof sfx=='function')try{sfx('stage');}catch(e){}}
 function badgeChord(name,ok){if(!ok||G.mode=='demo'||(typeof inputNow!='undefined'&&inputNow=='demo'))return;prog.tot=(prog.tot||0)+1;const c=CH[name];prog.roots=prog.roots||{};prog.roots[c.root]=1;if(c.pcs.length>=4)prog.jz=(prog.jz||0)+1;
  badge('first');if(prog.tot>=100)badge('c100');if(prog.tot>=1000)badge('c1000');if(G.combo>=25)badge('combo25');if(G.combo>=50)badge('combo50');if(Object.keys(prog.roots).length>=12)badge('keys12');if(prog.jz>=25)badge('jazz');if(streak()>=3)badge('streak3');if(streak()>=7)badge('streak7');}
 function badgeRun(st){if(inputNow=='demo')return;if(G.stats.miss==0&&G.stats.ok>=16)badge('clean');if(st>=3&&G.tier>=2)badge('hard');if(G.mode=='speed'){if(BPM>=120)badge('speed120');if(BPM>=150)badge('speed150');}
@@ -939,7 +979,7 @@ const tc=s=>s.toLowerCase().replace(/(^|\s)\w/g,c=>c.toUpperCase());
 // boss difficulty by tier (advisor r9): more HP and phases, faster each phase, key changes and memory signs on Hard
 const BT=[{hp:1,ph:2,def:3,refill:9,bpm:0,win:[.13,.24],key:0,fade:0,heal:0},{hp:1.5,ph:3,def:4,refill:2,bpm:8,win:[.13,.24],key:1,fade:0,heal:0},{hp:2,ph:4,def:4,refill:1,bpm:12,win:[.10,.20],key:2,fade:1,heal:.5}];
 function startBoss(){
- const C=G.chap,D=BOSS[C.boss],bt=BT[tdx(G.tier||0)];
+ const C=G.chap,D=BOSS[C.boss],bt0=BT[tdx(G.tier||0)],bt=C.boss=='static'?{...bt0,ph:bt0.ph+1}:bt0;   // B-1016: Static has one phase more than the others (Easy 3, Medium 4, Hard 5), the last one is the storm
  Object.assign(G,{state:'boss',obs:[],lives:G.run.lives,combo:0,armed:null,queue:[],last:null,last2:null,paused:false,beat0:T,hold:false,ev:null});
  G.boss={bt,phase:0,seqK:0,bpm0:BPM,kind:C.boss,D,hp:Math.round(D.hp*bt.hp),max:Math.round(D.hp*bt.hp),beat0:T,anim:'b_idle',at:0,next:2.4,streak:0,open:false,seq:null,si:0,st:0,cnt:0,cn:0,x:VX1+140,dead:0,flash:0,act:null,fin:null,lift:0,ring:-9,call:-1};
  if(C.boss=='static'){Object.assign(G.boss,{mech:0,base:0,sw:1});G.world='volcano';G.grey=0;G.stage=0;G.staticT=T;}
@@ -954,29 +994,34 @@ function fakeNames(real,n,near){const r=real.root,base=['','m','7','sus4','dim',
  const seen=new Set([pcKey(real)]),out=[];
  for(const nm of base.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])){const k=pcKey(CH[nm]);if(seen.has(k))continue;seen.add(k);out.push(nm);if(out.length>=n)break;}
  return out;}
-// from phase 3 on Hard the three copies look alike and only the sound of the true chord tells (not with the mic: the game stays silent so the mic is not confused)
+// B-1015: from phase 3 on Hard the two fake copies only show "?" (the true copy keeps its readable name and its chord is also played), so a name is always readable (not with the mic: the game stays silent so the mic is not confused)
 const prismEcho=(b,ph=b.phase)=>!!(b.bt&&b.bt.fade&&ph>=2)&&inputNow!='mic';
 function prismTrio(c,b,live){const echo=prismEcho(b),fk=fakeNames(c,2,!!(b.bt&&b.bt.fade)),slot=Math.floor(Math.random()*3),names=[];let j=0;for(let k=0;k<3;k++)names.push(k==slot?c.name:fk[j++]);
  if(live!=null&&echo)after(live,()=>{if(G.state=='boss')playCall(c);});return {slot,names,echo};}
 // B-1005: Static, the frozen Conductor. One phase per pair of lands (mech = the phase number): 0 the beat swings faster and slower (staticOpen), 1 call and answer (he plays his phrase, you echo it: the willow's count-in),
 // 2 hold and land (a chord that wants home is held, the next one lands it), 3 shaky and growing chords (signs shake, aug signs swell). Each phase asks the chords of its pair of lands (G.stage 0, 0, 1, 2).
-const STATIC_MECH=['tempo swings','call and answer','hold and land','shaky and growing chords'];
+const STATIC_MECH=['tempo swings','call and answer','hold and land','shaky and growing chords','THE STORM: swings, shaking signs and noise together'];
+// B-1016: the last phase of every difficulty is the storm (mech 4); the earlier ones keep their own mechanic in order
+const staticMech=(b,ph)=>ph>=b.bt.ph-1?4:Math.min(3,ph);
 const bCall=b=>b.kind=='willow'||(b.kind=='static'&&b.mech==1);
 // noise may cover part of a sign while it is still far from the hero (it clears for the last ~1 s, and it flickers): 1 = the right half, 2 = the left half
 const staticNz=b=>b.phase>=1&&Math.random()<[.25,.35,.45][tdx(G.tier)]?(Math.random()<.5?1:2):0;
 // the beat swings before each count-in in the first phase, and settles back after the sequence
-function staticOpen(b){b.base=BPM;if(b.mech!=0)return;b.sw=-(b.sw||1);const d=[8,10,12][tdx(G.tier)];setBpm(b.base+b.sw*d);G.beat0=T;b.beat0=T;popText(b.sw>0?'Faster!':'Slower!',W/2,126,'#ffb36b');}
+function staticOpen(b){b.base=BPM;if(b.mech!=0&&b.mech!=4)return;b.sw=-(b.sw||1);const d=[8,10,12][tdx(G.tier)]*(b.mech==4?1.3:1)|0;setBpm(b.base+b.sw*d);G.beat0=T;b.beat0=T;popText(b.sw>0?'Faster!':'Slower!',W/2,126,'#ffb36b');}
 function staticClose(b){if(b.base){setBpm(b.base);G.beat0=T;b.beat0=T;b.base=0;}}
 // stage 1 of the finale: Static warps the tempo a little with every sign, until the Metronome steadies it. The next arrival keeps its place; the beat grid is re-anchored on it
 function warpTempo(){const k=G.warpI=(G.warpI||0)+1,d=[-8,6,-5,8,-7,5,-8,4][k%8];setBpm(G.run.bpm*(1+d*.011));G.beat0=G.nextArr;if(k==1)popText('Static warps the beat!',W/2,126,'#ffb36b');}
 function setStageWorld(i,j){G.world=G.chap.stageWorlds[Math.min(i,2)][j];G.stageHalf=j;G.staticT=T;}
+// B-1016: the mid-fight moment: the colour bursts back, the six healed bosses run in and cheer for a few seconds, then the storm starts
+function staticStorm(b){b.cheerT=T;G.colorT=Math.min(1,G.colorT+.15);G.wflash=.3;G.shake=14;sfx('fanfare');popText('Your friends cheer you on!',W/2,126,'#ffd56b');
+ for(let i=0;i<6;i++)after(i*.15,()=>burst(150+i*70,FY-60-(i%2)*30,18,['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff','#fff']));}
 function bossHeal(b){if(!b.bt||!b.bt.heal)return;const floor=b.max*(1-b.phase/b.bt.ph);const nh=Math.min(floor,b.hp+b.bt.heal);if(nh>b.hp){b.hp=nh;popText('The boss heals!',b.x-40,FY-190,'#ff8f6b');}}
 function bossPhase(b,ph){b.phase=ph;b.crackT=T;const bt=b.bt;G.lives=Math.min(G.run.lives,G.lives+bt.refill);
  if(bt.bpm){setBpm(BPM+bt.bpm);G.beat0=T;b.beat0=T;}
  let kmsg='';if(bt.key==1)b.seqK=[0,5,7,0][ph%4];else if(bt.key==2)b.seqK=1+Math.floor(Math.random()*11);if(bt.key){kmsg=' · key of '+CH[trans(G.run.seq[0],b.seqK)].name.replace(/m.*$/,'m').replace(/7|maj|sus.*$|aug|6/g,'');}
  if(b.kind=='shadow'){b.seqK=bt.key?(ph*3)%12:0;kmsg=bt.key?' · the shadow slides: signs shift 3 keys':' · the shadow slides';b.x=b.D.x+(ph%2?44:-44);b.freeze=0;}
- if(b.kind=='prism'&&prismEcho(b,ph))kmsg+=' · the copies look alike: listen!';
- if(b.kind=='static'){b.mech=Math.min(3,ph);G.stage=[0,0,1,2][b.mech];G.queue=[];kmsg=' · '+STATIC_MECH[b.mech]+kmsg;}
+ if(b.kind=='prism'&&prismEcho(b,ph))kmsg+=' · two copies are fakes (?): play the named one!';
+ if(b.kind=='static'){b.mech=staticMech(b,ph);G.stage=[0,0,1,2,2][b.mech];G.queue=[];kmsg=' · '+STATIC_MECH[b.mech]+kmsg;if(b.mech==4)staticStorm(b);}
  b.streak=Math.max(0,b.streak-1);b.next=2.2;bossAnim(b,'b_hit');b.flash=.3;G.shake=8;sfx('stage');
  G.banner={t:T,a:'Phase '+(ph+1)+' of '+bt.ph,b:(bt.bpm?'Faster: '+BPM+' BPM':'')+kmsg+(b.fadeNext=bt.fade&&ph>=2?' · remember the chords!':'')+(bt.refill<9?' · +'+bt.refill+' heart'+(bt.refill>1?'s':''):' · hearts refilled')+(lastSong(b)?' · the last song: ii V I':''),boss:1};}
 // the Stuck Jukebox ends on a ii V I in its last phase
@@ -1043,7 +1088,7 @@ function fortissimo(b){
  if(G.help.sev){const s=HELP.sev;s.mode='dive';s.t=T;shots.push({n:'x7a',x:s.x,y:s.y-20,o:tgt(),c:C,t:0,vis:1});}
  if(G.help.mag){const m=HELP.mag;m.mode='re';m.t=T;fx.push({n:'x7j',x:m.hx,y:m.hy-20,t:0,fps:12,sc:1});}
  if(b.kind=='static')for(let i=1;i<5;i++)after(i*.12,()=>burst(tx+(i%2?-30:30),ty-20+i*8,22,['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff','#fff']));
- G.colorT=1;addSplat(TX,700);addSplat(tx,700);G.wflash=.25;G.shake=12;G.sdx=1;sfx('big');sfx('hearts');
+ G.colorT=1;addSplat(TX,700);addSplat(tx,700);G.wflash=b.kind=='static'?.6:.25;G.shake=b.kind=='static'?20:12;G.sdx=1;sfx('big');sfx('hearts');if(b.kind=='static'){after(.4,()=>{G.shake=16;sfx('big');burst(tx,ty,50,['#fff','#ffd56b','#6bc8ff']);});after(.8,()=>{G.wflash=.5;sfx('fanfare');burst(tx,ty,60,['#ff6b8a','#7be08a','#b98aff','#fff']);});}
  burst(tx,ty,40,['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff']);
 }
 function victory(){$('btns').hidden=true;showKb(false);const s=G.score.toLocaleString('en-US');
@@ -1766,8 +1811,12 @@ function staticCover(c,x,y,w,hh,side,seed){if(Math.floor(T*4+seed*.013)%3==0)ret
 // the Metronome ticks in the corner from stage 2 on: he keeps the beat steady
 function drawMetroHelp(){const m=META.b_idle;if(!m||!im.b_idle)return;spr('b_idle',Math.floor((((T-G.beat0)/(2*BEAT))%1+1)%1*m.n),30,128,.32);}
 // a boss from an earlier chapter, scaled down, for the cameo scene
+// the six healed bosses jump and cheer along the ground (the storm phase of Static)
+function drawCheer(b){const k=T-b.cheerT,al=Math.min(1,k*3,(4.5-k)*3);g.globalAlpha=al*.95;const j=i=>-Math.abs(Math.sin(T*7+i*1.3))*10;
+ const L=[[262,.42,()=>drawWillow({x:0,anim:'b_healed',at:-9,flash:0})],[318,.45,()=>drawShadow({x:0,anim:'b_healed',at:T-.6,flash:0})],[374,.38,()=>drawBell({x:0,anim:'b_healed',lift:0,ring:-9,flash:0})],[420,.3,()=>drawPrism({x:0,anim:'b_healed',at:-9,flash:0})],[466,.45,()=>drawJukebox({x:0,anim:'b_healed',at:-9,flash:0})],[320,.8,null]];
+ L.forEach(([x,sc,fn],i)=>{if(!fn)return;g.save();g.translate(0,j(i));miniAt(x,sc,fn);g.restore();});g.globalAlpha=1;}
 function miniAt(px,sc,fn){g.save();g.translate(px,FY*(1-sc));g.scale(sc,sc);g.imageSmoothingEnabled=false;fn();g.restore();}
-const stJit=(b,i)=>b.kind=='static'&&b.mech==3?Math.round(Math.sin(T*17+i*2)*2):0,stSwell=(b,c)=>b.kind=='static'&&b.mech==3&&c.q=='aug'?1+.14*Math.sin(T*5):1;
+const stJit=(b,i)=>b.kind=='static'&&(b.mech==3||b.mech==4)?Math.round(Math.sin(T*17+i*2)*2):0,stSwell=(b,c)=>b.kind=='static'&&(b.mech==3||b.mech==4)&&c.q=='aug'?1+.14*Math.sin(T*5):1;
 function willowImgs(){if(!WIL&&im.gtree1){const dk=(r,g2,b,l)=>{const v=l*.55;return [v*.5+14,v*.62+18,v*.9+40];},hl=(r,g2,b,l)=>[l*.25+20,l*.62+40,l*.55+70];WIL={dark:remap(im.gtree1,dk),heal:remap(im.gtree1,hl)};WIL.white=toWhite(WIL.dark);}return WIL;}
 function drawWillow(b){const healed=b.anim=='b_healed',sing=b.open&&b.cnt&&T>=b.cnt&&T<b.st,A=sing?'wt_sing':{b_idle:'wt_idle',b_core:'wt_idle',b_warn:'wt_warn',b_swing:'wt_slam',b_spit:'wt_throw',b_hit:'wt_hit',b_defeat:'wt_defeat',b_healed:'wt_defeat'}[b.anim]||'wt_idle';const m=META[A];if(!m)return;
  const sc=1.7,el=T-(b.at||0);let fr;
@@ -1904,7 +1953,8 @@ const SCENES={
   spr('h_idle',1,175,FY,1.25);spr('min_idle',1,120,FY,.95);spr('dim_idle',2,75,FY,.9);spr('aug_run',0,38,FY,.85);spr('sev_fly',1,215,FY-110,1.15);}},
  v3:{w:'meadow',lit:0,grey:1,draw(){staticNoise(g,.7,4);for(let i=0;i<5;i++){const y=60+((i*83)%200);R(g,0,y,W,3,i%2?'rgba(232,238,244,.5)':'rgba(20,20,26,.5)');}
   spr('h_idle',2,190,FY,1.25);spr('min_idle',1,130,FY,.95);spr('dim_idle',0,85,FY,.9);spr('aug_run',0,45,FY,.85);spr('sev_fly',2,280,FY-110,1.15);}},
- v4:{w:'meadow',lit:.55,draw(){miniAt(300,.5,()=>drawWillow({x:0,anim:'b_healed',at:-9,flash:0}));miniAt(385,.45,()=>drawBell({x:0,anim:'b_healed',lift:0,ring:-9,flash:0}));miniAt(468,.62,()=>drawJukebox({x:0,anim:'b_healed',at:-9,flash:0}));shadow(560,FY+2,90);spr('b_healed',3,560,FY+2,1.0);
+ v4:{w:'meadow',lit:.55,draw(){// B-1020: all six healed bosses come to help; the ground ones stand on the ground line (FY), the Bell and the Prism float
+  miniAt(262,.42,()=>drawWillow({x:0,anim:'b_healed',at:-9,flash:0}));miniAt(318,.45,()=>drawShadow({x:0,anim:'b_healed',at:T-.6,flash:0}));miniAt(374,.38,()=>drawBell({x:0,anim:'b_healed',lift:0,ring:-9,flash:0}));miniAt(432,.3,()=>drawPrism({x:0,anim:'b_healed',at:-9,flash:0}));miniAt(494,.5,()=>drawJukebox({x:0,anim:'b_healed',at:-9,flash:0}));shadow(580,FY+2,80);spr('b_healed',3,580,FY+2,.8);
   spr('h_victory',3,175,FY,1.2);spr('min_idle',2,120,FY,.95);spr('dim_idle',1,75,FY,.9);spr('aug_run',0,38,FY,.85);spr('sev_fly',3,225,FY-110,1.1);}},
  v5:{w:'volcano',lit:0,grey:.4,draw(){drawStatic({x:470,anim:'b_idle',at:-9,flash:0,lift:0});spr('h_idle',0,180,FY,1.15);spr('min_idle',0,125,FY,.9);spr('dim_idle',2,80,FY,.85);spr('aug_run',0,40,FY,.8);spr('sev_fly',1,235,FY-100,1.1);}},
  v6:{w:'volcano',lit:.25,draw(){drawStatic({x:480,anim:'b_core',at:-9,flash:0,lift:1,open:1});pfText(g,'G7',520,GY-262,5,'#9fd3ff');spr('h_attack',4,210,FY,1.2);spr('min_atk',4,150,FY,.9);spr('dim_atk',4,100,FY,.85);spr('aug_atk',4,55,FY,.85);spr('sev_fly',3,265,FY-110,1.1);
@@ -2052,7 +2102,7 @@ function drawObs(o){
  // chord sign: plank above the obstacle, text on the HUD layer
  if(o.st=='come'||(o.st=='ok'&&T-o.t<.4)){const m=META.sign,s=.75,hh=Math.round(m.fh*s);let w=signW(o.ch.name),sy=Math.round(Math.min(o.top-6,FY-70)-hh+(o===G.armed?Math.sin(T*8):0)+(o.sink?Math.round(sk*34):0));
   // the Crystal Prism shows the sign three times (two fake): a stack of three, the true one in a random slot; the lowest slot sits where a normal sign would
-  if(o.pr&&o.st=='come'){const P=o.pr,st=hh+2;P.slots=[];for(let k=0;k<3;k++){const y=sy-(2-k)*st,nm=P.names[k],ww=P.echo?signW('??'):signW(nm);P.slots.push({y,w:ww,nm,real:k==P.slot});g.globalAlpha=fade*(k==P.slot||P.echo?1:.62);sign3(g,Math.round(o.x-ww/2),y,ww,hh);}g.globalAlpha=1;sy=P.slots[P.slot].y;w=P.slots[P.slot].w;o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;}
+  if(o.pr&&o.st=='come'){const P=o.pr,st=hh+2;P.slots=[];for(let k=0;k<3;k++){const y=sy-(2-k)*st,nm=P.names[k],ww=P.echo&&k!=P.slot?signW('??'):signW(nm);P.slots.push({y,w:ww,nm,real:k==P.slot});g.globalAlpha=fade*(k==P.slot||P.echo?1:.62);sign3(g,Math.round(o.x-ww/2),y,ww,hh);}g.globalAlpha=1;sy=P.slots[P.slot].y;w=P.slots[P.slot].w;o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;}
   else{o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;g.globalAlpha=fade;sign3(g,Math.round(o.x-w/2),sy,w,hh);g.globalAlpha=1;}}
 }
 // mud rings and bubbles where a dim sign is sinking: more of them the lower it is
@@ -2072,7 +2122,7 @@ function drawBeat(){const b=G.boss,open=b&&b.open,cx=W/2,y=H-34,hw=110;g.fillSty
  for(let i=0;i<3;i++){const d=(1-p+i)*hw/2.2;if(d>hw)continue;g.globalAlpha=pz*(1-d/hw*.6);g.fillStyle=open?'#ff8f6b':'#fff4dc';g.fillRect(Math.round(cx-d)-2,y-5,4,10);g.fillRect(Math.round(cx+d)-2,y-5,4,10);}g.globalAlpha=1;}
 // broken boss notes, drawn in pixels so they read on any background
 function drawNote(x,y,k){x=Math.round(x);y=Math.round(y);if(k=='jukebox'){drawNeonSign(x,y);return;}if(k=='shadow'){drawWisp(x,y);return;}if(k=='prism'){drawShardNote(x,y);return;}if(k=='static'){drawStaticNote(x,y);return;}const P=['....XXX','....X.XX','....X..X','....X...','....X...','.XXXX...','XXXXX...','XXXXX...','.XXX....'];const cl=k=='willow'?['#d8f0ff','#1d4a5c','#9fd3ff']:k=='bell'?['#fff4c8','#6b4a14','#ffb347']:['#fff4dc','#3a1640','#e8323c'];g.fillStyle=cl[0];for(let r=0;r<P.length;r++)for(let c=0;c<7;c++)if(P[r][c]=='X')g.fillRect(x-8+c*2-1,y-14+r*2-1,4,4);g.fillStyle=cl[1];for(let r=0;r<P.length;r++)for(let c=0;c<7;c++)if(P[r][c]=='X')g.fillRect(x-8+c*2,y-14+r*2,2,2);g.fillStyle=cl[2];g.fillRect(x-4,y-1,2,2);g.fillRect(x+1,y-6,2,2);}
-function drawBoss(){const b=G.boss;if(b.kind=='willow'){drawWillow(b);return;}if(b.kind=='bell'){drawBell(b);return;}if(b.kind=='jukebox'){drawJukebox(b);return;}if(b.kind=='shadow'){drawShadow(b);return;}if(b.kind=='prism'){drawPrism(b);return;}if(b.kind=='static'){drawStatic(b);return;}const m=META[b.anim];let fr;
+function drawBoss(){const b=G.boss;if(b.kind=='willow'){drawWillow(b);return;}if(b.kind=='bell'){drawBell(b);return;}if(b.kind=='jukebox'){drawJukebox(b);return;}if(b.kind=='shadow'){drawShadow(b);return;}if(b.kind=='prism'){drawPrism(b);return;}if(b.kind=='static'){drawStatic(b);if(b.cheerT&&T-b.cheerT<4.5)drawCheer(b);return;}const m=META[b.anim];let fr;
  // idle: the pendulum swings with the beat (one side per beat)
  if(b.anim=='b_idle')fr=Math.floor((((T-b.beat0)/(2*BEAT))%1+1)%1*m.n);
  else if(b.anim=='b_healed')fr=Math.floor((T-b.at)*5);
@@ -2089,7 +2139,7 @@ function drawHud(){
  const fb=inputNow=='keys'||inputNow=='midi';
  for(const o of G.obs){if(o.sx==null||!(o.st=='come'||(o.st=='ok'&&T-o.t<.4)))continue;const cx=o.sx,cy=o.sy+o.sh*.56;
   if(o.st=='ok'){txt('OK',cx,Math.round(cy+4),8,'#7be08a',3);continue;}
-  const pr=o.pr&&o.pr.slots?o.pr:null,nm=pr&&pr.echo?'?':o.ch.name,sz=nm.length<=3?16:nm.length<=5?12:8,armed=o===G.armed;txt(nm,cx,Math.round(cy+sz/2),sz,armed?'#ffd56b':'#fff4dc',sz>=12?4:3);if(o.nz&&o.x-TX-20>110)staticCover(h,cx-o.sw/2,o.sy,o.sw,o.sh,o.nz,o.x);
+  const pr=o.pr&&o.pr.slots?o.pr:null,nm=o.ch.name,sz=nm.length<=3?16:nm.length<=5?12:8,armed=o===G.armed;txt(nm,cx,Math.round(cy+sz/2),sz,armed?'#ffd56b':'#fff4dc',sz>=12?4:3);if(o.nz&&o.x-TX-20>110)staticCover(h,cx-o.sw/2,o.sy,o.sw,o.sh,o.nz,o.x);
   if(pr)for(const k of pr.slots){if(k.real)continue;const n2=pr.echo?'?':k.nm,s2=n2.length<=3?16:n2.length<=5?12:8;h.globalAlpha=pr.echo?1:.7;txt(n2,cx,Math.round(k.y+o.sh*.56+s2/2),s2,'#d8d0f0',s2>=12?4:3);h.globalAlpha=1;}
   let shown=false;
   // mistake feedback: right notes in green, missing ones dim, wrong ones in red
@@ -2108,7 +2158,7 @@ function drawHud(){
   if(G.combo>=3){const cy_=(R_.free||G.mode!='speed')?40:58,I=UIIMG.combo_flame;if(I&&I.complete){h.imageSmoothingEnabled=false;const z=G.combo>=10?28:22;h.drawImage(I,(Math.floor(T*12)%6)*32,0,32,32,W-112-z/2,cy_-z+4,z,z);}txt('COMBO '+G.combo,W-60,cy_,8,G.combo>=10?'#ff9f4a':'#ffd56b',3);}
   if(G.hold&&Math.floor(T*2)%2==0)txt('Play the chord on the sign',W/2,100,8,'#fff6c2',3);
   const b=G.boss;
-  if(b&&b.open){const sh=Math.round(META.sign.fh*.6);b.seq.forEach((c,i)=>{const x=W/2+(i-1.5)*56;if(b.kind=='prism'&&i==b.si&&T>=b.st-.3&&b.tri&&b.tri[i]){const P=b.tri[i];for(let k=0;k<3;k++){const n2=P.echo?'?':P.names[k],s2=n2.length<=3?16:n2.length<=5?12:8;h.globalAlpha=k==P.slot||P.echo?1:.75;txt(n2,x,54+k*(sh+2)+Math.round(sh*.56)+8,s2,'#fff4dc',4);h.globalAlpha=1;}return;}const y=56-(i==b.si&&T>=b.st-.3?2:0)+Math.round(sh*.56)+8,hid=b.fadeOn&&T>=b.st-.3&&i>=b.si,nm=hid?'?':c.name,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,x+stJit(b,i),y,sz,i<b.si?'#7be08a':i==b.call?'#9fd3ff':i==b.si&&T>=b.st-.3?'#ffd56b':'#fff4dc',4);if(b.nzs&&b.nzs[i]&&i>b.si&&!hid){const sw_=Math.round(META.sign.fw*.6);staticCover(h,x-sw_/2,56,sw_,sh,b.nzs[i],i*7);}});
+  if(b&&b.open){const sh=Math.round(META.sign.fh*.6);b.seq.forEach((c,i)=>{const x=W/2+(i-1.5)*56;if(b.kind=='prism'&&i==b.si&&T>=b.st-.3&&b.tri&&b.tri[i]){const P=b.tri[i];for(let k=0;k<3;k++){const n2=P.echo&&k!=P.slot?'?':P.names[k],s2=n2.length<=3?16:n2.length<=5?12:8;h.globalAlpha=k==P.slot||P.echo?1:.75;txt(n2,x,54+k*(sh+2)+Math.round(sh*.56)+8,s2,'#fff4dc',4);h.globalAlpha=1;}return;}const y=56-(i==b.si&&T>=b.st-.3?2:0)+Math.round(sh*.56)+8,hid=b.fadeOn&&T>=b.st-.3&&i>=b.si,nm=hid?'?':c.name,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,x+stJit(b,i),y,sz,i<b.si?'#7be08a':i==b.call?'#9fd3ff':i==b.si&&T>=b.st-.3?'#ffd56b':'#fff4dc',4);if(b.nzs&&b.nzs[i]&&i>b.si&&!hid){const sw_=Math.round(META.sign.fw*.6);staticCover(h,x-sw_/2,56,sw_,sh,b.nzs[i],i*7);}});
    if(T<b.st-.3){const n=Math.floor((T-b.cnt)/BEAT)+1;if(bCall(b))txt(n>=1&&n<=4?'Listen...':b.kind=='willow'?'She is about to sing...':'He is about to conduct...',W/2,160,8,'#bfe6ff',3);else if(n>=1&&n<=4){const I=UIIMG.countdown_bg,p=1+Math.max(0,.15-((T-b.cnt)%BEAT))*1.2;h.imageSmoothingEnabled=false;h.save();h.translate(W/2,152);h.scale(p,p);if(I&&I.complete)h.drawImage(I,-48,-49,96,96);h.font='32px '+PX;h.textAlign='left';h.textBaseline='alphabetic';const ns=String(n),mm=h.measureText(ns),gx=(mm.actualBoundingBoxLeft-mm.actualBoundingBoxRight)/2,gy=(mm.actualBoundingBoxAscent-mm.actualBoundingBoxDescent)/2;h.fillStyle=n==4?'#c8402a':'#6b3a12';h.fillText(ns,Math.round(gx),Math.round(gy));h.textAlign='center';h.restore();}else txt('Get ready...',W/2,160,8,'#fff6c2',3);}
    else if(bCall(b)&&b.si==0)txt('Now echo it!',W/2,160,8,'#ffd56b',3);}
   if(b&&b.kind=='static'&&b.fin&&b.fin.st=='prompt'&&T<b.fin.cnt+4*BEAT-.3){const n=Math.floor((T-b.fin.cnt)/BEAT)+1;txt('STATIC HOLDS G7...',W/2,112,16,'#9fd3ff',4);txt(n>=1&&n<=4?String(n):'...',W/2,148,16,'#fff6c2',4);txt('Then play  '+G.fin+'  on the beat',W/2,176,8,'#fff6c2',3);}
@@ -2126,7 +2176,7 @@ function drawHud(){
   txt(G.banner.a,W/2,Math.round(cy-(L2?10:4)),ts,boss?'#ff8f6b':'#ffc23d',4);txt(L1,W/2,Math.round(cy+(L2?8:14)),8,'#fff4dc',3);if(L2)txt(L2,W/2,Math.round(cy+19),8,'#fff4dc',3);h.globalAlpha=1;}
 }
 function acc(){const n=G.stats.ok+G.stats.miss;return n?Math.round(G.stats.ok/n*100):100;}
-let TS=1;function frame(ts){const dt=Math.min(.05,(ts-last)/1000)*TS;last=ts;try{syncRot();syncSnd();update(dt);draw();}catch(e){console.error(e);}requestAnimationFrame(frame);}
+let TS=1;function frame(ts){const dt=Math.min(.05,(ts-last)/1000)*TS;last=ts;try{syncRot();syncSnd();musicTick();update(dt);draw();}catch(e){console.error(e);}requestAnimationFrame(frame);}
 function resize(){
  // Scale is the same as before (play area fits the box, uniform); the canvas covers the whole box, so the rest is filled with scenery, not bars.
  const r=$('box').getBoundingClientRect(),sc=Math.min(r.width/W,r.height/H);if(!(sc>0))return;
@@ -2698,7 +2748,7 @@ SCR.progress=B=>{$('scrT').textContent='Progress';const D=prog.days||{},today=da
  else B.append(el('p',{class:'note'},'Play a few runs and your chord stats show up here.'));
  const L=el('div',{class:'list'});for(const n of Object.keys(CHAPTERS).map(Number)){const pc=prog.ch[n]||{},bb=prog.bonus||{};L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Chapter '+n+': '+CHAPTERS[n].title),el('p',{},[0,1,2].map(t_=>TIERS[t_].name+' '+starTxt(pc[t_]&&pc[t_].stars)).join('   ')+'   · bonus '+['clean','fast','boss'].filter(k=>bb[n+k]).length+'/3'))));}
  B.append(el('div',{class:'lab'},'Stars'),L);
- const bg=prog.badges||{},BG=el('div',{class:'badges'});for(const [id,nm,ds] of BADGES)BG.append(el('div',{class:'bdg'+(bg[id]?' got':''),title:ds},el('img',{src:UIK[bg[id]?(id=='master'||id=='allstars'?'medal_gold':id.startsWith('c')||id.startsWith('combo')?'star_big_full':'medal_silver'):'star_big_empty']||'',alt:''}),el('b',{},nm),el('small',{},ds)));
+ const bg=prog.badges||{},BG=el('div',{class:'badges'});for(const [id,nm,ds] of BADGES)BG.append(el('div',{class:'bdg'+(bg[id]?' got':''),title:ds},el('img',{src:badgeIcon(id,!!bg[id]),alt:''}),el('b',{},nm),el('small',{},ds)));
  B.append(el('div',{class:'lab'},'Badges '+BADGES.filter(b_=>bg[b_[0]]).length+' / '+BADGES.length),BG);};
 SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010: over = opened on top of a run
  if(over){B.append(el('div',{class:'warn',id:'runWarn',hidden:''},el('p',{style:'margin:0 0 8px'},'You changed the level, tempo or input. This run was built with the old ones, so it has to restart to use the new ones. Restart the run now?'),
@@ -2759,7 +2809,7 @@ requestAnimationFrame(frame);
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micCfg,micErrText,micFit,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micCfg,micErrText,micFit,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>

@@ -11,6 +11,13 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-09 10:30 | tests | New `tests/browser/extras.js` (in `npm test`): Prism copies readable in every phase and tier, Static phase counts and storm, music on/off around a stage, badge toast at 960 and 320 px; check-data now expects 5 Static mechanics; phone.js waits a frame before the story-scene rotate check (it was flaky) | Matan | B-1015..B-1019 |
+| 2026-12-09 10:29 | sound | Background music playback side (placeholder 8-bit loop synthesized with oscillators, `MUSIC` manager: menu/map/story/end only, fades out in stages and boss fights, music slider, starts after the first tap); the real tracks are still to come | Matan | B-1017 (open) |
+| 2026-12-09 10:28 | feature | Achievement toast slides in at the right when a badge is earned (icon, name, queued, never blocks taps) instead of a text pop | Matan | B-1019 |
+| 2026-12-09 10:27 | sound | Rock-break sound: soft descending "melting" notes, quieter than the bloom sound, no noise burst | Matan | B-1018 |
+| 2026-12-09 10:26 | feature | Static fight longer: one extra phase per difficulty (Easy 3, Medium 4, Hard 5), the last is THE STORM (swings + shaking signs + noise), with a mid-fight moment (colour burst, the six healed bosses cheer) and a bigger final hit | Matan | B-1016 |
+| 2026-12-09 10:25 | bug | Chapter 7 cameo shows all six healed bosses (Shadow and Prism were missing), ground ones on the ground line, Bell and Prism floating | Matan | B-1020 |
+| 2026-12-09 10:24 | bug | Crystal Prism echo phases (Hard): the true copy keeps its readable chord name and only the two fakes show "?" (HUD, defend signs, core sequence); it was three "?" and unplayable | Matan | B-1015 |
 | 2026-12-09 01:29 | release | Matan's round merged: story chapters 4–7 (B-1001 to B-1005) and fix list 1 (B-1006 to B-1013); live on main (Pages still serves main) | Matan | #11 |
 | 2026-12-09 01:03 | bug | Story map labels and the scroll to the player are done right away and again once fonts load, not only after two animation frames (WebKit CI found labels on the road at 844x390) | Matan | #11, B-1011 |
 | 2026-12-09 00:54 | feature | Story map redesigned as a world map: a winding road through the 7 worlds (each painted in code in its own look), a gate after every boss (open once that boss is beaten), animated clouds over worlds not reached yet, a hero marker with scroll-to-position on open, and music decorations (stones with notes, drum/trumpet/guitar, records as stepping stones, swinging bells, fluttering notes, cello signs). Layout test now checks 7 worlds, 6 gates and the clouds for a fresh, a mid and a finished player | Matan | #11, B-1011 |

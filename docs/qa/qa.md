@@ -19,6 +19,8 @@ How: `tests/browser/load.js`, Fast 4G emulation, 3 runs, median, headless Chromi
 - ✅ (fixed in this round, done.md) Results board did not fit a landscape phone (buttons ~170 px below the screen, reachable only by scrolling): [B-34](../tracking/backlog.md). Cosmetic: Settings title not centred: [B-35](../tracking/backlog.md).
 - Not covered (needs a real device): iOS audio, real mic latency, real fps.
 
+**Real-device list (B-1015 to B-1020, branch `claude/project-thread-nfwj8v`):** iPhone Safari: the placeholder menu music starts after the first tap, follows the Music volume slider, fades out when a stage starts and comes back on the map; no music in stages or boss fights. Real piano: Crystal Prism on Hard, echo phases (the named copy is the one to play); Static on all three levels (storm phase, healed bosses cheering, final hit). Rock-break sound is quieter than the bloom sound. Badge toast at 320 px does not cover the sign.
+
 **Real-device list (round 3):** iPhone Safari: menu shows "v0.3 · commit" at the top and in Settings; main menu logo draws with its scroll emblem (it was blank on one iPhone); Story map scrolls only vertically, labels clear of the path, scroll hint shows; Play right after the menu appears on mobile data shows the loading screen; fonts look the same as before.
 
 ## YYYY-MM-DD: what was checked (commit abc1234, round / PR)
