@@ -24,7 +24,8 @@ A pixel-art piano chord adventure: a static page with no server (intro and play 
 | `build/pianokeys.py` | Helper for `build.py` (redraws the piano-key band of the ground strip). |
 | `fonts/` | Generated: the three self-hosted woff2 fonts, copied from `assets/fonts/` by `build.py` next to `index.html`. **Never edit by hand**; commit it with the build. |
 | `assets/` | Every source image, sound and font the build reads (only files actually used): `fonts/` woff2 subsets of Press Start 2P, Silkscreen and Pixelify Sans (SIL OFL, taken from the `@fontsource/*` npm devDependencies, see [credits](docs/credits.md)) · `aa/` PixelLab characters, boss, world, UI, effects · `fx2/` PixelLab fix pass · `nw/` extra chapter-1 art · `pl/` UI kits, practice worlds, tree boss, boss fx, streak buddy · `sal/` Salamander piano samples (mp3). |
-| `tests/checks/` | No-browser checks (`check-src.js`, `check-data.js`, `check-assets.js`). |
+| `tests/checks/` | No-browser checks (`check-src.js`, `check-data.js`, `check-assets.js`, `check-micdata.js`). |
+| `tests/tools/` | `mic-summary.js` (summarises the mic data testers paste after "Copy my mic data" in Settings: `node tests/tools/mic-summary.js file.json`) and sample files. |
 | `tests/browser/` | Playwright tests (`visual.js`, `detect.js`, `layout.js`, `play.js`, `phone.js`, `micCheck.js`, `lifecycle.js`, shared iPhone shim `ios.js`). Screenshots land in `screens/` (git-ignored). |
 | `scripts/deploy.js` | `npm run deploy`: fast-forwards `deploy` (the published branch) to a tested `main`. |
 | `.github/workflows/check.yml` | CI. |

@@ -11,6 +11,10 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-09 09:50 | feature | Mic check v2: asks 11 chords (all 12 notes, 3 soft) and learns this piano and mic (gate, SNR, margin, threshold, per-note correction, safe limits), free test old vs new, Reset; `micCheck.js` with generated quiet and coloured audio | Bar | B-30 |
+| 2026-12-09 09:50 | feature | "Copy my mic data" button (numbers-only JSON), `tests/tools/mic-summary.js`, sample files and `check-micdata.js` | Bar | B-31 |
+| 2026-12-09 09:50 | feature | Each sign needs its own strike: the same chord twice in a row is no longer cleared by one strike (keys: a new press; mic: a new attack); `play.js held` and `detect.js` cases | Bar | B-43 |
+| 2026-12-09 09:50 | feature | Mic gate by "stands out from the room" (SNR, default gate .0025 to .0004) instead of a fixed volume; `detect.js` soft-chord and room-noise matrix | Bar | B-29 |
 | 2026-12-09 09:15 | bug | On-screen keys height now follows the screen after turning the phone (a stage started upright no longer keeps tall keys) | Bar | PR round-4, B-39 |
 | 2026-12-09 09:15 | bug | Results title no longer drawn twice (global h1 shadow removed on the board title) | Bar | PR round-4, B-40 |
 | 2026-12-09 09:15 | bug | Story picture sides filled with a blurred copy of the frame instead of black bands | Bar | PR round-4, B-42 |

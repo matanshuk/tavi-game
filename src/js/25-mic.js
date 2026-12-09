@@ -1,8 +1,9 @@
 // 25-mic.js (detection): Microphone chord detection: the chroma analyser, bass note, thresholds and the mic check settings.
 // ---------- microphone (chroma) ----------
-const det={on:false,ready:false,cal:0,calN:0,chroma:new Float32Array(12),floor:new Float32Array(128),rmsFloor:0,rms:0,rmsAvg:0,onsetT:-9,bass:-1,active:false,best:null,bestSim:0,sims:{}};
+const det={on:false,ready:false,cal:0,calN:0,chroma:new Float32Array(12),floor:new Float32Array(128),rmsFloor:0,rms:0,rmsAvg:0,onsetC:-9,clk:0,eh:[],raw:new Float32Array(12),bass:-1,active:false,best:null,bestSim:0,sims:{}};
 let an=null,fft=null,td=null;const sem=new Float32Array(128),sb=new Float32Array(128),cc=new Float32Array(12);
-let micStream=null;
+let micStream=null,strikeBar=-10;// strikeBar: a chord counts only if it was struck after this time (det.clk, seconds of listening) (B-43: every sign needs its own strike)
+const ONSET_JUMP=1.4;// a strike: the short-window level jumps this much above everything of the last .3 s (B-43). A chord must also be micCfg().snr times above the room's level (B-29, learned by the mic check)
 function stopMic(){if(!det.on)return;micLost=false;det.on=false;det.ready=false;det.active=false;det.best=null;det.bestSim=0;if(micStream)for(const t of micStream.getTracks())t.stop();micStream=null;an=null;setSession('playback');} // releases the microphone (the browser's recording indicator goes off)
 async function startMic(){ensureAudio();if(det.on&&micEnded())stopMic();if(det.on)return;if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');setSession('play-and-record');let st;try{st=micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}catch(e){setSession('playback');throw e;}const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;an.minDecibels=-120;an.maxDecibels=0;src.connect(an);fft=new Float32Array(an.frequencyBinCount);td=new Float32Array(an.fftSize);det.on=true;det.cal=1.2;det.calN=0;det.ready=false;for(const t of st.getTracks())t.onended=syncSnd;wakeAudio();}
 const NOISE_FLAT=.6;// share of semitones that may be lit (0 to 1) before the sound counts as noise, not a chord
@@ -14,49 +15,86 @@ function analyse(dt){
  if(det.cal>0){if(det.calN==0){for(let m=36;m<=96;m++)det.floor[m]=sem[m];det.rmsFloor=det.rms;}else{for(let m=36;m<=96;m++)det.floor[m]=Math.min(det.floor[m],sem[m]);det.rmsFloor=Math.min(det.rmsFloor,det.rms);}det.cal-=dt;det.calN++;if(det.cal<=0)det.ready=true;return;}
  for(let m=36;m<=96;m++){const f=det.floor[m];det.floor[m]=sem[m]<f?f+(sem[m]-f)*.2:f*(1+.04*dt);}
  det.rmsFloor=det.rms<det.rmsFloor?det.rmsFloor+(det.rms-det.rmsFloor)*.2:det.rmsFloor*(1+.04*dt);
- if(det.rms>det.rmsAvg*1.7&&det.rms>Math.max(.004,det.rmsFloor*3))det.onsetT=T;
- det.rmsAvg+=(det.rms-det.rmsAvg)*.15;
+ // a strike (B-43): the level of the last 1024 samples (about 20 ms) jumps above everything heard in the .3 s before, however soft the chord and even while another chord still rings
+ {let s1=0;for(let i=td.length-1024;i<td.length;i++)s1+=td[i]*td[i];const e1=Math.sqrt(s1/1024);det.clk+=dt;det.eh.push([det.clk,e1]);while(det.eh.length&&det.eh[0][0]<det.clk-.3)det.eh.shift();
+  let ref=0;for(const h of det.eh)if(h[0]<det.clk-.04&&h[1]>ref)ref=h[1];if(e1>ref*ONSET_JUMP&&e1>Math.max(MIC_LIM.gate[0],det.rmsFloor*2))det.onsetC=det.clk;}
  for(let m=36;m<=96;m++)sb[m]=Math.max(0,sem[m]-det.floor[m]*2.2);
  det.bass=bassPc();
  cc.fill(0);let tot=0;
  for(let m=40;m<=92;m++){let v=sb[m]-.4*sb[m-12]-.35*sb[m-19]-.15*sb[m-24];if(v<=0)continue;v=Math.sqrt(v)*(m<45?.5:m>84?.5:1);cc[m%12]+=v;tot+=v;}
  // broadband noise (a clap, a fan, rain) lights up almost every semitone; a chord lights up only its notes and their overtones
  {let mx=0;for(let m=40;m<=92;m++)if(sb[m]>mx)mx=sb[m];let c=0;if(mx>0)for(let m=40;m<=92;m++)if(sb[m]>.2*mx)c++;det.flat=c/53;}
- const gate=det.rms>Math.max(micCfg().gate,det.rmsFloor*2.5)&&tot>0&&det.flat<NOISE_FLAT;
+ const cfg=micCfg(),gate=det.rms>Math.max(cfg.gate,det.rmsFloor*cfg.snr)&&tot>0&&det.flat<NOISE_FLAT;
  if(gate)for(let k=0;k<12;k++)cc[k]/=tot;
- for(let k=0;k<12;k++)det.chroma[k]+=((gate?cc[k]:0)-det.chroma[k])*(gate?.55:.25);
- det.active=gate;let n=0;for(let k=0;k<12;k++)n+=det.chroma[k]**2;n=Math.sqrt(n);det.best=null;det.bestSim=0;
+ for(let k=0;k<12;k++)det.raw[k]+=((gate?cc[k]:0)-det.raw[k])*(gate?.55:.25);
+ det.active=gate;const corr=cfg.corr;let n=0;for(let k=0;k<12;k++){det.chroma[k]=det.raw[k]*corr[k];n+=det.chroma[k]**2;}n=Math.sqrt(n);det.best=null;det.bestSim=0;
  if(n>1e-4&&gate){for(const nm in TPL){const t=TPL[nm];let d=0;for(let k=0;k<12;k++)d+=t[k]*det.chroma[k];d/=n;det.sims[nm]=d;const dd=d-(EXT_RE.test(nm)?.12:PEN.has(nm)?.04:0);if(dd>det.bestSim){det.bestSim=dd;det.best=nm;}}}else for(const nm in TPL)det.sims[nm]=0;
 }
 // lowest strong pitch (MIDI 36-66, from sb): its pitch class is the bass of the chord, or -1. The chroma has no octave, so this is how an inversion (C/E) is told from the root position.
 function bassPc(){let mx=0;for(let m=36;m<=66;m++)if(sb[m]>mx)mx=sb[m];if(mx<=0)return -1;for(let m=36;m<=66;m++)if(sb[m]>=.3*mx&&sb[m]>=sb[m-1]&&sb[m]>=sb[m+1])return m%12;return -1;}
 // Per-player mic settings from the mic check (opt.mic). No check done: the defaults. Always clamped, so a bad check can't make wrong chords pass:
-// thr (chord similarity) never above the default and not below .68 (wrong chords score about .6); gate (quietest sound counted) .0025 to .02.
-const MIC_DEF={thr:.74,gate:.0025},MIC_LIM={thr:[.68,.74],gate:[.0025,.02]};
-function micCfg(){const m=opt.mic||{},c=(v,l,d)=>typeof v=='number'&&isFinite(v)?Math.min(l[1],Math.max(l[0],v)):d;return {thr:c(m.thr,MIC_LIM.thr,MIC_DEF.thr),gate:c(m.gate,MIC_LIM.gate,MIC_DEF.gate)};}
-function micFit(takes,quiet){const ok=takes.filter(t=>t.yes&&t.peak>=.6),c=(v,l)=>Math.min(l[1],Math.max(l[0],v));
- return {thr:ok.length?c(Math.min(...ok.map(t=>t.peak))-.08,MIC_LIM.thr):MIC_DEF.thr,gate:quiet>0?c(quiet*1.5,MIC_LIM.gate):MIC_DEF.gate};}
-function micMatch(c){if(!det.active||!det.ready)return false;const s=det.sims[c.key]||0;if(s<micCfg().thr)return false;if(c.bass!=null)return det.bass==c.bass;for(const o in det.sims){if(o==c.key||(PEN.has(o)&&!PEN.has(c.key)))continue;if(det.sims[o]>s+.025)return false;}return true;}
+// thr (chord similarity) never above the default and not below .68 (wrong chords score about .6); gate (quietest sound counted, on top of "SNR times the room level"; default .0004) .0001 to .02;
+// mar (how far a rival chord may score above the asked one) .02 to .03; snr (how many times above the room's level a chord must be) 1.5 to 2.5; corr (a per-note gain for how this piano, speaker and mic colour the sound) .4 to 2.5.
+const MIC_DEF={thr:.74,gate:.0004,mar:.025,snr:2.5},MIC_LIM={thr:[.68,.74],gate:[.0001,.02],mar:[.02,.03],snr:[1.5,2.5],corr:[.4,2.5]},MIC_ONE=Object.freeze(Array(12).fill(1));
+// while the mic check learns it listens with the most sensitive limits, so even a very quiet piano can be heard and measured
+const MC_CFG=Object.freeze({thr:MIC_DEF.thr,gate:MIC_LIM.gate[0],mar:MIC_DEF.mar,snr:MIC_LIM.snr[0],corr:MIC_ONE});
+function micCfg(m){if(!m&&mc.learning)return MC_CFG;m=m||opt.mic;if(!m)return {thr:MIC_DEF.thr,gate:MIC_DEF.gate,mar:MIC_DEF.mar,snr:MIC_DEF.snr,corr:MIC_ONE};const c=(v,l,d)=>typeof v=='number'&&isFinite(v)?Math.min(l[1],Math.max(l[0],v)):d;
+ return {thr:c(m.thr,MIC_LIM.thr,MIC_DEF.thr),gate:c(m.gate,MIC_LIM.gate,MIC_DEF.gate),mar:c(m.mar,MIC_LIM.mar,MIC_DEF.mar),snr:c(m.snr,MIC_LIM.snr,MIC_DEF.snr),corr:Array.isArray(m.corr)&&m.corr.length==12?m.corr.map(v=>c(v,MIC_LIM.corr,1)):MIC_ONE};}
+// what a smoothed chroma (12 values summing to 1) sounds like under a setting: the best chord, its similarity, the asked chord's similarity and its strongest rival (the HUD / micMatch rules)
+function micHear(raw,corr,askKey){let n=0;const v=raw.map((x,k)=>x*corr[k]);for(const x of v)n+=x*x;n=Math.sqrt(n);let best=null,bs=0,own=0,riv=0;if(n<1e-4)return {best,sim:0,own,riv};
+ for(const nm in TPL){const t=TPL[nm];let d=0;for(let k=0;k<12;k++)d+=t[k]*v[k];d/=n;if(nm==askKey)own=d;else if(!(PEN.has(nm)&&!PEN.has(askKey))&&d>riv)riv=d;const dd=d-(EXT_RE.test(nm)?.12:PEN.has(nm)?.04:0);if(dd>bs){bs=dd;best=nm;}}return {best,sim:bs,own,riv};}
+// Learns from the mic check: takes = [{ask, soft, raw (12), rms, ok}], quiet = loudest level of the silent step.
+// (1) corr: for every note, how strong it came out against what the asked chord's template expects, averaged over the chords that contain it (geometric mean), inverted;
+// (2) thr and mar from how well the chords separate from their nearest rival; (3) gate from the softest real chord and the room.
+// The note correction is kept only if it makes the takes clearer without making any take's rival closer, and no wrong chord gets near the threshold.
+function micFit(takes,quiet){const good=(takes||[]).filter(t=>t&&t.ok!==false&&Array.isArray(t.raw)&&t.raw.length==12&&CH[t.ask]);if(!good.length)return {thr:MIC_DEF.thr,gate:MIC_DEF.gate,mar:MIC_DEF.mar,snr:MIC_DEF.snr,corr:null};
+ const cl=(v,l)=>Math.min(l[1],Math.max(l[0],v)),lg=new Float32Array(12),cn=new Float32Array(12);
+ for(const t of good){const T_=TPL[CH[t.ask].key];let rt=0,tt=0;for(let k=0;k<12;k++){rt+=t.raw[k]*T_[k];tt+=T_[k]*T_[k];}const sc=rt/tt;if(!(sc>0))continue;for(let k=0;k<12;k++)if(T_[k]>.25&&t.raw[k]>1e-4){lg[k]+=Math.log(t.raw[k]/(sc*T_[k]));cn[k]++;}}
+ let cor=Array(12).fill(1),m0=0,mc0=0;for(let k=0;k<12;k++)if(cn[k]){cor[k]=Math.exp(-lg[k]/cn[k]);m0+=Math.log(cor[k]);mc0++;}
+ if(mc0){const g=Math.exp(m0/mc0);cor=cor.map(v=>cl(v/g,MIC_LIM.corr));}
+ const stat=cr=>{const gaps=[],owns=[];let riv=0;for(const t of good){const h=micHear(t.raw,cr,CH[t.ask].key);gaps.push(h.own-h.riv);owns.push(h.own);riv=Math.max(riv,h.riv);}return {gaps,owns,riv};};
+ const a=stat(MIC_ONE),b=stat(cor),avg=x=>x.reduce((p,q)=>p+q,0)/x.length;
+ const useCorr=avg(b.owns)>avg(a.owns)+.01&&b.gaps.every((g,i)=>g>=a.gaps[i]-.03)&&b.riv<=.66;
+ const st=useCorr?b:a,okOwn=st.owns.filter(v=>v>=.6),thr=okOwn.length?cl(Math.min(...okOwn)-.08,MIC_LIM.thr):MIC_DEF.thr;
+ const mg=Math.min(...st.gaps),mar=mg>=.08?.02:mg<.03?.03:MIC_DEF.mar;
+ const soft=Math.min(...good.map(t=>t.rms||1)),gate=cl(Math.min(Math.max((quiet||0)*1.2,MIC_LIM.gate[0]),Math.max(soft*.3,MIC_LIM.gate[0])),MIC_LIM.gate);
+ // snr: a chord only has to stand out of the room as much as this player's softest real chord does (never stricter than the default)
+ const snr=quiet>0?cl(soft/quiet*.6,MIC_LIM.snr):MIC_DEF.snr;
+ return {thr:Math.max(thr,Math.min(MIC_DEF.thr,st.riv+.04)),gate,mar,snr,corr:useCorr?cor:null};}
+function micMatch(c){if(!det.active||!det.ready||det.onsetC<=strikeBar)return false;const g=micCfg(),s=det.sims[c.key]||0;if(s<g.thr)return false;if(c.bass!=null)return det.bass==c.bass;for(const o in det.sims){if(o==c.key||(PEN.has(o)&&!PEN.has(c.key)))continue;if(det.sims[o]>s+g.mar)return false;}return true;}
 
-// ---------- mic check (settings): a few takes, the player confirms each, then thr/gate are fitted and saved ----------
-const MC_STEPS=[['C','Play a C chord (C, E and G).'],['G7','Play a G7 chord (G, B, D and F).'],['C/E','Play C with E as the lowest note.'],['C','Play a C chord softly.'],['C','Play a C chord loudly.'],[null,'Stay quiet for 3 seconds.']];
-const MC_LISTEN=1500,MC_QUIET=3000;
-const mc={state:'idle',i:0,takes:[],quiet:0,cur:null,t0:0,iv:0,render:null,
- async start(){mc.ownMic=!det.on;mc.takes=[];mc.quiet=0;mc.i=0;mc.state='calib';mc.cur=null;mc.render&&mc.render();
+// ---------- mic check (settings): the game asks for chords, so it knows what each take is; it learns this piano and microphone from them (B-30) ----------
+const MC_STEPS=[['C','Play C major (C, E, G).'],['Am','Play A minor (A, C, E).'],['F','Play F major (F, A, C).'],['G','Play G major (G, B, D).'],['E','Play E major (E, G#, B).'],['Bb','Play B-flat major (Bb, D, F).'],['F#m','Play F-sharp minor (F#, A, C#).'],['Eb','Play E-flat major (Eb, G, Bb).'],
+ ['C','Now C major again, softly.',1],['G','Now G major, softly.',1],['Am','Now A minor, softly.',1],[null,'Stay quiet for 3 seconds.']];
+const MC_LISTEN=1500,MC_SKIP=350,MC_QUIET=3000,MC_OWN=.45,MC_RIV=.1,MC_TRIES=3,MC_TESTS=6;// listen window and the attack part skipped; a take counts if it looks like the asked chord (similarity at least MC_OWN and not more than MC_RIV below its closest rival chord), otherwise the player is asked again; tries per chord; plays in the free test
+const mc={learning:false,state:'idle',i:0,takes:[],quiet:0,cur:null,t0:0,iv:0,render:null,msg:'',tries:0,tests:[],armC:0,
+ async start(){mc.learning=true;mc.ownMic=!det.on;mc.takes=[];mc.quiet=0;mc.i=0;mc.tests=[];mc.msg='';mc.state='calib';mc.cur=null;mc.render&&mc.render();
   try{await startMic();}catch(e){mc.err=e;mc.state='error';mc.release();mc.render&&mc.render();return;}
   clearInterval(mc.iv);mc.iv=setInterval(mc.tick,50);},
- next(){mc.i++;mc.cur=null;mc.state='wait';if(mc.i>=MC_STEPS.length){mc.finish();return;}if(!MC_STEPS[mc.i][0]){mc.state='quiet';mc.t0=performance.now();mc.cur={rms:0};}mc.render&&mc.render();},
+ next(){mc.i++;mc.cur=null;mc.tries=0;mc.msg='';mc.state='wait';mc.armC=det.clk;if(mc.i>=MC_STEPS.length){mc.fit();return;}if(!MC_STEPS[mc.i][0]){mc.state='quiet';mc.t0=performance.now();mc.cur={rms:0};}mc.render&&mc.render();},
  tick(){const now=performance.now(),st=MC_STEPS[mc.i];
   if(mc.state=='calib'&&det.ready){mc.i=-1;mc.next();return;}
-  if(mc.state=='wait'&&det.active){mc.state='listen';mc.t0=now;mc.cur={ask:st[0],peak:0,best:{}};}
-  if(mc.state=='listen'){const c=mc.cur;if(det.active){c.peak=Math.max(c.peak,det.sims[CH[c.ask].key]||0);if(det.best)c.best[det.best]=(c.best[det.best]||0)+1;}
-   if(now-mc.t0>MC_LISTEN){const b=Object.keys(c.best).sort((x,y)=>c.best[y]-c.best[x])[0];c.heard=b||'nothing clear';mc.state='confirm';mc.render&&mc.render();}}
-  if(mc.state=='quiet'){mc.cur.rms=Math.max(mc.cur.rms,det.rms);if(now-mc.t0>MC_QUIET){mc.quiet=mc.cur.rms;mc.next();}}},
- answer(yes){if(mc.state!='confirm')return;const c=mc.cur;mc.takes.push({ask:c.ask,yes:!!yes,peak:+c.peak.toFixed(3),heard:c.heard});mc.next();},
+  if((mc.state=='wait'||mc.state=='test')&&det.active&&det.onsetC>mc.armC){const w=mc.state=='wait';mc.state=w?'listen':'hear';mc.t0=now;mc.cur={ask:w?st[0]:'',soft:w&&!!st[2],rms:0,sum:Array(12).fill(0),n:0};}
+  if(mc.state=='listen'||mc.state=='hear'){const c=mc.cur;c.rms=Math.max(c.rms,det.rms);if(det.active&&now-mc.t0>MC_SKIP){for(let k=0;k<12;k++)c.sum[k]+=det.raw[k];c.n++;c.lv=(c.lv||0)+det.rms;}
+   if(now-mc.t0>MC_LISTEN)mc.state=='listen'?mc.take():mc.heard();}
+  if(mc.state=='quiet'){const c=mc.cur;if(now-mc.t0>1000){c.sum=(c.sum||0)+det.rms;c.n=(c.n||0)+1;}if(now-mc.t0>MC_QUIET){mc.quiet=c.n?c.sum/c.n:c.rms;mc.next();}else c.rms=Math.max(c.rms,det.rms);}},// the room level: the average after the first second (a chord's last ring-out doesn't count)
+ // a chord step ended: keep the take if the sound sat on the asked chord's notes, otherwise ask again
+ take(){const c=mc.cur,raw=c.n>=4?c.sum.map(v=>v/c.n):null,h=raw&&micHear(raw,MIC_ONE,CH[c.ask].key);
+  if(raw&&h.own>=MC_OWN&&h.own>=h.riv-MC_RIV){mc.takes.push({ask:c.ask,soft:c.soft,raw:raw.map(v=>+v.toFixed(3)),rms:+c.rms.toFixed(4),heard:h.best||'',sim:+h.sim.toFixed(3),own:+h.own.toFixed(3),ok:true});mc.next();return;}
+  if(++mc.tries>=MC_TRIES){mc.takes.push({ask:c.ask,soft:c.soft,raw:raw?raw.map(v=>+v.toFixed(3)):null,rms:+c.rms.toFixed(4),heard:'',sim:0,own:0,ok:false});mc.next();return;}
+  mc.msg=raw?'That did not sound like '+CH[c.ask].name+'. Try again.':'I did not hear that. Try again.';mc.state='wait';mc.armC=det.clk;mc.cur=null;mc.render&&mc.render();},
+ fit(){const f=micFit(mc.takes,mc.quiet);opt.mic={thr:+f.thr.toFixed(3),gate:+f.gate.toFixed(4),mar:+f.mar.toFixed(3),snr:+f.snr.toFixed(2),...(f.corr?{corr:f.corr.map(v=>+v.toFixed(3))}:{}),quiet:+mc.quiet.toFixed(4),floor:+det.rmsFloor.toFixed(4),takes:mc.takes};saveOpt();mc.learning=false;mc.tests=[];mc.state='test';mc.armC=det.clk;mc.render&&mc.render();},
+ // the free test: each chord the player plays is judged with the default settings and with the learned ones
+ heard(){const c=mc.cur,raw=c.n>=3?c.sum.map(v=>v/c.n):null;if(raw){const o=micHear(raw,MIC_ONE,''),g=micCfg(),n=micHear(raw,g.corr,''),w=(h,t,q)=>h.best&&h.sim>=t&&(c.lv/c.n)>=q?h.best:'';mc.tests.push({old:w(o,MIC_DEF.thr,MIC_DEF.gate),now:w(n,g.thr,g.gate)});}
+  mc.cur=null;mc.state=mc.tests.length>=MC_TESTS?'done':'test';mc.armC=det.clk;if(mc.state=='done')mc.finishTest();else mc.render&&mc.render();},
+ finishTest(){if(opt.mic)opt.mic.free=mc.tests;saveOpt();mc.state='done';mc.release();mc.render&&mc.render();},
+ // numbers only, no audio: for sending to Bar and Matan (B-31)
+ json(){const o=opt.mic||{};return JSON.stringify({v:1,app:'tavi-mic',when:new Date().toISOString(),ua:(navigator.userAgent||'').slice(0,160),sr:ac?ac.sampleRate:0,cfg:o.thr?{thr:o.thr,gate:o.gate,mar:o.mar,snr:o.snr,corr:o.corr||null}:null,quiet:o.quiet||0,floor:o.floor||0,takes:(o.takes||[]).map(t=>({ask:t.ask,soft:!!t.soft,ok:t.ok!==false,rms:t.rms,heard:t.heard,sim:t.sim,own:t.own,raw:t.raw})),free:o.free||mc.tests||[]});},
+ async copy(){const t=mc.json();let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){}
+  if(!ok){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-999px;top:0;opacity:0';document.body.append(a);a.select();a.setSelectionRange(0,t.length);try{ok=document.execCommand('copy');}catch(e){}a.remove();}
+  mc.msg=ok?'Copied. Paste it into a message to Bar or Matan.':'Could not copy on this browser.';mc.render&&mc.render();return ok;},
  // the check turns the mic off again when it ends, unless a run with the mic is going
- release(){clearInterval(mc.iv);if(mc.ownMic&&!(playing()&&inputNow=='mic'))stopMic();mc.ownMic=false;},
+ release(){mc.learning=false;clearInterval(mc.iv);if(mc.ownMic&&!(playing()&&inputNow=='mic'))stopMic();mc.ownMic=false;},
  leave(){if(mc.state!='idle')mc.cancel();},
- finish(){mc.release();const f=micFit(mc.takes,mc.quiet);opt.mic={thr:+f.thr.toFixed(3),gate:+f.gate.toFixed(4),takes:mc.takes,quiet:+mc.quiet.toFixed(4)};saveOpt();mc.state='done';mc.render&&mc.render();},
- cancel(){mc.release();mc.state='idle';mc.render&&mc.render();},
- reset(){mc.release();delete opt.mic;saveOpt();mc.state='idle';mc.render&&mc.render();}};
-
+ cancel(){mc.release();mc.state='idle';mc.msg='';mc.render&&mc.render();},
+ reset(){mc.release();delete opt.mic;saveOpt();mc.state='idle';mc.msg='';mc.render&&mc.render();}};

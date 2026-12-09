@@ -1,6 +1,7 @@
 // Chord-detection test: plays real Salamander piano chords (the game's own samples) into the game's microphone
 // path (getUserMedia is stubbed with a WebAudio MediaStreamDestination) and checks what det/micMatch decide.
 // Usage: node tests/browser/detect.js        Exit 1 if any expectation fails. Env: CHROME=<exe>, FLIP=1 (invert one expectation, to prove it can fail)
+process.env.TAVI_TEST_TIMEOUT=process.env.TAVI_TEST_TIMEOUT||'420'; // this test runs the whole mic check twice with generated audio (about 3 minutes)
 require('./guard'); // hard timeout: a hang fails fast and says which step
 const path=require('path');
 const { chromium } = require('playwright');
@@ -27,14 +28,20 @@ const CASES=[
  {n:'room noise (seed 17)',play:'noise',ask:'C',vel:.02, expect:'none',seed:17},// Bbdim7 .752
 ];
 const SOFT=[.4,.25,.16,.1,.06,.04,.025,.015,.01]; // C at decreasing volume (sample gain; normal is .63)
-(async()=>{
- const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{args:['--autoplay-policy=no-user-gesture-required']});
+const errs=[];
+// one browser page with the game listening to the stubbed mic; room = RMS of a continuous room noise heard by the mic (0 = digital silence)
+async function session(b,room){
  const p=await b.newPage({viewport:{width:1280,height:720}});
- const errs=[];p.on('pageerror',e=>errs.push(String(e)));
+ p.on('pageerror',e=>errs.push(String(e)));
  await p.addInitScript(()=>{
   localStorage.setItem('tavi-ch1',JSON.stringify({input:'mic',tier:1,onb:true}));
   const tc=new AudioContext(),dest=tc.createMediaStreamDestination();window.__tc=tc;window.__dest=dest;
   navigator.mediaDevices.getUserMedia=async()=>dest.stream;
+  // a quiet room (B-29): continuous brown-ish noise (fan / street) at the RMS given by ?room= in the URL hash (default 0 = digital silence)
+  window.__roomRms=+((location.hash.match(/room=([\d.]+)/)||[])[1]||0);
+  if(window.__roomRms>0){const len=tc.sampleRate*6,buf=tc.createBuffer(1,len,tc.sampleRate),d=buf.getChannelData(0);let a=0,s32=7;const rnd=()=>{s32|=0;s32=s32+0x6D2B79F5|0;let x=Math.imul(s32^s32>>>15,1|s32);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296;};
+   for(let i=0;i<len;i++){a=a*.985+(rnd()*2-1);d[i]=a;}let e=0;for(let i=0;i<len;i++)e+=d[i]*d[i];const k=window.__roomRms/Math.sqrt(e/len);for(let i=0;i<len;i++)d[i]*=k;
+   const rs=tc.createBufferSource();rs.buffer=buf;rs.loop=true;rs.connect(dest);rs.start();}
   let live=[];
   window.__stop=()=>{for(const s of live){try{s.g.gain.cancelScheduledValues(tc.currentTime);s.g.gain.setTargetAtTime(0,tc.currentTime,.02);s.s.stop(tc.currentTime+.2);}catch(e){}}live=[];};
   window.__play=(midis,vel)=>{tc.resume();const PB=__m.PB,ks=Object.keys(PB).map(Number);
@@ -45,9 +52,9 @@ const SOFT=[.4,.25,.16,.1,.06,.04,.025,.015,.01]; // C at decreasing volume (sam
    const s=tc.createBufferSource();s.buffer=buf;s.loop=true;const g=tc.createGain();g.gain.value=vel;s.connect(g).connect(dest);s.start();live.push({s,g});};
   window.__probe=ask=>{const d=__m.det,c=__m.CH[ask];const ok=__m.micMatch(c);
    let rival=null;if(d.active)for(const o in d.sims)if(o!=c.key&&d.sims[o]>(d.sims[c.key]||0)+.025&&(!rival||d.sims[o]>d.sims[rival]))rival=o;
-   return {flat:d.flat,ok,best:d.active?d.best:null,sim:d.active?d.bestSim:0,own:d.sims[c.key]||0,rival};};
+   return {flat:d.flat,rms:d.rms,ok,best:d.active?d.best:null,sim:d.active?d.bestSim:0,own:d.sims[c.key]||0,rival};};
  });
- await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));await p.waitForTimeout(2000);
+ await p.goto('file://'+path.resolve(__dirname,'..','..','index.html')+'#room='+room);await p.waitForTimeout(2000);
  await p.evaluate(()=>{__m.opt.input='mic';__m.begin({mode:'practice',world:'pop',src:'random',quals:['maj','min'],roots:'all',len:30,bpm:60});});
  // wait for mic calibration (1.2 s of silence) and for the piano samples to decode
  await p.waitForFunction(()=>__m.det.on&&__m.det.ready&&Object.keys(__m.PB).length>=15,null,{timeout:15000});
@@ -60,7 +67,12 @@ const SOFT=[.4,.25,.16,.1,.06,.04,.025,.015,.01]; // C at decreasing volume (sam
   const hit=seen.some(s=>s.ok),cnt={};for(const s of seen)if(s.best)cnt[s.best]=(cnt[s.best]||0)+1;
   const best=Object.keys(cnt).sort((a,c)=>cnt[c]-cnt[a])[0]||null;
   const rv={};for(const s of seen)if(s.rival)rv[s.rival]=(rv[s.rival]||0)+1;
-  return {flatMax:Math.max(0,...seen.map(s=>s.flat||0)),flatMin:Math.min(1,...seen.filter(s=>s.flat>0).map(s=>s.flat)),hit,best,sim:Math.max(0,...seen.map(s=>s.own)),heard:Math.max(0,...seen.map(s=>s.sim)),rival:Object.keys(rv).sort((a,c)=>rv[c]-rv[a])[0]||null};};
+  return {rms:Math.max(0,...seen.map(s=>s.rms||0)),flatMax:Math.max(0,...seen.map(s=>s.flat||0)),flatMin:Math.min(1,...seen.filter(s=>s.flat>0).map(s=>s.flat)),hit,best,sim:Math.max(0,...seen.map(s=>s.own)),heard:Math.max(0,...seen.map(s=>s.sim)),rival:Object.keys(rv).sort((a,c)=>rv[c]-rv[a])[0]||null};};
+ return {p,run};
+}
+(async()=>{
+ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{args:['--autoplay-policy=no-user-gesture-required']});
+ let {p,run}=await session(b,0);
  // the page needs the chord voicings as MIDI arrays; convert names here
  const notes=n=>V[n]||null;
  let fail=0;const rows=[];
@@ -79,6 +91,31 @@ const SOFT=[.4,.25,.16,.1,.06,.04,.025,.015,.01]; // C at decreasing volume (sam
  let thr=null;
  for(const v of [VEL,...SOFT]){const r=await run(V.C,'C',v);console.log('  vol '+String(v).padEnd(6),r.hit?'ACCEPTED':'not accepted','best='+r.best,'sim(C)='+r.sim.toFixed(2));if(r.hit)thr=v;else if(thr!=null&&v<thr)break;}
  console.log('  -> lowest accepted volume: '+thr+' (~'+(20*Math.log10(thr/VEL)).toFixed(0)+' dB vs normal)');
+ // B-43: every sign needs its own strike. matchNow() is the game's judge; a new `since` is a new sign. Case 3 is a second, softer strike while the first still rings.
+ await p.close();({p,run}=await session(b,0));
+ {const sign=(ask,since,ms)=>p.evaluate(async([a,s,ms])=>{__m.inputNow='mic';const c=__m.CH[a];const t0=performance.now();while(performance.now()-t0<ms){if(matchNow(c,s))return true;await new Promise(r=>setTimeout(r,30));}return false;},[ask,since,ms]);
+  const play=(m,v)=>p.evaluate(([m,v])=>__play(m,v),[m,v]);const stop=async()=>{await p.evaluate(()=>__stop());await p.waitForTimeout(500);};
+  const chk=(ok,msg)=>{console.log((ok?'ok   ':'FAIL ')+msg);if(!ok)fail++;};
+  await play(V.C,VEL);await p.waitForTimeout(800);await stop();await p.waitForTimeout(700);// warm-up: the first sound of a fresh page can be late on a busy machine
+  await stop();await play(V.C,VEL);chk(await sign('C',1000,2800),'B-43 first C sign cleared by a strike');
+  chk(!await sign('C',2000,1800),'B-43 second C sign, chord struck once and still held/ringing: not cleared');
+  await stop();await play(V.C,VEL);chk(await sign('C',3000,2800),'B-43 a fresh strike clears the next sign (anywhere in its window)');
+  await stop();await play(V.C,VEL);await sign('C',4000,2800);await stop();await play(V.C,VEL);chk(await sign('C',5000,2800),'B-43 strike twice: both signs cleared');
+  await stop();await play(V.C,VEL);await sign('C',6000,2800);await p.waitForTimeout(500);await play(V.C,VEL*.6);chk(await sign('C',7000,2800),'B-43 a softer second strike while the first still rings clears the next sign');}
+ // B-29: soft playing in a room with some noise. The same chords at -12, -18 and -24 dB must be accepted, wrong chords, noise and silence must not.
+ // Env ROOMS="0.001,0.004" (room noise RMS) and EXPLORE=1 (print RMS and similarity for every case, no pass/fail) are for tuning.
+ const ROOMS=(process.env.ROOMS||'0.0003,0.001').split(',').map(Number),DBS=[-12,-24,-30],g=db=>VEL*10**(db/20);
+ for(const room of ROOMS){
+  await p.close();({p,run}=await session(b,room));
+  console.log('\nRoom noise RMS '+room+' (floor measured by the game while nothing is played)');
+  const rows2=[];const add=(n,r,exp)=>{const ok=exp=='hit'?r.hit:!r.hit;if(!ok&&!process.env.EXPLORE)fail++;rows2.push([n,exp,r.hit?'ACCEPTED':'not accepted','rms='+r.rms.toFixed(4),'sim='+r.sim.toFixed(2),'best='+r.best,ok?'ok':'FAIL']);};
+  for(const db of DBS)for(const [pl,ask] of [['C','C'],['Dm','Dm'],['Am','Am'],['F','F'],['C/E','C/E']])add(pl+' at '+db+' dB',await run(V[pl],ask,g(db)),'hit');
+  for(const db of [-12,-24])for(const [pl,ask] of [['F','C'],['Am','C'],['C','C/E']])add(pl+' played, '+ask+' asked, '+db+' dB',await run(V[pl],ask,g(db)),'nohit');
+  add('silence',await run(null,'C',0),'nohit');
+  for(const seed of [1,2,3,11,17])add('loud noise (seed '+seed+')',await run('noise','C',.02,seed),'nohit');
+  add('quiet noise 3x room',await run('noise','C',room*3/.58,5),'nohit');
+  for(const r of rows2)console.log(r[0].padEnd(34),('expect '+r[1]).padEnd(12),r[2].padEnd(13),r[3].padEnd(12),r[4].padEnd(9),r[5].padEnd(12),r[6]);
+ }
  if(errs.length){console.log('page errors:',errs);fail++;}
  console.log(fail?'\nFAILED: '+fail:'\nall detection expectations met');await b.close();process.exit(fail?1:0);
 })();
