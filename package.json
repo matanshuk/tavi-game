@@ -5,13 +5,14 @@
   "scripts": {
     "build": "python build/build.py",
     "check": "node tests/checks/check-src.js && node tests/checks/check-data.js && node tests/checks/check-assets.js && node tests/checks/check-micdata.js",
-    "test": "node tests/checks/check-src.js && node tests/checks/check-data.js && node tests/checks/check-assets.js && node tests/checks/check-micdata.js && node tests/browser/visual.js && node tests/browser/visual.js m && node tests/browser/detect.js && node tests/browser/layout.js && node tests/browser/play.js && node tests/browser/play.js held && node tests/browser/phone.js && node tests/browser/lifecycle.js && node tests/browser/micCheck.js && node tests/browser/loadTap.js && npm run test:webkit",
+    "test": "node tests/checks/check-src.js && node tests/checks/check-data.js && node tests/checks/check-assets.js && node tests/checks/check-micdata.js && node tests/browser/visual.js && node tests/browser/visual.js m && node tests/browser/detect.js && node tests/browser/layout.js && node tests/browser/play.js && node tests/browser/play.js held && node tests/browser/settings.js && node tests/browser/practice.js && node tests/browser/phone.js && node tests/browser/lifecycle.js && node tests/browser/micCheck.js && node tests/browser/loadTap.js && npm run test:webkit",
     "test:webkit": "node tests/browser/visual.js m webkit && node tests/browser/layout.js webkit && node tests/browser/phone.js webkit && node tests/browser/lifecycle.js webkit && node tests/browser/micCheck.js webkit",
     "deploy": "node scripts/deploy.js",
     "test:detect": "node tests/browser/detect.js",
     "test:layout": "node tests/browser/layout.js",
     "test:play": "node tests/browser/play.js",
-    "test:phone": "node tests/browser/phone.js"
+    "test:phone": "node tests/browser/phone.js",
+    "test:settings": "node tests/browser/settings.js && node tests/browser/practice.js"
   },
   "devDependencies": {
     "@fontsource/pixelify-sans": "^5.3.1",

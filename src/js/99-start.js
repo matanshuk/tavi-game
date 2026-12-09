@@ -1,6 +1,7 @@
 // 99-start.js (shared): Startup calls and the boot reveal; window.__m (used by the tests). Must stay the LAST file.
 
-$('midiBtn').onclick=initMidi;initMidiIfAllowed();midiStatus();resize();coreReady.then(()=>{G.color=.2;});hubInfo();
+initMidiIfAllowed();// B-1013: the Connect MIDI button lives only in Settings
+midiStatus();resize();coreReady.then(()=>{G.color=.2;});hubInfo();
 if(!opt.onb)openScr('onb');
 requestAnimationFrame(frame);
 // Reveal the finished menu at once: images decoded, UI kit decoded, fonts loaded (or a hard timeout, so it never hangs).

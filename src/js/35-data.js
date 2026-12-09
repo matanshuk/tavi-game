@@ -3,17 +3,27 @@
 // three tiers: same story and art, only the chords and the tempo change
 const TIERS=[{name:'Easy',desc:'Three-note chords, slow',bpm:70},{name:'Medium',desc:'More chords, a bit faster',bpm:80},{name:'Hard',desc:'All 12 keys, 7ths, fast, no hints',bpm:104},{name:'Master',desc:'Jazz chords (9, 6, add9) in every key, very fast',bpm:124}];
 const tdx=t=>Math.min(t,2);
+// B-1012: level buttons carry only the name; this short text is shown after a level is chosen
+const tierText=i=>TIERS[i].name+': '+TIERS[i].desc+' ('+TIERS[i].bpm+' BPM).';
+// B-1007: practice worlds of this level and up (every chord type already known) play each round in one random key of the 12
+const KEYED_LVL=2;
+const keyLabel=k=>SP[k];// plain letters: the pixel fonts have no flat or sharp sign
 const tiersOpen=()=>prog&&prog.master?[0,1,2,3]:[0,1,2];
 // Hard and Master: move a progression to a random key; Master also colours the chords (9ths, 6ths, add9)
 const UPG={'':['maj7','6','add9','maj9'],'m':['m7','m9','m6'],'7':['9','7'],'m7':['m9','m7'],'maj7':['maj9','maj7','6'],'dim':['dim7'],'sus4':['7sus4']};
 function upgrade(n){const [mn,bs]=n.split('/');const m=/^([A-G][#b]?)(.*)$/.exec(mn);const u=UPG[m[2]];return u?m[1]+u[Math.random()*u.length|0]:n;}
 function harden(list,tier){if(tier<1)return list;const k=Math.random()*12|0;let out=list.map(x=>trans(x,k));if(tier>=3)out=out.map(x=>Math.random()<.75?upgrade(x):x);return out;}
 const tierBpm=()=>opt.bpm||TIERS[opt.tier].bpm;
+// B-1009: a tempo slider with its easy / medium / hard stripe; the limits are the tier tempos (Medium's and Hard's BPM)
+const TEMPO_ZONES=[TIERS[1].bpm,TIERS[2].bpm];
+function tempoSlider(min,max){const sl=document.createElement('input');sl.type='range';sl.className='tempo';sl.min=min;sl.max=max;sl.step=2;sl.setAttribute('aria-label','Tempo in BPM');
+ sl.style.setProperty('--za',((TEMPO_ZONES[0]-min)/(max-min)*100).toFixed(1)+'%');sl.style.setProperty('--zb',((TEMPO_ZONES[1]-min)/(max-min)*100).toFixed(1)+'%');return sl;}
 // gap between obstacles in beats, per tier and stage
 const GB=[[[4],[4],[3]],[[4],[3],[3,3,2]],[[3],[3,2],[2]]];
-// strip what a tier cannot play yet: Easy has no 7ths or inversions, Medium has no inversions
-function simplify(n,tier){if(tier>=2)return n;n=n.split('/')[0];if(tier==1)return n;return n.replace(/maj7$/,'').replace(/m7$/,'m').replace(/7sus4$/,'sus4').replace(/7$/,'');}
-const qc=c=>c.q=='m'||c.q=='m7'?'min':c.q=='dim'?'dim':c.q=='aug'?'aug':/sus/.test(c.q)?'sus':c.q=='7'?'sev':'maj';
+// strip what a tier cannot play yet: Easy has no 7ths or inversions, Medium has no inversions.
+// B-1001: from chapter 4 on (ch = the story chapter) Easy keeps plain dominant 7ths (G7, C7, D7; root position, no m7 or maj7)
+function simplify(n,tier,ch=0){if(tier>=2)return n;n=n.split('/')[0];if(tier==1)return n;if(ch>=4&&/^[A-G][#b]?7$/.test(n))return n;return n.replace(/maj7$/,'').replace(/m7$/,'m').replace(/7sus4$/,'sus4').replace(/7$/,'');}
+const qc=c=>c.q=='m'||c.q=='m7'?'min':c.q=='dim'||c.q=='dim7'||c.q=='m7b5'?'dim':c.q=='aug'?'aug':/sus/.test(c.q)?'sus':c.q=='7'?'sev':'maj';
 
 const CHAPTERS={
  1:{n:1,title:'The Major Meadow',world:'meadow',boss:'metro',bossName:'THE BROKEN METRONOME',fin:'C',
@@ -41,6 +51,52 @@ const CHAPTERS={
    [[['Gsus4','G','Am7','Fmaj7'],['Csus4','C/E','F','G']],[['G7sus4','G7','C','C/E'],['Dm7','G7sus4','G7','Cmaj7']],[['Fmaj7','Gsus4','G','C/E'],['Am7','Dsus4','D7','G'],['Csus4','C','G7sus4','G7']]]],
   seq:[['Csus4','C','Gsus4','G'],['Asus2','Am','Gsus4','G'],['Csus4','C/E','G7sus4','G7']],
   imp:[.25,.35,.4],flower:[.25,.2,.15]},
+ // chapter 4: dominant 7ths that go home. Easy keeps plain dominant 7ths (see simplify). join = the call and answer chains of the Seve game (every neighbouring pair is one round); last = the ii V I of the last boss phase
+ 4:{n:4,title:'The Sevenths City',world:'city',music:'jazz',boss:'jukebox',bossName:'THE STUCK JUKEBOX',fin:'C',
+  learn:['G7 to C','G7 C7 D7, each going home','ii-V-I with m7 and maj7, inversions'],
+  pools:[
+   [[['G7','C','G7','C'],['C','G7','C','C'],['F','G7','C','C']],[['C7','F','G7','C'],['D7','G','C7','F'],['G7','C','D7','G']],[['C','F','G7','C'],['G7','C','C7','F'],['D7','G','G7','C']]],
+   [[['G7','C','G7','C'],['C','G7','C','Am'],['Dm','G7','C','C']],[['C7','F','G7','C'],['D7','G','D7','G'],['C','C7','F','D7'],['E7','Am','D7','G']],[['C','C7','F','G7'],['G','D7','G','C7'],['Am','D7','G7','C'],['E7','Am','D7','G7']]],
+   [[['Dm7','G7','Cmaj7','Cmaj7'],['Dm7','G7','Cmaj7','Am7'],['Cmaj7','Am7','Dm7','G7']],[['Em7','A7','Dm7','G7'],['Dm7','G7/B','Cmaj7','Cmaj7'],['Fmaj7','G7','Cmaj7/E','Am7']],[['Am7','Dm7','G7','Cmaj7'],['Dm7/F','G7','Cmaj7','Cmaj7/E'],['Em7','A7','Dm7','G7/B']]]],
+  seq:[['C','F','G7','C'],['Am','D7','G7','C'],['Am7','Dm7','G7','Cmaj7']],
+  last:[['Dm','G7','C','C'],['Dm','G7','C','C'],['Dm7','G7','Cmaj7','Cmaj7']],
+  join:[[['G7','C'],['C7','F'],['D7','G']],[['G7','C'],['D7','G'],['E7','Am']],[['Dm7','G7','Cmaj7'],['Em7','A7','Dm7']]],
+  imp:[.25,.35,.4],flower:[.2,.15,.1]},
+ // chapter 5: dim chords that step up. sink = a dim sign sinks into the mud while it comes (see drawObs); the boss shifts the signs by three keys each phase (see bossPhase)
+ 5:{n:5,title:'The Diminished Swamp',world:'swamp',music:'cine',boss:'shadow',bossName:"DIMI'S SHADOW",fin:'C',sink:1,
+  learn:['Bdim to C','dim chords that step up to the next chord','dim7 and m7b5, inversions'],
+  pools:[
+   [[['Bdim','C','Bdim','C'],['C','Bdim','C','C'],['F','Bdim','C','G7']],[['Bdim','C','G#dim','Am'],['G#dim','Am','Bdim','C'],['Am','G#dim','Am','F']],[['C','F','Bdim','C'],['Am','G#dim','Am','G7'],['G#dim','Am','Bdim','C']]],
+   [[['Bdim','C','Bdim','C'],['G#dim','Am','G#dim','Am'],['Dm','Bdim','C','C'],['F','G#dim','Am','Am']],[['C#dim','Dm','F#dim','G'],['Dm','C#dim','Dm','G'],['G','F#dim','G','C'],['Bdim','C','C#dim','Dm']],[['C#dim','Dm','G#dim','Am'],['F#dim','G','Bdim','C'],['Am','G#dim','Am','F'],['Bdim','C','F#dim','G']]],
+   [[['G#dim7','Am','Am','F'],['Bdim7','C','Bdim7','C'],['C#dim7','Dm','G7','C']],[['Bm7b5','E7','Am7','Am7'],['F#dim7','G','C#dim7','Dm'],['Bm7b5','E7','G#dim7','Am']],[['G#dim7/B','Am/C','Bm7b5','E7/G#'],['C#dim7','Dm7','F#dim7','G7'],['Bm7b5','E7','G#dim7','Am']]]],
+  seq:[['C','F','Bdim','C'],['C#dim','Dm','G#dim','Am'],['Bm7b5','E7','G#dim7','Am']],
+  imp:[.2,.3,.3],flower:[.2,.15,.1]},
+ // chapter 6: aug chords grow a crystal bridge over a gap (gaps, like the sus peaks); mirror = the chord each real Auggie plays in his join game; the boss shows every sign three times (see drawPrism)
+ 6:{n:6,title:'The Crystal Isles',world:'isles',music:'peaks',boss:'prism',bossName:'THE CRYSTAL PRISM',fin:'C',gaps:true,
+  learn:['C, Caug, F','aug chords that grow into the next chord','aug in every key, C Caug C6 C7 F, E+ to Am'],
+  pools:[
+   [[['C','Caug','F','C'],['G','Gaug','C','C'],['F','C','Caug','F']],[['C','Caug','F','C'],['G','Daug','G','C'],['C','Eaug','Am','F'],['G','Gaug','C','C']],[['C','Caug','F','G'],['Gaug','C','Eaug','Am'],['F','G','Daug','G'],['Am','F','Gaug','C'],['C','F','G7','C']]],
+   [[['C','Caug','F','C'],['G','Gaug','C','Am'],['F','C','Caug','F']],[['Dm','Daug','G','C'],['C','Eaug','Am','F'],['G','Gaug','C','Em'],['Am','F','Caug','F']],[['Gaug','C','Eaug','Am'],['C','Caug','F','G'],['Am','Dm','Daug','G'],['Em','Am','Eaug','Am']]],
+   [[['Caug','C6','C7','Fmaj7'],['C','Caug','C6','C7'],['Gaug','Cmaj7','Am7','Dm7']],[['Daug','Gmaj7','Eaug','Am7'],['Faug','Bb','Bbaug','Eb'],['C','Caug','C6','C7']],[['Caug','C6','C7','Fmaj7'],['Aaug','D','Eaug','Am7'],['Bbaug','Eb','Abaug','Db'],['Gaug','C','Caug','F']]]],
+  seq:[['C','Caug','F','C'],['Gaug','C','Eaug','Am'],['Caug','C6','C7','Fmaj7']],
+  mirror:[['Caug','Gaug','C'],['Caug','Eaug','Am'],['Caug','C6','C7']],
+  imp:[.2,.3,.3],flower:[.25,.2,.15]},
+ // chapter 7, the finale: everything you learned. stageWorlds = the two grey copies of earlier lands each stage is drawn in (drawn grey with static noise, colour comes back as the HARMONY meter fills: see staticGrey);
+ // the boss has one phase per pair of lands (STATIC_MECH): tempo swings, call and answer, hold and land, shaky and growing chords
+ 7:{n:7,title:'The Noise Volcano',world:'volcano',music:'cine',boss:'static',bossName:'STATIC',fin:'C',stageWorlds:[['meadow','forest'],['peaks','city'],['swamp','isles']],
+  learn:['Everything you learned','Mixed progressions in three keys','Every chord type in every key'],
+  pools:[
+   [[['C','Am','F','G'],['Am','F','C','G'],['F','G','Am','C'],['Dm','G','C','Am'],['C','Em','F','G']],
+    [['Csus4','C','Gsus4','G7'],['G7','C','Fsus4','F'],['Dsus4','D','G7','C'],['C','C7','F','G7'],['Gsus4','G7','C','Am']],
+    [['Bdim','C','Bdim','C'],['G#dim','Am','Bdim','C'],['C','Caug','F','C'],['G','Gaug','C','Am'],['F','Bdim','C','G7']]],
+   [[['C','Am','F','G'],['F','Dm','Bb','C'],['G','Em','C','D'],['Dm','G','C','Am'],['Am','F','C','G']],
+    [['Csus4','C','G7','C'],['Fsus4','F','C7','F'],['Gsus4','G','D7','G'],['Dm','G7','C','Am'],['Dm','Bdim','G7','C']],
+    [['Bdim','C','Caug','F'],['C#dim','Dm','F#dim','G'],['Gaug','C','G#dim','Am'],['Caug','F','Bdim','C'],['Eaug','Am','F#dim','G']]],
+   [[['Cmaj7','Am7','Dm7','G7'],['Dm7','G7','Cmaj7','Am7'],['Fmaj7','Em7','Am7','D7'],['Em7','A7','Dm7','G7'],['Gmaj7','Em7','Am7','D7']],
+    [['G7sus4','G7','Cmaj7','Am7'],['Csus2','C','Fsus4','F'],['Dsus4','D7','Gmaj7','Em7'],['C7','F7','C7','G7'],['Bbmaj7','Eb7','Abmaj7','Db']],
+    [['Bdim7','C','C#dim7','Dm'],['Bm7b5','E7','Am7','Am7'],['Caug','C6','C7','Fmaj7'],['G#dim7/B','Am/C','Gaug','C'],['Eaug','Am7','F#dim7','G7']]]],
+  seq:[['Am','F','G','C'],['Dm','Bdim','G7','C'],['Dm7','G7sus4','G7','Cmaj7']],
+  imp:[.2,.3,.3],flower:[.2,.15,.1]},
 };
 
 // practice worlds: their own progressions and groove, painted from the same art
@@ -97,3 +153,7 @@ const BONUS={clean:{name:'Clean run',desc:'12 chords, one heart',n:12,lives:1,te
 const SPEED_LV=['triads','all keys + 7ths','jazz 7ths','extended chords','IMPOSSIBLE'];
 function speedPool(lv){const all=q=>[...Array(12).keys()].flatMap(r=>q.map(x=>SP[r]+x));
  return lv==0?['C','F','G','Am','Dm','Em']:lv==1?['C','F','G','Am','Dm','Em','G7','D','A','E','Bm','C7','Bb','Eb','F#m','D7']:lv==2?all(['maj7','m7','7','m7b5']):lv==3?all(['maj9','m9','9','6','m6','add9','dim7','m7b5']):all(['7b9','7#9','m11','13','maj7#11','mmaj7','aug7','m7b5','dim7']);}
+// who is with the player in chapter n: Mino from chapter 2 (the story run starts chapter 2 without him), Dimi from chapter 6 on (he joins at the end of chapter 5)
+const partyFor=n=>['min','dim','aug'].filter((_,i)=>n>=[2,6,7][i]);
+// Auggie joins after his game in chapter 6, so a chapter 6 boss or a later stage already has him
+const partyEnd=n=>partyFor(n==6?7:n);

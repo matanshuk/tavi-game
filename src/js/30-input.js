@@ -12,6 +12,7 @@ function keysMatch(c,since,bar=-9){const s=freshPcs(since);if(!s.size&&!held.siz
 const KEYMAP={KeyA:60,KeyW:61,KeyS:62,KeyE:63,KeyD:64,KeyF:65,KeyT:66,KeyG:67,KeyY:68,KeyH:69,KeyU:70,KeyJ:71,KeyK:72,KeyO:73,KeyL:74,KeyP:75,Semicolon:76,Quote:77};
 addEventListener('keydown',e=>{
  if(!$('story').hidden&&(e.code=='Space'||e.code=='Enter')){e.preventDefault();storyTap();return;}
+ if(setOver){if(e.code=='Escape'){closeSettingsOver();e.preventDefault();}return;}
  if(e.code=='Escape'||e.code=='Space'){if(playing()){togglePause();e.preventDefault();}return;}
  const m=KEYMAP[e.code];if(m==null||e.repeat)return;e.preventDefault();press(m,'keys');});
 addEventListener('keyup',e=>{const m=KEYMAP[e.code];if(m!=null)release(m);});
@@ -66,4 +67,3 @@ kb.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const el=d
 const pup=e=>{if(!ptr.has(e.pointerId))return;release(ptr.get(e.pointerId));ptr.delete(e.pointerId);};kb.addEventListener('pointerup',pup);kb.addEventListener('pointercancel',pup);
 function showKb(on){kb.classList.toggle('on',on);syncKbH();requestAnimationFrame(resize);}
 $('bKb').onclick=()=>{if(!kbEls.size)buildKb();showKb(!kb.classList.contains('on'));};
-

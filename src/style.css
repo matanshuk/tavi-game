@@ -34,6 +34,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .warn[hidden]{display:none}
 #snd{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:50;max-width:92%;background:#ffc23d;color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);padding:8px 12px;font:10px/1.4 var(--px);cursor:pointer}
 #snd[hidden]{display:none}
+#endO h1{margin:0;font:clamp(22px,8vw,44px)/1.25 var(--px);color:#7a3a1a;text-shadow:3px 3px 0 rgba(255,236,200,.8)}#endO .sub{font-size:clamp(11px,3.4vw,18px)}
 #story{background:#000;padding:0;flex-direction:column;align-items:stretch;justify-content:flex-start}
 #story img{position:relative;flex:1;min-height:0;width:100%;object-fit:contain;image-rendering:pixelated;transition:opacity .35s}
 #story .cap{position:relative;flex:none;min-height:23%;background:#140a18;color:var(--cream);border-top:4px solid var(--cream);box-shadow:0 -4px 0 var(--ink);padding:14px 18px 12px;cursor:pointer}
@@ -142,7 +143,7 @@ h1{color:#c2451f;text-shadow:3px 3px 0 #2b1a12}
 .scrHint{position:sticky;bottom:2px;justify-self:center;z-index:6;font:8px/1 var(--px);color:#fff4dc;background:rgba(43,26,18,.85);padding:6px 10px;border:2px solid #ffc23d;pointer-events:none;animation:hintBob 1.2s steps(2) infinite}.scrHint[hidden]{display:none}@keyframes hintBob{50%{transform:translateY(3px)}}
 #menu .panel{position:relative}#ver{position:absolute;top:0;left:8px;font:8px/1 var(--sk);color:#5a3418;opacity:.55;pointer-events:none;white-space:nowrap}
 #logo{width:min(100%,512px);height:auto;aspect-ratio:256/96;image-rendering:pixelated;margin:-6px auto 0;display:block}
-#hubInfo,#midiTxt{font-size:10px;opacity:.6}
+#hubInfo{font-size:10px;opacity:.6}
 #hubInfo{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}
 #hubInfo .kv{white-space:nowrap}#hubInfo i,#hubInfo b{font-style:normal;font-weight:normal}
 #btns button{min-width:44px;min-height:38px;display:grid;place-items:center;padding:0}
@@ -151,7 +152,11 @@ h1{color:#c2451f;text-shadow:3px 3px 0 #2b1a12}
 .chk input[type=checkbox]:checked{background-image:var(--ui-ton)}
 .chk input[type=checkbox]:focus-visible{outline:3px solid var(--teal)}
 input[type=range]{appearance:none;-webkit-appearance:none;height:24px;background:var(--ui-strk) center/100% 18px no-repeat;image-rendering:pixelated;cursor:pointer}
+/* B-1009: tempo sliders get a green / orange / red stripe in the groove: slower than Medium, Medium to Hard, Hard and faster */
+input.tempo{background:linear-gradient(to right,#5fc46a var(--za),#f0a030 var(--za),#f0a030 var(--zb),#e0503a var(--zb)) center/calc(100% - 24px) 6px no-repeat,var(--ui-strk) center/100% 18px no-repeat}
 input[type=range]:disabled{filter:grayscale(.8) opacity(.6)}
+html.setOver #btns{visibility:hidden}/* B-1010: Settings is open on top of a run */
+input.tempo:disabled{filter:opacity(.75)}/* the zones stay readable while Auto is on */
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border:0;background:var(--ui-knob) center/100% 100% no-repeat;image-rendering:pixelated}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:0;background:var(--ui-knob) center/100% 100% no-repeat;image-rendering:pixelated}
 input[type=range]::-moz-range-track{background:transparent}
@@ -209,8 +214,9 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 
 /* PixelLab kit 2 */
 .more[hidden]{display:none}.more{margin-bottom:6px}
+.lvTog{justify-self:center;width:min(260px,100%)}/* B-1006: normal button size, not stretched across the panel */
 .jmap.long{background:var(--ui-map) center top/100% auto repeat-y;overflow:visible}.jmap.long .nd b{font:7px var(--px);background:rgba(255,240,210,.85);padding:2px 4px}.jmap.long .nd.first b{font-size:8px;color:#7a2a10}
-.jinfo{position:absolute;left:4%;right:4%;z-index:5;background:var(--cream,#fff3dc);border:4px solid #6b3f20;box-shadow:0 6px 0 rgba(20,10,24,.4);padding:10px;display:grid;gap:6px;text-align:left}.jinfo[hidden]{display:none}.jinfo h3{margin:0;font:10px/1.5 var(--px)}.jinfo p{margin:0;font:12px var(--sk)}
+.jinfo{position:absolute;left:4%;right:4%;z-index:9;background:var(--cream,#fff3dc);border:4px solid #6b3f20;box-shadow:0 6px 0 rgba(20,10,24,.4);padding:10px;display:grid;gap:6px;text-align:left}.jinfo[hidden]{display:none}.jinfo h3{margin:0;font:10px/1.5 var(--px)}.jinfo p{margin:0;font:12px var(--sk)}
 .sech{font:13px var(--px);margin:6px 0 2px;color:#5a2e08}.bigfree{width:100%;min-height:72px;margin-top:12px;display:grid;gap:6px;font-size:15px;align-content:center}.bigfree small{font:9px/1.4 var(--px);opacity:.8}
 .imp{color:#fff!important;text-shadow:1px 1px 0 #000;filter:hue-rotate(-40deg) saturate(1.6) brightness(.8)}
 .seg4{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -240,12 +246,28 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .k.b.on::after,.k.b.hint::after{-webkit-mask-image:var(--ui-khb);mask-image:var(--ui-khb)}
 .k.hint::after{background:#ffe9a8;opacity:.55}
 .pbar{height:auto;background:none;border:0;display:grid;justify-items:center;padding-top:16px}.pbar .fr{position:relative;width:min(100%,384px);aspect-ratio:192/14;background:var(--ui-pf) center/100% 100% no-repeat;image-rendering:pixelated}.pbar .fr i{position:absolute;left:8.33%;top:28.6%;height:42.9%;background:var(--ui-pfill) 0 0/auto 100% repeat-x;image-rendering:pixelated}.pbar span{position:absolute;top:0;left:0;right:0;text-align:center;font:8px var(--px);color:#5a2e08;text-shadow:none;line-height:12px}
-.jmap{position:relative;height:150px;margin:0 0 10px;background:var(--ui-map) center/cover no-repeat;image-rendering:pixelated;border:3px solid #6b3f20;overflow:hidden}
-.jmap .nd{position:absolute;width:clamp(30px,7vw,48px);height:clamp(30px,7vw,48px);transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:pointer;image-rendering:pixelated}
-.jmap .nd img{width:100%;height:100%;image-rendering:pixelated;display:block}.jmap .nd.bs img{width:84%;height:84%;margin:8%}
+.jmap{position:relative;height:150px;margin:0 0 10px;background:#6fbf4a;image-rendering:pixelated;border:3px solid #2b1a12;box-shadow:0 0 0 2px #8a5a32;overflow:hidden;contain:layout paint}
+.jmap .mg,.jmap .mcl{position:absolute;left:0;top:0;width:100%;image-rendering:pixelated;display:block}.jmap .mg{height:100%}
+.jmap .mcl{z-index:4;cursor:pointer}
+.jmap .nd{position:absolute;z-index:3;width:clamp(30px,7vw,48px);height:clamp(30px,7vw,48px);transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:pointer;image-rendering:pixelated}
+.jmap .nd img{width:100%;height:100%;image-rendering:pixelated;display:block;filter:drop-shadow(0 2px 0 rgba(20,10,24,.55))}.jmap .nd.bs img{width:84%;height:84%;margin:8%}
 .jmap .nd:hover img{transform:translateY(-2px)}.jmap .nd[disabled]{cursor:default;opacity:.85}
-.jmap .nd b{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font:7px var(--px);color:#4a2410}/* placeLabels() moves each label to the spot where the path and the pins don't touch it (B-19) */
-.jmap .dt{position:absolute;width:8px;height:8px;transform:translate(-50%,-50%);image-rendering:pixelated}
+.jmap .nd.cur::before{content:'';position:absolute;inset:-5px;border:3px solid #ffd56b;box-shadow:0 0 0 2px #2b1a12;animation:ringPulse 1s steps(2) infinite}
+.jmap .nd b{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font:7px/1.2 var(--px);color:#3a1e08;background:rgba(255,244,220,.94);border:2px solid #4a2410;padding:2px 4px}/* placeLabels() moves each label to the spot where the road and the pins don't touch it (B-19) */
+.jmap .wb{position:absolute;z-index:2;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);box-sizing:border-box;text-align:center;font:8px/1.4 var(--px);color:#fff4dc;background:#8a5a32;border:3px solid #2b1a12;box-shadow:inset 0 0 0 2px #b07a45,0 3px 0 rgba(20,10,24,.45);padding:6px 10px;text-wrap:balance;pointer-events:none}
+.jmap .gate{position:absolute;z-index:6;width:84px;height:54px;transform:translate(-50%,-50%);padding:0;border:0;background:none;cursor:pointer;image-rendering:pixelated}.jmap .gate img,.jmap .fin img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.jmap .fin{position:absolute;z-index:2;width:84px;height:60px;transform:translate(-50%,-50%);pointer-events:none}
+.jmap .here{position:absolute;z-index:3;width:32px;height:32px;transform:translate(-50%,-100%);background:center/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none;animation:hereBob .8s steps(2) infinite}
+.jmap .bell{position:absolute;z-index:2;width:21px;height:27px;background:center/100% 100% no-repeat;image-rendering:pixelated;transform-origin:50% 0;animation:bellSwing 2.2s ease-in-out infinite alternate;pointer-events:none}
+.jmap .bf{position:absolute;z-index:2;width:27px;height:27px;background:0 0/54px 27px no-repeat;image-rendering:pixelated;animation:bfFlap .5s steps(1) infinite,bfFly 9s ease-in-out infinite alternate;pointer-events:none;will-change:transform}
+.jmap .pf{position:absolute;z-index:5;left:0;width:78px;height:36px;background:center/100% 100% no-repeat;image-rendering:pixelated;opacity:.9;animation:cloudDrift 30s linear infinite alternate;pointer-events:none;will-change:transform}
+@keyframes bellSwing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes bfFlap{0%{background-position:0 0}50%{background-position:-27px 0}}
+@keyframes bfFly{0%{transform:translate(0,0)}33%{transform:translate(20px,-14px)}66%{transform:translate(36px,8px)}100%{transform:translate(10px,-20px)}}
+@keyframes cloudDrift{to{transform:translateX(var(--dx,200px))}}
+@keyframes hereBob{50%{transform:translate(-50%,calc(-100% - 4px))}}
+@keyframes ringPulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.jmap .bell,.jmap .bf,.jmap .pf,.jmap .here,.jmap .nd.cur::before{animation:none}}
 /* phones: 4-5 option rows (input, difficulty) become two columns so the labels and subtitles fit */
 @media (max-width:520px){.seg.seg5{grid-template-columns:repeat(3,minmax(0,1fr))}.seg,.seg4,.seg3.seg4{grid-template-columns:repeat(2,minmax(0,1fr))}.seg3.tiers,.seg3.seg4.tiers{grid-template-columns:1fr}}
 @media (max-width:420px){.row{grid-template-columns:1fr}}
@@ -288,14 +310,6 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
  .row,.hub{grid-template-columns:repeat(2,minmax(0,1fr))}
  .pstat div{padding:6px}
  .badges{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
- /* story map as a horizontal strip */
- .jbox{position:relative}
- .jwrap{overflow-x:auto;overflow-y:hidden;touch-action:pan-x;height:clamp(150px,calc(100vh - 150px),280px);border:3px solid #6b3f20;scrollbar-width:thin}
- .jmap.long.land{background:var(--ui-map) left center/auto 100% repeat-x;border:0;margin:0;overflow:visible}
- .jbox .jinfo{position:absolute;left:6%;right:6%;top:6px;max-height:calc(100% - 12px);overflow:auto;z-index:8;padding:6px 10px;gap:4px}
- .jbox .jinfo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:12px;align-content:start}.jbox .jinfo>h3,.jbox .jinfo>p{grid-column:1}.jbox .jinfo>.acts,.jbox .jinfo>.bonus{grid-column:2}.jbox .jinfo>h3{grid-row:1}.jbox .jinfo>.acts{grid-row:1/span 2}.jbox .jinfo>.bonus{grid-row:3}.jbox .jinfo .acts{display:flex;gap:6px;flex-wrap:wrap}.jbox .jinfo .acts button{min-height:34px}.jbox .jinfo .bonus{margin:0}.jbox .jinfo .chipb{min-height:28px}
- .jbox .scrHint{position:absolute;top:4px;bottom:auto;height:auto;z-index:6;left:50%;transform:translateX(-50%);animation:none;white-space:nowrap}
- .jbox .jinfo:not([hidden])~.scrHint{display:none}.jbox .jinfo[hidden]{display:none}
 }
 @media (orientation:landscape) and (max-height:520px) and (max-width:620px){.seg3.tiers,.seg3.seg4.tiers{grid-template-columns:1fr}}
 #scr .top .ghost{padding:6px 12px;white-space:nowrap}

@@ -13,7 +13,7 @@ function resize(){
 // A phone held upright when a stage starts gets the full-screen rotate screen, and the run pauses until it is turned; once sideways it can stay sideways.
 const coarse=matchMedia('(pointer:coarse)');let rotPaused=false;
 // Everything that belongs to a stage or boss wants landscape: play, story scenes, the results board, the pause and chord-help screens (B-27). The menu screens want nothing.
-const wantsLandscape=()=>playing()||G.state=='story'||G.state=='dying'||G.state=='win'||G.state=='over'||!$('story').hidden||!$('over').hidden||!$('pz').hidden||!$('cp').hidden;
+const wantsLandscape=()=>!!setOver||playing()||G.state=='story'||G.state=='dying'||G.state=='win'||G.state=='over'||!$('story').hidden||!$('over').hidden||!$('pz').hidden||!$('cp').hidden;
 // Android Chrome: in full-screen the page can lock landscape for the run (iOS Safari can't). It needs a recent tap, so it is tried as the stage starts; every failure is ignored.
 const ANDROID=/Android/i.test(navigator.userAgent);let orLocked=false;
 function lockLandscape(on){if(!ANDROID||!screen.orientation||!screen.orientation.lock||orLocked==on)return;orLocked=on;

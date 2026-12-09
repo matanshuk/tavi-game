@@ -43,8 +43,8 @@ function sfx(k){if(!ac)return;
  else if(k=='fanfare'){[523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(f,i*.06,.6,.05,'triangle'));}
 }
 // typewriter voices, one per speaker
-const VOICE={Narrator:[330,'triangle',.05],Kid:[880,'square',.025],Metronome:[600,'square',.03],Mino:[220,'triangle',.06],Dimi:[300,'sawtooth',.02],Willow:[262,'sine',.06],Red:[1100,'square',.02],Blue:[820,'square',.02],Magnets:[960,'square',.022],Bell:[196,'sine',.07],'':[440,'triangle',.04]};
-function blip(who,i){const v=VOICE[who]||VOICE[''];let f=v[0];if(who=='Kid')f*=1+((i*7)%5)*.04;if(who=='Metronome')f=i%2?v[0]:v[0]*.75;if(who=='Dimi')f*=1+Math.random()*.4;if(who=='Mino')f*=1+((i*3)%4)*.03;tone(f,0,.035,v[2],v[1]);if(who=='Willow')tone(f*.98,.09,.035,v[2]*.4,v[1]);if(who=='Magnets')tone(f*.8,0,.035,v[2],v[1]);}
+const VOICE={Narrator:[330,'triangle',.05],Kid:[880,'square',.025],Metronome:[600,'square',.03],Mino:[220,'triangle',.06],Dimi:[300,'sawtooth',.02],Willow:[262,'sine',.06],Red:[1100,'square',.02],Blue:[820,'square',.02],Magnets:[960,'square',.022],Bell:[196,'sine',.07],Seve:[1250,'square',.02],Jukebox:[150,'sawtooth',.035],Shadow:[110,'sawtooth',.04],Auggie:[540,'sine',.05],Prism:[760,'triangle',.04],Static:[95,'sawtooth',.045],'':[440,'triangle',.04]};
+function blip(who,i){const v=VOICE[who]||VOICE[''];let f=v[0];if(who=='Kid')f*=1+((i*7)%5)*.04;if(who=='Metronome')f=i%2?v[0]:v[0]*.75;if(who=='Dimi')f*=1+Math.random()*.4;if(who=='Seve')f*=1+Math.random()*.3;if(who=='Shadow')f*=1+Math.random()*.15;if(who=='Auggie')f*=1+((i*5)%7)*.035;if(who=='Mino')f*=1+((i*3)%4)*.03;tone(f,0,.035,v[2],v[1]);if(who=='Willow')tone(f*.98,.09,.035,v[2]*.4,v[1]);if(who=='Magnets')tone(f*.8,0,.035,v[2],v[1]);if(who=='Prism'){tone(f*1.26,.07,.035,v[2]*.6,v[1]);tone(f*1.5,.14,.035,v[2]*.4,v[1]);}}
 
 // iOS (and any browser) can suspend or interrupt the AudioContext when the phone is turned, a call comes in, the tab is hidden or the mic opens. Nothing is heard
 // (the mic analyser goes stale and the piano is silent) until resume() runs, and iOS only allows that inside a tap. So: re-arm on every tap and when the page comes
@@ -71,4 +71,3 @@ async function wakeAudio(e){if(!ac)return;
  waking=false;syncSnd();}
 for(const ev of ['pointerdown','touchend','keydown'])addEventListener(ev,wakeAudio,true);
 addEventListener('pageshow',e=>{checkMic();wakeAudio(e);});document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkMic();wakeAudio();}});
-

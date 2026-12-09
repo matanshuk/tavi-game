@@ -16,4 +16,3 @@ const TPL={};for(let r=0;r<12;r++)for(const ty in TYPES)TPL[LET[r]+ty]=tpl(r,TYP
 const PEN=new Set(Object.keys(TPL).filter(n=>/[679]|11|13|add|sus|aug|dim/.test(n)));
 const EXT_RE=/9|11|13/; // extended chords: rarely asked, so they need a clearer match before the HUD names them
 const PROGP=[['C','Am','Dm','G7','C'],['Csus4','C','Caug','F'],['Bdim','C','Em','F'],['Gsus4','G','G7','C'],['Am','Bdim','Caug','C'],['Csus4','Am','F','G'],['G7','Am','F','C']];
-

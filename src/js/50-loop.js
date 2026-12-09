@@ -23,7 +23,7 @@ function judge(dt){
  if((dist<win||early)&&G.armed!==f){G.armed=f;f.armT=T;f.win=Math.max(win,dist);stableT=0;}
  if(G.armed===f){hint=new Set(f.ch.pcs);
   if(matchNow(f.ch,f.armT)){stableT+=dt;if(stableT>=(inputNow=='mic'?.1:0)){success(f);if(G.boss)G.boss.streak++;}}else stableT=0;}
- if(f.st=='come'&&dist<(f.type=='note'?4:2)){const bk=G.boss&&G.boss.kind;fail(f,f.type=='imp'?'Imp attack!':f.type=='note'?'Broken note!':f.type=='swing'?(bk=='willow'?'Roots!':bk=='bell'?'Gust!':'Pendulum!'):f.type=='rock'||f.type=='gap'?'Bonk!':f.type=='plank'?'The stones fell!':null);}
+ if(f.st=='come'&&dist<(f.type=='note'?4:2)){const bk=G.boss&&G.boss.kind;fail(f,f.type=='imp'?'Imp attack!':f.type=='note'?(bk=='jukebox'?'Neon crash!':bk=='shadow'?'Shadow!':bk=='prism'?'Split note!':bk=='static'?'Static!':'Broken note!'):f.type=='swing'?(bk=='willow'?'Roots!':bk=='bell'?'Gust!':bk=='jukebox'?'Record!':bk=='shadow'?'Claws!':bk=='prism'?'Rainbow!':bk=='static'?'Glitch!':'Pendulum!'):f.sink?'It sank!':f.type=='rock'||f.type=='gap'?'Bonk!':f.type=='plank'?(G.world=='isles'?'It cracked!':'The stones fell!'):null);}
 }
 
 // ---------- music: a groove per world; with the mic only high ticks, so it never confuses detection ----------
@@ -74,10 +74,11 @@ function update(rdt){
  G.dist+=v*dt;G.runPh+=dt*12*Math.min(1.25,v/78);
  beatTick();
  if(G.state=='play'){
+  if(G.run.warp){const j=G.done>=Math.ceil(S.n/2)?1:0;if(j!=G.stageHalf)setStageWorld(G.stage,j);}
   const trav=(VX1+40-TX-20)/S.v,come=G.obs.filter(o=>o.st=='come').length;
   if(!G.nextArr)G.nextArr=qBeat(T+trav);
   if(G.hold)G.nextArr+=dt;else if(G.wasHold)G.nextArr=qBeat(G.nextArr);G.wasHold=G.hold;
-  if(T>=G.nextArr-trav&&G.done+come<S.n){spawn(G.nextArr);let gb=S.gb[G.gi++%S.gb.length];if(!G.queue.length&&G.src)G.queue=[...G.src()];const lo=G.obs[G.obs.length-1],nx=G.queue[0];if(lo&&lo.ch&&nx){const need=signW(lo.ch.name)/2+signW(nx)/2+14;gb=Math.max(gb,Math.ceil(need/(S.v*BEAT)));}G.nextArr+=gb*BEAT;}
+  if(T>=G.nextArr-trav&&G.done+come<S.n){spawn(G.nextArr);let gb=S.gb[G.gi++%S.gb.length];if(!G.queue.length&&G.src)G.queue=[...G.src()];const lo=G.obs[G.obs.length-1],nx=G.queue[0];if(lo&&lo.ch&&nx){const need=signW(lo.ch.name)/2+signW(nx)/2+14;gb=Math.max(gb,Math.ceil(need/(S.v*BEAT)));}G.nextArr+=gb*BEAT;if(G.run.warp&&!G.metro)warpTempo();}
   for(const o of G.obs){o.x-=v*dt;if(o.type=='imp'&&o.st=='come'&&v>0)o.x-=20*dt;if(o.kb){o.x+=o.kb*dt*8;o.kb=Math.max(0,o.kb-dt*60);}}
   judge(dt);
   for(const o of G.obs)if(o.st!='come'&&!o.counted){o.counted=true;G.done++;}
@@ -87,7 +88,7 @@ function update(rdt){
  }else if(G.state=='boss'){
   // at the boss the world stands still: the fight happens in place
   for(const o of G.obs){if(o.type=='swing'&&!o.dead)o.x-=o.v*dt;
-   if(o.type=='note'&&o.st=='come'){o.x+=o.vx*dt;const k=Math.max(0,Math.min(1,(o.x-TX)/(G.boss.x-60-TX)));o.y=G.boss.kind=='bell'?o.y0+(FY-26-o.y0)*(1-k)-Math.sin(T*6+o.w)*4:FY-26-Math.sin(k*Math.PI*.5)*120-Math.sin(T*6+o.w)*4;}}
+   if(o.type=='note'&&o.st=='come'){o.x+=o.vx*dt;const k=Math.max(0,Math.min(1,(o.x-TX)/(G.boss.x-60-TX)));o.y=G.boss.kind=='bell'||G.boss.kind=='jukebox'||G.boss.kind=='shadow'||G.boss.kind=='prism'?o.y0+(FY-26-o.y0)*(1-k)-Math.sin(T*6+o.w)*4:FY-26-Math.sin(k*Math.PI*.5)*120-Math.sin(T*6+o.w)*4;}}
   if(!G.boss.open&&!G.boss.dead&&!G.boss.fin)judge(dt);
   bossUpdate(dt);
  }
@@ -133,4 +134,3 @@ function stepFx(dt){
  G.shake=Math.max(0,G.shake-dt*28);G.flash=Math.max(0,G.flash-dt*3);G.wflash=Math.max(0,G.wflash-dt);G.pulse=Math.max(0,G.pulse-dt*5);
  for(const o of G.obs)if(o.flash)o.flash=Math.max(0,o.flash-dt);
 }
-

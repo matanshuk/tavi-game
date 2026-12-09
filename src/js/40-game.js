@@ -9,12 +9,12 @@ const BADGES=[['first','First chord','Play your first chord right'],['c100','100
  ['keys12','Every key','Play chords on all 12 roots'],['jazz','Jazz hands','Play 25 chords with 7ths or more'],
  ['speed120','Fast fingers','Reach 120 BPM in Speed climb'],['speed150','Lightning','Reach 150 BPM in Speed climb'],
  ['hard','Hard worker','Get 3 stars on a Hard run'],['master','Maestro','Unlock the Master level'],
- ['ch3','Storyteller','Finish chapter 3'],['allstars','Star collector','3 stars on chapters 1 to 3']];
+ ['ch7','Storyteller','Finish chapter 7'],['allstars','Star collector','3 stars on chapters 1 to 7']];
 function badge(id){prog.badges=prog.badges||{};if(prog.badges[id])return;prog.badges[id]=Date.now();saveProg();const b=BADGES.find(x=>x[0]==id);if(b&&typeof popText=='function'&&playing())popText('Badge: '+b[1]+'!',W/2,120,'#ffd56b');if(typeof sfx=='function')try{sfx('stage');}catch(e){}}
 function badgeChord(name,ok){if(!ok||G.mode=='demo'||(typeof inputNow!='undefined'&&inputNow=='demo'))return;prog.tot=(prog.tot||0)+1;const c=CH[name];prog.roots=prog.roots||{};prog.roots[c.root]=1;if(c.pcs.length>=4)prog.jz=(prog.jz||0)+1;
  badge('first');if(prog.tot>=100)badge('c100');if(prog.tot>=1000)badge('c1000');if(G.combo>=25)badge('combo25');if(G.combo>=50)badge('combo50');if(Object.keys(prog.roots).length>=12)badge('keys12');if(prog.jz>=25)badge('jazz');if(streak()>=3)badge('streak3');if(streak()>=7)badge('streak7');}
 function badgeRun(st){if(inputNow=='demo')return;if(G.stats.miss==0&&G.stats.ok>=16)badge('clean');if(st>=3&&G.tier>=2)badge('hard');if(G.mode=='speed'){if(BPM>=120)badge('speed120');if(BPM>=150)badge('speed150');}
- if(G.mode=='story'&&G.chap&&G.chap.n==3)badge('ch3');const ok=[1,2,3].every(n=>{const pc=prog.ch[n]||{};return [0,1,2,3].some(t=>pc[t]&&pc[t].stars>=3);});if(ok)badge('allstars');}
+ if(G.mode=='story'&&G.chap&&G.chap.n==7)badge('ch7');const ok=[1,2,3,4,5,6,7].every(n=>{const pc=prog.ch[n]||{};return [0,1,2,3].some(t=>pc[t]&&pc[t].stars>=3);});if(ok)badge('allstars');}
 function stat(name,ok,rt){badgeChord(name,ok);if(G.trail)G.trail.push(ok?1:0);if(!ok&&G.runMiss)G.runMiss[name]=(G.runMiss[name]||0)+1;if(ok&&rt)G.rtSum=(G.rtSum||0)+rt;if(typeof inputNow!='undefined'&&inputNow=='demo')return;const s=stats[name]||(stats[name]=[0,0,0]);if(ok){s[0]++;s[2]+=rt||0;}else s[1]++;saveStats();logDay(ok);}
 function weakList(n=6){return Object.entries(stats).filter(([k,s])=>s[0]+s[1]>=2&&s[1]>0).map(([k,s])=>[k,s[1]/(s[0]+s[1])]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);}
 // seeded random for the daily run: everyone gets the same one on the same day
@@ -51,29 +51,39 @@ const hero={y:0,jt:-1,jd:.62,jh:62,hurt:0,atk:0,kx:0,kt:-1,win:0};
 const PARTY=[{id:'min',q:'m',x:122,fy:FY-2,ph:.3,sc:.82,atk:0},{id:'dim',q:'dim',x:86,fy:FY+3,ph:.7,sc:.8,atk:0},{id:'aug',q:'aug',x:50,fy:FY-1,ph:.1,sc:.8,atk:0}];
 const HELP={sev:{hx:132,hy:96,x:132,y:96,mode:'home',t:0},mag:{hx:64,hy:84,x:64,y:84,mode:'hug',t:0}};
 const fx=[],parts=[],pops=[],shots=[],splats=[];
+let setOver=null;// B-1010: while Settings is open on top of a run: {was: the run was already paused, snap: level, tempo and input when it opened}
 const playing=()=>G.state=='play'||G.state=='boss'||G.state=='cage';
 function nextChord(){if(!G.queue.length)G.queue=[...G.src()];return CH[G.queue.shift()];}
 const pick=a=>a[Math.random()*a.length|0];
 function startStage(i){
  Object.assign(G,{state:'play',stage:i,obs:[],done:0,lives:G.run.lives,combo:0,queue:[],boss:null,paused:false,armed:null,last:null,last2:null,beat0:T,nextArr:0,gi:0,spawned:0,prevSp:null,pendGap:null,hold:false,wasHold:false,next:0,ev:null});
+ if(G.run.warp){G.grey=1;G.warpI=0;setBpm(G.run.bpm);setStageWorld(i,0);G.staticT=0;}
  if(G.mode=='story'||G.mode=='party')G.color=G.colorT=Math.max(G.color,i/3*.85);Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1,win:0});
  {const bn=G.run.banner?G.run.banner[i]:[G.run.title,G.mode=='speed'?'It gets faster every 4 chords':G.mode=='daily'?G.run.fam.name+' · 3 hearts':'Play the chord on each sign'];const b=typeof bn=='function'?bn():bn;G.banner={t:T,a:b[0],b:b[1]};}$('btns').hidden=false;
 }
 // tension and its release: sus to its own chord, V7 to I (or i)
-function resolves(a,b){if(!a||!b)return false;if(/sus/.test(a.q))return a.root==b.root&&!/sus/.test(b.q)&&(a.q=='sus2'?(b.q==''||b.q=='m'):a.q=='7sus4'?(b.q=='7'||b.q==''):(b.q==''||b.q=='7'));return a.q=='7'&&(a.root+5)%12==b.root&&['','maj7','m','m7'].includes(b.q);}
+function resolves(a,b){if(!a||!b)return false;
+ // B-1003: a shaky dim chord steps up a half step (Bdim to C, G#dim7 to Am); a half-diminished m7b5 goes up a fourth to its dominant (Bm7b5 to E7)
+ if(a.q=='dim'||a.q=='dim7')return (a.root+1)%12==b.root&&qc(b)!='dim';
+ if(a.q=='m7b5')return (a.root+5)%12==b.root&&b.q=='7';
+ // B-1004: an augmented chord keeps growing: up a fourth into the next chord (Caug to F, Eaug to Am), or in place into its 6th or 7th (the line cliche C Caug C6 C7)
+ if(a.q=='aug')return b.q!='aug'&&((a.root+5)%12==b.root||(a.root==b.root&&(b.q=='6'||b.q=='7')));
+if(/sus/.test(a.q))return a.root==b.root&&!/sus/.test(b.q)&&(a.q=='sus2'?(b.q==''||b.q=='m'):a.q=='7sus4'?(b.q=='7'||b.q==''):(b.q==''||b.q=='7'));return a.q=='7'&&(a.root+5)%12==b.root&&['','maj7','m','m7'].includes(b.q);}
 function spawn(arr){
  const S=STAGES[G.stage],r=Math.random();
  let type=r<S.imp?'imp':r<S.imp+S.flower?'flower':'rock';
  // soft opening: the first chapter starts with two flowers
  if(G.mode=='story'&&G.ch==1&&G.stage==0&&G.spawned<2)type='flower';
  const c=nextChord();
- // sus peaks: a sus chord lifts stones over a gap, the chord that resolves it sets them down
+ // sus peaks: a sus chord lifts stones over a gap, the chord that resolves it sets them down (crystal isles: an aug chord grows crystals the same way)
  let gap=null;
  if(G.pendGap){type='plank';gap=G.pendGap;G.pendGap=null;}
- else if(G.run.gaps&&/sus/.test(c.q)&&G.queue.length&&resolves(c,CH[G.queue[0]])){type='gap';gap={st:'open',t:0};G.pendGap=gap;}
+ else if(G.run.gaps&&(/sus/.test(c.q)||c.q=='aug')&&G.queue.length&&resolves(c,CH[G.queue[0]])){type='gap';gap={st:'open',t:0};G.pendGap=gap;}
  if(G.pendGap&&type!='gap')G.pendGap=null;
+ // swamp: a dim sign is a rock that sinks into the mud as it comes; play it, then the step up, before it is gone
+ const sink=!!(G.chap&&G.chap.sink&&G.state=='play'&&qc(c)=='dim');if(sink)type='rock';
  const x=TX+20+(S.v+(type=='imp'?20:0))*Math.max(0,arr-T);
- const o={type,ch:c,x,rock:Math.random()<.5?'rock1':'rock2',st:'come',t:0,hp:1,fr:0,tut:G.tutor&&G.stage==0&&G.spawned<2,gap};
+ const o={type,sink:sink?1:0,ch:c,x,rock:type=='gap'&&G.world=='isles'?'wp_isles_crystal_on':Math.random()<.5?'rock1':'rock2',st:'come',t:0,hp:1,fr:0,tut:G.tutor&&G.stage==0&&G.spawned<2,gap};
  if(type=='gap')gap.a=o;if(type=='plank')gap.b=o;
  if(G.prevSp&&resolves(G.prevSp.ch,c))o.rope=G.prevSp;
  G.prevSp=o;G.spawned++;
@@ -142,13 +152,14 @@ function success(o){
  // no jumping at all: every obstacle, the boss pendulum too, is answered with an attack
  fire(o,c,mult);
  if(mult>1)popText('Resolved! x2',TX+20,FY-118,'#ffd56b');
- popText(o.type=='flower'?(G.world=='forest'?'Glow!':'Bloom!'):o.type=='rock'?'Poof!':o.type=='swing'?'Blocked!':o.type=='gap'?'Lifted...':o.type=='plank'?'Landed!':'Nice!',o.x,FY-96,'#fff6c2');
+ popText(o.type=='flower'?(G.world=='forest'?'Glow!':G.world=='city'?'Light up!':G.world=='swamp'?'Firefly!':G.world=='isles'?'Sparkle!':'Bloom!'):o.type=='rock'?'Poof!':o.type=='swing'?'Blocked!':o.type=='gap'?(G.world=='isles'?'Growing...':'Lifted...'):o.type=='plank'?(G.world=='isles'?'Ping!':'Landed!'):'Nice!',o.x,FY-96,'#fff6c2');
 }
 function demoPlay(c){if(inputNow!='demo'||!ac)return;for(const pc of c.pcs){const v=noteOn(60+pc,.5);setTimeout(()=>noteOff(v),420);}}
 function fail(o,why){
  o.st='bad';o.t=T;G.combo=0;G.stats.miss++;G.last=null;stat(o.ch.name,false);buddyReact(false);hitFx('miss',o);
  if(G.help.mag||G.help.sev)loseTension();
- if(o.type=='flower'){popText(G.world=='forest'?'Still dark...':'Still grey...',o.x,FY-90,'#ddd');return;}
+ if(G.boss&&G.boss.kind=='static'&&!G.boss.missSaid){G.boss.missSaid=1;after(.55,()=>{if(G.state!='boss'||!G.boss||G.boss.dead||G.boss.fin)return;story(V_MISS,()=>{G.state='boss';$('btns').hidden=false;});});}
+ if(o.type=='flower'){popText(G.world=='forest'||G.world=='city'||G.world=='swamp'||G.world=='isles'?'Still dark...':'Still grey...',o.x,FY-90,'#ddd');return;}
  if(o.type=='plank'){const gp=o.gap;gp.st='fell';gp.t=T;after(.7,()=>{gp.st='built';gp.t=T;gp.grey=1;});}
  if(o.type=='imp')o.att=T;
  if(!G.run.free)G.lives--;hero.hurt=.7;hero.kx=o.type=='rock'?-26:-14;if(o.type=='rock')hero.kt=0;G.shake=7;G.sdx=-1;G.flash=1;G.stop=.06;sfx('hurt');
@@ -161,4 +172,3 @@ function gameOver(){if(G.state!='dying')return;const wasBoss=!!G.boss;G.state='o
 function popText(t,x,y,c){pops.push({t,x,y,c,life:1});}
 const hfx=[];function hitFx(k,o){if(o&&o.sx!=null)hfx.push({k,x:o.sx,y:o.sy+o.sh*.5,t:T});}
 function burst(x,y,n,cols){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=40+Math.random()*110;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:1,col:cols[i%cols.length]});}}
-

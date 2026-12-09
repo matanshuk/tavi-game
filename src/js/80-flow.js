@@ -1,21 +1,22 @@
 // 80-flow.js (flow): Run flow: building a run (story, party test, practice, daily, speed climb), pause, begin, stage done, run end, and the chord panel.
 // ---------- runs: story, party test, practice, daily, speed climb, progression library ----------
 function weighted(names){const w=names.map(n=>{const s=stats[n];return 1+(s&&s[0]+s[1]>=2?3*s[1]/(s[0]+s[1]):0);});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<names.length;i++){r-=w[i];if(r<=0)return names[i];}return names[0];}
-function invert(n){const c=CH[n];if(c.bass!=null||Math.random()<.6)return n;return n+'/'+SP[c.pcs[1+(Math.random()*2|0)]];}
-function walk(pool,k=4,inv){const out=[];let last=G.lastPick;for(let i=0;i<k;i++){let n,tries=0;do{n=weighted(pool);}while(n==last&&pool.length>1&&++tries<8);out.push(inv?invert(n):n);last=n;}G.lastPick=last;return out;}
+// B-1008: 'always' puts another chord tone in the bass every time (Free practice, "Other bass"); otherwise 4 in 10 chords get one (Speed climb Impossible)
+function invert(n,always){const c=CH[n];if(c.bass!=null||(!always&&Math.random()<.6))return n;return n+'/'+SP[c.pcs[1+(Math.random()*2|0)]];}
+function walk(pool,k=4,inv){const out=[];let last=G.lastPick;for(let i=0;i<k;i++){let n,tries=0;do{n=weighted(pool);}while(n==last&&pool.length>1&&++tries<8);out.push(inv?invert(n,inv==='all'):n);last=n;}G.lastPick=last;return out;}
 function freePool(c){if(c.src=='weak'){const w=weakList(8);if(w.length>=2)return w.map(n=>n.split('/')[0]);}
- if(c.src=='random'){const roots=c.roots=='all'?[...Array(12).keys()]:[0,2,4,5,7,9,11],q=c.quals.length?c.quals:['maj','min'];const out=[];for(const r of roots)for(const k of q)out.push(SP[r]+PQUAL[k]);return out;}
+ if(c.src=='random'){const roots=opt.tier>=2?[...Array(12).keys()]:[0,2,4,5,7,9,11],q=c.quals.length?c.quals:['maj','min'];const out=[];for(const r of roots)for(const k of q)out.push(SP[r]+PQUAL[k]);return out;}
  return keyChords(c.key||0,!!c.minor,!!c.sev);}
 function makeRun(cfg){
  const tier=cfg.tier!=null?cfg.tier:opt.tier;
  if(cfg.mode=='story'||cfg.mode=='party'){
   const party=cfg.mode=='party',n=party?1:cfg.ch,C=CHAPTERS[n],S_=ST[n];
   const stages=[0,1,2].map(i=>({n:[8,10,12][i],v:[70,82,92][i],imp:party?[.2,.4,.45][i]:tier>=2?0:C.imp[i],flower:party?[.3,.25,.2][i]:C.flower[i],gb:party?[[4],[3],[3,3,2]][i]:GB[tdx(tier)][i],P:party?PROGP:C.pools[tdx(tier)][Math.min(i,C.pools[tdx(tier)].length-1)]}));
-  return {chap:C,world:C.world,music:C.world,bpm:party?76:tierBpm(),stages,lives:cfg.lives||5,tier,
-   src:()=>pick(STAGES[Math.min(G.stage,2)].P).map(x=>party?x:tier>=3&&Math.random()<.6?upgrade(x):simplify(x,tier)),
-   party:party?['min','dim','aug']:n==3?['min']:[],help:party?{sev:true,mag:true}:{sev:false,mag:false},
-   bossParty:n==2?['min']:null,bossHelp:n==3?{sev:false,mag:true}:null,gaps:!!C.gaps&&!party,
-   seq:party?['C','F','G','C']:C.seq[tdx(tier)].map(x=>simplify(x,tier)),fin:C.fin,
+  return {chap:C,world:C.world,music:C.music||C.world,bpm:party?76:tierBpm(),stages,lives:cfg.lives||5,tier,
+   src:()=>pick(STAGES[Math.min(G.stage,2)].P).map(x=>party?x:tier>=3&&Math.random()<.6?upgrade(x):simplify(x,tier,n)),
+   party:party?['min','dim','aug']:n>=3?partyFor(n):[],help:party?{sev:true,mag:true}:{sev:n>=5,mag:n>=4},
+   bossParty:n==2?['min']:n==6?partyEnd(6):null,partyLate:n==6?partyEnd(6):null,bossHelp:n==3?{sev:false,mag:true}:n>=4?{sev:true,mag:true}:null,helpLate:n>=4?{sev:true,mag:true}:null,gaps:!!C.gaps&&!party,warp:n==7,
+   seq:party?['C','F','G','C']:C.seq[tdx(tier)].map(x=>simplify(x,tier,n)),last:!party&&C.last?C.last[tdx(tier)].map(x=>simplify(x,tier,n)):null,fin:C.fin,
    banner:party?[0,1,2].map(i=>['Party test · '+(i+1)+' of 3','Each chord quality calls its own player']):S_.banner,
    meter:S_.meter,lose:S_.lose,bossLose:S_.bossLose,healed:S_.healed,intro:S_.intro,after:party?{}:S_.after,preboss:S_.preboss,end:S_.end};}
  const base={chap:CHAPTERS[1],party:[],help:{sev:false,mag:false},lives:5,tier,meter:'COLOR',lose:'',healed:'',beatBar:true,single:true};
@@ -24,8 +25,10 @@ function makeRun(cfg){
  if(cfg.mode=='practice'){
   const pw=PWORLDS.find(w=>w.id==cfg.world),len=cfg.len||24;
   const wt=pw?(pw.lvl>=2&&tier>=3?3:pw.lvl):tier;
-  const src=pw?()=>harden(pick(pw.progs).map(x=>simplify(trans(x,cfg.key||0),wt)),wt):()=>walk(freePool(cfg),4,cfg.inv);
-  return {...base,tier:wt,world:pw?pw.skin:'meadow',music:pw?pw.music:'meadow',bpm:cfg.bpm||(pw?(opt.bpm||TIERS[wt].bpm):tierBpm()),stages:st(len,cfg.gb||[4,3,2,2][wt]),src,free:true,len,title:pw?pw.name:'Free practice'};}
+  const rk=pw&&pw.lvl>=KEYED_LVL?(cfg.rkey!=null?cfg.rkey:Math.random()*12|0):null;// B-1007: one random key of the 12 for the whole round
+  const src=rk!=null?()=>{const out=pick(pw.progs).map(x=>simplify(trans(x,rk),wt));return wt>=3?out.map(x=>Math.random()<.75?upgrade(x):x):out;}
+   :pw?()=>harden(pick(pw.progs).map(x=>simplify(trans(x,cfg.key||0),wt)),wt):()=>walk(freePool(cfg),4,cfg.bass=='other'?'all':0);
+  return {...base,keyName:rk!=null?keyLabel(rk):null,banner:rk!=null?[[pw.name,'Key of '+keyLabel(rk)+' · Play the chord on each sign']]:null,tier:wt,world:pw?pw.skin:'meadow',music:pw?pw.music:'meadow',bpm:cfg.bpm||(pw?(opt.bpm||TIERS[wt].bpm):tierBpm()),stages:st(len,cfg.gb||[4,3,2,2][wt]),src,free:true,len,title:pw?pw.name:'Free practice'};}
  if(cfg.mode=='lib'){const F=FAMOUS.find(f=>f.id==cfg.id);
   return {...base,world:'pop',music:F.id=='blues12'?'blues':F.id=='twofive'||F.id=='royal'?'jazz':F.id=='andalusian'||F.id=='sadaxis'?'cine':'pop',bpm:tierBpm(),stages:st(24,[4,3,2,2][tier]),src:()=>harden(F.p.map(x=>simplify(x,tier)),tier),free:true,len:24,title:F.name,fam:F};}
  if(cfg.mode=='daily'){const d=dayNum(),F=FAMOUS[Math.floor(rng(d*7919)()*FAMOUS.length)];
@@ -33,17 +36,36 @@ function makeRun(cfg){
   return {...base,world:dw.skin,music:dw.music,bpm:cfg.tier!=null&&!opt.bpm?TIERS[tier].bpm:tierBpm(),stages:st(20,[4,3,3,2][tier]),src:()=>F.p.map(x=>{let y=simplify(trans(x,dk),tier);if(tier>=3&&dr()<.7)y=upgrade(y);return y;}),lives:3,title:'Daily run',fam:F,day:d};}
  if(cfg.mode=='place')return {...base,world:'meadow',music:'meadow',bpm:66,stages:st(PLACE.length,4,.2,.3),src:()=>PLACE.slice(),free:true,len:PLACE.length,title:'Level test',tier:2};
  if(cfg.mode=='bonus'){const C=CHAPTERS[cfg.ch],B=BONUS[cfg.kind],P=C.pools[tdx(tier)][Math.min(B.pool,C.pools[tdx(tier)].length-1)];
-  return {...base,chap:C,world:C.world,music:C.world,party:cfg.ch==3?['min']:cfg.ch==2?['min']:[],bpm:Math.round(tierBpm()*B.tempo),stages:st(B.n,B.gb[tdx(tier)],.35,.2),src:()=>pick(P).map(x=>simplify(x,tier)),lives:B.lives,title:'Bonus: '+B.name,bonus:cfg.kind,ch:cfg.ch};}
+  return {...base,chap:C,world:C.world,music:C.music||C.world,party:partyEnd(cfg.ch),help:cfg.ch>=4?{sev:true,mag:true}:base.help,bpm:Math.round(tierBpm()*B.tempo),stages:st(B.n,B.gb[tdx(tier)],.35,.2),src:()=>pick(P).map(x=>simplify(x,tier,cfg.ch)),lives:B.lives,title:'Bonus: '+B.name,bonus:cfg.kind,ch:cfg.ch};}
  if(cfg.mode=='speed'){const sl=Math.min(tier,4);
   return {...base,tier:Math.min(tier,3),world:['pop','festival_midnight','ember_rooftops','storm_bayou','storm_bayou'][sl],music:['pop','pop','jazz','cine','cine'][sl],bpm:[60,72,84,96,112][sl],stages:st(1e9,2,.2,.1),src:()=>{const lv=Math.min(4,sl+Math.floor(G.stats.ok/12));if(lv!=G.spLv){if(G.spLv!=null){popText('Harder chords: '+SPEED_LV[lv]+'!',W/2,112,'#ff9f4a');}G.spLv=lv;}return walk(speedPool(lv),4,lv>=4);},lives:sl>=4?2:3,title:sl>=4?'Speed climb · Impossible':'Speed climb',speedLv:sl};}
 }
 
 // ---------- flow ----------
-function pause(on){G.paused=on;$('pz').hidden=!(on&&playing());if(!on)releaseAll();}
+function pause(on){if(setOver)return;G.paused=on;$('pz').hidden=!(on&&playing());if(!on)releaseAll();}
 function togglePause(){pause(!G.paused);}
 $('bPause').onclick=togglePause;$('bResume').onclick=()=>pause(false);
-$('bRestart').onclick=()=>{pause(false);if(G.run.free||G.run.single){begin(G.lastCfg);return;}if(G.state=='boss')startBoss();else if(G.state=='cage')startCage(G.ev.done);else startStage(G.stage);};
+$('bRestart').onclick=()=>{pause(false);if(G.run.free||G.run.single){begin(G.lastCfg);return;}if(G.state=='boss')startBoss();else if(G.state=='cage')G.ev.restart();else startStage(G.stage);};
 $('bHome').onclick=()=>toMenu();$('bMenuTop').onclick=()=>toMenu();
+// B-1010: Settings during a run opens on top of it. The run is paused (the same freeze as Pause, so the beat clock, music, boss and mic state stay untouched) and resumes exactly where it was.
+// Volume, hints, music and the like apply live. Level, tempo and input choose how the run was built, so changing them asks first and restarts only after a yes.
+const runOpts=()=>[opt.tier,opt.bpm,opt.input];
+function openSettingsOver(){
+ if(setOver||!playing())return;
+ setOver={was:G.paused,snap:runOpts()};
+ G.paused=true;$('pz').hidden=true;releaseAll();document.documentElement.classList.add('setOver');
+ openScr('settings');syncRot();}
+function endSettingsOver(){const o=setOver;setOver=null;document.documentElement.classList.remove('setOver');$('scr').hidden=true;
+ if(o&&o.was)pause(true);else{G.paused=false;releaseAll();}syncRot();}
+// the run again with the new settings: a story run restarts its current stage or boss, other runs start over
+function restartRun(){const c={...G.lastCfg};if(G.mode=='story'||G.mode=='party'){c.how=G.state=='boss'?'boss':'play';c.stage=G.stage;}
+ setOver=null;document.documentElement.classList.remove('setOver');$('scr').hidden=true;G.paused=false;begin(c);}
+function closeSettingsOver(){
+ if(!setOver)return;
+ const changed=JSON.stringify(runOpts())!=JSON.stringify(setOver.snap),w=$('runWarn');
+ if(!changed||!w){endSettingsOver();return;}
+ w.hidden=false;$('scr').querySelector('.panel').scrollTop=0;w.scrollIntoView({block:'nearest'});}
+$('bSet').onclick=openSettingsOver;$('bSetP').onclick=openSettingsOver;
 const syncMute=()=>{const i=$('bMute').querySelector('img');if(i)i.src=UIK[opt.mute?'icon_sound_off':'icon_sound_on'];$('bMute').setAttribute('aria-label','Sound '+(opt.mute?'off':'on'));applyVol();};$('bMute').onclick=()=>{opt.mute=!opt.mute;saveOpt();syncMute();};syncMute();
 cw.addEventListener('pointerdown',()=>{if(G.paused&&$('cp').hidden)pause(false);});
 let beginBusy=false;// B-24: a second tap while the first Play is still starting is ignored
@@ -60,14 +82,14 @@ async function begin(cfg){
  for(const id of ['menu','over','scr','pz'])$(id).hidden=true;$('bRetry').textContent='Try again';
  if(cfg.mode!='place')await streakScreen();
  G.lastCfg=cfg;const R_=makeRun(cfg);G.run=R_;setBpm(R_.bpm);G.runT0=performance.now();
- Object.assign(G,{spLv:null,mode:cfg.mode,tier:R_.tier,score:0,stats:{ok:0,miss:0},seen:{},color:0,colorT:0,last:null,last2:null,ev:null,boss:null,obs:[],paused:false,trail:[],runMiss:{},rtSum:0,lastPick:null,
+ Object.assign(G,{spLv:null,grey:0,metro:!!(R_.warp&&(cfg.how=='boss'||(cfg.stage||0)>=1)),warpI:0,stageHalf:-1,mode:cfg.mode,tier:R_.tier,score:0,stats:{ok:0,miss:0},seen:{},color:0,colorT:0,last:null,last2:null,ev:null,boss:null,obs:[],paused:false,trail:[],runMiss:{},rtSum:0,lastPick:null,
   buddy:cfg.mode!='place'&&BUD.st!='none',world:R_.world,music:R_.music,party:[...R_.party],help:{...R_.help},chap:R_.chap,ch:R_.chap.n,fin:R_.fin||'C',src:R_.src});
  STAGES=R_.stages;G.tutor=cfg.mode=='story'&&cfg.ch==1&&!prog.played;timers.length=0;splats.length=0;shots.length=0;parts.length=0;pops.length=0;
  for(const k of ['sev','mag']){const x=HELP[k];x.mode=k=='sev'?'home':'hug';x.x=x.hx;x.y=x.hy;}
  if(inputNow=='keys'){buildKb();showKb(true);}
  if(cfg.how=='boss'){G.color=G.colorT=.85;if(R_.bossParty)G.party=[...R_.bossParty];if(R_.bossHelp)G.help={...R_.bossHelp};startBoss();}
  else if(cfg.how=='story')story(R_.intro,()=>startStage(0));
- else startStage(cfg.stage||0);
+ else{if(cfg.how!='story'&&(cfg.stage||0)>=1){if(R_.helpLate)G.help={...R_.helpLate};if(R_.partyLate)G.party=[...R_.partyLate];}startStage(cfg.stage||0);}
 }
 function stageDone(){
  sfx('stage');
@@ -105,10 +127,10 @@ function runEnd(win){
  $('bRetry').textContent='Again';G.retry='again';$('over').hidden=false;}
 $('bRetry').onclick=()=>{$('over').hidden=true;if(G.retry=='again'){begin({...G.lastCfg,how:G.lastCfg.how=='story'?'story':G.lastCfg.how});return;}if(inputNow=='keys')showKb(true);if(G.retry=='boss'){G.colorT=G.color=.85;startBoss();}else startStage(G.retry);};
 $('bMenu').onclick=()=>toMenu();
-function toMenu(warn){mc.leave();stopMic();// B-41: menus hold no microphone, so coming back from another app there never prompts
+function toMenu(warn){setOver=null;document.documentElement.classList.remove('setOver');mc.leave();stopMic();// B-41: menus hold no microphone, so coming back from another app there never prompts
  $('cp').hidden=true;timers.length=0;G.state='menu';G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
- for(const id of ['over','scr','pz','story'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
- G.world='meadow';G.music='meadow';G.party=[];G.help={sev:false,mag:false};G.color=G.colorT=.2;
+ for(const id of ['over','scr','pz','story','endO'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
+ G.world='meadow';G.music='meadow';G.grey=0;G.metro=0;G.party=[];G.help={sev:false,mag:false};G.color=G.colorT=.2;
  $('warn').hidden=!warn;if(warn)$('warn').textContent=warn;hubInfo();}
 
 
@@ -134,8 +156,7 @@ $('cpH').onchange=()=>{opt.hints=$('cpH').checked;saveOpt();};
 $('cpX').onclick=()=>{$('cp').hidden=true;if(!$('cp').dataset.was){G.paused=false;}else pause(true);};
 function signAt(px,py){const hit=(x,y,w,h)=>px>=x-w/2&&px<=x+w/2&&py>=y&&py<=y+h;
  for(const o of G.obs)if(o.sx!=null&&o.ch&&(o.st=='come'||o.st=='ok')&&hit(o.sx,o.sy,o.sw,o.sh))return o.ch.name;
- const e=G.ev;if(e&&e.sx!=null&&G.state=='cage'&&hit(e.sx,e.sy,e.sw,e.sh))return e.seq[Math.min(e.round,e.seq.length-1)];
+ const e=G.ev;if(e&&e.sx!=null&&G.state=='cage'&&hit(e.sx,e.sy,e.sw,e.sh))return e.tap||null;
  const b=G.boss;if(b&&b.open&&b.seq){const m=META.sign,s=.6,w=Math.round(m.fw*s),hh=Math.round(m.fh*s);for(let i=0;i<b.seq.length;i++){const x=W/2+(i-1.5)*56;if(hit(x,56,w,hh))return b.seq[i];}}
  return null;}
 $('box').addEventListener('pointerdown',e=>{if(!playing()||!$('cp').hidden||e.target.closest('button,.ov,#kb'))return;const r=cw.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*LW-OX,py=(e.clientY-r.top)/r.height*LH-OY;const n=signAt(px,py);if(n){e.stopPropagation();openChord(n);}},true);
-

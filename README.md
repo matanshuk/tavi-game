@@ -27,6 +27,7 @@ Every doc file and its purpose. Rules for every doc (who updates it, dates only 
 | [docs/credits.md](docs/credits.md) | Credits for third-party assets, their licenses, and the rule for adding more |
 | [docs/product/vision.md](docs/product/vision.md) | Why Tavi exists: who it's for, goals, what makes it different, open questions |
 | [docs/product/game-design.md](docs/product/game-design.md) | How the game works: modes, chapters, levels, inputs, detection, streaks and badges, saved data |
+| [docs/product/story-ch4-7.md](docs/product/story-ch4-7.md) | Approved story script for chapters 4–7: data, bosses, every scene line |
 | [docs/product/roadmap.md](docs/product/roadmap.md) | Big things we want eventually but can't start yet (milestones `M-n`) |
 | [docs/tracking/backlog.md](docs/tracking/backlog.md) | Fixes and features waiting for the next round (`B-n`) |
 | [docs/tracking/done.md](docs/tracking/done.md) | Finished backlog items, with the PR or commit that did them |
