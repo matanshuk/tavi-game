@@ -1,5 +1,5 @@
 // Phone check (B-27, B-28, B-21): an iPhone-like browser (touch, mobile, landscape and portrait swaps) with a fake microphone (generated piano audio).
-//  1. B-27: the rotate screen asks for landscape during a stage's story scene, results and pause screens; only menus ask for portrait.
+//  1. B-27/B-32: the rotate screen asks for landscape during a stage's story scene, results and pause screens; menus never ask (both ways round).
 //  2. B-28: after a story scene and after turning the phone, the chord on the sign is recognised from the mic; when the AudioContext is suspended
 //     (iOS does this) a "Tap to turn the sound on" button shows, and a tap brings the chords back.
 //  3. B-21: three simultaneous touches on the on-screen keys clear the sign while the input is Auto/mic.
@@ -100,9 +100,9 @@ const LAND={width:844,height:390},PORT={width:390,height:844};
     return {n:r.length,master:__m.master.gain.value,saved:JSON.parse(localStorage.getItem('tavi-ch1'))};});
   if(vs.n==2&&Math.abs(vs.master-.4)<.01&&vs.saved.vol==.4&&vs.saved.musicVol==.6)ok('B-22: master and music sliders change the gain and are saved');else fail('B-22: volume sliders '+JSON.stringify(vs));
 
-  // ---- B-27: menus want portrait, results and pause want landscape
+  // ---- B-27/B-32: menus never ask for a turn (both ways round); results and pause want landscape
   await p.evaluate(()=>__m.toMenu());
-  await view(LAND);await expectRot('main menu, landscape','portrait');
+  await view(LAND);await expectRot('main menu, landscape',null);
   await view(PORT);await expectRot('main menu, portrait',null);
   await p.evaluate(async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});__m.G.score=1234;__m.G.stats={ok:30,miss:1};__m.endPanel('1,234');});
   await p.waitForTimeout(300);await expectRot('results board, portrait','landscape');
@@ -115,6 +115,77 @@ const LAND={width:844,height:390},PORT={width:390,height:844};
     const r=await p.evaluate(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),k=document.getElementById('kb'),lim=getComputedStyle(k).display=='none'?innerHeight:q('#kb').top;return {again:q('#bRetry').bottom,menu:q('#bMenu').bottom,top:q('#bRetry').top,lim};});
     if(r.menu<=r.lim+1&&r.again<=r.lim+1&&r.top>=0)ok('B-34: results buttons on screen at '+v.width+'x'+v.height);else fail('B-34: results buttons off screen at '+v.width+'x'+v.height+' '+JSON.stringify(r));
   }
+
+  // ---- B-32: every menu screen shows without the rotate screen in both orientations, and a player who turned sideways for a stage is never asked again
+  for(const scr of ['story','practice','free','chal','progress','settings','onb'])for(const [nm,v] of [['landscape',LAND],['portrait',PORT]]){
+    await view(v,150);await p.evaluate(s=>{__m.toMenu();__m.openScr(s);},scr);await p.waitForTimeout(150);await expectRot(scr+' screen, '+nm,null);}
+  await view(LAND,200);
+  await p.evaluate(async()=>{__m.toMenu();__m.opt.input='keys';await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});});await p.waitForTimeout(500);
+  await expectRot('sideways: stage started',null);
+  await p.evaluate(()=>{__m.G.score=1;__m.G.stats={ok:30,miss:1};__m.endPanel('1');});await p.waitForTimeout(300);await expectRot('sideways: results board',null);
+  await p.evaluate(()=>__m.toMenu());await p.waitForTimeout(300);await expectRot('sideways: back in the menu',null);
+  await p.evaluate(async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});});await p.waitForTimeout(500);
+  await expectRot('sideways: second stage',null);
+  // the main menu fits a landscape phone without scrolling (two columns)
+  await p.evaluate(()=>__m.toMenu());await p.waitForTimeout(200);
+  for(const v of [{width:844,height:390},{width:667,height:375},{width:568,height:320},{width:932,height:430}]){await view(v,250);
+    const m=await p.evaluate(()=>{const pn=document.querySelector('#menu .panel');return {sh:pn.scrollHeight,ch:pn.clientHeight,sw:pn.scrollWidth,cw:pn.clientWidth};});
+    if(m.sh<=m.ch+1&&m.sw<=m.cw+1)ok('B-32: main menu fits without scrolling at '+v.width+'x'+v.height);else fail('B-32: main menu scrolls at '+v.width+'x'+v.height+' '+JSON.stringify(m));}
+
+  // ---- B-39: a stage that starts while the phone is still upright must get the same keys and stage height after turning as after toggling the keys off and on
+  await view(PORT,250);
+  await p.evaluate(async()=>{__m.toMenu();__m.opt.input='keys';await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});});await p.waitForTimeout(500);
+  await expectRot('B-39: stage started upright','landscape');
+  const lay=()=>p.evaluate(()=>{const k=document.getElementById('kb').getBoundingClientRect(),bx=document.getElementById('box').getBoundingClientRect();return {kb:Math.round(k.height),box:Math.round(bx.height),on:document.getElementById('kb').classList.contains('on'),ih:innerHeight};});
+  await view(LAND,500);
+  const turned=await lay();
+  await p.evaluate(()=>{document.getElementById('bKb').click();});await p.waitForTimeout(250);await p.evaluate(()=>{document.getElementById('bKb').click();});await p.waitForTimeout(400);
+  const toggled=await lay();
+  if(turned.on&&turned.kb==toggled.kb&&turned.box==toggled.box&&turned.kb<=Math.round(turned.ih*.4))ok('B-39: keys '+turned.kb+'px, stage '+turned.box+'px after turning, same as after a toggle');else fail('B-39: after turning '+JSON.stringify(turned)+', after toggle '+JSON.stringify(toggled));
+  // and starting sideways, then turning back and forth, keeps the layout
+  await view(PORT,250);await view(LAND,500);const again=await lay();
+  if(again.kb==toggled.kb&&again.box==toggled.box)ok('B-39: keys and stage keep their size after turning back and forth');else fail('B-39: after turning back and forth '+JSON.stringify(again)+' vs '+JSON.stringify(toggled));
+
+  // ---- B-40: the results title is drawn once, crisp (the global h1 shadow used to draw a second, offset copy), and fits its board
+  const titleOk=async(label)=>{const r=await p.evaluate(()=>{const o=document.getElementById('over'),t=document.getElementById('oT'),bd=document.getElementById('oBd');
+      const vis=[...o.querySelectorAll('h1,h2')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!='hidden');
+      return {n:vis.length,txt:t.textContent,shadow:getComputedStyle(t).textShadow,fit:t.scrollWidth<=bd.clientWidth+1&&t.getBoundingClientRect().right<=bd.getBoundingClientRect().right+1&&t.getBoundingClientRect().left>=bd.getBoundingClientRect().left-1,shown:!o.hidden};});
+    if(r.shown&&r.n==1&&r.shadow=='none'&&r.fit)ok('B-40: '+label+': one crisp title "'+r.txt+'" that fits');else fail('B-40: '+label+' '+JSON.stringify(r));};
+  for(const v of [LAND,{width:667,height:375},{width:568,height:320}]){await view(v,300);
+    await p.evaluate(async()=>{__m.toMenu();await __m.begin({mode:'story',ch:1,how:'boss',lives:1});});await p.waitForTimeout(300);
+    for(let i=0;i<2;i++){   // lose twice (repeat losses show the board the same way)
+      await p.evaluate(()=>{__m.ts=1;const G=__m.G;G.lives=0;G.state='dying';G.__go=1;});
+      await p.evaluate(()=>{window.__lose&&window.__lose();});
+      await p.waitForFunction(()=>!document.getElementById('over').hidden||__m.G.state=='over',null,{timeout:8000}).catch(()=>{});
+      await p.waitForTimeout(300);
+      if(await p.evaluate(()=>document.getElementById('over').hidden))await p.evaluate(()=>__m.endPanel('0'));
+      await titleOk('boss lost #'+(i+1)+' at '+v.width+'x'+v.height);
+      if(i==0)await p.evaluate(()=>document.getElementById('bRetry').click()),await p.waitForTimeout(500);}
+    await p.evaluate(()=>{__m.toMenu();});
+    await p.evaluate(async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});__m.G.score=1234;__m.G.stats={ok:30,miss:1};__m.endPanel('1,234');});await p.waitForTimeout(300);
+    await titleOk('results at '+v.width+'x'+v.height);}
+
+  // ---- B-37: no Web MIDI in this browser (iPhone Safari): no Connect button, no MIDI option, no "Tap Connect" line
+  await p.evaluate(()=>{__m.toMenu();});await view(PORT,200);
+  const midi=await p.evaluate(()=>{const vis=e=>e&&e.getClientRects().length>0&&!e.hidden;const mm=document.getElementById('menu'),b0=document.getElementById('midiBtn');
+    const m0={btn:vis(b0),txt:vis(document.getElementById('midiTxt'))};__m.openScr('settings');
+    const btn=[...document.querySelectorAll('#scrB .midiBtn')].filter(vis).length,opt=[...document.querySelectorAll('#scrB .seg button')].map(b=>b.textContent),note=(document.querySelector('#scrB .midiNote')||{}).textContent;
+    return {m0,btn,opt,note,api:typeof navigator.requestMIDIAccess};});
+  if(midi.api=='undefined'&&!midi.m0.btn&&!midi.m0.txt&&midi.btn==0&&!midi.opt.some(t=>/^MIDI/.test(t))&&!/Tap "Connect/.test(midi.note||''))ok('B-37: no MIDI button, option or "Connect" line without Web MIDI ('+(midi.note||'no note')+')');else fail('B-37: '+JSON.stringify(midi));
+
+  // ---- B-32: Android Chrome locks landscape for a run (full-screen + screen.orientation.lock) and lets go afterwards. iOS can't; this is a stub check of the calls.
+  {const actx=await b.newContext(ios.device(PORT,{userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36'}));
+   await actx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'keys',tier:0,onb:true}));window.__or=[];
+     try{screen.orientation.lock=o=>{window.__or.push('lock:'+o);return Promise.resolve();};screen.orientation.unlock=()=>{window.__or.push('unlock');};}catch(e){}
+     Element.prototype.requestFullscreen=function(){window.__or.push('fs');return Promise.resolve();};});
+   const q=await actx.newPage();q.on('pageerror',e=>errs.push(String(e)));await q.goto(PAGEURL);
+   await q.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});
+   await q.evaluate(async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});});await q.waitForTimeout(600);
+   const on=await q.evaluate(()=>window.__or.slice());
+   await q.evaluate(()=>__m.toMenu());await q.waitForTimeout(600);const off=await q.evaluate(()=>window.__or.slice());
+   if(on.includes('fs')&&on.includes('lock:landscape'))ok('B-32: Android: a stage asks for full-screen and a landscape lock');else fail('B-32: Android calls at stage start '+JSON.stringify(on));
+   if(off.includes('unlock'))ok('B-32: Android: the lock is released back in the menu');else fail('B-32: Android calls after leaving '+JSON.stringify(off));
+   await actx.close();}
 
   await b.close();
   if(errs.length){console.log('page errors:',errs);}

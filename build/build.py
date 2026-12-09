@@ -181,7 +181,20 @@ _v=json.load(open(os.path.join(ROOT,'package.json')))['version']
 try: _c=subprocess.check_output(['git','rev-parse','--short','HEAD'],cwd=ROOT,stderr=subprocess.DEVNULL).decode().strip()
 except Exception: _c='local'
 VERSION='v%s · %s'%(_v[:-2] if _v.endswith('.0') else _v,_c)   # 'v0.3' for a round, 'v0.3.1' for a fix between rounds
-t=open(os.path.join(ROOT,'src','tavi.tpl.html'),encoding='utf-8').read()
+# B-33: src/page.html is the page; the line /*CSS*/ becomes src/style.css and the line /*JS*/ becomes every
+# src/js/*.js in file-name order, all inside the page's one script block (so the files share their names).
+SRC=os.path.join(ROOT,'src')
+def rd(p): return open(p,encoding='utf-8').read()
+def join_template():
+    t=rd(os.path.join(SRC,'page.html'))
+    parts=(('/*CSS*/\n',[os.path.join(SRC,'style.css')]),('/*JS*/\n',sorted(glob.glob(os.path.join(SRC,'js','*.js')))))
+    for ph,files in parts:
+        assert t.count(ph)==1,'page.html needs exactly one line '+ph.strip()
+        bodies=[rd(f) for f in files]
+        for f,b in zip(files,bodies): assert b.endswith('\n'),f+' must end with a newline'
+        t=t.replace(ph,''.join(bodies))
+    return t
+t=join_template()
 t=t.replace('/*FONTS*/','\n'.join(ff)).replace('/*VERSION*/',VERSION)
 t=t.replace('/*CORE*/',core_src).replace('/*BUNDLES*/',json.dumps({'late':late_src,'piano':smp_src}))
 open(os.path.join(ROOT,'index.html'),'w',encoding='utf-8').write(t)

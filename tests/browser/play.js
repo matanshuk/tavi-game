@@ -6,19 +6,25 @@ const path=require('path');
 const { chromium } = require('playwright');
 const RUNS=[['on time (tutorial holds the sign)',{played:false,when:'hero'}],['early (as soon as the sign appears)',{played:true,when:'early'}],['late (just before it reaches the hero)',{played:true,when:'late'}]];
 const SIGNS=4;
-// `node tests/browser/play.js held` runs the B-9 reproduction: C is kept held from one C sign to the next C sign (part of npm test).
+// `node tests/browser/play.js held` (part of npm test): B-9 and B-43. Two C signs in a row: C kept held from the first to the second does NOT clear the second (each sign needs its own strike),
+// a re-press anywhere inside the second sign's window does, and so does a C pressed after the first sign was cleared and held until the second one arms.
 async function held(){
   const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});const p=await b.newPage();
   await p.addInitScript(()=>localStorage.setItem('tavi-ch1',JSON.stringify({input:'keys',tier:0,onb:true})));
   await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'));
   const r=await p.evaluate(async()=>{__m.opt.input='keys';__m.prog.played=true;await __m.begin({mode:'story',ch:1,how:'play',stage:0});
-    let first=null,second=null,t2=0;const t0=performance.now();
+    let first=null,second=null,t2=0,stillHeld=null;const t0=performance.now();
     await new Promise(res=>{const iv=setInterval(()=>{const G=__m.G,now=performance.now(),cs=G.obs.filter(o=>o.ch&&o.ch.name=='C');
       if(!first){const f=cs.find(o=>G.armed===o);if(f){first=f;for(const m of [60,64,67])__m.press(m);}}
       else if(!second){second=cs.find(o=>o!==first&&G.armed===o)||null;if(second)t2=now;}
-      if(second&&(second.st=='ok'||now-t2>3000)||now-t0>40000){clearInterval(iv);res();}},15);});
-    return second?second.st:'no second C sign came';});
-  await b.close();console.log('second C sign while C is still held: '+r);if(r!='ok'){console.log('FAIL (B-9: a chord already held when the sign arms is not counted)');process.exit(1);}
+      else{if(now-t2>500&&stillHeld===null)stillHeld=second.st;  // 0.5 s into the second sign, C has been held all along
+        if(stillHeld!==null||now-t0>40000){clearInterval(iv);res();}}},15);});
+    if(!second)return {err:'no second C sign came'};
+    if(stillHeld!='come')return {err:'held C cleared the second sign ('+stillHeld+')'};
+    for(const m of [60,64,67])__m.release(m);await new Promise(r=>setTimeout(r,60));for(const m of [60,64,67])__m.press(m);  // a new strike
+    const t1=performance.now();while(second.st=='come'&&performance.now()-t1<1500)await new Promise(r=>setTimeout(r,15));
+    return {st:second.st};});
+  await b.close();console.log('two C signs in a row, C held: second not cleared; re-strike: '+JSON.stringify(r));if(r.err||r.st!='ok'){console.log('FAIL (B-43: each sign needs its own strike)');process.exit(1);}
 }
 if(process.argv[2]=='held'){held();return;}
 (async()=>{

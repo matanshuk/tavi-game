@@ -63,6 +63,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 #story .cap{position:relative;flex:none;min-height:23%;background:#140a18;color:var(--cream);border-top:4px solid var(--cream);box-shadow:0 -4px 0 var(--ink);padding:14px 18px 12px;cursor:pointer}
 #story .who{position:absolute;top:-18px;left:14px;background:var(--gold);color:var(--ink);border:3px solid var(--ink);font:9px var(--px);padding:4px 8px}
 #story .who:empty{display:none}
+/* B-42: the story frame is 16:9; on a wider screen the sides are filled with a blurred, darkened copy of it (no stretching, no black bands) */
+#story #sBg{position:absolute;inset:0;width:100%;height:100%;flex:none;object-fit:cover;filter:blur(7px) brightness(.5);transform:scale(1.08);image-rendering:auto;pointer-events:none}
 #story .cap p{margin:6px 0 0;font:clamp(9px,1.7vw,15px)/1.75 var(--px);min-height:3.4em}
 #story .tip{position:absolute;right:12px;bottom:6px;font:8px var(--px);color:var(--gold);animation:bl 1s steps(2) infinite}
 #story .sk{position:absolute;top:10px;right:10px;z-index:2;border:3px solid var(--cream);background:rgba(20,10,24,.8);color:var(--cream);font:8px var(--px);padding:8px 10px;cursor:pointer}
@@ -247,7 +249,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .item{grid-template-columns:minmax(0,1fr)}.item .acts{justify-content:flex-start}
 /* B-34: short landscape phone: board left, buttons right, so nothing needs scrolling */
 @media (orientation:landscape) and (max-height:520px){#over .panel{max-width:min(96vw,760px);grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-auto-flow:row;align-items:center;column-gap:10px;row-gap:6px;padding:8px 10px}#over #oB{grid-column:1;grid-row:1/span 3;width:min(100%,calc((100vh - var(--kbh,0px) - 100px)*1.6))}#over #oBd h1{font-size:clamp(14px,3.4vh,22px)}#over #oBd .sub{font-size:clamp(7px,2.2vh,10px);line-height:1.3}#over #oBd .bstars img{width:clamp(18px,5vh,30px)}#over .panel button{min-height:0;padding:6px 8px;font-size:clamp(8px,2.6vh,11px)}#over #oX{gap:4px!important}#over #oX p,#over #oX .sub{font-size:clamp(6px,1.8vh,8px);line-height:1.2;margin:0}#over #oX>*{margin:0}#over .panel{row-gap:3px!important}#over #oX,#over .panel>button{grid-column:2}}
-#oBd h1{line-height:1.25}
+#oBd h1{line-height:1.25;text-shadow:none}/* B-40: the global h1 shadow (3px, dark) read as a second, offset copy of the title on the board */
 #story .cap{border:0;border-style:solid;border-width:22px 26px;border-image:var(--ui-dlg) 22 26 fill / 22px 26px stretch;background:none;box-shadow:none;color:#3a1e08;margin:0 6px 6px;padding:2px 6px 4px;image-rendering:pixelated;display:flex;gap:12px;align-items:center;min-height:auto}
 #story .cap .tx{flex:1;min-width:0;position:relative}
 #story .cap p{color:#3a1e08;min-height:3.6em}
@@ -299,6 +301,43 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
 #boot i{width:14px;height:14px;background:#ff6b4a;box-shadow:3px 3px 0 #2b1a12;animation:bootHop .9s steps(4) infinite}
 #boot i:nth-child(2){background:#ffc23d;animation-delay:.12s}#boot i:nth-child(3){background:#1fb5a5;animation-delay:.24s}#boot i:nth-child(4){background:#fff4dc;animation-delay:.36s}
 @keyframes bootHop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-14px)}}
+
+/* ---------- B-32: menus in landscape on a short screen (phone held sideways): wide panels, two columns, tighter art ---------- */
+@media (orientation:landscape) and (max-height:520px){
+ .ov{padding:6px 10px}
+ .panel{border-width:14px;border-image-width:14px;padding:2px 6px 6px;gap:8px}
+ #menu .panel,#scr .panel{max-width:min(100%,880px)}
+ /* main menu: logo and text left, the five cards right */
+ #menu .panel{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:16px;row-gap:4px;align-content:center;align-items:center}
+ #menu .panel>*{grid-column:1}
+ #menu .panel>.hub{grid-column:2;grid-row:1/span 6;gap:6px}
+ #logo{width:min(100%,300px);margin:0 auto}
+ #menu .sub{font-size:clamp(8px,2.6vh,11px);line-height:1.5}
+ #menu .card{padding:4px 6px 9px;border-width:7px;border-image-width:7px}
+ #menu .card img{width:24px;height:24px}#menu .card.hot img{width:38px;height:38px}
+ #menu .card b{font-size:clamp(8px,2.4vh,11px)}#menu .card.hot b{font-size:clamp(11px,3.4vh,15px)}
+ #menu .card.hot{padding:4px 8px 8px}
+ #hubInfo{font-size:9px}
+}
+ /* every other menu screen: the same wide panel, a slim header, more columns */
+@media (orientation:landscape) and (max-height:520px){
+ #scr .top{min-height:30px;padding:0}
+ #scr .top .ghost{min-height:36px}
+ #scr .panel>#scrB{gap:8px!important}
+ #scr .panel h2{font-size:clamp(10px,3.4vh,15px)}
+ .tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+ .tile .tb{padding:4px 6px 6px}.tile small{font-size:10px}
+ .sech{margin:2px 0}.bigfree{min-height:56px;margin-top:6px}
+ .seg3.tiers,.seg3.seg4.tiers{grid-template-columns:repeat(3,minmax(0,1fr))}.seg3.tiers button{padding:8px 22px}.seg3.tiers.seg4,.seg3.seg4.tiers{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .seg,.seg4,.seg3.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}.seg.seg5{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .row,.hub{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pstat div{padding:6px}
+ .badges{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:620px){.seg3.tiers,.seg3.seg4.tiers{grid-template-columns:1fr}}
+#scr .top .ghost{padding:6px 12px;white-space:nowrap}
+/* B-35: on a narrow upright phone the title is centred on its own line under the Menu button (beside it there is no room to centre a long title) */
+@media (max-width:440px) and (orientation:portrait){#scr .top{grid-template-rows:auto auto;row-gap:6px}#scr .top>h2{grid-area:2/1/3/-1}}
 </style>
 </head>
 <body>
@@ -354,7 +393,7 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
    </div>
   </div>
 
-  <div class="ov" id="story" hidden><img id="sImg" alt=""><button class="sk" id="sSkip">Skip ›</button><div class="cap" id="sCap"><canvas id="sPor" width="64" height="64" hidden></canvas><div class="tx"><span class="who" id="sWho"></span><p id="sTxt"></p><span class="tip" id="sTip">▶</span></div></div></div>
+  <div class="ov" id="story" hidden><img id="sBg" alt="" aria-hidden="true"><img id="sImg" alt=""><button class="sk" id="sSkip">Skip ›</button><div class="cap" id="sCap"><canvas id="sPor" width="64" height="64" hidden></canvas><div class="tx"><span class="who" id="sWho"></span><p id="sTxt"></p><span class="tip" id="sTip">▶</span></div></div></div>
 
   <div class="ov" id="endO" hidden><div class="panel endp"><h1>The End</h1><p class="sub">Thank you for playing</p><p class="note">Harmonia sings again. Keep playing: every chord you practise is a note in its song.</p><button class="go" id="endGo">Continue</button></div></div>
 
@@ -374,9 +413,12 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
 <div id="kb"></div>
 
 <!-- Images and UI kit come from a script next to this page (written by build/build.py): fetched in parallel, cached between visits. -->
-<script src="tavi-core.js?v=87da250d"></script>
+<script src="tavi-core.js?v=4bd714b9"></script>
 <script>
 {
+// 00-boot.js (shared): Shared setup: the image and UI tables from the core bundle, the bundle list, loadScript, the canvases and the layout sizes.
+// Shared-name rules: one name defined in one file; function declarations hoist, but a const or let used by code that runs at load must come from the same or an earlier file;
+// every file ends with a complete statement; no separate script tags, no modules, no strict mode (build.py joins all files into one script block).
 const IMG={...TAVI.IMG},META=TAVI.META,UIK=TAVI.UI;
 const BUNDLES={"late": "tavi-late.js?v=30d9723f", "piano": "tavi-piano.js?v=b76f56f6"};// later scripts: practice worlds, bosses and streak buddy (late), then the piano samples (piano; Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0)
 const loadScript=src=>new Promise(res=>{const s=document.createElement('script');s.src=src;s.onload=()=>res(true);s.onerror=()=>res(false);document.head.append(s);});
@@ -389,6 +431,7 @@ const W=640,H=360,GY=294,FY=GY+12,TX=170;
 let LW=W,LH=H,OX=0,OY=0,VX0=0,VX1=W,VY0=0,VY1=H,STARS=[];
 const tileX0=(off,w)=>-off+Math.floor((VX0+off)/w)*w;// first tile start (<= VX0) of a tiled layer scrolled by off
 const PX='"Press Start 2P",monospace';
+// 10-chords.js (detection): Chord engine: note names, chord types, chord(), transposing, progression templates. PURE: definitions only, nothing runs at load (tests/checks/check-data.js loads this file on its own).
 const LET=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const TYPES={'':[0,4,7],'m':[0,3,7],'7':[0,4,7,10],'m7':[0,3,7,10],'maj7':[0,4,7,11],'sus4':[0,5,7],'sus2':[0,2,7],'7sus4':[0,5,7,10],'aug':[0,4,8],'dim':[0,3,6],'m7b5':[0,3,6,10],'dim7':[0,3,6,9],'6':[0,4,7,9],'m6':[0,3,7,9],'add9':[0,4,7,14],'9':[0,4,7,10,14],'maj9':[0,4,7,11,14],'m9':[0,3,7,10,14],'7b9':[0,4,7,10,13],'7#9':[0,4,7,10,15],'m11':[0,3,10,14,17],'13':[0,4,10,14,21],'maj7#11':[0,4,7,11,18],'mmaj7':[0,3,7,11],'aug7':[0,4,8,10]};
 const RPC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -406,7 +449,7 @@ const TPL={};for(let r=0;r<12;r++)for(const ty in TYPES)TPL[LET[r]+ty]=tpl(r,TYP
 const PEN=new Set(Object.keys(TPL).filter(n=>/[679]|11|13|add|sus|aug|dim/.test(n)));
 const EXT_RE=/9|11|13/; // extended chords: rarely asked, so they need a clearer match before the HUD names them
 const PROGP=[['C','Am','Dm','G7','C'],['Csus4','C','Caug','F'],['Bdim','C','Em','F'],['Gsus4','G','G7','C'],['Am','Bdim','Caug','C'],['Csus4','Am','F','G'],['G7','Am','F','C']];
-
+// 15-load.js (audio/input): Image loading (the core and late bundles), the option store (opt, saveOpt) and the ready promises.
 // ---------- images ----------
 const im={},grey={},white={};let allLoaded=false;
 function mk(w,hh){const c=document.createElement('canvas');c.width=w;c.height=hh;return c;}
@@ -425,7 +468,7 @@ function wht(n){return white[n]||(white[n]=toWhite(im[n]));}
 // ---------- settings ----------
 let opt={input:'auto',hints:true,tier:1,bpm:0,mute:false,onb:false};try{Object.assign(opt,JSON.parse(localStorage.getItem('tavi-ch1')||'{}'));}catch(e){}
 const saveOpt=()=>{try{localStorage.setItem('tavi-ch1',JSON.stringify(opt));}catch(e){}};
-
+// 20-audio.js (audio/input): Web Audio: the audio context, piano samples, note and noise voices, sound effects, volume and mute.
 // ---------- audio ----------
 let ac=null,master=null,bus=null,musicBus=null;
 function ensureAudio(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();const c=ac.createDynamicsCompressor();master.connect(c).connect(ac.destination);bus=ac.createGain();bus.connect(master);musicBus=ac.createGain();musicBus.connect(master);applyVol();loadPiano();ac.onstatechange=syncSnd;
@@ -475,23 +518,37 @@ function blip(who,i){const v=VOICE[who]||VOICE[''];let f=v[0];if(who=='Kid')f*=1
 
 // iOS (and any browser) can suspend or interrupt the AudioContext when the phone is turned, a call comes in, the tab is hidden or the mic opens. Nothing is heard
 // (the mic analyser goes stale and the piano is silent) until resume() runs, and iOS only allows that inside a tap. So: re-arm on every tap and when the page comes
-// back, restart a mic stream that ended, and show a "Tap to turn the sound on" button while the context is not running (B-28).
-const sndOff=()=>!!ac&&ac.state!='running'||(det.on&&!!micStream&&micStream.getTracks().every(t=>t.readyState=='ended'));
-function syncSnd(){const b=document.getElementById('snd');if(!b)return;const show=sndOff()&&(playing()||G.state=='story'||G.state=='dying');if(b.hidden==show)b.hidden=!show;}
+// back, and show a "Tap to turn the sound on" button while the context is not running (B-28).
+// The microphone is different (B-41): iOS ends it when the app goes to the background, and a home-screen app asks for permission again on every new getUserMedia,
+// so we never restart it on our own when the page comes back (that prompted in menus too). Menus hold no mic (toMenu stops it). A mic run that lost its mic is
+// paused with "Tap to continue"; the player's tap restarts the mic, so the single prompt comes from that tap.
+let micLost=false;// a run's microphone ended while the app was away; the next tap restarts it
+const micEnded=()=>det.on&&!!micStream&&micStream.getTracks().every(t=>t.readyState=='ended');
+const sndOff=()=>!!ac&&ac.state!='running'||micLost;
+function syncSnd(){const b=document.getElementById('snd');if(!b)return;const show=sndOff()&&(playing()||G.state=='story'||G.state=='dying');if(b.hidden==show)b.hidden=!show;const t=micLost?'Tap to continue':'Tap to turn the sound on';if(b.textContent!=t)b.textContent=t;}
+// the page came back (no tap yet): drop a dead mic quietly; if a mic run needed it, pause the run and wait for a tap
+function checkMic(){if(!micEnded())return;const need=playing()&&inputNow=='mic';stopMic();
+ if(need){micLost=true;if(!G.paused)pause(true);}else if(mc.state!='idle'&&mc.state!='done')mc.cancel();syncSnd();}
 let waking=false;
-async function wakeAudio(){if(!ac||waking||!sndOff())return;waking=true;
- try{if(ac.state!='running')await ac.resume();}catch(e){}
- if(det.on&&micStream&&micStream.getTracks().every(t=>t.readyState=='ended')){stopMic();try{await startMic();}catch(e){}}
+async function wakeAudio(e){if(!ac)return;
+ if(micLost&&e&&e.isTrusted!==false&&e.type!='pageshow'){// a tap: the only place the mic may be asked for again (a resume() still waiting for this tap must not block it)
+  micLost=false;let bad=null;try{await startMic();}catch(err){bad=err;}
+  if(!bad){if(G.paused&&playing())pause(false);}else toMenu(micErrText(bad));
+  try{if(ac.state!='running')await ac.resume();}catch(err){}
+  syncSnd();return;}
+ if(waking||!sndOff())return;waking=true;
+ try{if(ac.state!='running')await ac.resume();}catch(err){}
  waking=false;syncSnd();}
 for(const ev of ['pointerdown','touchend','keydown'])addEventListener(ev,wakeAudio,true);
-addEventListener('pageshow',wakeAudio);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeAudio();});
-
+addEventListener('pageshow',e=>{checkMic();wakeAudio(e);});document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkMic();wakeAudio();}});
+// 25-mic.js (detection): Microphone chord detection: the chroma analyser, bass note, thresholds and the mic check settings.
 // ---------- microphone (chroma) ----------
-const det={on:false,ready:false,cal:0,calN:0,chroma:new Float32Array(12),floor:new Float32Array(128),rmsFloor:0,rms:0,rmsAvg:0,onsetT:-9,bass:-1,active:false,best:null,bestSim:0,sims:{}};
+const det={on:false,ready:false,cal:0,calN:0,chroma:new Float32Array(12),floor:new Float32Array(128),rmsFloor:0,rms:0,rmsAvg:0,onsetC:-9,clk:0,eh:[],raw:new Float32Array(12),bass:-1,active:false,best:null,bestSim:0,sims:{}};
 let an=null,fft=null,td=null;const sem=new Float32Array(128),sb=new Float32Array(128),cc=new Float32Array(12);
-let micStream=null;
-function stopMic(){if(!det.on)return;det.on=false;det.ready=false;det.active=false;det.best=null;det.bestSim=0;if(micStream)for(const t of micStream.getTracks())t.stop();micStream=null;an=null;setSession('playback');} // releases the microphone (the browser's recording indicator goes off)
-async function startMic(){ensureAudio();if(det.on)return;if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');setSession('play-and-record');let st;try{st=micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}catch(e){setSession('playback');throw e;}const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;an.minDecibels=-120;an.maxDecibels=0;src.connect(an);fft=new Float32Array(an.frequencyBinCount);td=new Float32Array(an.fftSize);det.on=true;det.cal=1.2;det.calN=0;det.ready=false;for(const t of st.getTracks())t.onended=syncSnd;wakeAudio();}
+let micStream=null,strikeBar=-10;// strikeBar: a chord counts only if it was struck after this time (det.clk, seconds of listening) (B-43: every sign needs its own strike)
+const ONSET_JUMP=1.4;// a strike: the short-window level jumps this much above everything of the last .3 s (B-43). A chord must also be micCfg().snr times above the room's level (B-29, learned by the mic check)
+function stopMic(){if(!det.on)return;micLost=false;det.on=false;det.ready=false;det.active=false;det.best=null;det.bestSim=0;if(micStream)for(const t of micStream.getTracks())t.stop();micStream=null;an=null;setSession('playback');} // releases the microphone (the browser's recording indicator goes off)
+async function startMic(){ensureAudio();if(det.on&&micEnded())stopMic();if(det.on)return;if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');setSession('play-and-record');let st;try{st=micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}catch(e){setSession('playback');throw e;}const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;an.minDecibels=-120;an.maxDecibels=0;src.connect(an);fft=new Float32Array(an.frequencyBinCount);td=new Float32Array(an.fftSize);det.on=true;det.cal=1.2;det.calN=0;det.ready=false;for(const t of st.getTracks())t.onended=syncSnd;wakeAudio();}
 const NOISE_FLAT=.6;// share of semitones that may be lit (0 to 1) before the sound counts as noise, not a chord
 function analyse(dt){
  if(!det.on)return;an.getFloatFrequencyData(fft);an.getFloatTimeDomainData(td);
@@ -501,59 +558,99 @@ function analyse(dt){
  if(det.cal>0){if(det.calN==0){for(let m=36;m<=96;m++)det.floor[m]=sem[m];det.rmsFloor=det.rms;}else{for(let m=36;m<=96;m++)det.floor[m]=Math.min(det.floor[m],sem[m]);det.rmsFloor=Math.min(det.rmsFloor,det.rms);}det.cal-=dt;det.calN++;if(det.cal<=0)det.ready=true;return;}
  for(let m=36;m<=96;m++){const f=det.floor[m];det.floor[m]=sem[m]<f?f+(sem[m]-f)*.2:f*(1+.04*dt);}
  det.rmsFloor=det.rms<det.rmsFloor?det.rmsFloor+(det.rms-det.rmsFloor)*.2:det.rmsFloor*(1+.04*dt);
- if(det.rms>det.rmsAvg*1.7&&det.rms>Math.max(.004,det.rmsFloor*3))det.onsetT=T;
- det.rmsAvg+=(det.rms-det.rmsAvg)*.15;
+ // a strike (B-43): the level of the last 1024 samples (about 20 ms) jumps above everything heard in the .3 s before, however soft the chord and even while another chord still rings
+ {let s1=0;for(let i=td.length-1024;i<td.length;i++)s1+=td[i]*td[i];const e1=Math.sqrt(s1/1024);det.clk+=dt;det.eh.push([det.clk,e1]);while(det.eh.length&&det.eh[0][0]<det.clk-.3)det.eh.shift();
+  let ref=0;for(const h of det.eh)if(h[0]<det.clk-.04&&h[1]>ref)ref=h[1];if(e1>ref*ONSET_JUMP&&e1>Math.max(MIC_LIM.gate[0],det.rmsFloor*2))det.onsetC=det.clk;}
  for(let m=36;m<=96;m++)sb[m]=Math.max(0,sem[m]-det.floor[m]*2.2);
  det.bass=bassPc();
  cc.fill(0);let tot=0;
  for(let m=40;m<=92;m++){let v=sb[m]-.4*sb[m-12]-.35*sb[m-19]-.15*sb[m-24];if(v<=0)continue;v=Math.sqrt(v)*(m<45?.5:m>84?.5:1);cc[m%12]+=v;tot+=v;}
  // broadband noise (a clap, a fan, rain) lights up almost every semitone; a chord lights up only its notes and their overtones
  {let mx=0;for(let m=40;m<=92;m++)if(sb[m]>mx)mx=sb[m];let c=0;if(mx>0)for(let m=40;m<=92;m++)if(sb[m]>.2*mx)c++;det.flat=c/53;}
- const gate=det.rms>Math.max(micCfg().gate,det.rmsFloor*2.5)&&tot>0&&det.flat<NOISE_FLAT;
+ const cfg=micCfg(),gate=det.rms>Math.max(cfg.gate,det.rmsFloor*cfg.snr)&&tot>0&&det.flat<NOISE_FLAT;
  if(gate)for(let k=0;k<12;k++)cc[k]/=tot;
- for(let k=0;k<12;k++)det.chroma[k]+=((gate?cc[k]:0)-det.chroma[k])*(gate?.55:.25);
- det.active=gate;let n=0;for(let k=0;k<12;k++)n+=det.chroma[k]**2;n=Math.sqrt(n);det.best=null;det.bestSim=0;
+ for(let k=0;k<12;k++)det.raw[k]+=((gate?cc[k]:0)-det.raw[k])*(gate?.55:.25);
+ det.active=gate;const corr=cfg.corr;let n=0;for(let k=0;k<12;k++){det.chroma[k]=det.raw[k]*corr[k];n+=det.chroma[k]**2;}n=Math.sqrt(n);det.best=null;det.bestSim=0;
  if(n>1e-4&&gate){for(const nm in TPL){const t=TPL[nm];let d=0;for(let k=0;k<12;k++)d+=t[k]*det.chroma[k];d/=n;det.sims[nm]=d;const dd=d-(EXT_RE.test(nm)?.12:PEN.has(nm)?.04:0);if(dd>det.bestSim){det.bestSim=dd;det.best=nm;}}}else for(const nm in TPL)det.sims[nm]=0;
 }
 // lowest strong pitch (MIDI 36-66, from sb): its pitch class is the bass of the chord, or -1. The chroma has no octave, so this is how an inversion (C/E) is told from the root position.
 function bassPc(){let mx=0;for(let m=36;m<=66;m++)if(sb[m]>mx)mx=sb[m];if(mx<=0)return -1;for(let m=36;m<=66;m++)if(sb[m]>=.3*mx&&sb[m]>=sb[m-1]&&sb[m]>=sb[m+1])return m%12;return -1;}
 // Per-player mic settings from the mic check (opt.mic). No check done: the defaults. Always clamped, so a bad check can't make wrong chords pass:
-// thr (chord similarity) never above the default and not below .68 (wrong chords score about .6); gate (quietest sound counted) .0025 to .02.
-const MIC_DEF={thr:.74,gate:.0025},MIC_LIM={thr:[.68,.74],gate:[.0025,.02]};
-function micCfg(){const m=opt.mic||{},c=(v,l,d)=>typeof v=='number'&&isFinite(v)?Math.min(l[1],Math.max(l[0],v)):d;return {thr:c(m.thr,MIC_LIM.thr,MIC_DEF.thr),gate:c(m.gate,MIC_LIM.gate,MIC_DEF.gate)};}
-function micFit(takes,quiet){const ok=takes.filter(t=>t.yes&&t.peak>=.6),c=(v,l)=>Math.min(l[1],Math.max(l[0],v));
- return {thr:ok.length?c(Math.min(...ok.map(t=>t.peak))-.08,MIC_LIM.thr):MIC_DEF.thr,gate:quiet>0?c(quiet*1.5,MIC_LIM.gate):MIC_DEF.gate};}
-function micMatch(c){if(!det.active||!det.ready)return false;const s=det.sims[c.key]||0;if(s<micCfg().thr)return false;if(c.bass!=null)return det.bass==c.bass;for(const o in det.sims){if(o==c.key||(PEN.has(o)&&!PEN.has(c.key)))continue;if(det.sims[o]>s+.025)return false;}return true;}
+// thr (chord similarity) never above the default and not below .68 (wrong chords score about .6); gate (quietest sound counted, on top of "SNR times the room level"; default .0004) .0001 to .02;
+// mar (how far a rival chord may score above the asked one) .02 to .03; snr (how many times above the room's level a chord must be) 1.5 to 2.5; corr (a per-note gain for how this piano, speaker and mic colour the sound) .4 to 2.5.
+const MIC_DEF={thr:.74,gate:.0004,mar:.025,snr:2.5},MIC_LIM={thr:[.68,.74],gate:[.0001,.02],mar:[.02,.03],snr:[1.5,2.5],corr:[.4,2.5]},MIC_ONE=Object.freeze(Array(12).fill(1));
+// while the mic check learns it listens with the most sensitive limits, so even a very quiet piano can be heard and measured
+const MC_CFG=Object.freeze({thr:MIC_DEF.thr,gate:MIC_LIM.gate[0],mar:MIC_DEF.mar,snr:MIC_LIM.snr[0],corr:MIC_ONE});
+function micCfg(m){if(!m&&mc.learning)return MC_CFG;m=m||opt.mic;if(!m)return {thr:MIC_DEF.thr,gate:MIC_DEF.gate,mar:MIC_DEF.mar,snr:MIC_DEF.snr,corr:MIC_ONE};const c=(v,l,d)=>typeof v=='number'&&isFinite(v)?Math.min(l[1],Math.max(l[0],v)):d;
+ return {thr:c(m.thr,MIC_LIM.thr,MIC_DEF.thr),gate:c(m.gate,MIC_LIM.gate,MIC_DEF.gate),mar:c(m.mar,MIC_LIM.mar,MIC_DEF.mar),snr:c(m.snr,MIC_LIM.snr,MIC_DEF.snr),corr:Array.isArray(m.corr)&&m.corr.length==12?m.corr.map(v=>c(v,MIC_LIM.corr,1)):MIC_ONE};}
+// what a smoothed chroma (12 values summing to 1) sounds like under a setting: the best chord, its similarity, the asked chord's similarity and its strongest rival (the HUD / micMatch rules)
+function micHear(raw,corr,askKey){let n=0;const v=raw.map((x,k)=>x*corr[k]);for(const x of v)n+=x*x;n=Math.sqrt(n);let best=null,bs=0,own=0,riv=0;if(n<1e-4)return {best,sim:0,own,riv};
+ for(const nm in TPL){const t=TPL[nm];let d=0;for(let k=0;k<12;k++)d+=t[k]*v[k];d/=n;if(nm==askKey)own=d;else if(!(PEN.has(nm)&&!PEN.has(askKey))&&d>riv)riv=d;const dd=d-(EXT_RE.test(nm)?.12:PEN.has(nm)?.04:0);if(dd>bs){bs=dd;best=nm;}}return {best,sim:bs,own,riv};}
+// Learns from the mic check: takes = [{ask, soft, raw (12), rms, ok}], quiet = loudest level of the silent step.
+// (1) corr: for every note, how strong it came out against what the asked chord's template expects, averaged over the chords that contain it (geometric mean), inverted;
+// (2) thr and mar from how well the chords separate from their nearest rival; (3) gate from the softest real chord and the room.
+// The note correction is kept only if it makes the takes clearer without making any take's rival closer, and no wrong chord gets near the threshold.
+function micFit(takes,quiet){const good=(takes||[]).filter(t=>t&&t.ok!==false&&Array.isArray(t.raw)&&t.raw.length==12&&CH[t.ask]);if(!good.length)return {thr:MIC_DEF.thr,gate:MIC_DEF.gate,mar:MIC_DEF.mar,snr:MIC_DEF.snr,corr:null};
+ const cl=(v,l)=>Math.min(l[1],Math.max(l[0],v)),lg=new Float32Array(12),cn=new Float32Array(12);
+ for(const t of good){const T_=TPL[CH[t.ask].key];let rt=0,tt=0;for(let k=0;k<12;k++){rt+=t.raw[k]*T_[k];tt+=T_[k]*T_[k];}const sc=rt/tt;if(!(sc>0))continue;for(let k=0;k<12;k++)if(T_[k]>.25&&t.raw[k]>1e-4){lg[k]+=Math.log(t.raw[k]/(sc*T_[k]));cn[k]++;}}
+ let cor=Array(12).fill(1),m0=0,mc0=0;for(let k=0;k<12;k++)if(cn[k]){cor[k]=Math.exp(-lg[k]/cn[k]);m0+=Math.log(cor[k]);mc0++;}
+ if(mc0){const g=Math.exp(m0/mc0);cor=cor.map(v=>cl(v/g,MIC_LIM.corr));}
+ const stat=cr=>{const gaps=[],owns=[];let riv=0;for(const t of good){const h=micHear(t.raw,cr,CH[t.ask].key);gaps.push(h.own-h.riv);owns.push(h.own);riv=Math.max(riv,h.riv);}return {gaps,owns,riv};};
+ const a=stat(MIC_ONE),b=stat(cor),avg=x=>x.reduce((p,q)=>p+q,0)/x.length;
+ const useCorr=avg(b.owns)>avg(a.owns)+.01&&b.gaps.every((g,i)=>g>=a.gaps[i]-.03)&&b.riv<=.66;
+ const st=useCorr?b:a,okOwn=st.owns.filter(v=>v>=.6),thr=okOwn.length?cl(Math.min(...okOwn)-.08,MIC_LIM.thr):MIC_DEF.thr;
+ const mg=Math.min(...st.gaps),mar=mg>=.08?.02:mg<.03?.03:MIC_DEF.mar;
+ const soft=Math.min(...good.map(t=>t.rms||1)),gate=cl(Math.min(Math.max((quiet||0)*1.2,MIC_LIM.gate[0]),Math.max(soft*.3,MIC_LIM.gate[0])),MIC_LIM.gate);
+ // snr: a chord only has to stand out of the room as much as this player's softest real chord does (never stricter than the default)
+ const snr=quiet>0?cl(soft/quiet*.6,MIC_LIM.snr):MIC_DEF.snr;
+ return {thr:Math.max(thr,Math.min(MIC_DEF.thr,st.riv+.04)),gate,mar,snr,corr:useCorr?cor:null};}
+function micMatch(c){if(!det.active||!det.ready||det.onsetC<=strikeBar)return false;const g=micCfg(),s=det.sims[c.key]||0;if(s<g.thr)return false;if(c.bass!=null)return det.bass==c.bass;for(const o in det.sims){if(o==c.key||(PEN.has(o)&&!PEN.has(c.key)))continue;if(det.sims[o]>s+g.mar)return false;}return true;}
 
-// ---------- mic check (settings): a few takes, the player confirms each, then thr/gate are fitted and saved ----------
-const MC_STEPS=[['C','Play a C chord (C, E and G).'],['G7','Play a G7 chord (G, B, D and F).'],['C/E','Play C with E as the lowest note.'],['C','Play a C chord softly.'],['C','Play a C chord loudly.'],[null,'Stay quiet for 3 seconds.']];
-const MC_LISTEN=1500,MC_QUIET=3000;
-const mc={state:'idle',i:0,takes:[],quiet:0,cur:null,t0:0,iv:0,render:null,
- async start(){mc.ownMic=!det.on;mc.takes=[];mc.quiet=0;mc.i=0;mc.state='calib';mc.cur=null;mc.render&&mc.render();
+// ---------- mic check (settings): the game asks for chords, so it knows what each take is; it learns this piano and microphone from them (B-30) ----------
+const MC_STEPS=[['C','Play C major (C, E, G).'],['Am','Play A minor (A, C, E).'],['F','Play F major (F, A, C).'],['G','Play G major (G, B, D).'],['E','Play E major (E, G#, B).'],['Bb','Play B-flat major (Bb, D, F).'],['F#m','Play F-sharp minor (F#, A, C#).'],['Eb','Play E-flat major (Eb, G, Bb).'],
+ ['C','Now C major again, softly.',1],['G','Now G major, softly.',1],['Am','Now A minor, softly.',1],[null,'Stay quiet for 3 seconds.']];
+const MC_LISTEN=1500,MC_SKIP=350,MC_QUIET=3000,MC_OWN=.45,MC_RIV=.1,MC_TRIES=3,MC_TESTS=6;// listen window and the attack part skipped; a take counts if it looks like the asked chord (similarity at least MC_OWN and not more than MC_RIV below its closest rival chord), otherwise the player is asked again; tries per chord; plays in the free test
+const mc={learning:false,state:'idle',i:0,takes:[],quiet:0,cur:null,t0:0,iv:0,render:null,msg:'',tries:0,tests:[],armC:0,
+ async start(){mc.learning=true;mc.ownMic=!det.on;mc.takes=[];mc.quiet=0;mc.i=0;mc.tests=[];mc.msg='';mc.state='calib';mc.cur=null;mc.render&&mc.render();
   try{await startMic();}catch(e){mc.err=e;mc.state='error';mc.release();mc.render&&mc.render();return;}
   clearInterval(mc.iv);mc.iv=setInterval(mc.tick,50);},
- next(){mc.i++;mc.cur=null;mc.state='wait';if(mc.i>=MC_STEPS.length){mc.finish();return;}if(!MC_STEPS[mc.i][0]){mc.state='quiet';mc.t0=performance.now();mc.cur={rms:0};}mc.render&&mc.render();},
+ next(){mc.i++;mc.cur=null;mc.tries=0;mc.msg='';mc.state='wait';mc.armC=det.clk;if(mc.i>=MC_STEPS.length){mc.fit();return;}if(!MC_STEPS[mc.i][0]){mc.state='quiet';mc.t0=performance.now();mc.cur={rms:0};}mc.render&&mc.render();},
  tick(){const now=performance.now(),st=MC_STEPS[mc.i];
   if(mc.state=='calib'&&det.ready){mc.i=-1;mc.next();return;}
-  if(mc.state=='wait'&&det.active){mc.state='listen';mc.t0=now;mc.cur={ask:st[0],peak:0,best:{}};}
-  if(mc.state=='listen'){const c=mc.cur;if(det.active){c.peak=Math.max(c.peak,det.sims[CH[c.ask].key]||0);if(det.best)c.best[det.best]=(c.best[det.best]||0)+1;}
-   if(now-mc.t0>MC_LISTEN){const b=Object.keys(c.best).sort((x,y)=>c.best[y]-c.best[x])[0];c.heard=b||'nothing clear';mc.state='confirm';mc.render&&mc.render();}}
-  if(mc.state=='quiet'){mc.cur.rms=Math.max(mc.cur.rms,det.rms);if(now-mc.t0>MC_QUIET){mc.quiet=mc.cur.rms;mc.next();}}},
- answer(yes){if(mc.state!='confirm')return;const c=mc.cur;mc.takes.push({ask:c.ask,yes:!!yes,peak:+c.peak.toFixed(3),heard:c.heard});mc.next();},
+  if((mc.state=='wait'||mc.state=='test')&&det.active&&det.onsetC>mc.armC){const w=mc.state=='wait';mc.state=w?'listen':'hear';mc.t0=now;mc.cur={ask:w?st[0]:'',soft:w&&!!st[2],rms:0,sum:Array(12).fill(0),n:0};}
+  if(mc.state=='listen'||mc.state=='hear'){const c=mc.cur;c.rms=Math.max(c.rms,det.rms);if(det.active&&now-mc.t0>MC_SKIP){for(let k=0;k<12;k++)c.sum[k]+=det.raw[k];c.n++;c.lv=(c.lv||0)+det.rms;}
+   if(now-mc.t0>MC_LISTEN)mc.state=='listen'?mc.take():mc.heard();}
+  if(mc.state=='quiet'){const c=mc.cur;if(now-mc.t0>1000){c.sum=(c.sum||0)+det.rms;c.n=(c.n||0)+1;}if(now-mc.t0>MC_QUIET){mc.quiet=c.n?c.sum/c.n:c.rms;mc.next();}else c.rms=Math.max(c.rms,det.rms);}},// the room level: the average after the first second (a chord's last ring-out doesn't count)
+ // a chord step ended: keep the take if the sound sat on the asked chord's notes, otherwise ask again
+ take(){const c=mc.cur,raw=c.n>=4?c.sum.map(v=>v/c.n):null,h=raw&&micHear(raw,MIC_ONE,CH[c.ask].key);
+  if(raw&&h.own>=MC_OWN&&h.own>=h.riv-MC_RIV){mc.takes.push({ask:c.ask,soft:c.soft,raw:raw.map(v=>+v.toFixed(3)),rms:+c.rms.toFixed(4),heard:h.best||'',sim:+h.sim.toFixed(3),own:+h.own.toFixed(3),ok:true});mc.next();return;}
+  if(++mc.tries>=MC_TRIES){mc.takes.push({ask:c.ask,soft:c.soft,raw:raw?raw.map(v=>+v.toFixed(3)):null,rms:+c.rms.toFixed(4),heard:'',sim:0,own:0,ok:false});mc.next();return;}
+  mc.msg=raw?'That did not sound like '+CH[c.ask].name+'. Try again.':'I did not hear that. Try again.';mc.state='wait';mc.armC=det.clk;mc.cur=null;mc.render&&mc.render();},
+ fit(){const f=micFit(mc.takes,mc.quiet);opt.mic={thr:+f.thr.toFixed(3),gate:+f.gate.toFixed(4),mar:+f.mar.toFixed(3),snr:+f.snr.toFixed(2),...(f.corr?{corr:f.corr.map(v=>+v.toFixed(3))}:{}),quiet:+mc.quiet.toFixed(4),floor:+det.rmsFloor.toFixed(4),takes:mc.takes};saveOpt();mc.learning=false;mc.tests=[];mc.state='test';mc.armC=det.clk;mc.render&&mc.render();},
+ // the free test: each chord the player plays is judged with the default settings and with the learned ones
+ heard(){const c=mc.cur,raw=c.n>=3?c.sum.map(v=>v/c.n):null;if(raw){const o=micHear(raw,MIC_ONE,''),g=micCfg(),n=micHear(raw,g.corr,''),w=(h,t,q)=>h.best&&h.sim>=t&&(c.lv/c.n)>=q?h.best:'';mc.tests.push({old:w(o,MIC_DEF.thr,MIC_DEF.gate),now:w(n,g.thr,g.gate)});}
+  mc.cur=null;mc.state=mc.tests.length>=MC_TESTS?'done':'test';mc.armC=det.clk;if(mc.state=='done')mc.finishTest();else mc.render&&mc.render();},
+ finishTest(){if(opt.mic)opt.mic.free=mc.tests;saveOpt();mc.state='done';mc.release();mc.render&&mc.render();},
+ // numbers only, no audio: for sending to Bar and Matan (B-31)
+ json(){const o=opt.mic||{};return JSON.stringify({v:1,app:'tavi-mic',when:new Date().toISOString(),ua:(navigator.userAgent||'').slice(0,160),sr:ac?ac.sampleRate:0,cfg:o.thr?{thr:o.thr,gate:o.gate,mar:o.mar,snr:o.snr,corr:o.corr||null}:null,quiet:o.quiet||0,floor:o.floor||0,takes:(o.takes||[]).map(t=>({ask:t.ask,soft:!!t.soft,ok:t.ok!==false,rms:t.rms,heard:t.heard,sim:t.sim,own:t.own,raw:t.raw})),free:o.free||mc.tests||[]});},
+ async copy(){const t=mc.json();let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){}
+  if(!ok){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-999px;top:0;opacity:0';document.body.append(a);a.select();a.setSelectionRange(0,t.length);try{ok=document.execCommand('copy');}catch(e){}a.remove();}
+  mc.msg=ok?'Copied. Paste it into a message to Bar or Matan.':'Could not copy on this browser.';mc.render&&mc.render();return ok;},
  // the check turns the mic off again when it ends, unless a run with the mic is going
- release(){clearInterval(mc.iv);if(mc.ownMic&&!(playing()&&inputNow=='mic'))stopMic();mc.ownMic=false;},
+ release(){mc.learning=false;clearInterval(mc.iv);if(mc.ownMic&&!(playing()&&inputNow=='mic'))stopMic();mc.ownMic=false;},
  leave(){if(mc.state!='idle')mc.cancel();},
- finish(){mc.release();const f=micFit(mc.takes,mc.quiet);opt.mic={thr:+f.thr.toFixed(3),gate:+f.gate.toFixed(4),takes:mc.takes,quiet:+mc.quiet.toFixed(4)};saveOpt();mc.state='done';mc.render&&mc.render();},
- cancel(){mc.release();mc.state='idle';mc.render&&mc.render();},
- reset(){mc.release();delete opt.mic;saveOpt();mc.state='idle';mc.render&&mc.render();}};
-
+ cancel(){mc.release();mc.state='idle';mc.msg='';mc.render&&mc.render();},
+ reset(){mc.release();delete opt.mic;saveOpt();mc.state='idle';mc.msg='';mc.render&&mc.render();}};
+// 30-input.js (audio/input): Input: held keys, the computer keyboard map, Web MIDI, and the on-screen piano keys.
 // ---------- keys / MIDI ----------
 const held=new Map(),recent=new Map();let midiCount=0,inputNow='keys';
 function press(m,src){const x=held.get(m);if(x){x.t=T;return;}let v=null;if(src!='midi'){ensureAudio();v=noteOn(m);}held.set(m,{v,t:T});paintKb();if(G.paused)pause(false);}
 function release(m){const x=held.get(m);if(!x)return;noteOff(x.v);held.delete(m);recent.set(m,{t:x.t,r:T});paintKb();}
 function releaseAll(){for(const m of [...held.keys()])release(m);}
 function freshPcs(since){const s=new Set();for(const [m,x] of held)if(x.t>=since)s.add(m%12);for(const [m,x] of recent)if(x.t>=since&&T-x.r<.25)s.add(m%12);return s;}
-function keysMatch(c,since){const s=freshPcs(since);if(!s.size&&!held.size)return false;const all=new Set(s);for(const [m] of held)all.add(m%12);const need=c.pcs.length>=5&&all.size==c.pcs.length-1&&!all.has((c.root+7)%12)?c.pcs.filter(p=>p!=(c.root+7)%12):c.pcs;if(all.size!=need.length)return false;if(!need.every(p=>all.has(p)))return false;
+// bar (B-43): every sign needs its own strike: at least one note of the chord must have been pressed after the previous sign was cleared (a chord still held from before doesn't count again)
+function struck(bar){for(const [,x] of held)if(x.t>bar)return true;for(const [,x] of recent)if(x.t>bar&&T-x.r<.25)return true;return false;}
+function keysMatch(c,since,bar=-9){const s=freshPcs(since);if(!s.size&&!held.size)return false;if(!struck(bar))return false;const all=new Set(s);for(const [m] of held)all.add(m%12);const need=c.pcs.length>=5&&all.size==c.pcs.length-1&&!all.has((c.root+7)%12)?c.pcs.filter(p=>p!=(c.root+7)%12):c.pcs;if(all.size!=need.length)return false;if(!need.every(p=>all.has(p)))return false;
  if(c.bass==null)return true;let lo=999;for(const [m] of held)lo=Math.min(lo,m);for(const [m,x] of recent)if(x.t>=since&&T-x.r<.25)lo=Math.min(lo,m);return lo%12==c.bass;}
 const KEYMAP={KeyA:60,KeyW:61,KeyS:62,KeyE:63,KeyD:64,KeyF:65,KeyT:66,KeyG:67,KeyY:68,KeyH:69,KeyU:70,KeyJ:71,KeyK:72,KeyO:73,KeyL:74,KeyP:75,Semicolon:76,Quote:77};
 addEventListener('keydown',e=>{
@@ -564,16 +661,17 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{const m=KEYMAP[e.code];if(m!=null)release(m);});
 addEventListener('blur',()=>{releaseAll();if(playing())pause(true);});
 // MIDI access is requested only when the player asks for it (or already allowed it earlier): Chrome shows a permission prompt for any request.
-let midiState='idle'; // idle | asking | ok | denied | unsupported
+const NO_MIDI=!navigator.requestMIDIAccess; // iPhone Safari has no Web MIDI (B-37)
+let midiState=NO_MIDI?'unsupported':'idle'; // idle | asking | ok | denied | unsupported
 const MIDI_HELP='MIDI is blocked. To allow it, click the lock icon next to the address, open Site settings, set MIDI devices to Allow, then reload.';
 function midiStatus(){
   let t;
-  if(midiState=='unsupported')t='This browser has no MIDI support. Try Chrome or Edge, or play with Mic or Keys.';
+  if(midiState=='unsupported')t='MIDI keyboards work in Chrome on a computer.';
   else if(midiState=='denied')t=MIDI_HELP;
   else if(midiState=='asking')t='Your browser will ask to use MIDI devices. Choose Allow.';
   else if(midiState=='ok')t=midiCount?'MIDI piano connected and takes priority ✓':'MIDI is on. Plug in or switch on your piano and it connects by itself.';
   else t='Have a MIDI piano? Tap "Connect MIDI piano".';
-  for(const n of document.querySelectorAll('.midiNote'))n.textContent=t;
+  for(const n of document.querySelectorAll('.midiNote')){n.textContent=t;n.hidden=NO_MIDI&&!!n.closest('#menu');}
   for(const b of document.querySelectorAll('.midiBtn'))b.hidden=midiState=='ok'||midiState=='unsupported';
 }
 function bindMidi(acc){
@@ -610,9 +708,9 @@ const ptr=new Map();
 kb.addEventListener('pointerdown',e=>{const el=e.target.closest('.k');if(!el)return;kb.setPointerCapture(e.pointerId);const m=+el.dataset.m;ptr.set(e.pointerId,m);press(m,'keys');});
 kb.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.k');if(!el)return;const m=+el.dataset.m,o=ptr.get(e.pointerId);if(m!=o){release(o);ptr.set(e.pointerId,m);press(m,'keys');}});
 const pup=e=>{if(!ptr.has(e.pointerId))return;release(ptr.get(e.pointerId));ptr.delete(e.pointerId);};kb.addEventListener('pointerup',pup);kb.addEventListener('pointercancel',pup);
-function showKb(on){kb.classList.toggle('on',on);const port=innerHeight>innerWidth;document.documentElement.style.setProperty('--kbh',on?(port?Math.round(Math.min(innerHeight*.34,innerHeight-innerWidth*9/16-20)):Math.min(150,Math.round(innerHeight*.24)))+'px':'0px');requestAnimationFrame(resize);}
+function showKb(on){kb.classList.toggle('on',on);syncKbH();requestAnimationFrame(resize);}
 $('bKb').onclick=()=>{if(!kbEls.size)buildKb();showKb(!kb.classList.contains('on'));};
-
+// 35-data.js (story/data): Game data: tiers, chapters, practice worlds, famous progressions, the level test, bonus challenges, the speed climb. PURE: definitions only, nothing runs at load (tests/checks/check-data.js loads this file on its own).
 // ---------- difficulty, chapters, worlds ----------
 // three tiers: same story and art, only the chords and the tempo change
 const TIERS=[{name:'Easy',desc:'Three-note chords, slow',bpm:70},{name:'Medium',desc:'More chords, a bit faster',bpm:80},{name:'Hard',desc:'All 12 keys, 7ths, fast, no hints',bpm:104},{name:'Master',desc:'Jazz chords (9, 6, add9) in every key, very fast',bpm:124}];
@@ -759,6 +857,19 @@ function keyChords(root,minor,sev){
 const PQUAL={maj:'',min:'m',sev:'7',maj7:'maj7',m7:'m7',sus:'sus4',dim:'dim',aug:'aug'};
 const PQN={maj:'Major',min:'Minor',sev:'7',maj7:'maj7',m7:'m7',sus:'sus',dim:'dim',aug:'aug'};
 
+// level test chords: the first six are beginner triads, the rest 7ths, an inversion and a diminished chord
+const PLACE=['C','G','Am','F','Dm','E','G7','Cmaj7','Dm7','C/E','Bdim','A7'];
+// bonus challenges in every chapter, one star each
+const BONUS={clean:{name:'Clean run',desc:'12 chords, one heart',n:12,lives:1,tempo:1,pool:2,gb:[[4],[3],[3]]},fast:{name:'Up-tempo',desc:'16 chords, 20% faster, 3 hearts',n:16,lives:3,tempo:1.2,pool:1,gb:[[4],[3],[2]]},boss:{name:'Boss, one heart',desc:'Beat the boss without a single hit'}};
+// Speed climb: the chord pool gets harder every 12 chords; level 4 is Impossible (altered jazz chords in every key, inversions)
+const SPEED_LV=['triads','all keys + 7ths','jazz 7ths','extended chords','IMPOSSIBLE'];
+function speedPool(lv){const all=q=>[...Array(12).keys()].flatMap(r=>q.map(x=>SP[r]+x));
+ return lv==0?['C','F','G','Am','Dm','Em']:lv==1?['C','F','G','Am','Dm','Em','G7','D','A','E','Bm','C7','Bb','Eb','F#m','D7']:lv==2?all(['maj7','m7','7','m7b5']):lv==3?all(['maj9','m9','9','6','m6','add9','dim7','m7b5']):all(['7b9','7#9','m11','13','maj7#11','mmaj7','aug7','m7b5','dim7']);}
+// who is with the player in chapter n: Mino from chapter 2 (the story run starts chapter 2 without him), Dimi from chapter 6 on (he joins at the end of chapter 5)
+const partyFor=n=>['min','dim','aug'].filter((_,i)=>n>=[2,6,7][i]);
+// Auggie joins after his game in chapter 6, so a chapter 6 boss or a later stage already has him
+const partyEnd=n=>partyFor(n==6?7:n);
+// 40-game.js (gameplay): Game state: chord stats, badges, saved progress, the day log and streak, the run state G, the hero and party, signs and hits, success and fail.
 // chord stats for weak-chord practice (kept on this device)
 let stats={};try{stats=JSON.parse(localStorage.getItem('tavi-stats')||'{}');}catch(e){}
 const saveStats=()=>{try{localStorage.setItem('tavi-stats',JSON.stringify(stats));}catch(e){}};
@@ -794,10 +905,6 @@ function qBeat(t){return G.beat0+Math.ceil((t-G.beat0)/BEAT-1e-6)*BEAT;}
 let STAGES=[{n:8,v:70,imp:0,flower:.35,gb:[4]},{n:10,v:82,imp:.4,flower:.25,gb:[3]},{n:12,v:92,imp:.45,flower:.2,gb:[3,3,2]}];
 let prog={};try{prog=JSON.parse(localStorage.getItem('tavi-ch1-prog')||'{}');}catch(e){}
 const saveProg=()=>{try{localStorage.setItem('tavi-ch1-prog',JSON.stringify(prog));}catch(e){}};
-// level test chords: the first six are beginner triads, the rest 7ths, an inversion and a diminished chord
-const PLACE=['C','G','Am','F','Dm','E','G7','Cmaj7','Dm7','C/E','Bdim','A7'];
-// bonus challenges in every chapter, one star each
-const BONUS={clean:{name:'Clean run',desc:'12 chords, one heart',n:12,lives:1,tempo:1,pool:2,gb:[[4],[3],[3]]},fast:{name:'Up-tempo',desc:'16 chords, 20% faster, 3 hearts',n:16,lives:3,tempo:1.2,pool:1,gb:[[4],[3],[2]]},boss:{name:'Boss, one heart',desc:'Beat the boss without a single hit'}};
 // ---------- daily log, goal and streak ----------
 function dayRec(d=dayNum()){prog.days=prog.days||{};return prog.days[d]||(prog.days[d]={n:0,ok:0,cpm:0});}
 function logDay(ok){const r=dayRec();r.n++;if(ok)r.ok++;const was=r.n-1<goal()&&r.n>=goal();saveProg();if(was&&typeof popText=='function'){popText('Daily goal reached!',W/2,96,'#7be08a');sfx('stage');buddyGoal();}}
@@ -936,7 +1043,7 @@ function gameOver(){if(G.state!='dying')return;const wasBoss=!!G.boss;G.state='o
 function popText(t,x,y,c){pops.push({t,x,y,c,life:1});}
 const hfx=[];function hitFx(k,o){if(o&&o.sx!=null)hfx.push({k,x:o.sx,y:o.sy+o.sh*.5,t:T});}
 function burst(x,y,n,cols){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=40+Math.random()*110;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:1,col:cols[i%cols.length]});}}
-
+// 45-boss.js (gameplay): Bosses: the metronome, the echo willow and the giant bell; the finale, victory screen and the results panel.
 // ---------- bosses: the metronome (sprites), the echo willow and the giant bell (drawn in code) ----------
 const BOSS={metro:{hp:6,x:530,cx:-6,cy:-70},willow:{hp:6,x:520,cx:0,cy:-92},bell:{hp:6,x:520,cx:0,cy:-148},jukebox:{hp:6,x:520,cx:0,cy:-78},shadow:{hp:6,x:490,cx:0,cy:-120},prism:{hp:6,x:500,cx:0,cy:-124},static:{hp:6,x:500,cx:0,cy:-122}};
 const tc=s=>s.toLowerCase().replace(/(^|\s)\w/g,c=>c.toUpperCase());
@@ -1069,13 +1176,19 @@ function endPanel(s){G.state='menu';const st=stars(),C=G.chap;$('oX').innerHTML=
  if(G.mode=='story'&&G.tier>0&&st==1){const p=document.createElement('p');p.className='note';p.textContent='That was a tough one. You can switch to '+TIERS[G.tier-1].name+' any time.';const eb=document.createElement('button');eb.className='ghost';eb.textContent='Switch to '+TIERS[G.tier-1].name;eb.onclick=()=>{opt.tier=G.tier-1;saveOpt();eb.textContent='Switched ✓';hubInfo();};$('oX').append(p,eb);}
  if(G.mode=='story'&&G.tier<2&&st==3){const p=document.createElement('p');p.className='note';p.textContent='Three stars! Ready for '+TIERS[G.tier+1].name+'? Same story, harder chords.';const ub=document.createElement('button');ub.className='ghost';ub.textContent='Switch to '+TIERS[G.tier+1].name;ub.onclick=()=>{opt.tier=G.tier+1;saveOpt();ub.textContent='Switched ✓';hubInfo();};$('oX').append(p,ub);}
  $('bRetry').textContent='Play again';G.retry='again';$('over').hidden=false;}
-
+// 50-loop.js (gameplay): Judging a played chord, the beat clock and backing music, and the per-frame update.
 // ---------- judging ----------
-// chords count even if pressed up to half a second before the sign is armed
+// chords count even if pressed up to half a second before the sign is armed.
+// B-43: every sign needs its own strike. The first call for a new sign (a different `since`) commits the previous sign's hit time as the bar: keys must have been pressed after it,
+// the mic must have heard a strike after it. A strike counts anywhere inside the sign's window, so a chord played a bit early still counts, a chord still held or ringing does not.
+let hitSince=null,hitT=-9,hitC=-9,keyBar=-9;
 function matchNow(c,since){
  if(inputNow=='demo'){if(G.boss&&G.boss.open)return T-since>.3&&Math.abs(beatOff(G.boss))<.025;return T-since>.5+((c.root*7)%5)*.08;}
- if(inputNow=='mic')return micMatch(c)||(held.size>0||recent.size>0)&&keysMatch(c,since-.5);   // on-screen keys (or a computer keyboard) also count while listening to the mic (B-21)
- return keysMatch(c,since-.5);
+ if(hitT>T||hitC>det.clk+1){hitSince=null;hitT=-9;hitC=-9;keyBar=-9;strikeBar=-10;}   // a new run (the clocks restarted)
+ if(hitSince!==null&&since!==hitSince){keyBar=hitT;strikeBar=hitC+.08;hitSince=null;}
+ const r=inputNow=='mic'?micMatch(c)||(held.size>0||recent.size>0)&&keysMatch(c,since-.5,keyBar):keysMatch(c,since-.5,keyBar);   // on-screen keys (or a computer keyboard) also count while listening to the mic (B-21)
+ if(r){hitSince=since;hitT=T;hitC=det.clk;}
+ return r;
 }
 let stableT=0;
 function judge(dt){
@@ -1199,7 +1312,7 @@ function stepFx(dt){
  G.shake=Math.max(0,G.shake-dt*28);G.flash=Math.max(0,G.flash-dt*3);G.wflash=Math.max(0,G.wflash-dt);G.pulse=Math.max(0,G.pulse-dt*5);
  for(const o of G.obs)if(o.flash)o.flash=Math.max(0,o.flash-dt);
 }
-
+// 55-world.js (drawing): Drawing the world: sprites, effects, skins and palettes, the painted backgrounds, rain, and the willow and bell art.
 // ---------- drawing ----------
 function spr(n,fr,x,fy,sc=1,flip=false,a=1,flash=0){const m=META[n];if(!m||!im[n])return;fr=((fr%m.n)+m.n)%m.n;const w=m.fw*sc,hh=m.fh*sc;g.save();g.globalAlpha=a;g.translate(Math.round(x),Math.round(fy-m.by*sc));if(flip)g.scale(-1,1);g.drawImage(im[n],fr*m.fw,0,m.fw,m.fh,Math.round(-w/2),0,Math.round(w),Math.round(hh));if(flash>0){g.globalAlpha=a*.7;g.drawImage(wht(n),fr*m.fw,0,m.fw,m.fh,Math.round(-w/2),0,Math.round(w),Math.round(hh));}g.restore();}
 function sprRot(n,x,fy,sc=1,rot=0,a=1,fr=0){const m=META[n];if(!m||!im[n])return;const w=Math.round(m.fw*sc),hh=Math.round(m.fh*sc);g.save();g.globalAlpha=a;g.translate(Math.round(x),Math.round(fy));g.rotate(rot);g.drawImage(im[n],(fr%m.n)*m.fw,0,m.fw,m.fh,Math.round(-w/2),-hh,w,hh);g.restore();}
@@ -1812,7 +1925,7 @@ function drawBell(b){const I=bellImgs(),healed=b.anim=='b_healed',img=healed?I.h
 function drawRoot(o){const x=Math.round(o.x);g.fillStyle='#2b2236';g.fillRect(x,FY-4,Math.max(0,Math.round((G.boss?G.boss.x-60:W)-x)),4);
  for(let i=0;i<3;i++){const bx=x+i*10,hgt=18+((i*7)%3)*8+Math.round(Math.sin(T*10+i)*3);g.fillStyle='#2b2236';g.fillRect(bx,FY-hgt,4,hgt);g.fillStyle='#4b3a5c';g.fillRect(bx+1,FY-hgt+1,2,hgt-2);g.fillStyle='#bfe6ff';g.fillRect(bx-2,FY-hgt+6,2,2);g.fillRect(bx+4,FY-hgt+11,2,2);}}
 function drawGust(o){const x=Math.round(o.x);g.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<4;i++){const y=FY-20-i*12,len=26-i*3,wv=Math.round(Math.sin(T*14+i)*3);g.fillRect(x+wv+i*4,y,len,2);g.fillRect(x+wv+i*4+len,y-2,4,2);}}
-
+// 60-scenes.js (story/data): Story frames drawn in the engine (rooms, kid sprites) and the scene renderer.
 // ---------- story frames drawn in the engine until the Gemini art arrives ----------
 
 // the kid's bedroom in the real world (chapter 1 opening), drawn in code
@@ -1927,7 +2040,7 @@ function renderScene(k){const D_=SCENES[k];if(!D_)return '';const c=mk(W,H),x=c.
  try{if(D_.bg)D_.bg();else drawWorld(x,false);if(D_.splat){const c2=mk(W,H),x2=c2.getContext('2d');drawWorld(x2,true);x2.globalCompositeOperation='destination-in';x2.beginPath();x2.ellipse(D_.splat[0],D_.splat[1],D_.splat[2],D_.splat[2]*.66,0,0,7);x2.fill();x.drawImage(c2,0,0);}D_.draw();}
  catch(e){console.error(e);}finally{Object.assign(G,sv);g=g0;parts.length=pl;}
  return c.toDataURL('image/png');}
-
+// 65-draw.js (drawing): Drawing the run: the hero, party, signs, beat bar, boss and the HUD.
 const cl=mk(W,H),cx=cl.getContext('2d');cx.imageSmoothingEnabled=false;
 function draw(){
  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#1a1020';g.fillRect(0,0,LW,LH);g.setTransform(1,0,0,1,OX,OY);
@@ -2130,6 +2243,7 @@ function drawHud(){
   txt(G.banner.a,W/2,Math.round(cy-(L2?10:4)),ts,boss?'#ff8f6b':'#ffc23d',4);txt(L1,W/2,Math.round(cy+(L2?8:14)),8,'#fff4dc',3);if(L2)txt(L2,W/2,Math.round(cy+19),8,'#fff4dc',3);h.globalAlpha=1;}
 }
 function acc(){const n=G.stats.ok+G.stats.miss;return n?Math.round(G.stats.ok/n*100):100;}
+// 70-viewport.js (phone layout): The frame loop, resize, and the phone rotation prompt.
 let TS=1;function frame(ts){const dt=Math.min(.05,(ts-last)/1000)*TS;last=ts;try{syncRot();syncSnd();update(dt);draw();}catch(e){console.error(e);}requestAnimationFrame(frame);}
 function resize(){
  // Scale is the same as before (play area fits the box, uniform); the canvas covers the whole box, so the rest is filled with scenery, not bars.
@@ -2140,19 +2254,34 @@ function resize(){
  cw.style.width=ch.style.width=LW*sc+'px';cw.style.height=ch.style.height=LH*sc+'px';
  dpr=Math.min(2,devicePixelRatio||1);ch.width=Math.max(1,Math.round(LW*sc*dpr));ch.height=Math.max(1,Math.round(LH*sc*dpr));K=ch.width/LW;
 }
-// Phones only (touch screen, short side 500 px or less): menus are portrait, runs and boss fights are landscape.
-// When the phone is the wrong way round a full-screen rotate screen shows, and a run pauses until it is turned.
+// Phones only (touch screen, short side 500 px or less): menus work in both orientations with no prompt (B-32); only a stage or boss fight needs landscape.
+// A phone held upright when a stage starts gets the full-screen rotate screen, and the run pauses until it is turned; once sideways it can stay sideways.
 const coarse=matchMedia('(pointer:coarse)');let rotPaused=false;
-// Everything that belongs to a stage or boss wants landscape: play, story scenes, the results board, the pause and chord-help screens (B-27). Only the menu screens want portrait.
+// Everything that belongs to a stage or boss wants landscape: play, story scenes, the results board, the pause and chord-help screens (B-27). The menu screens want nothing.
 const wantsLandscape=()=>!!setOver||playing()||G.state=='story'||G.state=='dying'||G.state=='win'||G.state=='over'||!$('story').hidden||!$('over').hidden||!$('pz').hidden||!$('cp').hidden;
+// Android Chrome: in full-screen the page can lock landscape for the run (iOS Safari can't). It needs a recent tap, so it is tried as the stage starts; every failure is ignored.
+const ANDROID=/Android/i.test(navigator.userAgent);let orLocked=false;
+function lockLandscape(on){if(!ANDROID||!screen.orientation||!screen.orientation.lock||orLocked==on)return;orLocked=on;
+ try{if(on){const fs=document.documentElement.requestFullscreen?document.documentElement.requestFullscreen():Promise.reject();fs.then(()=>screen.orientation.lock('landscape')).catch(()=>{orLocked=false;});}
+ else{screen.orientation.unlock();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}}catch(e){orLocked=false;}}
 function syncRot(){const phone=coarse.matches&&Math.min(innerWidth,innerHeight)<=500,port=innerHeight>innerWidth,play=playing(),land=wantsLandscape();
- const need=phone&&(land?port:!port),r=$('rot'),want=land?'landscape':'portrait';
+ const need=phone&&land&&port,r=$('rot');
  if(r.classList.contains('show')!=need)r.classList.toggle('show',need);
- if(r.dataset.want!=want){r.dataset.want=want;$('rotT').innerHTML=want=='landscape'?'<b>Turn your phone sideways</b>to play (landscape)':'<b>Turn your phone upright</b>for the menus (portrait)';}
+ if(r.dataset.want!='landscape'){r.dataset.want='landscape';$('rotT').innerHTML='<b>Turn your phone sideways</b>to play (landscape)';}
+ if(phone)lockLandscape(land);
  if(need&&play&&!G.paused){G.paused=true;rotPaused=true;$('pz').hidden=true;releaseAll();}
  else if(!need&&rotPaused){rotPaused=false;if(G.paused&&playing())pause(false);}}
-new ResizeObserver(resize).observe($('box'));addEventListener('resize',()=>{resize();if(kb.classList.contains('on'))buildKb();});
+// B-39: the on-screen keys' height follows the screen as it is NOW (it was fixed when the keys were switched on, so a stage started while the phone was still upright kept the tall portrait keys after turning sideways).
+function syncKbH(){const on=kb.classList.contains('on'),port=innerHeight>innerWidth;
+ document.documentElement.style.setProperty('--kbh',on?(port?Math.round(Math.min(innerHeight*.34,innerHeight-innerWidth*9/16-20)):Math.min(150,Math.round(innerHeight*.24)))+'px':'0px');}
+function relayout(){syncKbH();resize();if(kb.classList.contains('on'))buildKb();}
+new ResizeObserver(resize).observe($('box'));addEventListener('resize',relayout);
+addEventListener('orientationchange',()=>{relayout();setTimeout(relayout,350);});// iOS reports the new size a moment late
 
+
+// B-42: the blurred copy behind the story frame follows the frame
+$('sImg').addEventListener('load',()=>{$('sBg').src=$('sImg').src;});
+// 75-story.js (story/data): Story text, portraits and the story player.
 // ---------- story ----------
 const seqTxt=()=>G.run.seq.join('  ');
 const S1=[['s1','Narrator','Every night, the boy played the same chord.'],['s1','Narrator','Tonight, the piano played back.'],['s1b','Kid','W-what is happening?!'],
@@ -2268,7 +2397,7 @@ function storyTick(dt){if(!cur||$('story').hidden)return;const s=cur[2];if(shown
 function storyTap(){if(!cur)return;if(shown<cur[2].length){shown=cur[2].length;typ=shown;$('sTxt').textContent=cur[2];$('sTip').hidden=false;}else nextSlide();}
 $('sCap').onclick=storyTap;$('sImg').onclick=storyTap;$('sSkip').onclick=()=>{SQ=[];nextSlide();};
 {let lt=performance.now();const loop=ts=>{storyTick(Math.min(.05,(ts-lt)/1000));lt=ts;requestAnimationFrame(loop);};requestAnimationFrame(loop);}
-
+// 80-flow.js (flow): Run flow: building a run (story, party test, practice, daily, speed climb), pause, begin, stage done, run end, and the chord panel.
 // ---------- runs: story, party test, practice, daily, speed climb, progression library ----------
 function weighted(names){const w=names.map(n=>{const s=stats[n];return 1+(s&&s[0]+s[1]>=2?3*s[1]/(s[0]+s[1]):0);});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<names.length;i++){r-=w[i];if(r<=0)return names[i];}return names[0];}
 // B-1008: 'always' puts another chord tone in the bass every time (Free practice, "Other bass"); otherwise 4 in 10 chords get one (Speed climb Impossible)
@@ -2277,14 +2406,6 @@ function walk(pool,k=4,inv){const out=[];let last=G.lastPick;for(let i=0;i<k;i++
 function freePool(c){if(c.src=='weak'){const w=weakList(8);if(w.length>=2)return w.map(n=>n.split('/')[0]);}
  if(c.src=='random'){const roots=opt.tier>=2?[...Array(12).keys()]:[0,2,4,5,7,9,11],q=c.quals.length?c.quals:['maj','min'];const out=[];for(const r of roots)for(const k of q)out.push(SP[r]+PQUAL[k]);return out;}
  return keyChords(c.key||0,!!c.minor,!!c.sev);}
-// Speed climb: the chord pool gets harder every 12 chords; level 4 is Impossible (altered jazz chords in every key, inversions)
-const SPEED_LV=['triads','all keys + 7ths','jazz 7ths','extended chords','IMPOSSIBLE'];
-function speedPool(lv){const all=q=>[...Array(12).keys()].flatMap(r=>q.map(x=>SP[r]+x));
- return lv==0?['C','F','G','Am','Dm','Em']:lv==1?['C','F','G','Am','Dm','Em','G7','D','A','E','Bm','C7','Bb','Eb','F#m','D7']:lv==2?all(['maj7','m7','7','m7b5']):lv==3?all(['maj9','m9','9','6','m6','add9','dim7','m7b5']):all(['7b9','7#9','m11','13','maj7#11','mmaj7','aug7','m7b5','dim7']);}
-// who is with the player in chapter n: Mino from chapter 2 (the story run starts chapter 2 without him), Dimi from chapter 6 on (he joins at the end of chapter 5)
-const partyFor=n=>['min','dim','aug'].filter((_,i)=>n>=[2,6,7][i]);
-// Auggie joins after his game in chapter 6, so a chapter 6 boss or a later stage already has him
-const partyEnd=n=>partyFor(n==6?7:n);
 function makeRun(cfg){
  const tier=cfg.tier!=null?cfg.tier:opt.tier;
  if(cfg.mode=='story'||cfg.mode=='party'){
@@ -2405,7 +2526,8 @@ function runEnd(win){
  $('bRetry').textContent='Again';G.retry='again';$('over').hidden=false;}
 $('bRetry').onclick=()=>{$('over').hidden=true;if(G.retry=='again'){begin({...G.lastCfg,how:G.lastCfg.how=='story'?'story':G.lastCfg.how});return;}if(inputNow=='keys')showKb(true);if(G.retry=='boss'){G.colorT=G.color=.85;startBoss();}else startStage(G.retry);};
 $('bMenu').onclick=()=>toMenu();
-function toMenu(warn){setOver=null;document.documentElement.classList.remove('setOver');mc.leave();$('cp').hidden=true;timers.length=0;G.state='menu';G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
+function toMenu(warn){setOver=null;document.documentElement.classList.remove('setOver');mc.leave();stopMic();// B-41: menus hold no microphone, so coming back from another app there never prompts
+ $('cp').hidden=true;timers.length=0;G.state='menu';G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
  for(const id of ['over','scr','pz','story','endO'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
  G.world='meadow';G.music='meadow';G.grey=0;G.metro=0;G.party=[];G.help={sev:false,mag:false};G.color=G.colorT=.2;
  $('warn').hidden=!warn;if(warn)$('warn').textContent=warn;hubInfo();}
@@ -2437,7 +2559,7 @@ function signAt(px,py){const hit=(x,y,w,h)=>px>=x-w/2&&px<=x+w/2&&py>=y&&py<=y+h
  const b=G.boss;if(b&&b.open&&b.seq){const m=META.sign,s=.6,w=Math.round(m.fw*s),hh=Math.round(m.fh*s);for(let i=0;i<b.seq.length;i++){const x=W/2+(i-1.5)*56;if(hit(x,56,w,hh))return b.seq[i];}}
  return null;}
 $('box').addEventListener('pointerdown',e=>{if(!playing()||!$('cp').hidden||e.target.closest('button,.ov,#kb'))return;const r=cw.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*LW-OX,py=(e.clientY-r.top)/r.height*LH-OY;const n=signAt(px,py);if(n){e.stopPropagation();openChord(n);}},true);
-
+// 90-menus.js (screens): Menus: the UI kit images and CSS variables, the logo, element helpers, every screen (SCR.*), the version stamp and the free-play settings.
 // ---------- UI kit: CSS images, the logo, icons ----------
 const UIIMG={};for(const k in UIK){const i=new Image();i.src=UIK[k];UIIMG[k]=i;}
 {const r=document.documentElement.style,v={'--ui-pp':'panel_parchment','--ui-pw':'panel_wood','--ui-gn':'btn_gold_normal','--ui-gh':'btn_gold_hover','--ui-gp':'btn_gold_pressed','--ui-wn':'btn_wood_normal','--ui-wh':'btn_wood_hover','--ui-wp':'btn_wood_pressed','--ui-toff':'toggle_off','--ui-ton':'toggle_on','--ui-strk':'slider_track','--ui-knob':'slider_knob','--ui-dlg':'dialog_box','--ui-nxt':'next_arrow','--ui-rb':'results_board','--ui-khw':'piano_key_hl_white','--ui-khb':'piano_key_hl_black','--ui-pf':'progress_frame','--ui-pfill':'progress_fill','--ui-map':'map_parchment_bg'};for(const k in v)if(UIK[v[k]])r.setProperty(k,'url('+UIK[v[k]]+')');}
@@ -2458,8 +2580,8 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  // each setting is one nowrap pair (label + value), so a line break can only fall between pairs (B-18)
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Today',Math.min(n,goal())+'/'+goal()+' chords'],['Level',TIERS[opt.tier].name],['Input',{auto:'Auto',mic:'Mic',midi:'MIDI',keys:'Keys',demo:'Demo'}[opt.input]],['Tempo',opt.bpm?opt.bpm+' BPM':'Auto ('+TIERS[opt.tier].bpm+' BPM)']];
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
-const SCR={};
-const TAVI_VERSION='v0.3.1 · b14e529';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
+const TAVI_VERSION='v0.4 · 2dfde57';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
@@ -2714,18 +2836,18 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
  const syncT=()=>{auto.checked=!opt.bpm;sl.disabled=!opt.bpm;sl.value=opt.bpm||TIERS[opt.tier].bpm;tv.textContent=(opt.bpm||TIERS[opt.tier].bpm)+' BPM';};
  sl.oninput=()=>{opt.bpm=+sl.value;saveOpt();syncT();};auto.onchange=()=>{opt.bpm=auto.checked?0:TIERS[opt.tier].bpm;saveOpt();syncT();};
  B.append(el('div',{class:'lab'},'Story tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,tv),el('label',{class:'chk'},auto,'Auto: set by the difficulty'));syncT();
- B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto','MIDI or mic'],['mic','Mic','real piano'],['midi','MIDI','piano'],['keys','Keys','on screen'],['demo','Demo','just watch']],()=>opt.input,v=>{opt.input=v;saveOpt();if(v=='midi')initMidi();},'seg seg5'));
+ B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto',NO_MIDI?'mic':'MIDI or mic'],['mic','Mic','real piano'],...(NO_MIDI?[]:[['midi','MIDI','piano']]),['keys','Keys','on screen'],['demo','Demo','just watch']],()=>NO_MIDI&&opt.input=='midi'?'auto':opt.input,v=>{opt.input=v;saveOpt();if(v=='midi')initMidi();},NO_MIDI?'seg seg4':'seg seg5'));
  const mn=el('p',{class:'note midiNote'}),mb=el('button',{class:'ghost midiBtn',type:'button',on:{click:initMidi}},'Connect MIDI piano');B.append(mn,mb);midiStatus();
  if(!over) {const box=el('div',{class:'item mcbox'}),tx=el('p',{}),res=el('p',{class:'note'}),row=el('div',{class:'row'});box.append(tx,res,row);
-  const sync=()=>{row.innerHTML='';const st=mc.state,S=MC_STEPS[mc.i],m=micCfg(),custom=!!opt.mic;res.textContent='';
-   if(st=='idle'){tx.textContent=custom?'Mic check done: your piano is tuned in.':'Mic check: tune the microphone to your piano (about 1 minute).';row.append(btn(custom?'Run it again':'Start mic check',mc.start,'go'));if(custom)row.append(btn('Reset to default',mc.reset));}
+  const sync=()=>{row.innerHTML='';const st=mc.state,S=MC_STEPS[mc.i],custom=!!opt.mic,nT=mc.tests.length,nOld=mc.tests.filter(t=>t.old).length,nNow=mc.tests.filter(t=>t.now).length,cp=btn('Copy my mic data',mc.copy);res.textContent=mc.msg;
+   if(st=='idle'){tx.textContent=custom?'Mic check done: your piano is tuned in.':'Mic check: the game asks for a few chords and learns your piano and microphone (about 2 minutes).';row.append(btn(custom?'Run it again':'Start mic check',mc.start,'go'));if(custom)row.append(btn('Reset to default',mc.reset),cp);}
    else if(st=='calib')tx.textContent='Getting ready. Please stay quiet for a moment...';
    else if(st=='error'){tx.textContent=micErrText(mc.err);row.append(btn('Back',mc.cancel));}
    else if(st=='wait'){tx.textContent='Step '+(mc.i+1)+' of '+MC_STEPS.length+': '+S[1];row.append(btn('Cancel',mc.cancel));}
    else if(st=='listen')tx.textContent='Listening...';
    else if(st=='quiet')tx.textContent='Step '+(mc.i+1)+' of '+MC_STEPS.length+': '+S[1];
-   else if(st=='confirm'){tx.textContent='I heard: '+mc.cur.heard+'. Was that the chord you played?';row.append(btn('Yes',()=>mc.answer(true),'go'),btn('No',()=>mc.answer(false)));}
-   else if(st=='done'){tx.textContent='Done! Your piano is tuned in.';res.textContent='Chord match '+m.thr.toFixed(2)+' (default '+MIC_DEF.thr+'), quiet level '+m.gate+'.';row.append(btn('OK',mc.cancel,'go'),btn('Reset to default',mc.reset));}};
+   else if(st=='test'||st=='hear'){tx.textContent='Your piano is tuned in. Now play any chords you like (C, F, G, Am...).';res.textContent=nT?'Recognised: before '+nOld+' of '+nT+', now '+nNow+' of '+nT+'.':mc.msg;row.append(btn('Done',mc.finishTest,'go'));}
+   else if(st=='done'){tx.textContent='Done! Your piano is tuned in.';res.textContent=mc.msg||(nT?'Recognised: before '+nOld+' of '+nT+', now '+nNow+' of '+nT+'.':'');row.append(btn('OK',mc.cancel,'go'),cp,btn('Reset to default',mc.reset));}};
   const draw=()=>{sync();row.style.gridTemplateColumns=row.children.length>1?'':'1fr';};mc.render=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);}
  const hc=el('input',{type:'checkbox'});hc.checked=opt.hints;hc.onchange=()=>{opt.hints=hc.checked;saveOpt();};
  B.append(el('label',{class:'chk'},hc,'Show chord hints (notes under each sign, keys light up)'));
@@ -2749,6 +2871,7 @@ SCR.onb=B=>{$('scrT').textContent='Welcome!';let pick_=-1;
  ['New to chords','I know some chords','I play chords well'].forEach((h,i)=>{const c=el('button',{class:'card lvl','aria-pressed':'false',on:{click:()=>{pick_=i;cards.forEach((x,k)=>{x.classList.toggle('hot',k==i);x.setAttribute('aria-pressed',String(k==i));});note.textContent=tierText(i);note.hidden=false;go.hidden=false;go.scrollIntoView({block:'nearest'});}}},el('b',{},h));cards.push(c);L.append(c);});
  L.append(el('button',{class:'card lvl',on:{click:()=>begin({mode:'place'})}},el('b',{},'Not sure? Take the 1-minute test')));
  B.append(L,note,go,el('p',{class:'note'},'The test: play 12 chords at your own pace and we pick the level for you.'),el('p',{class:'note'},'Tip: a MIDI piano is the most accurate. The microphone works with a real piano in Chrome.'));};
+// 99-start.js (shared): Startup calls and the boot reveal; window.__m (used by the tests). Must stay the LAST file.
 
 initMidiIfAllowed();// B-1013: the Connect MIDI button lives only in Settings
 midiStatus();resize();coreReady.then(()=>{G.color=.2;});hubInfo();
