@@ -24,7 +24,8 @@ const ios=require('./ios');
     for(const ak of ['swing','spit']){
       await p.evaluate(ak=>{const bb=__m.G.boss;bb.open=false;bb.act={k:'warn',kind:ak};bb.at=__m.T;bb.anim='b_warn';bb.next=9;},ak);
       await p.waitForTimeout(450);await shot(kind+'-2-windup-'+ak);
-      await p.waitForTimeout(1000);
+      await p.waitForTimeout(350);await shot(kind+'-2b-release-'+ak);
+      await p.waitForTimeout(650);
       // let the projectile travel into the middle of the field, then look at it
       for(let i=0;i<30;i++){const x=await p.evaluate(()=>{const o=__m.G.obs.find(o=>(o.type=='swing'||o.type=='note')&&!o.dead);return o?o.x:-1;});if(x>250&&x<400)break;await p.waitForTimeout(100);}
       await shot(kind+'-3-attack-'+ak);

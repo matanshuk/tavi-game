@@ -48,9 +48,9 @@ BF=PL+'/boss_fx/'
 strip('bf_crack',BF+'metronome_crack.png',9);strip('wt_sing',BF+'tree_sing.png',9);strip('bell_ring',BF+'bell_ring.png',9);single('bell_base',BF+'bell_base.png')
 # B-1014: PixelLab bosses of chapters 4-7, the Giant Bell's holder and the Willow's and Bell's attacks (assets/pl/bosses2)
 B2=PL+'/bosses2/'
-for k,f,n in [('jk_idle','jukebox/idle',6),('jk_attack','jukebox/attack',7),('jk_hit','jukebox/hit',5),('jk_defeat','jukebox/defeat',9),('jk_record','jukebox/proj_record',4),('jk_neon','jukebox/proj_neon7',4),
- ('sd_idle','shadow/idle',6),('sd_claw','shadow/claw_attack',9),('sd_hit','shadow/hit',6),('sd_frozen','shadow/frozen',8),('sd_defeat','shadow/defeat',9),('sd_wisp','shadow/proj_wisp',4),('sd_slash','shadow/fx_claw_slash',8),
- ('pm_idle','prism/idle',8),('pm_attack','prism/attack',9),('pm_hit','prism/hit',5),('pm_defeat','prism/defeat',7),('pm_shard','prism/proj_shard',4),('pm_rainbow','prism/fx_rainbow_swipe',8),
+for k,f,n in [('jk_idle','jukebox/idle',6),('jk_attack','jukebox/attack',7),('jk_attack2','jukebox/attack2',8),('jk_hit','jukebox/hit',5),('jk_defeat','jukebox/defeat',9),('jk_record','jukebox/proj_record',4),('jk_neon','jukebox/proj_neon7',4),
+ ('sd_idle','shadow/idle',6),('sd_claw','shadow/claw_attack',9),('sd_attack2','shadow/attack2',8),('sd_hit','shadow/hit',6),('sd_frozen','shadow/frozen',8),('sd_defeat','shadow/defeat',9),('sd_wisp','shadow/proj_wisp',4),('sd_slash','shadow/fx_claw_slash',8),
+ ('pm_idle','prism/idle',8),('pm_attack','prism/attack',9),('pm_attack2','prism/attack2',7),('pm_hit','prism/hit',5),('pm_defeat','prism/defeat',7),('pm_shard','prism/proj_shard',4),('pm_rainbow','prism/fx_rainbow_swipe',8),
  ('st_idle','static/idle',4),('st_atk1','static/attack1_baton_wave',9),('st_atk2','static/attack2_noise_cubes',8),('st_hit','static/hit',5),('st_phase','static/phase_change',9),('st_defeat','static/defeat',9),('st_cube','static/proj_noise_cube',4),('st_glitch','static/fx_glitch_swipe',14),
  ('wt_root','willow_bell_attacks/willow_root_whip',10),('wt_leaf','willow_bell_attacks/willow_leaf_note',4),('bn_ring','willow_bell_attacks/bell_sound_ring',6),('bn_gust','willow_bell_attacks/bell_wind_gust',4)]: strip(k,B2+f+'_strip.png',n)
 single('bh_frame',B2+'bell_holder/frame_wide.png');single('bh_chain',B2+'bell_holder/chain_tile.png')
