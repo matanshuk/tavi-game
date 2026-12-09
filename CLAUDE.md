@@ -2,11 +2,6 @@
 
 This is the single source for how we work and develop. Bar and Matan work only through Claude sessions, so everything a session needs is here. **When we agree on something new about how we work, update this file in the same change.** Dates belong only in the logs (progress, done, QA), not here.
 
-> ## ⚠️ Needs Matan (repo admin): one setting
-> **Matan, please do this once:** GitHub → this repo → **Settings → Pages → Build and deployment → Branch: `deploy`, folder `/ (root)` → Save.**
-> Why: we work on `main` and publish with `npm run deploy`, which pushes a tested `main` to `deploy` (same as Bar's other app). Until Pages publishes `deploy`, every push to `main` is live at once.
-> **Claude:** if `gh api repos/matanshuk/tavi-game/pages --jq .source.branch` still says `main`, remind the person you're working with (especially Matan) about this at the start of the session. When it says `deploy`, delete this box and record it in the progress log.
-
 ## 1. What Tavi is
 
 A pixel-art piano chord adventure: a static page with no server (intro and play link in [README.md](README.md)). This repo is the single source of truth: there is one version, the one built here and served at https://matanshuk.github.io/tavi-game/. Why it exists and how it plays: [vision](docs/product/vision.md), [game design](docs/product/game-design.md).
@@ -81,7 +76,7 @@ A pixel-art piano chord adventure: a static page with no server (intro and play 
 ## 4. Branches and deploy
 
 - **`main` is where all work happens.** Small changes are pushed straight to `main`; PRs target `main`.
-- **`deploy` is the live site.** GitHub Pages publishes `deploy` (once Matan switches the setting, see the box at the top), so nobody pushes to it by hand. Go live with `npm run deploy` (`--dry-run` to check only). It refuses unless you are on a clean `main` that matches `origin/main`, `deploy` has nothing that `main` lacks, and `npm test` passes (it runs the tests locally); then it fast-forwards `deploy` to `main` and warns if Pages still publishes another branch. Pages republishes in about a minute.
+- **`deploy` is the live site.** GitHub Pages publishes `deploy` , so nobody pushes to it by hand. Go live with `npm run deploy` (`--dry-run` to check only). It refuses unless you are on a clean `main` that matches `origin/main`, `deploy` has nothing that `main` lacks, and `npm test` passes (it runs the tests locally); then it fast-forwards `deploy` to `main` and warns if Pages still publishes another branch. Pages republishes in about a minute.
 - **Version (B-26):** each round has a version in `package.json` (`0.3.0` = round 3; bump the minor number per round). `build.py` writes "v0.3 · <short commit>" into the page; it shows at the top of the main menu and in Settings. The commit is `HEAD` at build time, i.e. the parent of the commit that carries `index.html` (a commit can't contain its own hash), so it names the code state the build came from. **Claude states the version when reporting a deploy**, so Bar can check that the phone shows it.
 - **When to deploy:** once at the end of a round, or for a fix to something broken on the live site. Claude deploys at the end of a round when the checks pass, and tells Bar.
 - Same model as Bar's other app: work on `main`, publish a `deploy` branch.

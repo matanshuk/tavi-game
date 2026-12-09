@@ -11,6 +11,8 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-09 14:51 | deploy | Round live as v0.5 (PR #13: PixelLab bosses B-1014, Prism fix B-1015, epic Static B-1016, 8-bit music B-1017, rock sound B-1018, badge toast B-1019, cameo B-1020), `deploy` fast-forwarded to main after green CI | Matan | PR #13 |
+| 2026-12-09 14:51 | process | GitHub Pages now publishes `deploy` (switched by Matan); the CLAUDE.md reminder box is removed | Matan | CLAUDE.md §4 |
 | 2026-12-09 13:15 | merge | Merged main (Bar's round 4: split into `src/js`, mic detection v2) into Matan's round (PR #13), version 0.5.0. B-1021 (guitar as a mic input) taken out of this merge: it was built on the old detector and is redone on top of Bar's new one | Matan | PR #13, B-1021 |
 | 2026-12-09 11:58 | art | Jukebox, Shadow and Prism each get a second body animation for the note volley (lid opens and notes fly up, arms up and wisps rise, core glows and shards burst), so the two attacks look different like Static's; the projectiles appear at the strip's spawn frame (wind-up frames 0-3, release from 4; Prism one frame earlier), mechanics unchanged; `bosses.js` also shoots the release moment | Matan | B-1014 follow-up |
 | 2026-12-09 11:44 | sound | B-1017 finished: four synthesized 8-bit tracks (menu, map, story, end card) from one shared lookahead sequencer, crossfaded by screen, silent in stages and boss fights, data check and music tests; decision: music is synthesized in code, no files | Matan | B-1017 (branch `claude/project-thread-nfwj8v`) |
