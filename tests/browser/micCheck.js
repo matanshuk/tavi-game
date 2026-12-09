@@ -4,6 +4,7 @@ process.env.TAVI_TEST_TIMEOUT=process.env.TAVI_TEST_TIMEOUT||'420'; // this test
 require('./guard'); // hard timeout: a hang fails fast and says which step
 const path=require('path');
 const ios=require('./ios');
+const GT=require('./guitar');
 // chord voicings from a name: bass note below the middle, triad above (MIDI)
 const PC={C:0,Db:1,D:2,Eb:3,E:4,F:5,'F#':6,G:7,Ab:8,A:9,Bb:10,B:11};
 const voice=n=>{const m=/^([A-G][#b]?)(m?)$/.exec(n),r=PC[m[1]],iv=m[2]?[0,3,7]:[0,4,7];return [40+((r+8)%12),...iv.map(i=>60+r+i)];};
@@ -37,6 +38,7 @@ const COLOURS={flat:{hp:0,lp:0,g:1,room:0},coloured:{hp:250,lp:3000,g:.008,room:
   window.__noise=vel=>{tc.resume();const len=tc.sampleRate*4,buf=tc.createBuffer(1,len,tc.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
    const s=tc.createBufferSource();s.buffer=buf;s.loop=true;const g=tc.createGain();g.gain.value=vel;s.connect(g).connect(dest);s.start();live.push({s,g});};
  });
+ await p.addInitScript(GT.INIT);   // a fake guitar for the guitar-mode check (B-1021); needs __tc and __dest from above
  await p.goto(await ios.url());
  await ios.tap(p); // the first tap, like a player's (iOS allows audio and the mic only after one)
  await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'));
@@ -123,6 +125,34 @@ const COLOURS={flat:{hp:0,lp:0,g:1,room:0},coloured:{hp:250,lp:3000,g:.008,room:
  await p.evaluate(()=>{__m.openScr('settings');__m.mc.reset();});
  const z=await p.evaluate(()=>({c:__m.micCfg(),has:'mic' in JSON.parse(localStorage.getItem('tavi-ch1'))}));
  chk(z.c.thr==.74&&z.c.gate==.0004&&!z.has,'Reset to default restores .74 / .0004 and clears the saved values');
+
+ // B-1021: the same check with a guitar ("Playing: Guitar"): its own steps and its own saved result (opt.micG); the piano's values and result stay as they were
+ {await p.evaluate(()=>{__m.opt.mic={thr:.7,gate:.001,mar:.025,snr:2,takes:[]};__m.opt.play='guitar';__m.openScr('settings');});
+  chk(await p.evaluate(()=>{const r=document.querySelector('#playRow');return !!r&&!r.hidden&&[...r.querySelectorAll('button')].map(b=>b.dataset.v).join()=='piano,guitar';}),'Settings shows "Playing: Piano / Guitar" while the input is Mic');
+  chk(await p.evaluate(()=>__m.isGtr()&&__m.micKey()=='micG'&&__m.micCfg().thr==.74&&__m.micCfg().snr==2.5),'guitar mode: no guitar check yet, the defaults (the piano check is not used)');
+  await p.evaluate(()=>__m.mc.start());
+  const GS=['C','Am','G','Em','D','E','A','Dm','C','G','Am'],VG=[.5,.5,.5,.5,.5,.5,.5,.5,.12,.12,.12];
+  chk(await p.evaluate(()=>__m.mcSteps().length==12&&/^Strum an open C/.test(__m.mcSteps()[0][1])),'guitar mode: the mic check asks for open-shape strums');
+  for(let i=0;i<GS.length;i++){
+   await until('wait',15000);
+   await p.evaluate(([m,v,i])=>__strum(m,{kind:'steel',dir:'down',gap:20,vel:v,seed:i+1}),[GT.SHAPES[GS[i]],VG[i],i]);
+   await p.waitForFunction(k=>__m.mc.i!=k,i,{timeout:8000}).catch(()=>{});
+   await p.evaluate(()=>{__stop();__gstop();});await sleep(700);}
+  await until('quiet',3000);await sleep(3600);await until('test',6000);
+  for(const n of ['C','G','Am']){await p.evaluate(m=>__strum(m,{kind:'steel',dir:'down',gap:20,vel:.3,seed:3}),GT.SHAPES[n]);await sleep(2000);await p.evaluate(()=>{__stop();__gstop();});await sleep(500);}
+  const g=await p.evaluate(()=>({g:JSON.parse(JSON.stringify(__m.opt.micG||null)),c:__m.micCfg(),ls:JSON.parse(localStorage.getItem('tavi-ch1')),j:JSON.parse(__m.mc.json())}));
+  await p.evaluate(()=>__m.mc.finishTest());
+  console.log('     guitar saved '+JSON.stringify({thr:g.g&&g.g.thr,snr:g.g&&g.g.snr,gate:g.g&&g.g.gate,good:g.g&&g.g.takes.filter(t=>t.ok).length,heard:g.g&&g.g.takes.map(t=>t.heard).join(' ')}));
+  chk(g.g&&g.g.takes.length==GS.length&&g.g.takes.every(t=>t.ok),'guitar: all '+GS.length+' strums recorded as good takes');
+  chk(g.g&&g.g.takes.slice(0,8).every(t=>t.own>=.6),'guitar: the open chords were heard as the asked chords (own similarity >= .6): '+(g.g&&g.g.takes.map(t=>t.own).join(' ')));
+  chk(g.g&&g.g.thr>=.68&&g.g.thr<=.74&&g.g.gate>=.0001&&g.g.gate<=.02&&g.g.mar>=.02&&g.g.mar<=.03&&g.g.snr>=1.5&&g.g.snr<=2.5,'guitar: learned values within the safe limits');
+  chk(g.ls.micG&&g.ls.micG.thr==g.g.thr&&g.ls.mic&&g.ls.mic.thr==.7&&g.ls.mic.snr==2,'guitar result saved as micG, the piano result is untouched');
+  chk(g.j.inst=='guitar'&&g.j.takes.length==GS.length&&g.j.cfg&&g.j.cfg.thr==g.g.thr,'"Copy my mic data" says which instrument (guitar) and carries the guitar takes');
+  await p.evaluate(()=>{__m.opt.play='piano';});
+  chk(await p.evaluate(()=>__m.micCfg().thr==.7&&JSON.parse(__m.mc.json()).inst=='piano'),'back on Piano: the piano result applies and the data says piano');
+  await p.evaluate(()=>{__m.opt.play='guitar';__m.openScr('settings');__m.mc.reset();});
+  chk(await p.evaluate(()=>!('micG' in JSON.parse(localStorage.getItem('tavi-ch1')))&&'mic' in JSON.parse(localStorage.getItem('tavi-ch1'))),'Reset to default in guitar mode clears only the guitar values');
+  await p.evaluate(()=>{delete __m.opt.mic;__m.opt.play='piano';});}
  if(errs.length){console.log('page errors:',errs);fails.push('page errors');}
  await b.close();console.log(fails.length?'FAILED: '+fails.length:'mic check ok');process.exit(fails.length?1:0);
 })();

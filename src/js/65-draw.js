@@ -198,7 +198,7 @@ function drawHud(){
    else if(bCall(b)&&b.si==0)txt('Now echo it!',W/2,160,8,'#ffd56b',3);}
   if(b&&b.kind=='static'&&b.fin&&b.fin.st=='prompt'&&T<b.fin.cnt+4*BEAT-.3){const n=Math.floor((T-b.fin.cnt)/BEAT)+1;txt('STATIC HOLDS G7...',W/2,112,16,'#9fd3ff',4);txt(n>=1&&n<=4?String(n):'...',W/2,148,16,'#fff6c2',4);txt('Then play  '+G.fin+'  on the beat',W/2,176,8,'#fff6c2',3);}
   else if(b&&b.fin&&b.fin.st=='prompt'){const p=1+Math.sin(T*8)*.05;h.save();h.translate(W/2,128);h.scale(p,p);txt('FORTISSIMO!',0,0,16,'#ff8f6b',4);h.restore();txt('Play  '+G.fin,W/2,156,16,'#ffd56b',4);txt(G.party.length?'Everyone together, loud!':'One last chord, loud!',W/2,176,8,'#fff6c2',3);}
-  let lab='';if(inputNow=='mic')lab=!det.ready?'Calibrating mic... a moment of quiet':det.best&&det.bestSim>micCfg().thr?'Hearing: '+det.best:'Listening to your piano...';else if(inputNow=='midi')lab='MIDI connected';else if(inputNow=='demo')lab='DEMO · playing by itself';
+  let lab='';if(inputNow=='mic')lab=!det.ready?'Calibrating mic... a moment of quiet':det.best&&det.bestSim>micCfg().thr?'Hearing: '+det.best:'Listening to your '+(isGtr()?'guitar':'piano')+'...';else if(inputNow=='midi')lab='MIDI connected';else if(inputNow=='demo')lab='DEMO · playing by itself';
   if(lab)txt(lab,W/2,H-8,8,'#fff6c2',3);
  }
  h.imageSmoothingEnabled=false;for(let i=hfx.length-1;i>=0;i--){const f=hfx[i],a=T-f.t,fr=Math.floor(a/.06);if(fr>=6||a<0){hfx.splice(i,1);continue;}const I=UIIMG['fx_'+f.k];if(I&&I.complete)h.drawImage(I,fr*64,0,64,64,Math.round(f.x-48),Math.round(f.y-48),96,96);
