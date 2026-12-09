@@ -46,6 +46,14 @@ for k,f,n in [('sb1','stage1_float',6),('sb2','stage2_float',6),('sb3','stage3_f
  ('sb1_happy','stage1_happy',7),('sb1_sad','stage1_sad',5),('sb1_freeze','stage1_freeze',7),('sb3_happy','stage3_happy',7),('sb3_sad','stage3_sad',5),('sb3_freeze','stage3_freeze',7),('sb4_happy','stage4_happy',7),('sb4_sad','stage4_sad',5),('sb4_freeze','stage3_freeze',7)]: strip(k,SB+f+'.png',n)
 BF=PL+'/boss_fx/'
 strip('bf_crack',BF+'metronome_crack.png',9);strip('wt_sing',BF+'tree_sing.png',9);strip('bell_ring',BF+'bell_ring.png',9);single('bell_base',BF+'bell_base.png')
+# B-1014: PixelLab bosses of chapters 4-7, the Giant Bell's holder and the Willow's and Bell's attacks (assets/pl/bosses2)
+B2=PL+'/bosses2/'
+for k,f,n in [('jk_idle','jukebox/idle',6),('jk_attack','jukebox/attack',7),('jk_hit','jukebox/hit',5),('jk_defeat','jukebox/defeat',9),('jk_record','jukebox/proj_record',4),('jk_neon','jukebox/proj_neon7',4),
+ ('sd_idle','shadow/idle',6),('sd_claw','shadow/claw_attack',9),('sd_hit','shadow/hit',6),('sd_frozen','shadow/frozen',8),('sd_defeat','shadow/defeat',9),('sd_wisp','shadow/proj_wisp',4),('sd_slash','shadow/fx_claw_slash',8),
+ ('pm_idle','prism/idle',8),('pm_attack','prism/attack',9),('pm_hit','prism/hit',5),('pm_defeat','prism/defeat',7),('pm_shard','prism/proj_shard',4),('pm_rainbow','prism/fx_rainbow_swipe',8),
+ ('st_idle','static/idle',4),('st_atk1','static/attack1_baton_wave',9),('st_atk2','static/attack2_noise_cubes',8),('st_hit','static/hit',5),('st_phase','static/phase_change',9),('st_defeat','static/defeat',9),('st_cube','static/proj_noise_cube',4),('st_glitch','static/fx_glitch_swipe',14),
+ ('wt_root','willow_bell_attacks/willow_root_whip',10),('wt_leaf','willow_bell_attacks/willow_leaf_note',4),('bn_ring','willow_bell_attacks/bell_sound_ring',6),('bn_gust','willow_bell_attacks/bell_wind_gust',4)]: strip(k,B2+f+'_strip.png',n)
+single('bh_frame',B2+'bell_holder/frame_wide.png');single('bh_chain',B2+'bell_holder/chain_tile.png')
 strip('min_run',A+'/2a_minor/run_strip.png',8);strip('min_idle',A+'/2a_minor/idle_strip.png',4);strip('dim_idle',A+'/2e_diminished/idle_strip.png',4);strip('min_atk',A+'/2a_minor/attack_strip.png',8)
 strip('dim_run',A+'/2e_diminished/run_strip.png',8);strip('dim_atk',A+'/2e_diminished/attack_strip.png',8)
 strip('aug_run',F+'/9_augmented/run_strip.png',8);strip('aug_atk',F+'/9_augmented/attack_strip.png',8)
@@ -150,7 +158,7 @@ for k,v in REMIX_UI.items():
 #   tavi-piano.js  piano samples: loaded after that
 # They are plain scripts that set globals (not fetch/ES modules), so the game still opens from file:// in Chrome.
 import hashlib
-LATE=('w_','wp_','wt_','b_','bf_','bell_','sb')
+LATE=('w_','wp_','wt_','b_','bf_','bell_','sb','jk_','sd_','pm_','st_','bn_','bh_')
 core={k:v for k,v in IMG.items() if not k.startswith(LATE)};late={k:v for k,v in IMG.items() if k.startswith(LATE)}
 OUT={}
 def bundle(fn,obj):
