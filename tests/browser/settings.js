@@ -101,6 +101,33 @@ async function open(b,{init,midi}={}){
    ok(await p.evaluate(()=>/blocked/.test(document.querySelector('#scrB .midiNote').textContent)),'MIDI permission refused: Settings explains how to allow it');
    await p.close();}
 
+  // ---- B-1021: "Playing: Piano / Guitar" next to the input choice (mic and auto only) ----
+  {const p=await open(b);   // no init script: it would reset the saved options on reload
+   await p.evaluate(()=>{__m.opt.input='mic';__m.openScr('settings');});
+   const row=()=>p.evaluate(()=>{const r=document.querySelector('#playRow');return r?{hidden:r.hidden,vals:[...r.querySelectorAll('button')].map(x=>x.dataset.v).join(),on:[...r.querySelectorAll('button')].filter(x=>x.getAttribute('aria-pressed')=='true').map(x=>x.dataset.v).join()}:null;});
+   let r=await row();ok(r&&!r.hidden&&r.vals=='piano,guitar'&&r.on=='piano','Mic input: "Playing" shows Piano / Guitar, Piano is the default');
+   await p.click('#scrB [data-v="keys"]');r=await row();ok(r.hidden,'Keys input: the Playing row is hidden');
+   await p.click('#scrB [data-v="demo"]');r=await row();ok(r.hidden,'Demo input: the Playing row is hidden');
+   await p.click('#scrB [data-v="auto"]');r=await row();ok(!r.hidden,'Auto input: the Playing row is shown (Auto can end up on the mic)');
+   await p.click('#scrB [data-v="mic"]');r=await row();ok(!r.hidden,'back on Mic: the Playing row is shown');
+   const box=await p.evaluate(()=>{const q=document.querySelector('#playRow').getBoundingClientRect(),s=document.querySelector('#scrB').getBoundingClientRect();return q.width>100&&q.left>=s.left-1&&q.right<=s.right+1;});ok(box,'the Playing row fits inside the Settings panel');
+   await p.click('#playRow [data-v="guitar"]');
+   ok(await p.evaluate(()=>__m.isGtr()&&JSON.parse(localStorage.getItem('tavi-ch1')).play=='guitar'),'choosing Guitar turns guitar detection on and saves it');
+   ok(await p.evaluate(()=>/guitar/.test(document.querySelector('#scrB .mcbox').textContent)),'the mic check box talks about the guitar');
+   await p.reload();await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});
+   ok(await p.evaluate(()=>__m.isGtr()),'guitar mode survives a reload');
+   await p.evaluate(()=>__m.openScr('settings'));r=await row();ok(r.on=='guitar','the Playing row shows Guitar after the reload');
+   // the HUD in a run with the mic names the instrument
+   const hud=()=>p.evaluate(()=>{const o=[],t=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(s){o.push(String(s));return t.apply(this,arguments);};try{__m.inputNow='mic';__m.det.ready=true;__m.det.best=null;__m.drawHud();}catch(e){o.push('ERR '+e);}CanvasRenderingContext2D.prototype.fillText=t;return o.join('|');});
+   await p.evaluate(async()=>{__m.opt.input='keys';await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:60});});   // a run (no mic here), then the HUD is drawn as if the mic were the input
+   await p.waitForFunction(()=>__m.G&&__m.G.state=='play',null,{timeout:30000});
+   ok(/Listening to your guitar/.test(await hud()),'HUD in guitar mode says "Listening to your guitar..."');
+   await p.evaluate(()=>{__m.opt.play='piano';});
+   ok(/Listening to your piano/.test(await hud()),'HUD in piano mode says "Listening to your piano..."');
+   await p.evaluate(()=>{__m.opt.input='mic';__m.toMenu();__m.stopMic();__m.openScr('settings');});
+   await p.click('#playRow [data-v="guitar"]');await p.click('#playRow [data-v="piano"]');ok(await p.evaluate(()=>!__m.isGtr()),'choosing Piano turns guitar detection off');
+   await p.close();}
+
   await b.close();
   if(errs.length)console.log('page errors:',errs);
   if(fails.length){console.log('SETTINGS PROBLEMS:');fails.forEach(f=>console.log('  '+f));process.exit(1);}

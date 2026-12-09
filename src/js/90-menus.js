@@ -275,18 +275,20 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
  const syncT=()=>{auto.checked=!opt.bpm;sl.disabled=!opt.bpm;sl.value=opt.bpm||TIERS[opt.tier].bpm;tv.textContent=(opt.bpm||TIERS[opt.tier].bpm)+' BPM';};
  sl.oninput=()=>{opt.bpm=+sl.value;saveOpt();syncT();};auto.onchange=()=>{opt.bpm=auto.checked?0:TIERS[opt.tier].bpm;saveOpt();syncT();};
  B.append(el('div',{class:'lab'},'Story tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,tv),el('label',{class:'chk'},auto,'Auto: set by the difficulty'));syncT();
- B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto',NO_MIDI?'mic':'MIDI or mic'],['mic','Mic','real piano'],...(NO_MIDI?[]:[['midi','MIDI','piano']]),['keys','Keys','on screen'],['demo','Demo','just watch']],()=>NO_MIDI&&opt.input=='midi'?'auto':opt.input,v=>{opt.input=v;saveOpt();if(v=='midi')initMidi();},NO_MIDI?'seg seg4':'seg seg5'));
+ B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto',NO_MIDI?'mic':'MIDI or mic'],['mic','Mic','real piano'],...(NO_MIDI?[]:[['midi','MIDI','piano']]),['keys','Keys','on screen'],['demo','Demo','just watch']],()=>NO_MIDI&&opt.input=='midi'?'auto':opt.input,v=>{opt.input=v;saveOpt();if(v=='midi')initMidi();const pr=$('playRow');if(pr)pr.hidden=!(v=='mic'||v=='auto');},NO_MIDI?'seg seg4':'seg seg5'));
+ // B-1021: with the mic, what is in front of it: a piano (default) or a guitar
+ {const pw=el('div',{id:'playRow'},el('div',{class:'lab'},'Playing'),seg([['piano','Piano'],['guitar','Guitar']],()=>isGtr()?'guitar':'piano',v=>{if(mc.state!='idle')mc.cancel();opt.play=v;saveOpt();mc.render&&mc.render();},'seg seg4'));pw.hidden=!(opt.input=='mic'||opt.input=='auto');B.append(pw);}
  const mn=el('p',{class:'note midiNote'}),mb=el('button',{class:'ghost midiBtn',type:'button',on:{click:initMidi}},'Connect MIDI piano');B.append(mn,mb);midiStatus();
  if(!over) {const box=el('div',{class:'item mcbox'}),tx=el('p',{}),res=el('p',{class:'note'}),row=el('div',{class:'row'});box.append(tx,res,row);
-  const sync=()=>{row.innerHTML='';const st=mc.state,S=MC_STEPS[mc.i],custom=!!opt.mic,nT=mc.tests.length,nOld=mc.tests.filter(t=>t.old).length,nNow=mc.tests.filter(t=>t.now).length,cp=btn('Copy my mic data',mc.copy);res.textContent=mc.msg;
-   if(st=='idle'){tx.textContent=custom?'Mic check done: your piano is tuned in.':'Mic check: the game asks for a few chords and learns your piano and microphone (about 2 minutes).';row.append(btn(custom?'Run it again':'Start mic check',mc.start,'go'));if(custom)row.append(btn('Reset to default',mc.reset),cp);}
+  const sync=()=>{row.innerHTML='';const st=mc.state,S=mcSteps()[mc.i],custom=!!opt[micKey()],ins=isGtr()?'guitar':'piano',nT=mc.tests.length,nOld=mc.tests.filter(t=>t.old).length,nNow=mc.tests.filter(t=>t.now).length,cp=btn('Copy my mic data',mc.copy);res.textContent=mc.msg;
+   if(st=='idle'){tx.textContent=custom?'Mic check done: your '+ins+' is tuned in.':'Mic check: the game asks for a few chords and learns your '+ins+' and microphone (about 2 minutes).';row.append(btn(custom?'Run it again':'Start mic check',mc.start,'go'));if(custom)row.append(btn('Reset to default',mc.reset),cp);}
    else if(st=='calib')tx.textContent='Getting ready. Please stay quiet for a moment...';
    else if(st=='error'){tx.textContent=micErrText(mc.err);row.append(btn('Back',mc.cancel));}
-   else if(st=='wait'){tx.textContent='Step '+(mc.i+1)+' of '+MC_STEPS.length+': '+S[1];row.append(btn('Cancel',mc.cancel));}
+   else if(st=='wait'){tx.textContent='Step '+(mc.i+1)+' of '+mcSteps().length+': '+S[1];row.append(btn('Cancel',mc.cancel));}
    else if(st=='listen')tx.textContent='Listening...';
-   else if(st=='quiet')tx.textContent='Step '+(mc.i+1)+' of '+MC_STEPS.length+': '+S[1];
-   else if(st=='test'||st=='hear'){tx.textContent='Your piano is tuned in. Now play any chords you like (C, F, G, Am...).';res.textContent=nT?'Recognised: before '+nOld+' of '+nT+', now '+nNow+' of '+nT+'.':mc.msg;row.append(btn('Done',mc.finishTest,'go'));}
-   else if(st=='done'){tx.textContent='Done! Your piano is tuned in.';res.textContent=mc.msg||(nT?'Recognised: before '+nOld+' of '+nT+', now '+nNow+' of '+nT+'.':'');row.append(btn('OK',mc.cancel,'go'),cp,btn('Reset to default',mc.reset));}};
+   else if(st=='quiet')tx.textContent='Step '+(mc.i+1)+' of '+mcSteps().length+': '+S[1];
+   else if(st=='test'||st=='hear'){tx.textContent='Your '+ins+' is tuned in. Now play any chords you like (C, F, G, Am...).';res.textContent=nT?'Recognised: before '+nOld+' of '+nT+', now '+nNow+' of '+nT+'.':mc.msg;row.append(btn('Done',mc.finishTest,'go'));}
+   else if(st=='done'){tx.textContent='Done! Your '+ins+' is tuned in.';res.textContent=mc.msg||(nT?'Recognised: before '+nOld+' of '+nT+', now '+nNow+' of '+nT+'.':'');row.append(btn('OK',mc.cancel,'go'),cp,btn('Reset to default',mc.reset));}};
   const draw=()=>{sync();row.style.gridTemplateColumns=row.children.length>1?'':'1fr';};mc.render=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);}
  const hc=el('input',{type:'checkbox'});hc.checked=opt.hints;hc.onchange=()=>{opt.hints=hc.checked;saveOpt();};
  B.append(el('label',{class:'chk'},hc,'Show chord hints (notes under each sign, keys light up)'));
