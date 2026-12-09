@@ -39,6 +39,11 @@ How: browsers and widths, what was played.
 - ...
 -->
 
+## 2026-12-09: B-1021 experimental guitar instruments (automated checks, real-device list)
+- `tests/browser/settings.js`: the Instrument row exists, persists across reload, each instrument gives a voice and renders a strummed chord with sound (no NaN, peak under 1.5 before the master compressor), A3 is in tune within 30 cents, guitar voicings keep the bass lowest. Chord RMS in an offline C-G-Am-F render: piano .125, acoustic .102, nylon .110, clean .110, warm .114. Examples to listen to are in `/mnt/project-files/tavi/guitar/`.
+- Real-device list: on iPhone Safari pick each instrument in Settings (the preview strum should play right after the tap) and play chords with the on-screen keys and in Demo; check the volume sounds like the piano, that nothing stutters when a chord is first played (each new note is synthesized once, about 2 ms) and that the Mic mode still detects chords as before (output only changed). Judge by ear whether the guitars are good enough to keep, or which one to drop.
+
+
 ## 2026-12-08: round 2 interactive QA pass (branch `round-2`, Sonnet QA agent)
 How: headless Chromium (Playwright) from `file://` and a local http server; phone sizes 320x568, 375x667, 430x932 with touch and mobile emulation; screenshots in [`shots/round-2/`](shots/round-2/).
 

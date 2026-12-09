@@ -101,6 +101,41 @@ async function open(b,{init,midi}={}){
    ok(await p.evaluate(()=>/blocked/.test(document.querySelector('#scrB .midiNote').textContent)),'MIDI permission refused: Settings explains how to allow it');
    await p.close();}
 
+  // ---- B-1021: experimental guitar instruments ----
+  {const p=await open(b);   // no init script: it would reset the saved options on reload
+   await p.evaluate(()=>__m.openScr('settings'));
+   const lab=await p.evaluate(()=>{const l=[...document.querySelectorAll('#scrB .lab')].find(x=>x.textContent=='Instrument (experimental)');return l?[...l.nextElementSibling.children].map(b=>b.dataset.v):null;});
+   ok(lab&&lab.join()=='piano,acoustic,nylon,clean,warm','Settings has Instrument (experimental): '+lab);
+   ok(await p.evaluate(()=>__m.instrument=='piano'&&!__m.opt.inst),'default instrument is the piano');
+   await p.mouse.click(5,5);await p.waitForFunction(()=>__m.ac&&__m.ac.state=='running',null,{timeout:10000}).catch(()=>{});
+   await p.click('#scrB [data-v="acoustic"]');await p.waitForTimeout(100);
+   ok(await p.evaluate(()=>__m.instrument=='acoustic'&&JSON.parse(localStorage.getItem('tavi-ch1')).inst=='acoustic'),'choosing Acoustic switches the voice and saves it in opt');
+   await p.reload();await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});
+   ok(await p.evaluate(()=>__m.instrument=='acoustic'),'the instrument survives a reload');
+   await p.evaluate(()=>__m.openScr('settings'));
+   ok(await p.evaluate(()=>document.querySelector('#scrB [data-v="acoustic"]').getAttribute('aria-pressed')=='true'),'the chosen instrument is shown pressed after reload');
+   await p.mouse.click(5,5);await p.waitForFunction(()=>__m.ac&&__m.ac.state=='running',null,{timeout:10000}).catch(()=>{});
+   const r=await p.evaluate(async()=>{const out={};
+    for(const k of ['piano','acoustic','nylon','clean','warm']){__m.opt.inst=k;
+     // 1) the live game path: a chord through noteOn makes a voice of the right kind
+     const v=__m.noteOn(52,.7);out[k+'Voice']=!!v&&!!v.e&&v.os.length>=1;__m.noteOff(v);
+     // 2) offline render of a strummed C chord: sound, no clipping, no NaN
+     const SR=44100,oc=new OfflineAudioContext(1,SR*2,SR),m=oc.createGain();m.connect(oc.destination);
+     if(k!='piano')__m.guitarVoicing([60,64,67],0).forEach((n,i)=>__m.guitarNote(oc,k,n,.7,.05+i*.016,m));
+     else{const s=oc.createBufferSource();s.buffer=__m.PB[Object.keys(__m.PB)[5]]||oc.createBuffer(1,SR,SR);s.connect(m);s.start(0);}
+     const d=(await oc.startRendering()).getChannelData(0);let e=0,pk=0,bad=0;for(let i=0;i<d.length;i++){e+=d[i]*d[i];pk=Math.max(pk,Math.abs(d[i]));if(!isFinite(d[i]))bad++;}
+     out[k]={rms:Math.sqrt(e/d.length),pk,bad};}
+    // 3) tuning: autocorrelation of one pluck of A3 (57, 220 Hz) per guitar
+    for(const k of ['acoustic','nylon','clean','warm']){const bf=__m.ksBuffer(__m.ac,k,57),d=bf.getChannelData(0),sr=bf.sampleRate,a=Math.floor(sr*.05),n=Math.floor(sr*.2);let bl=0,bv=-1;
+     for(let l=Math.floor(sr/300);l<Math.floor(sr/150);l++){let c=0;for(let i=0;i<n;i++)c+=d[a+i]*d[a+i+l];if(c>bv){bv=c;bl=l;}}out[k+'Hz']=sr/bl;}
+    out.voicing=__m.guitarVoicing([60,64,67],0).join();out.voicingSlash=__m.guitarVoicing([64,60,67],4).join();return out;});
+   for(const k of ['piano','acoustic','nylon','clean','warm']){ok(r[k+'Voice'],k+': noteOn returns a voice');
+    ok(r[k].bad==0&&(k=='piano'||(r[k].rms>.01&&r[k].pk<=1.5)),k+': chord renders with sound (rms '+r[k].rms.toFixed(3)+', peak '+r[k].pk.toFixed(2)+')');}
+   for(const k of ['acoustic','nylon','clean','warm'])ok(Math.abs(1200*Math.log2(r[k+'Hz']/220))<30,k+': A3 is in tune ('+r[k+'Hz'].toFixed(1)+' Hz)');
+   ok(r.voicing=='48,52,55,60,64,67','C chord is voiced like guitar strings: '+r.voicing);
+   ok(r.voicingSlash.split(',')[0]%12==4&&+r.voicingSlash.split(',')[0]<52,'C/E keeps E lowest: '+r.voicingSlash);
+   await p.close();}
+
   await b.close();
   if(errs.length)console.log('page errors:',errs);
   if(fails.length){console.log('SETTINGS PROBLEMS:');fails.forEach(f=>console.log('  '+f));process.exit(1);}

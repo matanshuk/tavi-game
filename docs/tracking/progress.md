@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-09 12:09 | feature | Experimental guitars: Settings "Instrument (experimental)" with Piano, Acoustic, Nylon, Clean electric and Warm electric; synthesized Karplus-Strong strings, strummed chords, output only (B-1021) | Matan | branch `claude/project-thread-nfwj8v`, B-1021 |
 | 2026-12-09 11:58 | art | Jukebox, Shadow and Prism each get a second body animation for the note volley (lid opens and notes fly up, arms up and wisps rise, core glows and shards burst), so the two attacks look different like Static's; the projectiles appear at the strip's spawn frame (wind-up frames 0-3, release from 4; Prism one frame earlier), mechanics unchanged; `bosses.js` also shoots the release moment | Matan | B-1014 follow-up |
 | 2026-12-09 11:44 | sound | B-1017 finished: four synthesized 8-bit tracks (menu, map, story, end card) from one shared lookahead sequencer, crossfaded by screen, silent in stages and boss fights, data check and music tests; decision: music is synthesized in code, no files | Matan | B-1017 (branch `claude/project-thread-nfwj8v`) |
 | 2026-12-09 10:51 | art | Boss cameo and holder fixes: the six healed bosses are spaced (ground ones along the ground line, Bell and Prism floating, Bell fully visible) in the ch7 cameo and in Static's storm cheer; the Giant Bell holder moved down so its beam no longer covers the hearts and HP bar; `bosses.js` added to `npm test` | Matan | B-1014 / B-1020 |
