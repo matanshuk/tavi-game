@@ -1,6 +1,6 @@
 # Game design
 
-> **What it is:** how the game works today, in plain words, built from the game's data tables in `src/tavi.tpl.html` (`TIERS`, `CHAPTERS`, `PWORLDS`, `FAMOUS`, `BADGES`, `BONUS`, `SPEED_LV`, `PLACE`). Why it exists and for whom: [vision.md](vision.md).
+> **What it is:** how the game works today, in plain words, built from the game's data tables in `src/js/35-data.js` (`TIERS`, `CHAPTERS`, `PWORLDS`, `FAMOUS`, `BONUS`, `SPEED_LV`, `PLACE`) and `src/js/40-game.js` (`BADGES`). Why it exists and for whom: [vision.md](vision.md).
 > **Who updates it:** Claude.
 > **When:** in the same change as any change to the things below. When this file is wrong, the code wins; fix this file.
 > **Entry format:** one section per topic, tables for lists. Gaps go under "Open questions" at the bottom.

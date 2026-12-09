@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="boot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1a1020">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tavi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Tavi · Piano Chord Adventure</title>
+<!-- Fonts are self-hosted (fonts/*.woff2, @font-face written by build.py): no third-party connection. They load without blocking the first paint; the game waits for them before revealing the menu. -->
+<script>setTimeout(function(){document.documentElement.classList.remove('boot');},15000);// last-resort: never stay on the loading screen</script>
+<style>
+/*FONTS*/
+/*CSS*/
+</style>
+</head>
+<body>
+<div id="boot" aria-label="Loading"><i></i><i></i><i></i><i></i></div>
+<div id="stage">
+ <div id="box">
+  <canvas id="cw" width="640" height="360" aria-label="Tavi game"></canvas>
+  <canvas id="ch"></canvas>
+  <div id="btns" hidden><button id="bPause" aria-label="Pause" title="Pause"><img data-ui="icon_pause" alt=""></button><button id="bKb" aria-label="On-screen keys" title="Keys"><img data-ui="icon_keyboard" alt=""></button><button id="bMute" aria-label="Sound" title="Sound"><img data-ui="icon_sound_on" alt=""></button><button id="bSet" aria-label="Settings" title="Settings"><img data-ui="icon_gear" alt=""></button><button id="bMenuTop" aria-label="Main menu" title="Main menu"><img data-ui="icon_home" alt=""></button></div>
+
+  <div id="toast" aria-live="polite" hidden></div>
+  <button id="snd" hidden>Tap to turn the sound on</button>
+  <div class="ov" id="menu">
+   <div class="panel">
+    <span id="ver"></span>
+    <canvas id="logo" width="256" height="96" aria-label="TAVI"></canvas>
+    <p class="sub">A piano chord adventure. Play real chords and bring the music back to the world.</p>
+    <div class="hub">
+     <button class="card hot" data-go="story"><img data-ui="card_story" alt=""><b>Story</b><small>Chapters 1 to 7</small></button>
+     <button class="card" data-go="practice"><img data-ui="card_practice" alt=""><b>Practice</b><small>Worlds and free play</small></button>
+     <button class="card" data-go="chal"><img data-ui="card_challenge" alt=""><b>Challenges</b><small>Daily run and more</small></button>
+     <button class="card" data-go="progress"><img data-ui="icon_trophy" alt=""><b>Progress</b><small>Streak and stats</small></button>
+     <button class="card" data-go="settings"><img data-ui="card_settings" alt=""><b>Settings</b><small>Level, tempo, input</small></button>
+    </div>
+    <p class="note" id="hubInfo"></p>
+    <div class="warn" id="warn" hidden></div>
+   </div>
+  </div>
+
+  <div class="ov" id="cp" hidden>
+   <div class="panel" style="max-width:560px">
+    <div class="top"><span></span><h2 id="cpT"></h2><button class="ghost" id="cpX">Back to game ›</button></div>
+    <p class="sub" id="cpS"></p>
+    <div id="cpK" class="ckb"></div>
+    <p class="note" id="cpF"></p>
+    <div class="row" style="justify-content:center"><button class="go" id="cpP" style="min-height:44px;padding:0 18px">▶ Hear it</button><button class="ghost" id="cpA">Note by note</button></div>
+    <label class="chk" style="justify-content:center"><input type="checkbox" id="cpH"> Show the notes under each sign</label>
+   </div>
+  </div>
+  <div class="ov" id="scr" hidden>
+   <div class="panel">
+    <div class="top"><button class="ghost" id="bBack">‹ Menu</button><h2 id="scrT"></h2><span></span></div>
+    <div id="scrB" style="display:grid;gap:12px"></div>
+   </div>
+  </div>
+
+  <div class="ov" id="pz" hidden>
+   <div class="panel">
+    <h1 style="font-size:22px">Paused</h1>
+    <button class="go" id="bResume">Resume</button>
+    <button class="ghost" id="bSetP">Settings</button>
+    <div class="row"><button class="ghost" id="bRestart">Restart</button><button class="ghost" id="bHome">Main menu</button></div>
+    <p class="note">Space or Esc also pauses and resumes.</p>
+   </div>
+  </div>
+
+  <div class="ov" id="story" hidden><img id="sBg" alt="" aria-hidden="true"><img id="sImg" alt=""><button class="sk" id="sSkip">Skip ›</button><div class="cap" id="sCap"><canvas id="sPor" width="64" height="64" hidden></canvas><div class="tx"><span class="who" id="sWho"></span><p id="sTxt"></p><span class="tip" id="sTip">▶</span></div></div></div>
+
+  <div class="ov" id="endO" hidden><div class="panel endp"><h1>The End</h1><p class="sub">Thank you for playing</p><p class="note">Harmonia sings again. Keep playing: every chord you practise is a note in its song.</p><button class="go" id="endGo">Continue</button></div></div>
+
+  <div class="ov" id="skO" hidden><div class="panel skp"><canvas id="skC" width="96" height="96"></canvas><h2 id="skT"></h2><p class="sub" id="skS"></p><div class="skd" id="skD"></div><button class="go" id="skGo">Let's play</button></div></div>
+  <div class="ov" id="over" hidden>
+   <div class="panel">
+    <div id="oB"><div id="oPl">RESULTS</div><div id="oBd"><h1 id="oT">Oops!</h1>
+    <p class="sub" id="oS"></p></div></div>
+    <div id="oX" style="display:grid;gap:8px"></div>
+    <button class="go" id="bRetry">Try again</button>
+    <button class="ghost" id="bMenu">Main menu</button>
+   </div>
+  </div>
+  <div id="rot" role="alert"><div class="ph"></div><div id="rotT"></div></div>
+ </div>
+</div>
+<div id="kb"></div>
+
+<!-- Images and UI kit come from a script next to this page (written by build/build.py): fetched in parallel, cached between visits. -->
+<script src="/*CORE*/"></script>
+<script>
+{
+/*JS*/
+}
+</script>
+</body>
+</html>

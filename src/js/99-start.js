@@ -1,0 +1,16 @@
+// 99-start.js (shared): Startup calls and the boot reveal; window.__m (used by the tests). Must stay the LAST file.
+
+initMidiIfAllowed();// B-1013: the Connect MIDI button lives only in Settings
+midiStatus();resize();coreReady.then(()=>{G.color=.2;});hubInfo();
+if(!opt.onb)openScr('onb');
+requestAnimationFrame(frame);
+// Reveal the finished menu at once: images decoded, UI kit decoded, fonts loaded (or a hard timeout, so it never hangs).
+{
+ const BOOT_TIMEOUT=8000;
+ const fontsReady=Promise.all(['9px "Press Start 2P"','12px Silkscreen','bold 12px Silkscreen','600 20px "Pixelify Sans"','700 20px "Pixelify Sans"'].map(f=>document.fonts.load(f).catch(()=>{})));
+ const uiDecoded=Promise.all([...Object.values(UIIMG),...document.querySelectorAll('img[data-ui]')].map(i=>i.decode?i.decode().catch(()=>{}):0));
+ const shown=()=>{drawLogo();document.documentElement.classList.remove('boot');loadLate();};// drawLogo again: the emblem may not have been decoded at the first draw (blank logo on an iPhone)
+ Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
+  .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
+}
+window.__m={prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micCfg,micErrText,micFit,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};

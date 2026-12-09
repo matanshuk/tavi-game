@@ -7,6 +7,8 @@
 //  2. getUserMedia only after a real tap (a trusted touch/click) on the page; el.click() from a script doesn't count.
 //  3. AudioContext starts suspended, and resume() only works after a tap; an orientation change or the tab being hidden suspends it again.
 //  4. No Permissions API for 'microphone' / 'midi' (query() rejects) and no navigator.requestMIDIAccess.
+//  5b. App hidden then shown (switching apps in a home-screen app, B-41): hiding ends every mic track (iOS stops the mic in the background) and each
+//      getUserMedia that gets through counts as a permission prompt (__ios.prompts). Tests hide/show with __ios.background() and __ios.foreground().
 //  5. No keyboard: trusted key events never reach the page (iPhone has touch only). Set __ios.keys=true to let them through.
 // A test's own audio (fake microphone) must use window.__RawAudioContext (not gated) and hand the stream over with __ios.stream=()=>stream.
 // Use: const ios=require('./ios'); const b=await ios.launch(); const ctx=await b.newContext(ios.device(LAND)); await ctx.addInitScript(ios.install);
@@ -21,7 +23,7 @@ const device = (viewport, extra) => Object.assign({ viewport, hasTouch: true, de
 const tap = async (page, x = 1, y = 1) => { await page.touchscreen.tap(x, y); await page.waitForTimeout(150); };
 
 function install() {   // runs inside the page, before the game
-  const ios = window.__ios = { tapped: false, locked: false, pending: [], session: 'auto', sessionLog: [], stream: null, gumFail: null, gumCalls: 0, keys: false, ctxs: [] };
+  const ios = window.__ios = { tapped: false, locked: false, pending: [], session: 'auto', sessionLog: [], stream: null, gumFail: null, gumCalls: 0, keys: false, ctxs: [], streams: [], prompts: 0 };
   // 3. AudioContext
   const Raw = window.AudioContext || window.webkitAudioContext;
   window.__RawAudioContext = Raw;
@@ -36,7 +38,11 @@ function install() {   // runs inside the page, before the game
   ios.interrupt = interrupt;
   const onTap = e => { if (!e.isTrusted) return; ios.tapped = true; ios.locked = false; const p = ios.pending.splice(0); p.forEach(f => f()); };
   for (const t of ['touchend', 'pointerup', 'click']) addEventListener(t, onTap, true);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) interrupt(); });
+  const endMic = () => { for (const s of ios.streams.splice(0)) for (const t of s.getTracks()) { t.stop(); t.dispatchEvent(new Event('ended')); } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { interrupt(); endMic(); } });
+  const setHidden = h => { for (const k of ['hidden', 'visibilityState']) Object.defineProperty(document, k, { configurable: true, get: () => k == 'hidden' ? h : (h ? 'hidden' : 'visible') }); document.dispatchEvent(new Event('visibilitychange')); };
+  ios.background = () => setHidden(true);
+  ios.foreground = () => { setHidden(false); dispatchEvent(new Event('pageshow')); };
   let land = innerWidth > innerHeight;
   addEventListener('resize', () => { const l = innerWidth > innerHeight; if (l != land) { land = l; interrupt(); } });
   addEventListener('orientationchange', interrupt);
@@ -50,8 +56,9 @@ function install() {   // runs inside the page, before the game
     if (ios.gumFail) throw new DOMException('injected', ios.gumFail);
     if (ios.session == 'playback') throw new DOMException('audio session is playback', 'NotAllowedError');
     if (!ios.tapped) throw new DOMException('no user gesture', 'NotAllowedError');
-    if (ios.stream) return ios.stream();
-    if (realGum) return realGum(c);
+    ios.prompts++;
+    const s = ios.stream ? ios.stream() : realGum ? await realGum(c) : null;
+    if (s) { ios.streams.push(s); return s; }
     throw new DOMException('no mic', 'NotFoundError');
   };
   // 4. no Permissions API for mic / midi, no Web MIDI

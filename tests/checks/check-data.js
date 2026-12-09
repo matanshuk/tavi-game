@@ -1,17 +1,26 @@
-// Data check: reads the chord engine and the game data straight from src/tavi.tpl.html and checks that
+// Data check: reads the chord engine and the game data straight from src/js/*.js and checks that
 // every chord the game can ask for is a chord the engine knows, at every tier, and that the chapter and
 // world tables have the shape the code expects. No browser, no build needed.
 // Usage: node tests/checks/check-data.js      (exits 1 and lists the problems if anything is wrong)
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const SRC = fs.readFileSync(path.resolve(__dirname, '..', '..', 'src', 'tavi.tpl.html'), 'utf8');
+const JS = path.resolve(__dirname, '..', '..', 'src', 'js');
 const BUILD = fs.readFileSync(path.resolve(__dirname, '..', '..', 'build', 'build.py'), 'utf8');
 
+// The chord engine and the game data live in two pure files (definitions only, nothing runs at load), so they
+// must load on their own in an empty context: no DOM, storage, G or opt at load.
+{ const pure = ['10-chords.js', '35-data.js'].map(f => fs.readFileSync(path.join(JS, f), 'utf8')).join('\n');
+  try { vm.runInNewContext(pure, {}, { filename: 'src/js/10-chords.js + 35-data.js' }); }
+  catch (e) { console.log('check-data: ' + e.message + ' (10-chords.js / 35-data.js must stay pure: definitions only, nothing that runs DOM or storage code at load)'); process.exit(1); } }
+
+// The other tables (bosses, story scenes, chapter text) live in other files, so the check cuts each named
+// top-level declaration out of the joined game source (all of src/js) and runs the game's own definitions.
+const SRC = fs.readdirSync(JS).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(JS, f), 'utf8')).join('\n');
 // Cut one top-level declaration out of the template: from "const NAME=" (or "function NAME(") to its end,
 // counting brackets and skipping strings, so the code below runs the game's own definitions.
 function grab(name) {
   const re = new RegExp('(?:^|[\\s;{}])((?:const|let) ' + name + '\\s*=|function ' + name + '\\s*\\()');
   const m = re.exec(SRC);
-  if (!m) throw new Error('check-data: cannot find "' + name + '" in src/tavi.tpl.html (renamed? update tests/checks/check-data.js)');
+  if (!m) throw new Error('check-data: cannot find "' + name + '" in src/js/*.js (renamed? update tests/checks/check-data.js)');
   let i = m.index + m[0].indexOf(m[1]), depth = 0, q = null, seen = false;
   const start = i;
   for (; i < SRC.length; i++) {

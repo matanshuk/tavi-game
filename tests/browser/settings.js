@@ -101,23 +101,6 @@ async function open(b,{init,midi}={}){
    ok(await p.evaluate(()=>/blocked/.test(document.querySelector('#scrB .midiNote').textContent)),'MIDI permission refused: Settings explains how to allow it');
    await p.close();}
 
-  // ---- B-1021: "Playing: Piano / Guitar" next to the input choice (mic only) ----
-  {const p=await open(b);   // no init script: it would reset the saved options on reload
-   await p.evaluate(()=>{__m.opt.input='mic';__m.openScr('settings');});
-   const row=()=>p.evaluate(()=>{const r=document.querySelector('#playRow');return r?{hidden:r.hidden,vals:[...r.querySelectorAll('button')].map(x=>x.dataset.v).join(),on:[...r.querySelectorAll('button')].filter(x=>x.getAttribute('aria-pressed')=='true').map(x=>x.dataset.v).join()}:null;});
-   let r=await row();ok(r&&!r.hidden&&r.vals=='piano,guitar'&&r.on=='piano','Mic input: "Playing" shows Piano / Guitar, Piano is the default');
-   await p.click('#scrB [data-v="midi"]');r=await row();ok(r.hidden,'MIDI input: the Playing row is hidden');
-   await p.click('#scrB [data-v="keys"]');r=await row();ok(r.hidden,'Keys input: the Playing row is hidden');
-   await p.click('#scrB [data-v="mic"]');r=await row();ok(!r.hidden,'back on Mic: the Playing row is shown');
-   await p.click('#playRow [data-v="guitar"]');
-   ok(await p.evaluate(()=>__m.isGtr()&&JSON.parse(localStorage.getItem('tavi-ch1')).play=='guitar'),'choosing Guitar turns guitar detection on and saves it');
-   ok(await p.evaluate(()=>/guitar/.test(document.querySelector('#scrB .mcbox').textContent)),'the mic check box talks about the guitar');
-   await p.reload();await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});
-   ok(await p.evaluate(()=>__m.isGtr()),'guitar mode survives a reload');
-   await p.evaluate(()=>__m.openScr('settings'));r=await row();ok(r.on=='guitar','the Playing row shows Guitar after the reload');
-   await p.click('#playRow [data-v="piano"]');ok(await p.evaluate(()=>!__m.isGtr()),'choosing Piano turns guitar detection off');
-   await p.close();}
-
   await b.close();
   if(errs.length)console.log('page errors:',errs);
   if(fails.length){console.log('SETTINGS PROBLEMS:');fails.forEach(f=>console.log('  '+f));process.exit(1);}
