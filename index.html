@@ -531,7 +531,7 @@ function noteOff(v){if(!v)return;const t=ac.currentTime;try{v.e.gain.cancelSched
 // The player's own notes and chords can sound like a guitar instead of the Salamander piano. No sample files: every note is a Karplus-Strong plucked string, rendered once into a
 // short AudioBuffer (about 2 ms of JS per note, then cached), played through a per-guitar filter bus (body resonance for the acoustics, lowpass and chorus for the electrics) into
 // master, so the volume slider applies. Sound effects and the backing music (comp() uses pianoVoice directly) stay as they are. Output only: mic detection is not touched.
-const INST=[['piano','Piano','Salamander'],['acoustic','Acoustic','steel'],['nylon','Nylon','classical'],['clean','Clean','electric'],['warm','Warm','electric']];
+const INST=[['piano','Piano','grand'],['acoustic','Steel','acoustic'],['nylon','Nylon','acoustic'],['clean','Clean','electric'],['warm','Warm','electric']];
 // a = string brightness (loop damping, .5 dark to 1 bright), pos = pick position along the string, exc = excitation lowpass (1 = raw noise), t60 = ring time in s at E3, k = level
 const GT={acoustic:{a:.66,pos:.14,exc:.8,t60:2.4,k:1.3},nylon:{a:.55,pos:.2,exc:.5,t60:2,k:1.3},clean:{a:.72,pos:.26,exc:.7,t60:3,k:1.05},warm:{a:.58,pos:.3,exc:.45,t60:3,k:1.1}};
 const GUITAR_LEVEL=.5,GUITAR_SECS=2.4,STRUM_GAP=.016,GBUF=new Map();
@@ -2523,7 +2523,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Today',Math.min(n,goal())+'/'+goal()+' chords'],['Level',TIERS[opt.tier].name],['Input',{auto:'Auto',mic:'Mic',midi:'MIDI',keys:'Keys',demo:'Demo'}[opt.input]],['Tempo',opt.bpm?opt.bpm+' BPM':'Auto ('+TIERS[opt.tier].bpm+' BPM)']];
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={};
-const TAVI_VERSION='v0.3.1 · bfacbbd';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.3.1 · b7f25f9';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
