@@ -5,7 +5,9 @@ function press(m,src){const x=held.get(m);if(x){x.t=T;return;}let v=null;if(src!
 function release(m){const x=held.get(m);if(!x)return;noteOff(x.v);held.delete(m);recent.set(m,{t:x.t,r:T});paintKb();}
 function releaseAll(){for(const m of [...held.keys()])release(m);}
 function freshPcs(since){const s=new Set();for(const [m,x] of held)if(x.t>=since)s.add(m%12);for(const [m,x] of recent)if(x.t>=since&&T-x.r<.25)s.add(m%12);return s;}
-function keysMatch(c,since){const s=freshPcs(since);if(!s.size&&!held.size)return false;const all=new Set(s);for(const [m] of held)all.add(m%12);const need=c.pcs.length>=5&&all.size==c.pcs.length-1&&!all.has((c.root+7)%12)?c.pcs.filter(p=>p!=(c.root+7)%12):c.pcs;if(all.size!=need.length)return false;if(!need.every(p=>all.has(p)))return false;
+// bar (B-43): every sign needs its own strike: at least one note of the chord must have been pressed after the previous sign was cleared (a chord still held from before doesn't count again)
+function struck(bar){for(const [,x] of held)if(x.t>bar)return true;for(const [,x] of recent)if(x.t>bar&&T-x.r<.25)return true;return false;}
+function keysMatch(c,since,bar=-9){const s=freshPcs(since);if(!s.size&&!held.size)return false;if(!struck(bar))return false;const all=new Set(s);for(const [m] of held)all.add(m%12);const need=c.pcs.length>=5&&all.size==c.pcs.length-1&&!all.has((c.root+7)%12)?c.pcs.filter(p=>p!=(c.root+7)%12):c.pcs;if(all.size!=need.length)return false;if(!need.every(p=>all.has(p)))return false;
  if(c.bass==null)return true;let lo=999;for(const [m] of held)lo=Math.min(lo,m);for(const [m,x] of recent)if(x.t>=since&&T-x.r<.25)lo=Math.min(lo,m);return lo%12==c.bass;}
 const KEYMAP={KeyA:60,KeyW:61,KeyS:62,KeyE:63,KeyD:64,KeyF:65,KeyT:66,KeyG:67,KeyY:68,KeyH:69,KeyU:70,KeyJ:71,KeyK:72,KeyO:73,KeyL:74,KeyP:75,Semicolon:76,Quote:77};
 addEventListener('keydown',e=>{

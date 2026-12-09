@@ -11,6 +11,10 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-09 09:50 | feature | Mic check v2: asks 11 chords (all 12 notes, 3 soft) and learns this piano and mic (gate, SNR, margin, threshold, per-note correction, safe limits), free test old vs new, Reset; `micCheck.js` with generated quiet and coloured audio | Bar | B-30 |
+| 2026-12-09 09:50 | feature | "Copy my mic data" button (numbers-only JSON), `tests/tools/mic-summary.js`, sample files and `check-micdata.js` | Bar | B-31 |
+| 2026-12-09 09:50 | feature | Each sign needs its own strike: the same chord twice in a row is no longer cleared by one strike (keys: a new press; mic: a new attack); `play.js held` and `detect.js` cases | Bar | B-43 |
+| 2026-12-09 09:50 | feature | Mic gate by "stands out from the room" (SNR, default gate .0025 to .0004) instead of a fixed volume; `detect.js` soft-chord and room-noise matrix | Bar | B-29 |
 | 2026-12-08 23:55 | refactor | B-33: the game file is split. `src/tavi.tpl.html` became `src/page.html`, `src/style.css` and 18 files in `src/js/` that `build.py` joins into the same single script block (built `index.html` identical); the level test, bonus and speed-climb data moved into `35-data.js`; `check-data.js` loads the two pure files directly; new `check-src.js`; CLAUDE.md repo map and the one-agent-per-file rule updated. Closes T-1 and T-3 | Bar | B-33, T-1, T-3, PR round-4 |
 | 2026-12-08 23:30 | tests | CI hang fix: every browser test has a hard timeout that names the step (`guard.js`); `phone.js` and `micCheck.js` skip in WebKit on every OS until verified (B-44); WebKit runs only screens and layout | Bar | #12, B-38, B-44 |
 | 2026-12-08 22:50 | tests | B-38: iOS shim for the phone tests (mic refused in the 'playback' session, mic and audio only after a tap, AudioContext suspended by rotating or hiding, no Permissions API for mic/MIDI, no Web MIDI, no keyboard); phone, mic-check, layout and smoke tests also run in Playwright WebKit (`npm run test:webkit`, in `npm test` and CI) | Bar | ios-tests, B-38 |

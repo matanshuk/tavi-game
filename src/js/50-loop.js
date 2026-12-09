@@ -1,10 +1,16 @@
 // 50-loop.js (gameplay): Judging a played chord, the beat clock and backing music, and the per-frame update.
 // ---------- judging ----------
-// chords count even if pressed up to half a second before the sign is armed
+// chords count even if pressed up to half a second before the sign is armed.
+// B-43: every sign needs its own strike. The first call for a new sign (a different `since`) commits the previous sign's hit time as the bar: keys must have been pressed after it,
+// the mic must have heard a strike after it. A strike counts anywhere inside the sign's window, so a chord played a bit early still counts, a chord still held or ringing does not.
+let hitSince=null,hitT=-9,hitC=-9,keyBar=-9;
 function matchNow(c,since){
  if(inputNow=='demo'){if(G.boss&&G.boss.open)return T-since>.3&&Math.abs(beatOff(G.boss))<.025;return T-since>.5+((c.root*7)%5)*.08;}
- if(inputNow=='mic')return micMatch(c)||(held.size>0||recent.size>0)&&keysMatch(c,since-.5);   // on-screen keys (or a computer keyboard) also count while listening to the mic (B-21)
- return keysMatch(c,since-.5);
+ if(hitT>T||hitC>det.clk+1){hitSince=null;hitT=-9;hitC=-9;keyBar=-9;strikeBar=-10;}   // a new run (the clocks restarted)
+ if(hitSince!==null&&since!==hitSince){keyBar=hitT;strikeBar=hitC+.08;hitSince=null;}
+ const r=inputNow=='mic'?micMatch(c)||(held.size>0||recent.size>0)&&keysMatch(c,since-.5,keyBar):keysMatch(c,since-.5,keyBar);   // on-screen keys (or a computer keyboard) also count while listening to the mic (B-21)
+ if(r){hitSince=since;hitT=T;hitC=det.clk;}
+ return r;
 }
 let stableT=0;
 function judge(dt){
