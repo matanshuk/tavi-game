@@ -224,6 +224,30 @@ D.SPEED_LV.forEach((_, lv) => { const p = D.speedPool(lv); if (!p.length) bad('s
 for (let r = 0; r < 12; r++) for (const minor of [false, true]) for (const sev of [false, true]) D.keyChords(r, minor, sev).forEach(c => parses(c, 'keyChords(' + r + ',' + minor + ',' + sev + ')'));
 for (const [k, q] of Object.entries(D.PQUAL)) if (!(q in D.TYPES)) bad('PQUAL.' + k, 'quality "' + q + '" is not in TYPES');
 
+{ // B-1017: the background music tracks: 4 tracks, every form section exists, every chord is in the music table, melodies fill their bars exactly, step patterns have one token per step
+  const M = vm.runInNewContext(grab('MUSIC_Q') + ';\n' + grab('MUSIC_DATA') + ';\n({MUSIC_Q,MUSIC_DATA})', {});
+  const ids = Object.keys(M.MUSIC_DATA);
+  for (const id of ['menu', 'map', 'story', 'end']) if (!ids.includes(id)) bad('MUSIC_DATA', 'missing track "' + id + '"');
+  for (const [id, T] of Object.entries(M.MUSIC_DATA)) {
+    for (const k of ['bp', 'ap', 'dp']) if (T[k].trim().split(/\s+/).length !== T.L) bad('MUSIC_DATA.' + id + '.' + k, 'needs ' + T.L + ' tokens (one per step)');
+    if (!(T.bpm >= 60 && T.bpm <= 160) || T.du.length !== 3) bad('MUSIC_DATA.' + id, 'bpm or duty list out of range');
+    let bars = 0;
+    for (const k of T.form.split(' ')) {
+      const S = T.S[k], W = 'MUSIC_DATA.' + id + '.' + k;
+      if (!S) { bad(W, 'in the form but not defined'); continue; }
+      const cs = S.c.trim().split(/\s+/); bars += cs.length;
+      for (const b of cs) for (const ch of b.split('.')) { const m = /^([A-G][b#]?)([^/]*)(?:\/([A-G][b#]?))?$/.exec(ch); if (!m || !M.MUSIC_Q[m[2]]) bad(W, 'chord "' + ch + '" is not in MUSIC_Q'); }
+      if (S.m == null) bad(W, 'no melody');
+      for (const key of ['m', 'k']) {
+        if (!S[key]) continue;
+        const bs = S[key].split('|');
+        if (bs.length !== cs.length) bad(W + '.' + key, bs.length + ' bars of notes for ' + cs.length + ' chords');
+        bs.forEach((b, i) => { let n = 0; for (const tk of b.trim().split(/\s+/)) { const [nn, ln] = tk.split(':'); if (nn !== 'r' && !/^[A-G][b#]?\d$/.test(nn)) bad(W + '.' + key, 'bad note "' + tk + '"'); n += +ln || 1; } if (n !== T.L) bad(W + '.' + key, 'bar ' + (i + 1) + ' has ' + n + ' steps, needs ' + T.L); });
+      }
+    }
+    if (bars < 16 || bars > 32) bad('MUSIC_DATA.' + id, bars + ' bars, expected 16 to 32');
+  }
+}
 const uniq = [...new Set(errs)];
 if (uniq.length) {
   console.log(uniq.length + ' problem(s) in the game data:\n- ' + uniq.slice(0, 60).join('\n- ') + (uniq.length > 60 ? '\n... and ' + (uniq.length - 60) + ' more' : ''));

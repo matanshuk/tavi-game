@@ -42,16 +42,26 @@ async function open(b,vp,init){
   // ---- B-1017 music ----
   {const p=await open(b);
    await p.mouse.click(5,5);await p.waitForTimeout(400);
-   const st=()=>p.evaluate(()=>({run:!!(__m.ac&&__m.ac.state=='running'),h:!!__m.MUSIC.h,want:__m.musicWanted(),g:__m.MUSIC.gain?__m.MUSIC.gain.gain.value:null}));
+   const st=()=>p.evaluate(()=>({run:!!(__m.ac&&__m.ac.state=='running'),h:!!__m.MUSIC.h,id:__m.MUSIC.id,old:__m.MUSIC.old.length,want:__m.musicWanted(),scr:__m.musicScreen(),g:__m.MUSIC.gain?__m.MUSIC.gain.gain.value:null}));
    let s=await st();
    if(!s.run)console.log('note: AudioContext not running in this browser, music checks that need it are skipped');
    else{
-    await p.waitForTimeout(600);s=await st();ok(s.h&&s.want,'music plays on the menu once audio runs');
+    await p.waitForTimeout(600);s=await st();ok(s.h&&s.want&&s.id=='menu','music plays on the menu once audio runs (track '+s.id+')');
+    // map: any full screen; crossfade menu -> map
+    await p.evaluate(()=>__m.openScr('story'));await p.waitForTimeout(300);s=await st();
+    ok(s.id=='map'&&s.old==1,'opening the map starts the map track and keeps the menu track fading underneath (crossfade: '+s.old+' fading)');
+    await p.waitForTimeout(3200);s=await st();ok(s.id=='map'&&s.old==0,'the faded menu track is stopped and removed after the crossfade (nothing left scheduling)');
+    // story scene
+    await p.evaluate(()=>{__m.openScr('story');__m.story([['s6','','A quiet scene.']],()=>{});});await p.waitForTimeout(300);s=await st();ok(s.scr=='story'&&s.id=='story','a story scene plays the story track ('+s.id+')');
+    // end card
+    await p.evaluate(()=>{__m.G.state='menu';document.getElementById('story').hidden=true;document.getElementById('endO').hidden=false;});await p.waitForTimeout(300);s=await st();ok(s.scr=='end'&&s.id=='end','the end card plays the end track ('+s.id+')');
+    await p.evaluate(()=>{document.getElementById('endO').hidden=true;__m.toMenu();});await p.waitForTimeout(300);s=await st();ok(s.id=='menu','back on the menu: the menu track ('+s.id+')');
+    // silent in stages and boss fights, back after
     await p.evaluate(async()=>{__m.prog.played=true;await __m.begin({mode:'story',ch:1,how:'play',stage:1});});await p.waitForTimeout(1600);s=await st();
     ok(!s.h&&!s.want,'music is faded out and stopped during a stage');
-    await p.evaluate(()=>__m.toMenu());await p.waitForTimeout(800);s=await st();ok(s.h&&s.want,'music comes back on the menu after a stage');
+    await p.evaluate(()=>__m.toMenu());await p.waitForTimeout(800);s=await st();ok(s.h&&s.want&&s.id=='menu','music comes back on the menu after a stage');
     await p.evaluate(async()=>{await __m.begin({mode:'story',ch:1,how:'boss'});});await p.waitForTimeout(1600);s=await st();ok(!s.h,'no music in a boss fight');
-    await p.evaluate(()=>{__m.toMenu();__m.opt.music=false;});await p.waitForTimeout(1600);s=await st();ok(!s.h,'no music with the Music setting off');
+    await p.evaluate(()=>{__m.toMenu();__m.opt.music=false;});await p.waitForTimeout(1600);s=await st();ok(!s.h&&s.old==0,'no music with the Music setting off');
     await p.evaluate(()=>{__m.opt.music=true;});await p.waitForTimeout(600);s=await st();ok(s.h,'music returns when Music is turned back on');
    }
    await p.close();}
