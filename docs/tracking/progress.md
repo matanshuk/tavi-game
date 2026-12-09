@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-09 11:30 | deploy | Round 4 live as v0.4 · 2dfde57 (PR #14: split, phone layout, iPhone mic, detection, Matan's PR #11 ported) | Bar | PR #14 |
 | 2026-12-09 10:51 | merge | `origin/main` (Matan's PR #11: chapters 4-7, fix list, world map) merged into round-4: his ~1000 changed lines in the old `src/tavi.tpl.html` ported into the split files; story map is his world map (the B-32 sideways strip is dropped, the map scrolls down in both orientations); tests and scripts combined (`settings.js`, `practice.js` added to `npm test`); `check-data.js` cuts names from all of `src/js` | Bar | merge |
 | 2026-12-09 10:42 | fix | Story map sideways on a phone: hidden info card no longer drawn, scroll hint one line high; `layout.js` checks both | Bar | B-45, PR #14 |
 | 2026-12-09 10:40 | tests | Round 4 interactive QA pass (menus both orientations, lifecycle, mic check, chapter stages and bosses, fps and load numbers); found the landscape story map bug | Bar | B-45 |
