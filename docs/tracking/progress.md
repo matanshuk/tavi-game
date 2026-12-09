@@ -11,6 +11,12 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-09 09:15 | bug | On-screen keys height now follows the screen after turning the phone (a stage started upright no longer keeps tall keys) | Bar | PR round-4, B-39 |
+| 2026-12-09 09:15 | bug | Results title no longer drawn twice (global h1 shadow removed on the board title) | Bar | PR round-4, B-40 |
+| 2026-12-09 09:15 | bug | Story picture sides filled with a blurred copy of the frame instead of black bands | Bar | PR round-4, B-42 |
+| 2026-12-09 09:15 | bug | Screen titles centred on every menu screen; on narrow upright phones the title sits under the Menu button | Bar | PR round-4, B-35 |
+| 2026-12-09 09:15 | bug | No MIDI button, option or hint where Web MIDI is missing (iPhone Safari) | Bar | PR round-4, B-37 |
+| 2026-12-09 09:15 | feature | Menus work in both orientations (two-column main menu, horizontal story strip, compact screens); only stages ask for landscape; Android locks landscape in full-screen during a run | Bar | PR round-4, B-32 |
 | 2026-12-08 23:55 | refactor | B-33: the game file is split. `src/tavi.tpl.html` became `src/page.html`, `src/style.css` and 18 files in `src/js/` that `build.py` joins into the same single script block (built `index.html` identical); the level test, bonus and speed-climb data moved into `35-data.js`; `check-data.js` loads the two pure files directly; new `check-src.js`; CLAUDE.md repo map and the one-agent-per-file rule updated. Closes T-1 and T-3 | Bar | B-33, T-1, T-3, PR round-4 |
 | 2026-12-08 23:30 | tests | CI hang fix: every browser test has a hard timeout that names the step (`guard.js`); `phone.js` and `micCheck.js` skip in WebKit on every OS until verified (B-44); WebKit runs only screens and layout | Bar | #12, B-38, B-44 |
 | 2026-12-08 22:50 | tests | B-38: iOS shim for the phone tests (mic refused in the 'playback' session, mic and audio only after a tap, AudioContext suspended by rotating or hiding, no Permissions API for mic/MIDI, no Web MIDI, no keyboard); phone, mic-check, layout and smoke tests also run in Playwright WebKit (`npm run test:webkit`, in `npm test` and CI) | Bar | ios-tests, B-38 |

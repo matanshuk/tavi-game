@@ -19,7 +19,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  // each setting is one nowrap pair (label + value), so a line break can only fall between pairs (B-18)
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Today',Math.min(n,goal())+'/'+goal()+' chords'],['Level',TIERS[opt.tier].name],['Input',{auto:'Auto',mic:'Mic',midi:'MIDI',keys:'Keys',demo:'Demo'}[opt.input]],['Tempo',opt.bpm?opt.bpm+' BPM':'Auto ('+TIERS[opt.tier].bpm+' BPM)']];
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
-const SCR={};
+const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
 const TAVI_VERSION='/*VERSION*/';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();SCR[k](B);$('scr').querySelector('.panel').scrollTop=0;}
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
@@ -28,13 +28,16 @@ SCR.story=B=>{$('scrT').textContent='Story';
  // a long winding journey: every chapter has 3 stages and a boss; chapters 4-7 are coming
  const CHN=[[1,'Major Meadow'],[2,'Minor Forest'],[3,'Sus Peaks'],[4,'Sevenths City'],[5,'Dim Swamp'],[6,'Aug Temple'],[7,'Noise Volcano']];
  const nodes=[];for(const [n,nm] of CHN){for(let k=0;k<4;k++)nodes.push({n,k,nm});}
- const H_=Math.max(900,nodes.length*64),mp=el('div',{class:'jmap long',style:'height:'+H_+'px'}),pts=[];
- nodes.forEach((d,i)=>{const y=40+i*(H_-80)/(nodes.length-1),x=50+Math.sin(i*.62)*34;pts.push([x,y]);d.x=x;d.y=y;});
- for(let i=0;i<pts.length-1;i++){const [a,b2]=[pts[i],pts[i+1]];for(let j=1;j<4;j++)mp.append(el('img',{class:'dt',src:UIK.map_path_dot||'',alt:'',style:'left:'+(a[0]+(b2[0]-a[0])*j/4)+'%;top:'+(a[1]+(b2[1]-a[1])*j/4)+'px'}));}
+ // B-32: a phone held sideways gets the journey as one horizontal strip (scrolls sideways); upright it is the tall map (scrolls down). x/y are px/% or %/px accordingly.
+ const mq=matchMedia(LAND_Q),LAND=mq.matches,NN=nodes.length,SX=72;
+ const H_=Math.max(900,NN*64),mp=el('div',{class:'jmap long'+(LAND?' land':''),style:LAND?'height:100%;width:'+(100+(NN-1)*SX)+'px':'height:'+H_+'px'}),pts=[];
+ const at=(x,y)=>LAND?'left:'+x+'px;top:'+y+'%':'left:'+x+'%;top:'+y+'px';
+ nodes.forEach((d,i)=>{const y=LAND?50+Math.sin(i*.62)*27:40+i*(H_-80)/(NN-1),x=LAND?50+i*SX:50+Math.sin(i*.62)*34;pts.push([x,y]);d.x=x;d.y=y;});
+ for(let i=0;i<pts.length-1;i++){const [a,b2]=[pts[i],pts[i+1]];for(let j=1;j<4;j++)mp.append(el('img',{class:'dt',src:UIK.map_path_dot||'',alt:'',style:at(a[0]+(b2[0]-a[0])*j/4,a[1]+(b2[1]-a[1])*j/4)}));}
  const info=el('div',{class:'jinfo',hidden:''});
  nodes.forEach((d,i)=>{const live=!!CHAPTERS[d.n],pc=prog.ch[d.n]||{},done=[0,1,2,3].some(t=>pc[t]&&pc[t].stars),bs=d.k==3;
   const src=!live?'map_node_locked':bs?'map_node_boss':done?'map_node_done':'map_node_open';
-  const b=el('button',{class:'nd'+(bs?' bs':''),style:'left:'+d.x+'%;top:'+d.y+'px','aria-label':live?'Chapter '+d.n+(bs?' boss':' stage '+(d.k+1)):'Chapter '+d.n+' (coming soon)'},el('img',{src:UIK[src]||'',alt:''}),el('b',{},bs?'BOSS':(d.k==0?d.n+' · '+d.nm:'Stage '+(d.k+1))));
+  const b=el('button',{class:'nd'+(bs?' bs':''),style:at(d.x,d.y),'aria-label':live?'Chapter '+d.n+(bs?' boss':' stage '+(d.k+1)):'Chapter '+d.n+' (coming soon)'},el('img',{src:UIK[src]||'',alt:''}),el('b',{},bs?'BOSS':(d.k==0?d.n+' · '+d.nm:'Stage '+(d.k+1))));
   if(d.k==0)b.classList.add('first');
   if(live)b.onclick=()=>showInfo(d,b);else b.disabled=true;mp.append(b);});
  function showInfo(d,b){const C=CHAPTERS[d.n],pc=prog.ch[d.n]||{},bb=prog.bonus||{};info.innerHTML='';info.hidden=false;
@@ -44,12 +47,20 @@ SCR.story=B=>{$('scrT').textContent='Story';
   else if(d.k==0)acts.append(btn('Play with story',()=>begin({mode:'story',ch:d.n,how:'story'}),'go'),btn('Skip story',()=>begin({mode:'story',ch:d.n,how:'play'})));
   else acts.append(btn('Play stage '+(d.k+1),()=>begin({mode:'story',ch:d.n,how:'play',stage:d.k}),'go'));
   const bon=el('div',{class:'bonus'},el('span',{class:'bl'},'Bonus'));for(const k of ['clean','fast','boss']){const got=bb[d.n+k];bon.append(btn((got?'★ ':'☆ ')+BONUS[k].name,()=>k=='boss'?begin({mode:'story',ch:d.n,how:'boss',lives:1,bonus:'boss'}):begin({mode:'bonus',ch:d.n,kind:k}),'chipb'+(got?' got':'')));}
-  info.append(acts,bon,btn('Close',()=>{info.hidden=true;}));
-  info.style.top=Math.min(H_-220,Math.max(0,parseFloat(b.style.top)+30))+'px';}
- mp.append(info);
+  const cl=btn('Close',()=>{info.hidden=true;wrap.style.height='';});if(LAND){acts.append(cl);info.append(acts,bon);// the strip grows while the info card is open, so the card never needs its own scroll
+   wrap.style.height='';const need=info.scrollHeight+30;if(wrap.offsetHeight<need)wrap.style.height=need+'px';jbox.scrollIntoView({block:'nearest'});}else info.append(acts,bon,cl);
+  if(!LAND)info.style.top=Math.min(H_-220,Math.max(0,parseFloat(b.style.top)+30))+'px';}
+ if(!LAND)mp.append(info);
  const party=el('div',{class:'item'},el('div',{},el('h3',{},'Test: the whole party'),el('p',{},'Minor, diminished and augmented players, the 7 and the sus magnets, all at once.')),el('div',{class:'acts'},btn('Play',()=>begin({mode:'party',how:'play'}))));
- const hint=el('div',{class:'scrHint'},'▼ Scroll for more ▼');
- B.append(el('p',{class:'note'},'Difficulty: '+TIERS[opt.tier].name),mp,party,hint);
+ const hint=el('div',{class:'scrHint'},LAND?'◀ Scroll sideways ▶':'▼ Scroll for more ▼');
+ const wrap=el('div',{class:'jwrap'},mp),jbox=el('div',{class:'jbox'},wrap,info,hint);
+ B.append(el('p',{class:'note'},'Difficulty: '+TIERS[opt.tier].name),LAND?jbox:mp,party,...(LAND?[]:[hint]));
+ // turning the phone while the map is open: draw it again in the other layout
+ const rr=()=>{if(!mp.isConnected)mq.removeEventListener('change',rr);else if(!$('scr').hidden)openScr('story');};mq.addEventListener('change',rr);
+ if(LAND){wrap.onscroll=()=>{if(wrap.scrollLeft>30)hint.hidden=true;};
+  // start the strip at the first chapter that has no stars yet (or the last one open)
+  const open=nodes.find(d=>CHAPTERS[d.n]&&!([0,1,2,3].some(t=>(prog.ch[d.n]||{})[t]&&(prog.ch[d.n]||{})[t].stars)))||nodes.find(d=>!CHAPTERS[d.n]);
+  requestAnimationFrame(()=>{if(open)wrap.scrollLeft=Math.max(0,open.x-60);});}
  // B-19: each label goes to the first spot (below, beside, above the pin) that stays on the map and clear of the dotted path and the pins
  const SPOTS=[{top:'100%',left:'50%',transform:'translateX(-50%)'},{top:'100%',left:'50%',transform:'translateX(-100%)'},{top:'100%',left:'50%',transform:'none'},
   {top:'50%',left:'100%',transform:'translate(5px,-50%)'},{top:'50%',left:'0',transform:'translate(calc(-100% - 5px),-50%)'},
@@ -58,7 +69,7 @@ SCR.story=B=>{$('scrT').textContent='Story';
   const hit=(a,r,g)=>a.left<r.right+g&&a.right>r.left-g&&a.top<r.bottom+g&&a.bottom>r.top-g;
   for(const nd of pins){const b=nd.querySelector('b');let best=null;
    for(const sp of SPOTS){Object.assign(b.style,sp);const r=b.getBoundingClientRect();let bad=0;
-    if(r.left<M.left+2||r.right>M.right-2)bad+=1000;
+    if(r.left<M.left+2||r.right>M.right-2||(LAND&&(r.top<M.top+1||r.bottom>M.bottom-1)))bad+=1000;
     for(const d of dots)if(hit(r,d,3))bad++;
     for(const o of pins)if(o!==nd&&hit(r,o.getBoundingClientRect(),2))bad+=5;
     if(!best||bad<best.bad)best={bad,sp};if(!bad)break;}
@@ -66,7 +77,7 @@ SCR.story=B=>{$('scrT').textContent='Story';
  requestAnimationFrame(()=>requestAnimationFrame(placeLabels));
  addEventListener('resize',function rs(){if(!mp.isConnected)removeEventListener('resize',rs);else placeLabels();});
  // the scroll hint goes away once the player has scrolled (or when nothing scrolls)
- const pnl=$('scr').querySelector('.panel');pnl.onscroll=()=>{if(pnl.scrollTop>30)hint.hidden=true;};};
+ const pnl=$('scr').querySelector('.panel');pnl.onscroll=()=>{if(pnl.scrollTop>30&&!LAND)hint.hidden=true;};};
 SCR.practice=B=>{$('scrT').textContent='Practice';
  const secs=[],my=tdx(opt.tier);for(const lv of [my,...[0,1,2].filter(x=>x!=my)]){const tiles=el('div',{class:'tiles'}),mine=lv==my;
   if(mine)secs.push(el('div',{class:'lab'},'Your level: '+TIERS[lv].name+' worlds'+(lv==2&&opt.tier>=3?' · Master chords':'')),tiles);
@@ -130,7 +141,7 @@ SCR.settings=B=>{$('scrT').textContent='Settings';
  const syncT=()=>{auto.checked=!opt.bpm;sl.disabled=!opt.bpm;sl.value=opt.bpm||TIERS[opt.tier].bpm;tv.textContent=(opt.bpm||TIERS[opt.tier].bpm)+' BPM';};
  sl.oninput=()=>{opt.bpm=+sl.value;saveOpt();syncT();};auto.onchange=()=>{opt.bpm=auto.checked?0:TIERS[opt.tier].bpm;saveOpt();syncT();};
  B.append(el('div',{class:'lab'},'Story tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,tv),el('label',{class:'chk'},auto,'Auto: set by the difficulty'));syncT();
- B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto','MIDI or mic'],['mic','Mic','real piano'],['midi','MIDI','piano'],['keys','Keys','on screen'],['demo','Demo','just watch']],()=>opt.input,v=>{opt.input=v;saveOpt();if(v=='midi')initMidi();},'seg seg5'));
+ B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto',NO_MIDI?'mic':'MIDI or mic'],['mic','Mic','real piano'],...(NO_MIDI?[]:[['midi','MIDI','piano']]),['keys','Keys','on screen'],['demo','Demo','just watch']],()=>NO_MIDI&&opt.input=='midi'?'auto':opt.input,v=>{opt.input=v;saveOpt();if(v=='midi')initMidi();},NO_MIDI?'seg seg4':'seg seg5'));
  const mn=el('p',{class:'note midiNote'}),mb=el('button',{class:'ghost midiBtn',type:'button',on:{click:initMidi}},'Connect MIDI piano');B.append(mn,mb);midiStatus();
  {const box=el('div',{class:'item mcbox'}),tx=el('p',{}),res=el('p',{class:'note'}),row=el('div',{class:'row'});box.append(tx,res,row);
   const sync=()=>{row.innerHTML='';const st=mc.state,S=MC_STEPS[mc.i],m=micCfg(),custom=!!opt.mic;res.textContent='';

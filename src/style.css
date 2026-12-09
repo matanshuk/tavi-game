@@ -39,6 +39,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 #story .cap{position:relative;flex:none;min-height:23%;background:#140a18;color:var(--cream);border-top:4px solid var(--cream);box-shadow:0 -4px 0 var(--ink);padding:14px 18px 12px;cursor:pointer}
 #story .who{position:absolute;top:-18px;left:14px;background:var(--gold);color:var(--ink);border:3px solid var(--ink);font:9px var(--px);padding:4px 8px}
 #story .who:empty{display:none}
+/* B-42: the story frame is 16:9; on a wider screen the sides are filled with a blurred, darkened copy of it (no stretching, no black bands) */
+#story #sBg{position:absolute;inset:0;width:100%;height:100%;flex:none;object-fit:cover;filter:blur(7px) brightness(.5);transform:scale(1.08);image-rendering:auto;pointer-events:none}
 #story .cap p{margin:6px 0 0;font:clamp(9px,1.7vw,15px)/1.75 var(--px);min-height:3.4em}
 #story .tip{position:absolute;right:12px;bottom:6px;font:8px var(--px);color:var(--gold);animation:bl 1s steps(2) infinite}
 #story .sk{position:absolute;top:10px;right:10px;z-index:2;border:3px solid var(--cream);background:rgba(20,10,24,.8);color:var(--cream);font:8px var(--px);padding:8px 10px;cursor:pointer}
@@ -218,7 +220,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .item{grid-template-columns:minmax(0,1fr)}.item .acts{justify-content:flex-start}
 /* B-34: short landscape phone: board left, buttons right, so nothing needs scrolling */
 @media (orientation:landscape) and (max-height:520px){#over .panel{max-width:min(96vw,760px);grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-auto-flow:row;align-items:center;column-gap:10px;row-gap:6px;padding:8px 10px}#over #oB{grid-column:1;grid-row:1/span 3;width:min(100%,calc((100vh - var(--kbh,0px) - 100px)*1.6))}#over #oBd h1{font-size:clamp(14px,3.4vh,22px)}#over #oBd .sub{font-size:clamp(7px,2.2vh,10px);line-height:1.3}#over #oBd .bstars img{width:clamp(18px,5vh,30px)}#over .panel button{min-height:0;padding:6px 8px;font-size:clamp(8px,2.6vh,11px)}#over #oX{gap:4px!important}#over #oX p,#over #oX .sub{font-size:clamp(6px,1.8vh,8px);line-height:1.2;margin:0}#over #oX>*{margin:0}#over .panel{row-gap:3px!important}#over #oX,#over .panel>button{grid-column:2}}
-#oBd h1{line-height:1.25}
+#oBd h1{line-height:1.25;text-shadow:none}/* B-40: the global h1 shadow (3px, dark) read as a second, offset copy of the title on the board */
 #story .cap{border:0;border-style:solid;border-width:22px 26px;border-image:var(--ui-dlg) 22 26 fill / 22px 26px stretch;background:none;box-shadow:none;color:#3a1e08;margin:0 6px 6px;padding:2px 6px 4px;image-rendering:pixelated;display:flex;gap:12px;align-items:center;min-height:auto}
 #story .cap .tx{flex:1;min-width:0;position:relative}
 #story .cap p{color:#3a1e08;min-height:3.6em}
@@ -254,3 +256,48 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
 #boot i{width:14px;height:14px;background:#ff6b4a;box-shadow:3px 3px 0 #2b1a12;animation:bootHop .9s steps(4) infinite}
 #boot i:nth-child(2){background:#ffc23d;animation-delay:.12s}#boot i:nth-child(3){background:#1fb5a5;animation-delay:.24s}#boot i:nth-child(4){background:#fff4dc;animation-delay:.36s}
 @keyframes bootHop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-14px)}}
+
+/* ---------- B-32: menus in landscape on a short screen (phone held sideways): wide panels, two columns, tighter art ---------- */
+@media (orientation:landscape) and (max-height:520px){
+ .ov{padding:6px 10px}
+ .panel{border-width:14px;border-image-width:14px;padding:2px 6px 6px;gap:8px}
+ #menu .panel,#scr .panel{max-width:min(100%,880px)}
+ /* main menu: logo and text left, the five cards right */
+ #menu .panel{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:16px;row-gap:4px;align-content:center;align-items:center}
+ #menu .panel>*{grid-column:1}
+ #menu .panel>.hub{grid-column:2;grid-row:1/span 6;gap:6px}
+ #logo{width:min(100%,300px);margin:0 auto}
+ #menu .sub{font-size:clamp(8px,2.6vh,11px);line-height:1.5}
+ #menu .card{padding:4px 6px 9px;border-width:7px;border-image-width:7px}
+ #menu .card img{width:24px;height:24px}#menu .card.hot img{width:38px;height:38px}
+ #menu .card b{font-size:clamp(8px,2.4vh,11px)}#menu .card.hot b{font-size:clamp(11px,3.4vh,15px)}
+ #menu .card.hot{padding:4px 8px 8px}
+ #hubInfo{font-size:9px}
+}
+ /* every other menu screen: the same wide panel, a slim header, more columns */
+@media (orientation:landscape) and (max-height:520px){
+ #scr .top{min-height:30px;padding:0}
+ #scr .top .ghost{min-height:36px}
+ #scr .panel>#scrB{gap:8px!important}
+ #scr .panel h2{font-size:clamp(10px,3.4vh,15px)}
+ .tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+ .tile .tb{padding:4px 6px 6px}.tile small{font-size:10px}
+ .sech{margin:2px 0}.bigfree{min-height:56px;margin-top:6px}
+ .seg3.tiers,.seg3.seg4.tiers{grid-template-columns:repeat(3,minmax(0,1fr))}.seg3.tiers button{padding:8px 22px}.seg3.tiers.seg4,.seg3.seg4.tiers{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .seg,.seg4,.seg3.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}.seg.seg5{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .row,.hub{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pstat div{padding:6px}
+ .badges{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+ /* story map as a horizontal strip */
+ .jbox{position:relative}
+ .jwrap{overflow-x:auto;overflow-y:hidden;touch-action:pan-x;height:clamp(150px,calc(100vh - 150px),280px);border:3px solid #6b3f20;scrollbar-width:thin}
+ .jmap.long.land{background:var(--ui-map) left center/auto 100% repeat-x;border:0;margin:0;overflow:visible}
+ .jbox .jinfo{position:absolute;left:6%;right:6%;top:6px;max-height:calc(100% - 12px);overflow:auto;z-index:8;padding:6px 10px;gap:4px}
+ .jbox .jinfo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:12px;align-content:start}.jbox .jinfo>h3,.jbox .jinfo>p{grid-column:1}.jbox .jinfo>.acts,.jbox .jinfo>.bonus{grid-column:2}.jbox .jinfo>h3{grid-row:1}.jbox .jinfo>.acts{grid-row:1/span 2}.jbox .jinfo>.bonus{grid-row:3}.jbox .jinfo .acts{display:flex;gap:6px;flex-wrap:wrap}.jbox .jinfo .acts button{min-height:34px}.jbox .jinfo .bonus{margin:0}.jbox .jinfo .chipb{min-height:28px}
+ .jbox .scrHint{position:absolute;top:4px;z-index:6;left:50%;transform:translateX(-50%);animation:none;white-space:nowrap}
+ .jbox .jinfo:not([hidden])~.scrHint{display:none}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:620px){.seg3.tiers,.seg3.seg4.tiers{grid-template-columns:1fr}}
+#scr .top .ghost{padding:6px 12px;white-space:nowrap}
+/* B-35: on a narrow upright phone the title is centred on its own line under the Menu button (beside it there is no room to centre a long title) */
+@media (max-width:440px) and (orientation:portrait){#scr .top{grid-template-rows:auto auto;row-gap:6px}#scr .top>h2{grid-area:2/1/3/-1}}
