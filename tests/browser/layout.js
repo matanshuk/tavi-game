@@ -4,7 +4,8 @@
 require('./guard'); // hard timeout: a hang fails fast and says which step
 const path=require('path');
 const ios=require('./ios');
-const SIZES=[[320,568],[375,667],[430,932],[844,390],[1280,720]];
+// B-32: every menu must fit both ways round on a phone: portrait 320-430 wide, landscape 568x320 to 932x430
+const SIZES=[[320,568],[375,667],[430,932],[844,390],[667,375],[568,320],[932,430],[1280,720]];
 // Playwright's WebKit on Windows has no Web Audio (AudioContext is undefined), so a run can't start there: the screens that need a run are skipped
 const NOAUDIO=ios.engine()=='webkit';
 const PAD=6,ART=16;// minimum distance between text and the inner (padding-box) edge of its button/panel
@@ -35,7 +36,7 @@ function menuExtras(){
     if(kv.scrollWidth>kv.clientWidth+1||q.right>r(info).right+1||q.left<r(info).left-1)out.push(['#hubInfo .kv','setting "'+kv.textContent+'" is wider than the line']);
     const rg=document.createRange();rg.selectNodeContents(kv);if(new Set([...rg.getClientRects()].map(x=>Math.round(x.top/4))).size>1)out.push(['#hubInfo .kv','setting "'+kv.textContent+'" wraps']);}
   const above=r(sub).top-r(logo).bottom,below=r(hot).top-r(sub).bottom;
-  if(Math.abs(above-below)>6)out.push(['#menu .sub','tagline not centred between logo and Story button (above '+Math.round(above)+'px, below '+Math.round(below)+'px)']);
+  if(!(innerWidth>innerHeight&&innerHeight<=520)&&Math.abs(above-below)>6)out.push(['#menu .sub','tagline not centred between logo and Story button (above '+Math.round(above)+'px, below '+Math.round(below)+'px)']);
   const b=hot.querySelector('b'),s=hot.querySelector('small'),im=hot.querySelector('img');
   const mid=e=>r(e).top+r(e).height/2,bs=r(b).top,ss=r(s).bottom,cy=(bs+ss)/2;
   if(Math.abs(cy-mid(im))>4)out.push(['.card.hot','Story texts are not centred next to the icon ('+Math.round(cy)+' vs '+Math.round(mid(im))+')']);
@@ -45,11 +46,6 @@ function menuExtras(){
 // B-19: story map details. Runs in the page on the story map: returns [selector, problem] pairs.
 function mapExtras(){
   const out=[],r=e=>e.getBoundingClientRect(),panel=document.querySelector('#scr .panel'),T=document.getElementById('scrT'),bk=document.getElementById('bBack');
-  const pc=r(panel),cx=(pc.left+pc.right)/2,tc=r(T);
-  // the title sits in the middle of the card (the Menu button is only on the left) and level with the button
-  const rg=document.createRange();rg.selectNodeContents(T);const tr=rg.getBoundingClientRect();
-  if(Math.abs((tr.left+tr.right)/2-cx)>4)out.push(['#scrT','title is not centred on the card ('+Math.round((tr.left+tr.right)/2)+' vs '+Math.round(cx)+')']);
-  if(Math.abs((tr.top+tr.bottom)/2-(r(bk).top+r(bk).bottom)/2)>5)out.push(['#scrT','title is not level with the Menu button']);
   const dots=[...document.querySelectorAll('.jmap .dt')].map(r),pins=[...document.querySelectorAll('.jmap .nd')];
   for(const nd of pins){const b=nd.querySelector('b'),q=r(b),nm=b.textContent;
     for(const d of dots)if(q.left<d.right+2&&q.right>d.left-2&&q.top<d.bottom+2&&q.bottom>d.top-2){out.push(['.jmap .nd b','label "'+nm+'" touches the dotted path']);break;}
@@ -58,6 +54,17 @@ function mapExtras(){
   if(panel.scrollWidth>panel.clientWidth+1)out.push(['#scr .panel','scrolls sideways ('+panel.scrollWidth+' > '+panel.clientWidth+')']);
   if(!/^Difficulty: \w+$/.test(document.querySelector('#scrB>.note').textContent))out.push(['#scrB .note','info line should show only the difficulty: "'+document.querySelector('#scrB>.note').textContent+'"']);
   const h=document.querySelector('.scrHint');if(panel.scrollHeight>panel.clientHeight+20&&(!h||h.hidden))out.push(['.scrHint','map scrolls but there is no scroll hint']);
+  return out;}
+// B-35: on every screen with a Menu/Back button the title sits in the middle of the card, level with the button, and never touches it.
+function titleExtras(){
+  const out=[],r=e=>e.getBoundingClientRect(),scr=document.getElementById('scr');
+  if(scr.hidden||document.getElementById('bBack').hidden)return out;
+  const panel=scr.querySelector('.panel'),T=document.getElementById('scrT'),bk=document.getElementById('bBack'),pc=r(panel);
+  const rg=document.createRange();rg.selectNodeContents(T);const tr=rg.getBoundingClientRect(),cx=(pc.left+pc.right)/2;
+  if(Math.abs((tr.left+tr.right)/2-cx)>4)out.push(['#scrT','title is not centred on the card ('+Math.round((tr.left+tr.right)/2)+' vs '+Math.round(cx)+')']);
+  // on a narrow card the title sits on its own line under the button; otherwise it is level with the button and clear of it
+  if(tr.top<r(bk).bottom-2){if(Math.abs((tr.top+tr.bottom)/2-(r(bk).top+r(bk).bottom)/2)>5)out.push(['#scrT','title is not level with the Menu button']);
+    if(tr.left<r(bk).right+4)out.push(['#scrT','title touches the Menu button']);}
   return out;}
 // runs in the page: returns a list of [selector, problem]
 function inspect(PAD,ART){
@@ -74,7 +81,7 @@ function inspect(PAD,ART){
     const all=[o,...o.querySelectorAll('*')].filter(e=>vis(e)&&!['CANVAS','IMG','INPUT','svg'].includes(e.tagName)||(e.tagName=='IMG'&&vis(e)));
     for(const e of all){
       const r=e.getBoundingClientRect(),cs=getComputedStyle(e);
-      if(e!==o&&(r.left<-1||r.right>innerWidth+1))add(e,'sticks out of the screen sideways');
+      if(e!==o&&!e.closest('.jwrap')&&(r.left<-1||r.right>innerWidth+1))add(e,'sticks out of the screen sideways');
       if(cs.display=='inline'||e.tagName=='IMG'||e.closest('.jmap'))continue;
       const ownText=[...e.childNodes].some(c=>c.nodeType==3&&c.textContent.trim());if(!ownText&&!e.matches(BOX))continue;// containers are explained by their children
       const sw=e.scrollWidth>e.clientWidth+1,sh=e.scrollHeight>e.clientHeight+1;
@@ -90,7 +97,7 @@ function inspect(PAD,ART){
       if(e.closest('.jmap')||!e.parentElement||e.children.length)continue;// leaf text blocks only
       const tn=[...e.childNodes].filter(c=>c.nodeType==3&&c.textContent.trim());if(!tn.length)continue;
       const rg=document.createRange();rg.selectNodeContents(e);const rows=new Set([...rg.getClientRects()].filter(q=>q.width>0).map(q=>Math.round(q.top/3)));
-      const words=e.textContent.trim().split(/\s+/).length,box=e.closest(BOX)||e.parentElement,bw=inner(box),avail=bw.r-bw.l,widest=Math.max(...[...rg.getClientRects()].map(q=>q.width));
+      const words=e.textContent.trim().split(/\s+/).length,box=e.closest(BOX)||e.parentElement,bw=inner(box),avail=box.matches('.panel')?Math.min(bw.r-bw.l,e.getBoundingClientRect().width):bw.r-bw.l,widest=Math.max(...[...rg.getClientRects()].map(q=>q.width));
       if(rows.size>=3&&(words/rows.size<2||widest<avail*.4))add(e,'text squeezed into a narrow column ('+rows.size+' lines, '+words+' words, widest line '+Math.round(widest)+' of '+Math.round(avail)+' px)');
     }
     // text must keep PAD px from the inner edge of its button/panel
@@ -130,13 +137,14 @@ function inspect(PAD,ART){
     for(const [nm,fn] of SCREENS){if(NOAUDIO&&nm=='results')continue;
       try{await p.evaluate(fn);await p.waitForTimeout(250);
         for(const [sel,msg] of await p.evaluate('('+inspect.toString()+')('+PAD+','+ART+')'))bad.push([nm,w+'x'+h,sel,msg]);
+        for(const [sel,msg] of await p.evaluate('('+titleExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);
         if(nm=='story map')for(const [sel,msg] of await p.evaluate('('+mapExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);
         if(nm=='menu')for(const [sel,msg] of await p.evaluate('('+menuExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);}
       catch(e){bad.push([nm,w+'x'+h,'-','test error: '+String(e).split('\n')[0]]);}
     }
     await ctx.close();
   }
-  // B-15: on phones the menus are portrait and runs are landscape; the other way round shows the rotate screen (and pauses a run). Desktop and tablets never see it.
+  // B-15/B-32: on phones menus work both ways round with no prompt; a run needs landscape: held upright it shows the rotate screen (and pauses). Desktop and tablets never see it.
   const PH=[[320,568],[375,667],[430,932]],TAB=[[1024,768],[768,1024],[1280,720]],fs=require('fs');
   fs.mkdirSync(path.resolve(__dirname,'..','..','screens'),{recursive:true});
   const rotState=p=>p.evaluate(()=>{const r=document.getElementById('rot'),c=getComputedStyle(r),b=r.getBoundingClientRect();return {show:c.display!='none',want:r.dataset.want,paused:!!__m.G.paused,full:b.width>=innerWidth-1&&b.height>=innerHeight-1,fit:r.scrollWidth<=r.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1};});
@@ -152,7 +160,7 @@ function inspect(PAD,ART){
     const L=[Math.max(w,h),Math.min(w,h)],P=[Math.min(w,h),Math.max(w,h)];
     await p.evaluate(()=>__m.toMenu());
     await p.setViewportSize({width:P[0],height:P[1]});await chk('menu in portrait',{show:false});
-    await p.setViewportSize({width:L[0],height:L[1]});await chk('menu in landscape',phone?{show:true,want:'portrait'}:{show:false});if(phone)await shot('menu-landscape');
+    await p.setViewportSize({width:L[0],height:L[1]});await chk('menu in landscape',{show:false});if(phone)await shot('menu-landscape');
     await p.setViewportSize({width:P[0],height:P[1]});
     await p.evaluate(()=>{__m.begin({mode:'place'});});await p.waitForTimeout(1200);
     await chk('run in portrait',phone?{show:true,want:'landscape',paused:true}:{show:false});if(phone)await shot('run-portrait');

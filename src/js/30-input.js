@@ -15,16 +15,17 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{const m=KEYMAP[e.code];if(m!=null)release(m);});
 addEventListener('blur',()=>{releaseAll();if(playing())pause(true);});
 // MIDI access is requested only when the player asks for it (or already allowed it earlier): Chrome shows a permission prompt for any request.
-let midiState='idle'; // idle | asking | ok | denied | unsupported
+const NO_MIDI=!navigator.requestMIDIAccess; // iPhone Safari has no Web MIDI (B-37)
+let midiState=NO_MIDI?'unsupported':'idle'; // idle | asking | ok | denied | unsupported
 const MIDI_HELP='MIDI is blocked. To allow it, click the lock icon next to the address, open Site settings, set MIDI devices to Allow, then reload.';
 function midiStatus(){
   let t;
-  if(midiState=='unsupported')t='This browser has no MIDI support. Try Chrome or Edge, or play with Mic or Keys.';
+  if(midiState=='unsupported')t='MIDI keyboards work in Chrome on a computer.';
   else if(midiState=='denied')t=MIDI_HELP;
   else if(midiState=='asking')t='Your browser will ask to use MIDI devices. Choose Allow.';
   else if(midiState=='ok')t=midiCount?'MIDI piano connected and takes priority ✓':'MIDI is on. Plug in or switch on your piano and it connects by itself.';
   else t='Have a MIDI piano? Tap "Connect MIDI piano".';
-  for(const n of document.querySelectorAll('.midiNote'))n.textContent=t;
+  for(const n of document.querySelectorAll('.midiNote')){n.textContent=t;n.hidden=NO_MIDI&&!!n.closest('#menu');}
   for(const b of document.querySelectorAll('.midiBtn'))b.hidden=midiState=='ok'||midiState=='unsupported';
 }
 function bindMidi(acc){
@@ -61,6 +62,6 @@ const ptr=new Map();
 kb.addEventListener('pointerdown',e=>{const el=e.target.closest('.k');if(!el)return;kb.setPointerCapture(e.pointerId);const m=+el.dataset.m;ptr.set(e.pointerId,m);press(m,'keys');});
 kb.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.k');if(!el)return;const m=+el.dataset.m,o=ptr.get(e.pointerId);if(m!=o){release(o);ptr.set(e.pointerId,m);press(m,'keys');}});
 const pup=e=>{if(!ptr.has(e.pointerId))return;release(ptr.get(e.pointerId));ptr.delete(e.pointerId);};kb.addEventListener('pointerup',pup);kb.addEventListener('pointercancel',pup);
-function showKb(on){kb.classList.toggle('on',on);const port=innerHeight>innerWidth;document.documentElement.style.setProperty('--kbh',on?(port?Math.round(Math.min(innerHeight*.34,innerHeight-innerWidth*9/16-20)):Math.min(150,Math.round(innerHeight*.24)))+'px':'0px');requestAnimationFrame(resize);}
+function showKb(on){kb.classList.toggle('on',on);syncKbH();requestAnimationFrame(resize);}
 $('bKb').onclick=()=>{if(!kbEls.size)buildKb();showKb(!kb.classList.contains('on'));};
 
