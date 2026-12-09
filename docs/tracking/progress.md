@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-09 10:42 | fix | Story map sideways on a phone: hidden info card no longer drawn, scroll hint one line high; `layout.js` checks both | Bar | B-45, PR #14 |
 | 2026-12-09 10:40 | tests | Round 4 interactive QA pass (menus both orientations, lifecycle, mic check, chapter stages and bosses, fps and load numbers); found the landscape story map bug | Bar | B-45 |
 | 2026-12-09 09:50 | feature | Mic check v2: asks 11 chords (all 12 notes, 3 soft) and learns this piano and mic (gate, SNR, margin, threshold, per-note correction, safe limits), free test old vs new, Reset; `micCheck.js` with generated quiet and coloured audio | Bar | B-30 |
 | 2026-12-09 09:50 | feature | "Copy my mic data" button (numbers-only JSON), `tests/tools/mic-summary.js`, sample files and `check-micdata.js` | Bar | B-31 |

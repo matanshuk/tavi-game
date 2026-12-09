@@ -294,8 +294,8 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
  .jmap.long.land{background:var(--ui-map) left center/auto 100% repeat-x;border:0;margin:0;overflow:visible}
  .jbox .jinfo{position:absolute;left:6%;right:6%;top:6px;max-height:calc(100% - 12px);overflow:auto;z-index:8;padding:6px 10px;gap:4px}
  .jbox .jinfo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:12px;align-content:start}.jbox .jinfo>h3,.jbox .jinfo>p{grid-column:1}.jbox .jinfo>.acts,.jbox .jinfo>.bonus{grid-column:2}.jbox .jinfo>h3{grid-row:1}.jbox .jinfo>.acts{grid-row:1/span 2}.jbox .jinfo>.bonus{grid-row:3}.jbox .jinfo .acts{display:flex;gap:6px;flex-wrap:wrap}.jbox .jinfo .acts button{min-height:34px}.jbox .jinfo .bonus{margin:0}.jbox .jinfo .chipb{min-height:28px}
- .jbox .scrHint{position:absolute;top:4px;z-index:6;left:50%;transform:translateX(-50%);animation:none;white-space:nowrap}
- .jbox .jinfo:not([hidden])~.scrHint{display:none}
+ .jbox .scrHint{position:absolute;top:4px;bottom:auto;height:auto;z-index:6;left:50%;transform:translateX(-50%);animation:none;white-space:nowrap}
+ .jbox .jinfo:not([hidden])~.scrHint{display:none}.jbox .jinfo[hidden]{display:none}
 }
 @media (orientation:landscape) and (max-height:520px) and (max-width:620px){.seg3.tiers,.seg3.seg4.tiers{grid-template-columns:1fr}}
 #scr .top .ghost{padding:6px 12px;white-space:nowrap}

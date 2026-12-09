@@ -317,8 +317,8 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
  .jmap.long.land{background:var(--ui-map) left center/auto 100% repeat-x;border:0;margin:0;overflow:visible}
  .jbox .jinfo{position:absolute;left:6%;right:6%;top:6px;max-height:calc(100% - 12px);overflow:auto;z-index:8;padding:6px 10px;gap:4px}
  .jbox .jinfo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:12px;align-content:start}.jbox .jinfo>h3,.jbox .jinfo>p{grid-column:1}.jbox .jinfo>.acts,.jbox .jinfo>.bonus{grid-column:2}.jbox .jinfo>h3{grid-row:1}.jbox .jinfo>.acts{grid-row:1/span 2}.jbox .jinfo>.bonus{grid-row:3}.jbox .jinfo .acts{display:flex;gap:6px;flex-wrap:wrap}.jbox .jinfo .acts button{min-height:34px}.jbox .jinfo .bonus{margin:0}.jbox .jinfo .chipb{min-height:28px}
- .jbox .scrHint{position:absolute;top:4px;z-index:6;left:50%;transform:translateX(-50%);animation:none;white-space:nowrap}
- .jbox .jinfo:not([hidden])~.scrHint{display:none}
+ .jbox .scrHint{position:absolute;top:4px;bottom:auto;height:auto;z-index:6;left:50%;transform:translateX(-50%);animation:none;white-space:nowrap}
+ .jbox .jinfo:not([hidden])~.scrHint{display:none}.jbox .jinfo[hidden]{display:none}
 }
 @media (orientation:landscape) and (max-height:520px) and (max-width:620px){.seg3.tiers,.seg3.seg4.tiers{grid-template-columns:1fr}}
 #scr .top .ghost{padding:6px 12px;white-space:nowrap}
@@ -2009,7 +2009,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Today',Math.min(n,goal())+'/'+goal()+' chords'],['Level',TIERS[opt.tier].name],['Input',{auto:'Auto',mic:'Mic',midi:'MIDI',keys:'Keys',demo:'Demo'}[opt.input]],['Tempo',opt.bpm?opt.bpm+' BPM':'Auto ('+TIERS[opt.tier].bpm+' BPM)']];
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.4 · 65885d3';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.4 · f8de401';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();SCR[k](B);$('scr').querySelector('.panel').scrollTop=0;}
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));

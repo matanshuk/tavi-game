@@ -6,6 +6,8 @@
 > **Entry format:** the original backlog item, marked `[x]`, with the PR or commit and the done date.
 
 <!-- Example:
+- [x] **B-45 · Story map sideways on a phone: empty white bar and a tall dark box on top of the map** · found by the round 4 QA pass, 2026-12-09 (screenshot `docs/qa/shots/round-4/story-map-landscape-bug-667x375.png`) · **Blocks the round 4 release** (every phone player in landscape sees it on the Story screen; the map is still usable). · **What:** Story at 667x375, 812x375, 926x428 (landscape phone; desktop is fine). (1) An empty cream bar sits over the top of the map: `.jbox .jinfo{display:grid}` (style.css, landscape block ~line 296) beats the `hidden` attribute, so the hidden stage-info card is drawn at 20 px high. (2) The "Scroll sideways" hint (`.scrHint`) is a dark box 174 px wide and 219 to 272 px tall with no readable text, in the middle of the map: `.jbox .scrHint` (absolute, `top:4px`) still has the base rule's `position:sticky;bottom:2px`, so it stretches top to bottom. · **How:** add `.jbox .jinfo[hidden]{display:none}`; for the hint set `bottom:auto;height:auto` (or position it at the bottom) so it is one line high; add a layout check (`layout.js` or `phone.js`) that at 812x375 the story map's `.jinfo[hidden]` has a zero box and `.scrHint` is under 40 px high. · **Done when:** the landscape map shows only the map and a one-line hint, and the new check passes. · **Size:** small · Bar (QA), 2026-12-09 · Ref: PR #14
+
 - [x] **B-0 · Short name** · PR #n · done YYYY-MM-DD
 -->
 

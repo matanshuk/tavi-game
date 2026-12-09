@@ -46,6 +46,9 @@ function menuExtras(){
 // B-19: story map details. Runs in the page on the story map: returns [selector, problem] pairs.
 function mapExtras(){
   const out=[],r=e=>e.getBoundingClientRect(),panel=document.querySelector('#scr .panel'),T=document.getElementById('scrT'),bk=document.getElementById('bBack');
+  // B-45: the hidden info card takes no space and the scroll hint is one line high
+  const inf=document.querySelector('.jinfo[hidden]');if(inf&&r(inf).height>0)out.push(['.jinfo[hidden]','hidden info card is drawn ('+Math.round(r(inf).height)+'px high)']);
+  const sh=document.querySelector('.scrHint');if(sh&&!sh.hidden&&r(sh).height>40)out.push(['.scrHint','scroll hint is '+Math.round(r(sh).height)+'px high']);
   const dots=[...document.querySelectorAll('.jmap .dt')].map(r),pins=[...document.querySelectorAll('.jmap .nd')];
   for(const nd of pins){const b=nd.querySelector('b'),q=r(b),nm=b.textContent;
     for(const d of dots)if(q.left<d.right+2&&q.right>d.left-2&&q.top<d.bottom+2&&q.bottom>d.top-2){out.push(['.jmap .nd b','label "'+nm+'" touches the dotted path']);break;}
