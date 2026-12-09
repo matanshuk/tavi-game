@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-09 10:40 | tests | Round 4 interactive QA pass (menus both orientations, lifecycle, mic check, chapter stages and bosses, fps and load numbers); found the landscape story map bug | Bar | B-45 |
 | 2026-12-09 09:50 | feature | Mic check v2: asks 11 chords (all 12 notes, 3 soft) and learns this piano and mic (gate, SNR, margin, threshold, per-note correction, safe limits), free test old vs new, Reset; `micCheck.js` with generated quiet and coloured audio | Bar | B-30 |
 | 2026-12-09 09:50 | feature | "Copy my mic data" button (numbers-only JSON), `tests/tools/mic-summary.js`, sample files and `check-micdata.js` | Bar | B-31 |
 | 2026-12-09 09:50 | feature | Each sign needs its own strike: the same chord twice in a row is no longer cleared by one strike (keys: a new press; mic: a new attack); `play.js held` and `detect.js` cases | Bar | B-43 |
