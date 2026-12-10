@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-10 11:58 | docs | Backlog B-1023 to B-1042 from the Matan + Bar brainstorm and the Chord Runner ideas (home, settings, pause, chapter panel, story, boss art, map, per-chord stats, eye/stop mode, scales); B-1026, B-1038 to B-1042 wait on Matan | Matan | B-1023..B-1042 |
 | 2026-12-09 16:19 | deploy | Guitar as a mic input live (PR #15, B-1021; CI timeout 25 min); `deploy` fast-forwarded to main after green CI | Matan | PR #15 |
 | 2026-12-09 15:20 | feature | B-1021 redone on Bar's mic v2 detector: Settings "Playing: Piano / Guitar" (Mic and Auto); guitar mode (`GTR`, piano `PNO` unchanged): guitar harmonics, strum settle and hold, near-chord rival penalty, E2 bass from raw FFT bins; guitar mic check with its own result `opt.micG`, "Copy my mic data" names the instrument, HUD "Listening to your guitar..."; new `detectGuitar.js` with a synthesized guitar, guitar cases in `micCheck.js` and `settings.js` | Matan | B-1021 (branch `claude/guitar-mic`) |
 | 2026-12-09 14:51 | deploy | Round live as v0.5 (PR #13: PixelLab bosses B-1014, Prism fix B-1015, epic Static B-1016, 8-bit music B-1017, rock sound B-1018, badge toast B-1019, cameo B-1020), `deploy` fast-forwarded to main after green CI | Matan | PR #13 |
