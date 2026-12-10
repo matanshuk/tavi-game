@@ -3,7 +3,7 @@
 > **What it is:** big directions that aren't ready to work on: they still need decisions, or something else has to exist first. **Nothing here is worked on directly.**
 > **Who updates it:** Claude, when a big idea comes up; Bar and Matan decide.
 > **When:** a new idea bigger than one round, or that still needs decisions, comes here (a concrete fix or feature goes to the [backlog](../tracking/backlog.md)); when a milestone starts or ends.
-> **Entry format:** `M-n · title` with: what and why · depends on · open questions · order ("not before …"), not dates. Numbers are never reused. **Next number: Bar M-6, Matan M-1001.**
+> **Entry format:** `M-n · title` with: what and why · depends on · open questions · order ("not before …"), not dates. Numbers are never reused. **Next number: Bar M-6, Matan M-1002.**
 > **Starting a milestone:** answer its open questions, break it into backlog items (B-n) and do them in rounds; link the items here; each piece gets its row in [progress.md](../tracking/progress.md) when it lands. **When it's done:** mark it ✅ with the date and the items or PRs, and keep it here.
 
 ## Not started
@@ -70,3 +70,5 @@
 ## Done
 
 (none)
+
+- **M-1001 · XP and rewards for harder settings** · Matan and Bar, brainstorm 2026-12-09; Matan, 2026-12-10: decide together with cosmetics and rewards. · Harder settings (difficulty, tempo) should earn more: XP, better drop rates. The game has no XP today, so this needs a design (what XP buys, levels, how it shows) before backlog items.
