@@ -391,10 +391,10 @@ let WIL=null;
 // every boss frame is 160x160, faces left and stands on the last row (the Prism floats). One table says which strip plays when:
 // idle (pp = ping-pong), hit, def(eat), the attack strips per kind of attack (swing = along the ground, spit = notes), wu = how many frames are the wind-up, frz/phase = extra strips
 const BS={
- jukebox:{sc:1.5,cy:-88,sh:130,idle:'jk_idle',pp:1,hit:'jk_hit',def:'jk_defeat',atk:{swing:'jk_attack',spit:'jk_attack2'},wu:4,glow:'rgba(255,90,60,.28)'},
+ jukebox:{flip:1,sc:1.5,cy:-88,sh:130,idle:'jk_idle',pp:1,hit:'jk_hit',def:'jk_defeat',atk:{swing:'jk_attack',spit:'jk_attack2'},wu:4,glow:'rgba(255,90,60,.28)'},
  shadow:{sc:1.3,cy:-100,sh:150,idle:'sd_idle',hit:'sd_hit',def:'sd_defeat',frz:'sd_frozen',atk:{swing:'sd_claw',spit:'sd_attack2'},wu:4,glow:'rgba(255,138,106,.3)'},
  prism:{sc:1.6,cy:-124,sh:110,fl:1,idle:'pm_idle',hit:'pm_hit',def:'pm_defeat',atk:{swing:'pm_attack',spit:'pm_attack2'},wu:3,glow:'rgba(255,244,200,.35)'},
- static:{sc:1.7,cy:-122,sh:100,idle:'st_idle',pp:1,hit:'st_hit',def:'st_defeat',phase:'st_phase',atk:{swing:'st_atk1',spit:'st_atk2'},wu:3,glow:'rgba(255,244,200,.35)'}};
+ static:{flip:1,sc:1.7,cy:-122,sh:100,idle:'st_idle',pp:1,hit:'st_hit',def:'st_defeat',phase:'st_phase',atk:{swing:'st_atk1',spit:'st_atk2'},wu:3,glow:'rgba(255,244,200,.35)'}};
 const pingpong=(i,k)=>{const j=i%Math.max(1,2*k-2);return j<k?j:2*k-2-j;};
 // which strip and frame a boss shows now: defeat once healed, phase change, frozen, hit, the attack (wind-up while warning, release after), else idle
 function bossPose(b,C){
@@ -408,8 +408,9 @@ function bossPose(b,C){
  else{n=C.idle;fr=C.pp?pingpong(Math.floor(T*7),n_(n)):Math.floor(T*8);}
  return [n,Math.max(0,fr)];}
 // a sprite frame: feet at y (or its centre at y when mid=1); alpha stays as it is unless given
-function bspr(n,fr,x,y,sc,a,flash=0,mid=0,src=null){const m=META[n];if(!m||!im[n])return;fr=Math.max(0,Math.min(m.n-1,fr|0));const w=Math.round(m.fw*sc),h=Math.round(m.fh*sc),dx=Math.round(x-w/2),dy=Math.round(mid?y-h/2:y-h);
- g.save();if(a!=null)g.globalAlpha=a;g.drawImage(src||im[n],src?0:fr*m.fw,0,m.fw,m.fh,dx,dy,w,h);
+function bspr(n,fr,x,y,sc,a,flash=0,mid=0,src=null,fl=0){const m=META[n];if(!m||!im[n])return;fr=Math.max(0,Math.min(m.n-1,fr|0));const w=Math.round(m.fw*sc),h=Math.round(m.fh*sc),dx=Math.round(x-w/2),dy=Math.round(mid?y-h/2:y-h);
+ g.save();if(a!=null)g.globalAlpha=a;if(fl){g.translate(dx*2+w,0);g.scale(-1,1);}// B-1033: mirrored in code when drawn, so the boss faces the hero
+ g.drawImage(src||im[n],src?0:fr*m.fw,0,m.fw,m.fh,dx,dy,w,h);
  if(flash>0){g.globalAlpha*=Math.min(.7,flash*6);g.drawImage(wht(n),fr*m.fw,0,m.fw,m.fh,dx,dy,w,h);}g.restore();}
 // a projectile or effect frame centred on x,y (keeps the current alpha); false if the art is not loaded yet
 function pj(n,fr,x,y,sc){const m=META[n];if(!m||!im[n])return false;const w=Math.round(m.fw*sc),h=Math.round(m.fh*sc);g.drawImage(im[n],((fr|0)%m.n+m.n)%m.n*m.fw,0,m.fw,m.fh,Math.round(x-w/2),Math.round(y-h/2),w,h);return true;}
@@ -419,8 +420,8 @@ function coreGlow(b,C,col){if(!(b.open||(b.fin&&b.fin.st=='prompt'))||b.anim=='b
 function drawBossSpr(b,C){
  if(!META[C.idle]||!im[C.idle])return;
  const [n,fr]=bossPose(b,C),hit=b.anim=='b_hit'&&T-(b.at||0)<.3,warn=b.anim=='b_warn',jit=hit?Math.round(Math.sin(T*60)*3):warn?Math.round(Math.sin(T*50)*2):0,cx=Math.round(b.x)+jit;
- if(C.fl){const bob=Math.round(Math.sin(T*1.5)*5);shadow(b.x,FY+2,C.sh,60);bspr(n,fr,cx,FY+C.cy+bob,C.sc,null,b.flash||0,1);}
- else{shadow(b.x,FY+2,C.sh);bspr(n,fr,cx,FY+3,C.sc,null,b.flash||0);}
+ if(C.fl){const bob=Math.round(Math.sin(T*1.5)*5);shadow(b.x,FY+2,C.sh,60);bspr(n,fr,cx,FY+C.cy+bob,C.sc,null,b.flash||0,1,null,C.flip);}
+ else{shadow(b.x,FY+2,C.sh);bspr(n,fr,cx,FY+3,C.sc,null,b.flash||0,0,null,C.flip);}
  coreGlow(b,C);return [n,fr,cx];}
 function drawJukebox(b){drawBossSpr(b,BS.jukebox);}
 
@@ -430,7 +431,7 @@ function drawShadow(b){
  drawBossSpr(b,BS.shadow);if(b.cameo||!META.sd_idle)return;
  const healed=b.anim=='b_healed',frozen=!!(b.freeze&&b.open&&!healed),cx=Math.round(b.x);
  // little Dimi at its feet, shaking (his own tiny shadow when healed)
- const shk=healed||frozen?0:Math.round(Math.sin(T*38)*1),dx=cx-8+shk,jy=healed?Math.round(-Math.abs(Math.sin(T*3))*5):0;spr('dim_idle',Math.floor(T*(healed?5:3)),dx,FY+2+jy,1.05);
+ const shk=healed||frozen?0:Math.round(Math.sin(T*38)*1),dx=cx-8+shk,jy=healed?Math.round(-Math.abs(Math.sin(T*3))*5):0;spr('dim_idle',Math.floor(T*(healed?5:3)),dx,FY+2+jy,1.05,true);// B-1033: mirrored, facing the hero
  if(healed){g.fillStyle='rgba(20,8,40,.55)';g.fillRect(dx-20,FY-1,40,4);g.fillRect(dx-12,FY-3,24,2);for(let i=0;i<9;i++){const a=T*1.2+i*.7,r=34+i%3*10;g.globalAlpha=.4+.4*Math.sin(T*3+i);g.fillStyle='#d8ff6a';g.fillRect(Math.round(dx+Math.cos(a)*r),Math.round(FY-40+Math.sin(a*1.3)*r*.5-i*3),3,3);}g.globalAlpha=1;}
 }
 

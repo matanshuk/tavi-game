@@ -65,7 +65,7 @@ function closeSettingsOver(){
  const changed=JSON.stringify(runOpts())!=JSON.stringify(setOver.snap),w=$('runWarn');
  if(!changed||!w){endSettingsOver();return;}
  w.hidden=false;$('scr').querySelector('.panel').scrollTop=0;w.scrollIntoView({block:'nearest'});}
-$('bSet').onclick=openSettingsOver;$('bSetP').onclick=openSettingsOver;
+$('bSet').onclick=openSettingsOver;// B-1027: Settings only on the button bar, not on the pause panel
 const syncMute=()=>{const i=$('bMute').querySelector('img');if(i)i.src=UIK[opt.mute?'icon_sound_off':'icon_sound_on'];$('bMute').setAttribute('aria-label','Sound '+(opt.mute?'off':'on'));applyVol();};$('bMute').onclick=()=>{opt.mute=!opt.mute;saveOpt();syncMute();};syncMute();
 cw.addEventListener('pointerdown',()=>{if(G.paused&&$('cp').hidden)pause(false);});
 let beginBusy=false;// B-24: a second tap while the first Play is still starting is ignored
@@ -88,7 +88,7 @@ async function begin(cfg){
  for(const k of ['sev','mag']){const x=HELP[k];x.mode=k=='sev'?'home':'hug';x.x=x.hx;x.y=x.hy;}
  if(inputNow=='keys'){buildKb();showKb(true);}
  if(cfg.how=='boss'){G.color=G.colorT=.85;if(R_.bossParty)G.party=[...R_.bossParty];if(R_.bossHelp)G.help={...R_.bossHelp};startBoss();}
- else if(cfg.how=='story')story(R_.intro,()=>startStage(0));
+ else if(cfg.how=='story'){if(cfg.mode=='story'){(prog.told=prog.told||{})[cfg.ch]=1;saveProg();}story(R_.intro,()=>startStage(0));}// B-1031: remembered so the map offers "Skip story" afterwards
  else{if(cfg.how!='story'&&(cfg.stage||0)>=1){if(R_.helpLate)G.help={...R_.helpLate};if(R_.partyLate)G.party=[...R_.partyLate];}startStage(cfg.stage||0);}
 }
 function stageDone(){

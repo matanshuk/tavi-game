@@ -11,6 +11,17 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-10 12:20 | feature | Home screen: no Story subtitle, own Progress icon, info line only streak and difficulty, readable version stamp (B-1023) | Matan | B-1023 (PR pending) |
+| 2026-12-10 12:20 | feature | Home screen: the streak buddy walks in the world beside the menu panel (or in the sky above it on a phone) with the streak number, asleep at 0 (B-1024) | Matan | B-1024 (PR pending) |
+| 2026-12-10 12:20 | feature | Settings cleanup: no MIDI sentences, hints next to difficulty, Master volume / Music sliders, music default 45%, red Reset with typed DELETE (B-1025) | Matan | B-1025 (PR pending) |
+| 2026-12-10 12:20 | feature | Settings: one Find my level button (quick pick or level test) replaces two (B-1026) | Matan | B-1026 (PR pending) |
+| 2026-12-10 12:20 | feature | Pause panel (Resume, Restart, Main menu, one size, centred; Settings only on the button bar) and on-screen keys with big note names only (B-1027) | Matan | B-1027 (PR pending) |
+| 2026-12-10 12:20 | bug | HUD: combo counter and flame on the hearts' line; results buttons keep their normal size; layout check on iPad sizes (B-1028) | Matan | B-1028 (PR pending) |
+| 2026-12-10 12:20 | feature | Story map chapter panel: Play first, Skip story only after the story was played, compact stars, icon bonuses, Learn and Boss on the world banner (B-1031) | Matan | B-1031 (PR pending) |
+| 2026-12-10 12:20 | bug | Story dialog no longer jumps between narrator and speaker (portrait space reserved) (B-1032) | Matan | B-1032 (PR pending) |
+| 2026-12-10 12:20 | art | Bosses: Jukebox and Static mirrored to face the hero, Dimi's creature mirrored in the Shadow fight, story portraits use the new boss sprites (B-1033) | Matan | B-1033 (PR pending) |
+| 2026-12-10 12:20 | feature | Story map: gate after a beaten boss opens and the clouds fly away, once (B-1034) | Matan | B-1034 (PR pending) |
+| 2026-12-10 12:20 | tests | New ui6.js (home, map panel, dialog, portraits, gate animation); settings.js covers DELETE, Find my level, pause panel and keys; layout.js adds iPad sizes and results button size; version 0.6.0 | Matan | B-1023 to B-1034 (PR pending) |
 | 2026-12-10 12:05 | docs | Matan's answers: B-1026 one "Find my level" button; B-1038 tutorial for the app screens too; B-1039 wider PixelLab scenes; B-1040 merged into B-1042; odd arrow dropped; XP moved to roadmap M-1001 | Matan | B-1026, B-1038, B-1039, M-1001 |
 | 2026-12-10 11:58 | docs | Backlog B-1023 to B-1042 from the Matan + Bar brainstorm and the Chord Runner ideas (home, settings, pause, chapter panel, story, boss art, map, per-chord stats, eye/stop mode, scales); B-1026, B-1038 to B-1042 wait on Matan | Matan | B-1023..B-1042 |
 | 2026-12-09 16:19 | deploy | Guitar as a mic input live (PR #15, B-1021; CI timeout 25 min); `deploy` fast-forwarded to main after green CI | Matan | PR #15 |

@@ -81,7 +81,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .k.b{background:#2a1c30;color:#bbb;top:4px;height:58%;z-index:2}
 .k.hint.w{background:#ffd56b;color:#6b4300}.k.hint.b{background:#d99a1c;color:#fff}
 .k.on.w{background:#8ff0e2}.k.on.b{background:#1fb5a5}
-.k small{font:7px var(--px);opacity:.55;margin-top:4px}.k.b small{color:#ddd}
+.k b{font:14px var(--px);color:#5a4a3c}.k.hint.w b{color:#6b4300}
+#pz .pzBtns{display:flex;flex-direction:column;align-items:center;gap:10px;margin:10px 0 0}#pz .pzBtns button{width:min(240px,100%);min-height:48px;font-size:11px}
 .stars{font:28px/1.2 var(--px);color:#e8a317;letter-spacing:6px;text-shadow:2px 2px 0 var(--ink)}
 /* rotate screen: phones only (script decides). Menus want portrait, runs and boss fights want landscape. */
 #rot{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;padding:24px;z-index:60;background:#1a1020;color:#fff4dc;font:12px/1.8 var(--px)}
@@ -166,7 +167,7 @@ h1{color:#c2451f;text-shadow:3px 3px 0 #2b1a12}
 @media (max-width:360px){.ov{padding:6px}.panel{border-width:12px;border-image-width:12px;padding:6px 8px 8px}}
 #scr .panel{overflow-x:hidden;touch-action:pan-y;overscroll-behavior-x:none}#scr .top{min-height:36px}#scr .top>h2{grid-area:1/1/2/-1;justify-self:center}#scr .top .ghost{grid-area:1/1;justify-self:start;z-index:1}/* title centred on the whole card, Menu button on the left */
 .scrHint{position:sticky;bottom:2px;justify-self:center;z-index:6;font:8px/1 var(--px);color:#fff4dc;background:rgba(43,26,18,.85);padding:6px 10px;border:2px solid #ffc23d;pointer-events:none;animation:hintBob 1.2s steps(2) infinite}.scrHint[hidden]{display:none}@keyframes hintBob{50%{transform:translateY(3px)}}
-#menu .panel{position:relative}#ver{position:absolute;top:0;left:8px;font:8px/1 var(--sk);color:#5a3418;opacity:.55;pointer-events:none;white-space:nowrap}
+#menu .panel{position:relative}#ver{position:absolute;top:0;left:8px;font:10px/1 var(--sk);color:#3a220f;opacity:.85;pointer-events:none;white-space:nowrap}
 #logo{width:min(100%,512px);height:auto;aspect-ratio:256/96;image-rendering:pixelated;margin:-6px auto 0;display:block}
 #hubInfo{font-size:10px;opacity:.6}
 #hubInfo{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}
@@ -259,7 +260,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 #story .tip{right:-8px;bottom:-14px;width:32px;height:32px;background:var(--ui-nxt) 0 0/64px 32px no-repeat;image-rendering:pixelated;font-size:0;animation:nx .5s steps(1) infinite}
 @keyframes nx{50%{background-position:-32px 0}}
 #sPor{flex:none;width:96px;height:96px;image-rendering:pixelated;margin:-10px 0 -10px -6px}
-#sPor[hidden]{display:none}
+#sPor[hidden]{display:block;visibility:hidden}/* B-1032: the portrait space stays reserved when nobody is shown, so the text and the box do not jump between narrator and kid */
 #oB{position:relative;width:min(100%,440px);aspect-ratio:256/160;margin:0 auto;background:var(--ui-rb) center/100% 100% no-repeat;image-rendering:pixelated}
 #oPl{position:absolute;left:34.4%;right:34.4%;top:5%;height:8.2%;display:grid;place-items:center;font:clamp(6px,1.6vw,9px) var(--px);color:#5a2e08;letter-spacing:1px}
 #oBd{position:absolute;left:12.5%;right:12.9%;top:24.4%;bottom:18.8%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;color:#3a1e08}
@@ -340,6 +341,24 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
 #scr .top .ghost{padding:6px 12px;white-space:nowrap}
 /* B-35: on a narrow upright phone the title is centred on its own line under the Menu button (beside it there is no room to centre a long title) */
 @media (max-width:440px) and (orientation:portrait){#scr .top{grid-template-rows:auto auto;row-gap:6px}#scr .top>h2{grid-area:2/1/3/-1}}
+
+.ghost.danger{border:3px solid #2b1a12;border-image:none;background:#c0392b;color:#fff;text-shadow:1px 1px 0 #2b1a12;box-shadow:0 3px 0 #2b1a12}.ghost.danger:hover{background:#d4483a}.ghost.danger:disabled{opacity:.45;cursor:not-allowed}
+#rsWord{width:100%;box-sizing:border-box;min-height:40px;margin:0 0 8px;border:3px solid #2b1a12;background:#fff;color:#2b1a12;font:12px var(--px);padding:0 8px;text-transform:uppercase}
+.k.w{justify-content:flex-end;padding-bottom:10px}/* B-1027: the note name sits under the black keys */
+#over .panel>button{justify-self:center;width:min(280px,100%);min-height:48px}/* B-1028: results buttons keep a normal size instead of stretching */
+/* B-1031: chapter panel */
+.jinfo .acts.big{display:grid;grid-template-columns:1fr;justify-items:stretch;gap:6px}.jinfo .acts.big .go{min-height:52px}
+.jstars{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px 8px}.jstars .lv{display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}.jstars i{font:8px var(--px);font-style:normal;color:#5a3418}.jstars b{font:18px/1 var(--sk);font-weight:400;color:#c9820a;letter-spacing:2px}
+.jinfo .bonus{margin:0;gap:6px;flex-wrap:nowrap}.jinfo .bonus .bl{font-size:7px}.jinfo .bonus .chipb{display:inline-flex;align-items:center;justify-content:center;flex:1;min-width:0;gap:4px;min-height:32px;padding:0 4px;border:2px solid #6b3f20;border-image:none;background:rgba(255,236,200,.7);color:#4a2410;text-shadow:none;box-shadow:none}.jinfo .bonus .chipb.got{background:#ffd56b;color:#3a1e08}.bonus .chipb img{width:14px;height:14px;image-rendering:pixelated}
+.jmap .wb small{display:block;font:7px/1.4 var(--px);opacity:.85;margin-top:2px}
+/* B-1034: the gate opens and the clouds over its world fly away (once) */
+.jmap .cloudsOld{position:absolute;left:0;top:0;width:100%;z-index:5;pointer-events:none;translate:0 0;opacity:1}.jmap .cloudsOld .mcl{pointer-events:none}
+.jmap .cloudsOld.away{translate:130% -6%;opacity:0;transition:translate 2.6s cubic-bezier(.5,0,.9,.6),opacity 2.6s ease-in}
+.jmap .gate.opening img{animation:gateOpen .9s steps(6) 1}@keyframes gateOpen{0%{transform:scale(1);filter:brightness(1)}40%{transform:scale(1.25);filter:brightness(1.8)}100%{transform:scale(1);filter:brightness(1)}}
+@media (prefers-reduced-motion:reduce){.jmap .gate.opening img{animation:none}}
+body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Settings) stays reachable above the pause panel */
+@media (orientation:landscape) and (max-height:520px){#pz h1{font-size:16px!important;margin:0 0 4px}#pz .pzBtns{flex-direction:row;gap:8px;margin:4px 0 0}#pz .pzBtns button{width:auto;flex:1 1 0;min-width:0;height:40px;min-height:40px;font-size:8px;white-space:nowrap;padding:0 2px}#pz .panel{max-width:min(96vw,460px)}}/* B-1027: on a short screen the three buttons sit in one row so the panel stays clear of the button bar */
+#menu .card.hot b{align-self:center;grid-row:1/span 2;grid-column:2}/* B-1023: the Story card has no subtitle; its name sits in the middle next to the icon */
 </style>
 </head>
 <body>
@@ -358,10 +377,10 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
     <canvas id="logo" width="256" height="96" aria-label="TAVI"></canvas>
     <p class="sub">A piano chord adventure. Play real chords and bring the music back to the world.</p>
     <div class="hub">
-     <button class="card hot" data-go="story"><img data-ui="card_story" alt=""><b>Story</b><small>Chapters 1 to 7</small></button>
+     <button class="card hot" data-go="story"><img data-ui="card_story" alt=""><b>Story</b></button>
      <button class="card" data-go="practice"><img data-ui="card_practice" alt=""><b>Practice</b><small>Worlds and free play</small></button>
      <button class="card" data-go="chal"><img data-ui="card_challenge" alt=""><b>Challenges</b><small>Daily run and more</small></button>
-     <button class="card" data-go="progress"><img data-ui="icon_trophy" alt=""><b>Progress</b><small>Streak and stats</small></button>
+     <button class="card" data-go="progress"><img data-ui="card_progress" alt=""><b>Progress</b><small>Streak and stats</small></button>
      <button class="card" data-go="settings"><img data-ui="card_settings" alt=""><b>Settings</b><small>Level, tempo, input</small></button>
     </div>
     <p class="note" id="hubInfo"></p>
@@ -389,10 +408,7 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
   <div class="ov" id="pz" hidden>
    <div class="panel">
     <h1 style="font-size:22px">Paused</h1>
-    <button class="go" id="bResume">Resume</button>
-    <button class="ghost" id="bSetP">Settings</button>
-    <div class="row"><button class="ghost" id="bRestart">Restart</button><button class="ghost" id="bHome">Main menu</button></div>
-    <p class="note">Space or Esc also pauses and resumes.</p>
+    <div class="pzBtns"><button class="go" id="bResume">Resume</button><button class="ghost" id="bRestart">Restart</button><button class="ghost" id="bHome">Main menu</button></div>
    </div>
   </div>
 
@@ -416,7 +432,7 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
 <div id="kb"></div>
 
 <!-- Images and UI kit come from a script next to this page (written by build/build.py): fetched in parallel, cached between visits. -->
-<script src="tavi-core.js?v=b7332220"></script>
+<script src="tavi-core.js?v=0a38734e"></script>
 <script>
 {
 // 00-boot.js (shared): Shared setup: the image and UI tables from the core bundle, the bundle list, loadScript, the canvases and the layout sizes.
@@ -469,7 +485,7 @@ function loadLate(){if(lateStarted)return;lateStarted=true;coreReady.then(()=>lo
 function wht(n){return white[n]||(white[n]=toWhite(im[n]));}
 
 // ---------- settings ----------
-let opt={input:'auto',hints:true,tier:1,bpm:0,mute:false,onb:false};try{Object.assign(opt,JSON.parse(localStorage.getItem('tavi-ch1')||'{}'));}catch(e){}
+let opt={input:'auto',hints:true,tier:1,bpm:0,mute:false,onb:false,musicVol:.45};try{Object.assign(opt,JSON.parse(localStorage.getItem('tavi-ch1')||'{}'));}catch(e){}
 const saveOpt=()=>{try{localStorage.setItem('tavi-ch1',JSON.stringify(opt));}catch(e){}};
 // 20-audio.js (audio/input): Web Audio: the audio context, piano samples, note and noise voices, sound effects, volume and mute.
 // ---------- audio ----------
@@ -772,9 +788,9 @@ function midiStatus(){
   if(midiState=='unsupported')t='MIDI keyboards work in Chrome on a computer.';
   else if(midiState=='denied')t=MIDI_HELP;
   else if(midiState=='asking')t='Your browser will ask to use MIDI devices. Choose Allow.';
-  else if(midiState=='ok')t=midiCount?'MIDI piano connected and takes priority ✓':'MIDI is on. Plug in or switch on your piano and it connects by itself.';
-  else t='Have a MIDI piano? Tap "Connect MIDI piano".';
-  for(const n of document.querySelectorAll('.midiNote')){n.textContent=t;n.hidden=NO_MIDI&&!!n.closest('#menu');}
+  else if(midiState=='ok')t=midiCount?'MIDI piano connected and takes priority ✓':'';// B-1025: no sentence until a piano is connected
+  else t='';// B-1025: the button says it
+  for(const n of document.querySelectorAll('.midiNote')){n.textContent=t;n.hidden=!t||(NO_MIDI&&!!n.closest('#menu'));}
   for(const b of document.querySelectorAll('.midiBtn'))b.hidden=midiState=='ok'||midiState=='unsupported';
 }
 function bindMidi(acc){
@@ -800,8 +816,7 @@ function initMidiIfAllowed(){
 }
 function onMidi(e){const [s,d1,d2]=e.data,c=s&0xf0;if(c==0x90&&d2>0){press(d1,'midi');if(opt.input=='auto'&&inputNow!='demo')inputNow='midi';}else if(c==0x80||(c==0x90&&d2==0))release(d1);else if(c==0xB0&&(d1==120||d1==123))releaseAll();}
 const kb=$('kb'),kbEls=new Map();let hint=new Set();
-const KL={};for(const k in KEYMAP)KL[KEYMAP[k]]=k.replace('Key','').replace('Semicolon',';').replace('Quote',"'");
-const keyHtml=(m,white)=>(white?'<b>'+LET[m%12]+'</b>':'')+(KL[m]&&matchMedia('(hover:hover)').matches?'<small>'+KL[m]+'</small>':'');
+const keyHtml=(m,white)=>white?'<b>'+LET[m%12]+'</b>':'';// B-1027: only the note name (no octave, no computer-keyboard letters; those keys still work)
 function buildKb(){kb.innerHTML='';kbEls.clear();const WK=[0,2,4,5,7,9,11],top=innerWidth<700?72:84,wh=[];for(let m=60;m<top;m++)if(WK.includes(m%12))wh.push(m);const ww=100/wh.length;
  wh.forEach((m,i)=>{const d=document.createElement('div');d.className='k w';d.style.left=i*ww+'%';d.style.width=ww+'%';d.innerHTML=keyHtml(m,true);d.dataset.m=m;kb.appendChild(d);kbEls.set(m,d);});
  for(let m=60;m<top;m++)if(!WK.includes(m%12)){const i=wh.indexOf(m-1);const d=document.createElement('div');d.className='k b';d.style.left=(i+.66)*ww+'%';d.style.width=ww*.68+'%';d.innerHTML=keyHtml(m,false);d.dataset.m=m;kb.appendChild(d);kbEls.set(m,d);}paintKb();}
@@ -1820,10 +1835,10 @@ let WIL=null;
 // every boss frame is 160x160, faces left and stands on the last row (the Prism floats). One table says which strip plays when:
 // idle (pp = ping-pong), hit, def(eat), the attack strips per kind of attack (swing = along the ground, spit = notes), wu = how many frames are the wind-up, frz/phase = extra strips
 const BS={
- jukebox:{sc:1.5,cy:-88,sh:130,idle:'jk_idle',pp:1,hit:'jk_hit',def:'jk_defeat',atk:{swing:'jk_attack',spit:'jk_attack2'},wu:4,glow:'rgba(255,90,60,.28)'},
+ jukebox:{flip:1,sc:1.5,cy:-88,sh:130,idle:'jk_idle',pp:1,hit:'jk_hit',def:'jk_defeat',atk:{swing:'jk_attack',spit:'jk_attack2'},wu:4,glow:'rgba(255,90,60,.28)'},
  shadow:{sc:1.3,cy:-100,sh:150,idle:'sd_idle',hit:'sd_hit',def:'sd_defeat',frz:'sd_frozen',atk:{swing:'sd_claw',spit:'sd_attack2'},wu:4,glow:'rgba(255,138,106,.3)'},
  prism:{sc:1.6,cy:-124,sh:110,fl:1,idle:'pm_idle',hit:'pm_hit',def:'pm_defeat',atk:{swing:'pm_attack',spit:'pm_attack2'},wu:3,glow:'rgba(255,244,200,.35)'},
- static:{sc:1.7,cy:-122,sh:100,idle:'st_idle',pp:1,hit:'st_hit',def:'st_defeat',phase:'st_phase',atk:{swing:'st_atk1',spit:'st_atk2'},wu:3,glow:'rgba(255,244,200,.35)'}};
+ static:{flip:1,sc:1.7,cy:-122,sh:100,idle:'st_idle',pp:1,hit:'st_hit',def:'st_defeat',phase:'st_phase',atk:{swing:'st_atk1',spit:'st_atk2'},wu:3,glow:'rgba(255,244,200,.35)'}};
 const pingpong=(i,k)=>{const j=i%Math.max(1,2*k-2);return j<k?j:2*k-2-j;};
 // which strip and frame a boss shows now: defeat once healed, phase change, frozen, hit, the attack (wind-up while warning, release after), else idle
 function bossPose(b,C){
@@ -1837,8 +1852,9 @@ function bossPose(b,C){
  else{n=C.idle;fr=C.pp?pingpong(Math.floor(T*7),n_(n)):Math.floor(T*8);}
  return [n,Math.max(0,fr)];}
 // a sprite frame: feet at y (or its centre at y when mid=1); alpha stays as it is unless given
-function bspr(n,fr,x,y,sc,a,flash=0,mid=0,src=null){const m=META[n];if(!m||!im[n])return;fr=Math.max(0,Math.min(m.n-1,fr|0));const w=Math.round(m.fw*sc),h=Math.round(m.fh*sc),dx=Math.round(x-w/2),dy=Math.round(mid?y-h/2:y-h);
- g.save();if(a!=null)g.globalAlpha=a;g.drawImage(src||im[n],src?0:fr*m.fw,0,m.fw,m.fh,dx,dy,w,h);
+function bspr(n,fr,x,y,sc,a,flash=0,mid=0,src=null,fl=0){const m=META[n];if(!m||!im[n])return;fr=Math.max(0,Math.min(m.n-1,fr|0));const w=Math.round(m.fw*sc),h=Math.round(m.fh*sc),dx=Math.round(x-w/2),dy=Math.round(mid?y-h/2:y-h);
+ g.save();if(a!=null)g.globalAlpha=a;if(fl){g.translate(dx*2+w,0);g.scale(-1,1);}// B-1033: mirrored in code when drawn, so the boss faces the hero
+ g.drawImage(src||im[n],src?0:fr*m.fw,0,m.fw,m.fh,dx,dy,w,h);
  if(flash>0){g.globalAlpha*=Math.min(.7,flash*6);g.drawImage(wht(n),fr*m.fw,0,m.fw,m.fh,dx,dy,w,h);}g.restore();}
 // a projectile or effect frame centred on x,y (keeps the current alpha); false if the art is not loaded yet
 function pj(n,fr,x,y,sc){const m=META[n];if(!m||!im[n])return false;const w=Math.round(m.fw*sc),h=Math.round(m.fh*sc);g.drawImage(im[n],((fr|0)%m.n+m.n)%m.n*m.fw,0,m.fw,m.fh,Math.round(x-w/2),Math.round(y-h/2),w,h);return true;}
@@ -1848,8 +1864,8 @@ function coreGlow(b,C,col){if(!(b.open||(b.fin&&b.fin.st=='prompt'))||b.anim=='b
 function drawBossSpr(b,C){
  if(!META[C.idle]||!im[C.idle])return;
  const [n,fr]=bossPose(b,C),hit=b.anim=='b_hit'&&T-(b.at||0)<.3,warn=b.anim=='b_warn',jit=hit?Math.round(Math.sin(T*60)*3):warn?Math.round(Math.sin(T*50)*2):0,cx=Math.round(b.x)+jit;
- if(C.fl){const bob=Math.round(Math.sin(T*1.5)*5);shadow(b.x,FY+2,C.sh,60);bspr(n,fr,cx,FY+C.cy+bob,C.sc,null,b.flash||0,1);}
- else{shadow(b.x,FY+2,C.sh);bspr(n,fr,cx,FY+3,C.sc,null,b.flash||0);}
+ if(C.fl){const bob=Math.round(Math.sin(T*1.5)*5);shadow(b.x,FY+2,C.sh,60);bspr(n,fr,cx,FY+C.cy+bob,C.sc,null,b.flash||0,1,null,C.flip);}
+ else{shadow(b.x,FY+2,C.sh);bspr(n,fr,cx,FY+3,C.sc,null,b.flash||0,0,null,C.flip);}
  coreGlow(b,C);return [n,fr,cx];}
 function drawJukebox(b){drawBossSpr(b,BS.jukebox);}
 
@@ -1859,7 +1875,7 @@ function drawShadow(b){
  drawBossSpr(b,BS.shadow);if(b.cameo||!META.sd_idle)return;
  const healed=b.anim=='b_healed',frozen=!!(b.freeze&&b.open&&!healed),cx=Math.round(b.x);
  // little Dimi at its feet, shaking (his own tiny shadow when healed)
- const shk=healed||frozen?0:Math.round(Math.sin(T*38)*1),dx=cx-8+shk,jy=healed?Math.round(-Math.abs(Math.sin(T*3))*5):0;spr('dim_idle',Math.floor(T*(healed?5:3)),dx,FY+2+jy,1.05);
+ const shk=healed||frozen?0:Math.round(Math.sin(T*38)*1),dx=cx-8+shk,jy=healed?Math.round(-Math.abs(Math.sin(T*3))*5):0;spr('dim_idle',Math.floor(T*(healed?5:3)),dx,FY+2+jy,1.05,true);// B-1033: mirrored, facing the hero
  if(healed){g.fillStyle='rgba(20,8,40,.55)';g.fillRect(dx-20,FY-1,40,4);g.fillRect(dx-12,FY-3,24,2);for(let i=0;i<9;i++){const a=T*1.2+i*.7,r=34+i%3*10;g.globalAlpha=.4+.4*Math.sin(T*3+i);g.fillStyle='#d8ff6a';g.fillRect(Math.round(dx+Math.cos(a)*r),Math.round(FY-40+Math.sin(a*1.3)*r*.5-i*3),3,3);}g.globalAlpha=1;}
 }
 
@@ -2098,6 +2114,7 @@ function draw(){
  if(G.boss)drawBoss();
  if(G.party.length||G.help.mag||G.help.sev)drawParty();
  drawBuddy();
+ drawHomeBuddy();
  drawHero();
  for(const s of shots){if(s.n=='x7h'){const m=META.x7h,x0=s.x,len=Math.max(20,(s.tx||s.x)-x0);g.drawImage(im.x7h,((T*14|0)%m.n)*m.fw,0,m.fw,m.fh,Math.round(x0),Math.round(s.y-16),Math.round(len),32);}else fxDraw(s.n,(s.t*16)%META[s.n].n,s.x,s.y,s.vis?.4:s.n=='x7f'?.8:.7);}
  for(const f of fx)fxDraw(f.n,f.t*f.fps,f.x,f.y,f.sc);
@@ -2163,6 +2180,16 @@ function drawBuddy(){if(!G.buddy)return;const b=BUD,still=playing()&&G.vNow==0;
  if(b.anim=='sad'){spr(base+'_sad',Math.floor(el*10),b.x,b.y,sc);return;}
  spr(base,Math.floor(T*8),b.x,b.y,sc);
  if(b.stg>=3&&Math.random()<.04)parts.push({x:b.x+(Math.random()-.5)*10,y:b.y-30,vx:0,vy:-20,life:1,dl:1.2,ng:1,col:b.stg==4?'#ffe066':'#ffb347',sz:2});}
+// B-1024: on the home screen the streak buddy walks back and forth in the corner of the world (beside the menu panel, never on it) with the streak number above it
+let HB=null;
+function homeBuddySpot(){const pn=document.querySelector('#menu .panel'),cr=cw.getBoundingClientRect();if(!pn||!cr.width)return null;const k=cr.width/LW,pr=pn.getBoundingClientRect(),
+ l=[VX0+8,(pr.left-cr.left)/k-OX-8],r=[(pr.right-cr.left)/k-OX+8,VX1-8],a=l[1]-l[0]>=r[1]-r[0]?l:r;if(a[1]-a[0]>=70)return {a,fy:VY0+88,tm:0};
+ const pt=(pr.top-cr.top)/k-OY;// no room beside the panel (a phone held upright): fly along the strip of sky above it, the number to the right
+ return pt-VY0>=58?{a:[VX0+30,VX1-70],fy:Math.round(VY0+(pt-VY0)/2+22),tm:1}:null;}
+function drawHomeBuddy(){HB=null;if(G.state!='menu'||$('menu').hidden)return;const S=homeBuddySpot();if(!S)return;buddySync();const a=S.a,n=streak(),b=BUD,asleep=n==0,fz=b.st=='frozen',stg=asleep?1:b.stg;
+ const lo=a[0]+22,hi=a[1]-22,L=Math.max(0,hi-lo),sp=asleep?0:22,ph=L?(T*sp)%(2*L):0,fw=ph<L,x=asleep?lo:Math.round(lo+(fw?ph:2*L-ph)),fy=S.fy+(asleep?0:Math.round(Math.sin(T*2.6)*3));
+ HB=S.tm?{x:x+30,n,y:fy-14,tm:1}:{x,n,y:fy-44};shadow(x,fy+22,14,22);
+ if(asleep)spr('sb1',0,x,fy,.8,false,.5);else{const base='sb'+stg;if(fz)spr(base+'_freeze',6,x,fy,.8,!fw);else spr(base,Math.floor(T*8),x,fy,.8,!fw);}}
 function drawParty(){
  const still=playing()&&G.vNow==0&&!(G.boss&&G.boss.dead);
  for(const p of PARTY){if(!G.party.includes(p.id))continue;const y=p.fy-(p.y||0)+(still?0:Math.round(Math.sin(T*9+p.ph*6)));shadow(p.x,p.fy,24,p.y||0);
@@ -2267,8 +2294,11 @@ function drawHud(){
  if(playing()||G.state=='dying'||G.state=='win'){
   h.textAlign='left';txt(G.score.toLocaleString('en-US'),10,26,16,'#fff6c2',4);h.textAlign='center';
   const R_=G.run;txt(G.boss?G.chap.bossName:R_.free?(R_.len<1e6?'CHORD '+Math.min(G.done+1,R_.len)+' / '+R_.len:'ENDLESS')+'  ·  '+acc()+'%'+(R_.keyName?'  ·  KEY '+R_.keyName:''):R_.meter+' '+Math.round(G.color*100)+'%',W/2,G.boss?48:32,8,'#fff6c2',3);
-  if(R_.free||G.mode=='speed'){h.textAlign='right';txt(BPM+' BPM',W-10,R_.free?26:42,8,'#fff6c2',3);h.textAlign='center';}
-  if(G.combo>=3){const cy_=(R_.free||G.mode!='speed')?40:58,I=UIIMG.combo_flame;if(I&&I.complete){h.imageSmoothingEnabled=false;const z=G.combo>=10?28:22;h.drawImage(I,(Math.floor(T*12)%6)*32,0,32,32,W-112-z/2,cy_-z+4,z,z);}txt('COMBO '+G.combo,W-60,cy_,8,G.combo>=10?'#ff9f4a':'#ffd56b',3);}
+  if(R_.free||G.mode=='speed'){h.textAlign='right';txt(BPM+' BPM',W-10,42,8,'#fff6c2',3);h.textAlign='center';}
+  // B-1028: the combo sits on the hearts' line (hearts are 16 px tall, top 8): same size flame, text centred on the same line, ending just left of the hearts
+  if(G.combo>=3){const he=R_.free?W-8:W-24-(R_.lives-1)*18-8,I=UIIMG.combo_flame,z=16,s=G.combo>=3?'COMBO '+G.combo:'';h.font='8px '+PX;const tw=h.measureText(s).width;
+   h.textAlign='right';txt(s,he,20,8,G.combo>=10?'#ff9f4a':'#ffd56b',3);h.textAlign='center';
+   if(I&&I.complete){h.imageSmoothingEnabled=false;h.drawImage(I,(Math.floor(T*12)%6)*32,0,32,32,Math.round(he-tw-z-3),8,z,z);}}
   if(G.hold&&Math.floor(T*2)%2==0)txt('Play the chord on the sign',W/2,100,8,'#fff6c2',3);
   const b=G.boss;
   if(b&&b.open){const sh=Math.round(META.sign.fh*.6);b.seq.forEach((c,i)=>{const x=W/2+(i-1.5)*56;if(b.kind=='prism'&&i==b.si&&T>=b.st-.3&&b.tri&&b.tri[i]){const P=b.tri[i];for(let k=0;k<3;k++){const n2=P.echo&&k!=P.slot?'?':P.names[k],s2=n2.length<=3?16:n2.length<=5?12:8;h.globalAlpha=k==P.slot||P.echo?1:.75;txt(n2,x,54+k*(sh+2)+Math.round(sh*.56)+8,s2,'#fff4dc',4);h.globalAlpha=1;}return;}const y=56-(i==b.si&&T>=b.st-.3?2:0)+Math.round(sh*.56)+8,hid=b.fadeOn&&T>=b.st-.3&&i>=b.si,nm=hid?'?':c.name,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,x+stJit(b,i),y,sz,i<b.si?'#7be08a':i==b.call?'#9fd3ff':i==b.si&&T>=b.st-.3?'#ffd56b':'#fff4dc',4);if(b.nzs&&b.nzs[i]&&i>b.si&&!hid){const sw_=Math.round(META.sign.fw*.6);staticCover(h,x-sw_/2,56,sw_,sh,b.nzs[i],i*7);}});
@@ -2282,6 +2312,7 @@ function drawHud(){
  h.imageSmoothingEnabled=false;for(let i=hfx.length-1;i>=0;i--){const f=hfx[i],a=T-f.t,fr=Math.floor(a/.06);if(fr>=6||a<0){hfx.splice(i,1);continue;}const I=UIIMG['fx_'+f.k];if(I&&I.complete)h.drawImage(I,fr*64,0,64,64,Math.round(f.x-48),Math.round(f.y-48),96,96);
   if(a<.3){h.globalAlpha=1-a/.3;txt(f.k=='perfect'?'PERFECT':f.k=='good'?'GOOD':'MISS',f.x,Math.round(f.y-40-a*30),8,f.k=='perfect'?'#ffd56b':f.k=='good'?'#7be0b4':'#c9c0c9',3);h.globalAlpha=1;}}
  for(const p of pops){h.globalAlpha=Math.min(1,p.life*2);txt(p.t,p.x,p.y,8,p.c,3);}h.globalAlpha=1;
+ if(HB){h.globalAlpha=HB.n?1:.6;if(HB.tm)h.textAlign='left';txt(String(HB.n),HB.x,HB.y,16,HB.n?'#ffd56b':'#c9c0c9',4);h.textAlign='center';h.globalAlpha=1;}
  if(G.banner&&T-G.banner.t<2.8&&playing()){const k=(T-G.banner.t)/2.8,boss=G.state=='boss'||G.banner.boss,pl=UIIMG[boss?'banner_boss':'banner_plaque'];h.globalAlpha=k<.1?k*10:k>.8?(1-k)*5:1;
   const drop=k<.1?Math.round((1-k*10)*-24):0;h.imageSmoothingEnabled=false;if(pl&&pl.complete)h.drawImage(pl,W/2-208,106+drop,416,83);else{h.fillStyle='rgba(20,10,24,.9)';h.fillRect(W/2-200,116,400,58);}
   const cy=106+(boss?35:33)*1.3+drop;h.font='8px '+PX;let L1=G.banner.b,L2='';if(h.measureText(L1).width>296){const w=L1.split(' ');let a='';for(const x of w){if(h.measureText(a+' '+x).width>296&&a){break;}a=(a?a+' ':'')+x;}L2=L1.slice(a.length+1);L1=a;}
@@ -2424,15 +2455,10 @@ const ST={
   banner:[['Stage 1 of 3','An aug chord grows a bridge. The next chord lands it'],['Stage 2 of 3','Auggie is with you: aug chords call his spiral beam'],['Stage 3 of 3','Grow and land, on the beat']]},
 };
 const WHO={Narrator:'',Static:'Static',Kid:'The kid',Willow:'Echo Willow',Bell:'Giant Bell',Jukebox:'Stuck Jukebox',Shadow:'Dimi\'s Shadow',Prism:'Crystal Prism',Red:'Red magnet',Blue:'Blue magnet'};
-const POR={Kid:'h_idle',Metronome:'b_idle',Red:'mag_r',Blue:'mag_b',Mino:'min_idle',Dimi:'dim_idle',Seve:'sev_fly',Shadow:'dim_idle@sh',Auggie:'aug_run'},porCache={};
-// Static has no sprite: a grey face with wild hair, drawn in code
-function staticPortrait(c){c.hidden=false;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,64,64);const F=UIIMG.portrait_frame;if(F&&F.complete)x.drawImage(F,0,0);
- x.fillStyle='#1a1a22';x.fillRect(14,14,36,36);x.fillStyle='#70747e';for(let i=0;i<7;i++)x.fillRect(16+i*5,15+(i%2)*3,5,9);x.fillStyle='#a9adb8';x.fillRect(20,22,24,24);
- x.fillStyle='#e8eef4';x.fillRect(24,28,6,5);x.fillRect(35,28,6,5);x.fillStyle='#14141a';x.fillRect(27,29,3,4);x.fillRect(38,29,3,4);x.fillRect(26,40,13,2);x.fillRect(24,42,2,2);x.fillRect(39,42,2,2);x.fillStyle='#7a7e88';x.fillRect(26,46,12,4);
- for(let i=0;i<14;i++){x.fillStyle=i%2?'#e8eef4':'#6d727c';x.fillRect(14+((i*53)%34),14+((i*31)%34),3,2);}}
-function portrait(who){const c=$('sPor'),n=POR[who];if(who=='Static'){staticPortrait(c);return;}if(n=='dim_idle@sh'&&!im[n]&&im.dim_idle){im[n]=remap(im.dim_idle,(r,g_,b,l)=>[l*.28+16,l*.1+6,l*.45+34]);META[n]=META.dim_idle;}const I=n&&im[n],m=n&&META[n];if(!I||!m||I.complete===false){c.hidden=true;return;}c.hidden=false;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,64,64);
+const POR={Kid:'h_idle',Metronome:'b_idle',Red:'mag_r',Blue:'mag_b',Mino:'min_idle',Dimi:'dim_idle',Seve:'sev_fly',Auggie:'aug_run',Shadow:'sd_idle',Static:'st_idle',Jukebox:'jk_idle',Prism:'pm_idle'},porCache={};// B-1033: the bosses use their new sprites (assets/pl/bosses2)
+function portrait(who){const c=$('sPor'),n=POR[who];const I=n&&im[n],m=n&&META[n];if(!I||!m||I.complete===false){c.hidden=true;return;}c.hidden=false;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,64,64);
  let bb=porCache[n];if(!bb){const t=document.createElement('canvas');t.width=m.fw;t.height=m.fh;const tx=t.getContext('2d');tx.drawImage(I,0,0,m.fw,m.fh,0,0,m.fw,m.fh);const d=tx.getImageData(0,0,m.fw,m.fh).data;let x0=m.fw,y0=m.fh,x1=0,y1=0;for(let y=0;y<m.fh;y++)for(let xx=0;xx<m.fw;xx++)if(d[(y*m.fw+xx)*4+3]>40){x0=Math.min(x0,xx);x1=Math.max(x1,xx);y0=Math.min(y0,y);y1=Math.max(y1,y);}bb=porCache[n]=[x0,y0,x1-x0+1,y1-y0+1];}
- const [bx,by,bw,bh]=bb,head=n=='h_idle'||n=='min_idle'||n=='dim_idle'||n=='dim_idle@sh'||n=='aug_run'?Math.min(bh,Math.round(bw*1.05)):bh,sz=Math.max(bw,head),cx=bx+bw/2;
+ const [bx,by,bw,bh]=bb,head=n=='h_idle'||n=='min_idle'||n=='dim_idle'||n=='aug_run'?Math.min(bh,Math.round(bw*1.05)):bh,sz=Math.max(bw,head),cx=bx+bw/2;
  const F=UIIMG.portrait_frame;if(F&&F.complete)x.drawImage(F,0,0);else{x.fillStyle='#2a1838';x.fillRect(14,14,36,36);}x.drawImage(I,Math.round(cx-sz/2),by,sz,sz,14,14,36,36);}
 let SQ=[],SD=null,cur=null,typ=0,shown=0,lastImg='',tpause=0;
 function story(list,done){SQ=list.map(s=>[s[0],s[1],typeof s[2]=='function'?s[2]():s[2]]);SD=done;G.state='story';$('btns').hidden=true;$('story').hidden=false;nextSlide();}
@@ -2510,7 +2536,7 @@ function closeSettingsOver(){
  const changed=JSON.stringify(runOpts())!=JSON.stringify(setOver.snap),w=$('runWarn');
  if(!changed||!w){endSettingsOver();return;}
  w.hidden=false;$('scr').querySelector('.panel').scrollTop=0;w.scrollIntoView({block:'nearest'});}
-$('bSet').onclick=openSettingsOver;$('bSetP').onclick=openSettingsOver;
+$('bSet').onclick=openSettingsOver;// B-1027: Settings only on the button bar, not on the pause panel
 const syncMute=()=>{const i=$('bMute').querySelector('img');if(i)i.src=UIK[opt.mute?'icon_sound_off':'icon_sound_on'];$('bMute').setAttribute('aria-label','Sound '+(opt.mute?'off':'on'));applyVol();};$('bMute').onclick=()=>{opt.mute=!opt.mute;saveOpt();syncMute();};syncMute();
 cw.addEventListener('pointerdown',()=>{if(G.paused&&$('cp').hidden)pause(false);});
 let beginBusy=false;// B-24: a second tap while the first Play is still starting is ignored
@@ -2533,7 +2559,7 @@ async function begin(cfg){
  for(const k of ['sev','mag']){const x=HELP[k];x.mode=k=='sev'?'home':'hug';x.x=x.hx;x.y=x.hy;}
  if(inputNow=='keys'){buildKb();showKb(true);}
  if(cfg.how=='boss'){G.color=G.colorT=.85;if(R_.bossParty)G.party=[...R_.bossParty];if(R_.bossHelp)G.help={...R_.bossHelp};startBoss();}
- else if(cfg.how=='story')story(R_.intro,()=>startStage(0));
+ else if(cfg.how=='story'){if(cfg.mode=='story'){(prog.told=prog.told||{})[cfg.ch]=1;saveProg();}story(R_.intro,()=>startStage(0));}// B-1031: remembered so the map offers "Skip story" afterwards
  else{if(cfg.how!='story'&&(cfg.stage||0)>=1){if(R_.helpLate)G.help={...R_.helpLate};if(R_.partyLate)G.party=[...R_.partyLate];}startStage(cfg.stage||0);}
 }
 function stageDone(){
@@ -2624,10 +2650,10 @@ const btn=(txt,f,cls='ghost')=>el('button',{class:cls,on:{click:f}},txt);
 function seg(opts,val,set,cls='seg3'){const box=el('div',{class:cls});const sync=()=>{for(const b of box.children)b.setAttribute('aria-pressed',String(b.dataset.v==String(val())));};opts.forEach(([v,t,s])=>{const b=el('button',{'data-v':String(v)},t,s?el('small',{},s):null);b.onclick=()=>{set(v);sync();};box.append(b);});sync();return box;}
 function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('hubInfo');
  // each setting is one nowrap pair (label + value), so a line break can only fall between pairs (B-18)
- const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Today',Math.min(n,goal())+'/'+goal()+' chords'],['Level',TIERS[opt.tier].name],['Input',{auto:'Auto',mic:'Mic',midi:'MIDI',keys:'Keys',demo:'Demo'}[opt.input]],['Tempo',opt.bpm?opt.bpm+' BPM':'Auto ('+TIERS[opt.tier].bpm+' BPM)']];
+ const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Difficulty',TIERS[opt.tier].name]];// B-1023: only the streak and the difficulty
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.5 · 0a8bcab';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.6 · 580127e';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
@@ -2729,7 +2755,7 @@ function mapBuild(mp,W,S){
   if(w<S.r0&&ay%6==0)mapPx(c,'#ffd56b',[[Math.round((a+b)/2),ay]]);}
  // scenery beside the road, never on a pin, a banner or a gate
  const occ=[],add=(x,y,w,h)=>occ.push({x,y,w,h}),inRoad=(x,y,w,h)=>{for(let yy=y;yy<=y+h+5;yy+=6)if(x<cx(yy)+PATHR+6&&x+w>cx(yy)-PATHR-6)return true;return false;};
- for(let i=0;i<7;i++){add((W-196)/2,B(i)+28,196,38);if(i)add(cx(B(i))-50,B(i)-36,100,72);for(let k=0;k<4;k++){const ny=B(i)+PIN0+k*PIN;add(cx(ny)-30,ny-32,60,78);}}
+ for(let i=0;i<7;i++){add((W-196)/2,B(i)+28,196,62);if(i)add(cx(B(i))-50,B(i)-36,100,72);for(let k=0;k<4;k++){const ny=B(i)+PIN0+k*PIN;add(cx(ny)-30,ny-32,60,78);}}
  add(cx(B(7))-50,B(7)-36,100,90);
  const ok=(x,y,w,h)=>x>=4&&x+w<=W-4&&!inRoad(x,y,w,h)&&!occ.some(o=>x<o.x+o.w+3&&x+w>o.x-3&&y<o.y+o.h+3&&y+h>o.y-3);
  const placed=[],bells=[];
@@ -2761,12 +2787,16 @@ SCR.story=B=>{$('scrT').textContent='Story';
  const CHN=[[1,'Major Meadow'],[2,'Minor Forest'],[3,'Sus Peaks'],[4,'Sevenths City'],[5,'Dim Swamp'],[6,'Crystal Isles'],[7,'Noise Volcano']],{SEC,TOP,PIN0,PIN}=MAP,Bk=i=>TOP+i*SEC,H=Bk(7)+70;
  const beaten=n=>{const pc=prog.ch[n]||{};return [0,1,2,3].some(t=>pc[t]&&pc[t].stars);};// stars are only saved when a chapter's boss falls
  const bt=CHN.map(([n])=>beaten(n));let r0=bt.indexOf(false);if(r0<0)r0=7;// r0: the world the player is in (7 = the whole journey is done)
+ // B-1034: the first time the map is shown after a boss fell, the gate after that world opens and the clouds over the world fly away; remembered in prog.gateSeen so it plays once
+ if(prog.gateSeen==null){prog.gateSeen=r0;saveProg();}
+ const gateAnim=r0>prog.gateSeen&&r0<=6&&!matchMedia('(prefers-reduced-motion:reduce)').matches;if(r0!=prog.gateSeen){prog.gateSeen=r0;saveProg();}
+ let gateDone=!gateAnim;const gopen=i=>bt[i]&&!(i==r0-1&&!gateDone);
  const px=y=>(50+MAP.AMP*100*Math.sin(y*6.2832/MAP.PER)).toFixed(2)+'%';
  const mp=el('div',{class:'jmap long',style:'height:'+H+'px','data-reached':r0,'data-worlds':CHN.length}),info=el('div',{class:'jinfo',hidden:''});
  const say=(title,text,y,acts)=>{info.innerHTML='';info.hidden=false;info.append(el('h3',{},title),el('p',{},text));if(acts)info.append(acts);info.append(btn('Close',()=>{info.hidden=true;}));info.style.top=Math.min(H-200,Math.max(0,y))+'px';};
- CHN.forEach(([n,nm],i)=>mp.append(el('div',{class:'wb','data-world':n,style:'top:'+(Bk(i)+30)+'px'},n+' · '+nm)));
- for(let i=0;i<6;i++){const open=bt[i],n=i+1;mp.append(el('button',{class:'gate '+(open?'open':'closed'),'data-after':n,style:'left:'+px(Bk(i+1))+';top:'+Bk(i+1)+'px','aria-label':'Gate after chapter '+n+(open?' (open)':' (closed)'),
-  on:{click:()=>say(open?'The gate is open':'The gate is closed',open?'The boss of chapter '+n+' is beaten. On to '+CHN[i+1][1]+'!':'Beat the boss of chapter '+n+' to open it.',Bk(i+1)+34)}},el('img',{src:mapGate(open,i),alt:''})));}
+ CHN.forEach(([n,nm],i)=>mp.append(el('div',{class:'wb','data-world':n,style:'top:'+(Bk(i)+30)+'px'},n+' · '+nm,...(CHAPTERS[n]?[el('small',{},'Learn: '+CHAPTERS[n].learn[tdx(opt.tier)]),el('small',{},'Boss: '+tc(CHAPTERS[n].bossName))]:[]))));// B-1031: what the world teaches and its boss
+ for(let i=0;i<6;i++){const open=gopen(i),n=i+1;mp.append(el('button',{class:'gate '+(open?'open':'closed'),'data-after':n,style:'left:'+px(Bk(i+1))+';top:'+Bk(i+1)+'px','aria-label':'Gate after chapter '+n+(open?' (open)':' (closed)'),
+  on:{click:()=>say(gopen(i)?'The gate is open':'The gate is closed',gopen(i)?'The boss of chapter '+n+' is beaten. On to '+CHN[i+1][1]+'!':'Beat the boss of chapter '+n+' to open it.',Bk(i+1)+34)}},el('img',{src:mapGate(open,i),alt:''})));}
  mp.append(el('div',{class:'fin'+(bt[6]?' done':''),role:'img','aria-label':bt[6]?'The journey is done':'The end of the journey','style':'left:'+px(Bk(7))+';top:'+Bk(7)+'px'},el('img',{src:mapFinURL(!!bt[6]),alt:''})));
  const nodes=[];for(const [n,nm] of CHN){for(let k=0;k<4;k++)nodes.push({n,k,nm,y:Bk(n-1)+PIN0+k*PIN});}
  nodes.forEach(d=>{const live=!!CHAPTERS[d.n],pc=prog.ch[d.n]||{},done=[0,1,2,3].some(t=>pc[t]&&pc[t].stars),bs=d.k==3;
@@ -2775,14 +2805,17 @@ SCR.story=B=>{$('scrT').textContent='Story';
   if(live)b.onclick=()=>showInfo(d,b);else b.disabled=true;mp.append(b);});
  const nodeY=r0<7?nodes[r0*4].y:Bk(7),curY=nodeY-(r0<7?24:34);
  mp.append(el('i',{class:'here','aria-hidden':'true',style:'left:'+px(nodeY)+';top:'+curY+'px;background-image:url('+mapHeroURL()+')'}));
- function showInfo(d,b){const C=CHAPTERS[d.n],pc=prog.ch[d.n]||{},bb=prog.bonus||{};info.innerHTML='';info.hidden=false;
-  info.append(el('h3',{},'Chapter '+d.n+': '+C.title+(d.k==3?' · Boss':' · Stage '+(d.k+1))),el('p',{},'Learn: '+C.learn[tdx(opt.tier)]+' · Boss: '+tc(C.bossName)),el('p',{},[0,1,2,3].filter(t=>t<3||prog.master).map(t=>TIERS[t].name+' '+starTxt(pc[t]&&pc[t].stars)).join('   ')));
-  const acts=el('div',{class:'acts'});
+ function showInfo(d,b){const C=CHAPTERS[d.n],pc=prog.ch[d.n]||{},bb=prog.bonus||{},told=!!(prog.told||{})[d.n]||[0,1,2,3].some(t=>pc[t]&&pc[t].stars);info.innerHTML='';info.hidden=false;
+  // B-1031: Play first and big; the stars compact (one nowrap pair per level, clear gaps); the bonuses as icons with short labels; the Learn and Boss line lives on the world banner
+  info.append(el('h3',{},'Chapter '+d.n+': '+C.title+(d.k==3?' · Boss':' · Stage '+(d.k+1))));
+  const acts=el('div',{class:'acts big'});
   if(d.k==3)acts.append(btn('Fight the boss',()=>begin({mode:'story',ch:d.n,how:'boss'}),'go'));
-  else if(d.k==0)acts.append(btn('Play with story',()=>begin({mode:'story',ch:d.n,how:'story'}),'go'),btn('Skip story',()=>begin({mode:'story',ch:d.n,how:'play'})));
+  else if(d.k==0){acts.append(btn(told?'Play with story':'Play',()=>begin({mode:'story',ch:d.n,how:'story'}),'go'));if(told)acts.append(btn('Skip story',()=>begin({mode:'story',ch:d.n,how:'play'})));}// B-1031: "Skip story" only after the story was played once
   else acts.append(btn('Play stage '+(d.k+1),()=>begin({mode:'story',ch:d.n,how:'play',stage:d.k}),'go'));
-  const bon=el('div',{class:'bonus'},el('span',{class:'bl'},'Bonus'));for(const k of ['clean','fast','boss']){const got=bb[d.n+k];bon.append(btn((got?'★ ':'☆ ')+BONUS[k].name,()=>k=='boss'?begin({mode:'story',ch:d.n,how:'boss',lives:1,bonus:'boss'}):begin({mode:'bonus',ch:d.n,kind:k}),'chipb'+(got?' got':'')));}
-  info.append(acts,bon,btn('Close',()=>{info.hidden=true;}));
+  const tl=[0,1,2,3].filter(t=>t<3||prog.master),stars=el('div',{class:'jstars',style:'--n:'+tl.length});for(const t of tl)stars.append(el('span',{class:'lv'},el('i',{},TIERS[t].name),el('b',{},starTxt(pc[t]&&pc[t].stars))));
+  const BI={clean:'icon_star_full',fast:'icon_bolt',boss:'icon_heart_full'},BL={clean:'Clean',fast:'Fast',boss:'Boss'};
+  const bon=el('div',{class:'bonus'},el('span',{class:'bl'},'Bonus'));for(const k of ['clean','fast','boss']){const got=bb[d.n+k];bon.append(el('button',{class:'chipb'+(got?' got':''),type:'button','aria-label':BONUS[k].name+(got?' (done)':''),title:BONUS[k].name+': '+BONUS[k].desc,on:{click:()=>k=='boss'?begin({mode:'story',ch:d.n,how:'boss',lives:1,bonus:'boss'}):begin({mode:'bonus',ch:d.n,kind:k})}},el('img',{src:UIK[BI[k]]||'',alt:''}),BL[k]));}
+  info.append(acts,stars,bon,btn('Close',()=>{info.hidden=true;}));
   info.style.top=Math.min(H-220,Math.max(0,parseFloat(b.style.top)+30))+'px';}
  // a tap on the clouds says what hides there (the stages stay playable: every land is open from the start)
  mp._cloud=e=>{const y=e.clientY-mp.getBoundingClientRect().top,w=Math.min(6,Math.max(r0+1,Math.floor((y-TOP)/SEC)));
@@ -2792,6 +2825,12 @@ SCR.story=B=>{$('scrT').textContent='Story';
  const hint=el('div',{class:'scrHint'},'▼ Scroll for more ▼');
  B.append(el('p',{class:'note'},'Difficulty: '+TIERS[opt.tier].name),mp,party,hint);
  let bw=mp.clientWidth;mapBuild(mp,bw,{H,r0});
+ if(gateAnim){// the clouds of the world that just opened, in their own layer on top, clipped to that world; they fly away after the gate opens
+  const tmp=el('div'),old=el('div',{class:'cloudsOld','aria-hidden':'true'}),ot=Bk(r0)-14,nt=Bk(r0+1)-14;mapBuild(tmp,bw,{H,r0:r0-1});tmp.querySelectorAll('.mcl,.pf').forEach(e=>old.append(e));
+  old.style.cssText='height:'+H+'px;clip-path:inset('+ot+'px 0 '+Math.max(0,H-nt)+'px 0)';mp.append(old);
+  setTimeout(()=>{if(!mp.isConnected)return;gateDone=true;const g=mp.querySelector('.gate[data-after="'+r0+'"]');
+   if(g){g.className='gate open opening';g.setAttribute('aria-label','Gate after chapter '+r0+' (open)');g.querySelector('img').src=mapGate(true,r0-1);}
+   old.classList.add('away');setTimeout(()=>old.remove(),3200);},900);}
  // B-19: each label goes to the first spot (below, beside, above the pin) that stays on the map and clear of the road and the other pins
  const SPOTS=[{top:'100%',left:'50%',transform:'translateX(-50%)'},{top:'100%',left:'50%',transform:'translateX(-100%)'},{top:'100%',left:'50%',transform:'none'},
   {top:'50%',left:'100%',transform:'translate(5px,-50%)'},{top:'50%',left:'0',transform:'translate(calc(-100% - 5px),-50%)'},
@@ -2878,6 +2917,8 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
  const tn=el('p',{class:'note tierNote'},tierText(opt.tier));
  B.append(el('div',{class:'lab'},'Difficulty'),seg(tiersOpen().map(i=>[i,TIERS[i].name]),()=>opt.tier,v=>{opt.tier=v;saveOpt();syncT();tn.textContent=tierText(v);},tiersOpen().length>3?'seg3 seg4':'seg3'),tn);
  if(!prog.master)B.append(el('p',{class:'note'},'🔒 Master: get 3 stars on any Hard run (story, Hard world or daily) to unlock it. '),btn('Test build: unlock Master now',()=>{prog.master=true;saveProg();badge('master');openScr('settings');}));
+ const hc=el('input',{type:'checkbox'});hc.checked=opt.hints;hc.onchange=()=>{opt.hints=hc.checked;saveOpt();};// B-1025: the hints sit next to the difficulty
+ B.append(el('label',{class:'chk hintChk'},hc,'Show chord hints (notes under each sign, keys light up)'));
  const tv=el('span',{}),sl=tempoSlider(50,140),auto=el('input',{type:'checkbox'});
  const syncT=()=>{auto.checked=!opt.bpm;sl.disabled=!opt.bpm;sl.value=opt.bpm||TIERS[opt.tier].bpm;tv.textContent=(opt.bpm||TIERS[opt.tier].bpm)+' BPM';};
  sl.oninput=()=>{opt.bpm=+sl.value;saveOpt();syncT();};auto.onchange=()=>{opt.bpm=auto.checked?0:TIERS[opt.tier].bpm;saveOpt();syncT();};
@@ -2897,20 +2938,20 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
    else if(st=='test'||st=='hear'){tx.textContent='Your '+ins+' is tuned in. Now play any chords you like (C, F, G, Am...).';res.textContent=nT?'Recognised: before '+nOld+' of '+nT+', now '+nNow+' of '+nT+'.':mc.msg;row.append(btn('Done',mc.finishTest,'go'));}
    else if(st=='done'){tx.textContent='Done! Your '+ins+' is tuned in.';res.textContent=mc.msg||(nT?'Recognised: before '+nOld+' of '+nT+', now '+nNow+' of '+nT+'.':'');row.append(btn('OK',mc.cancel,'go'),cp,btn('Reset to default',mc.reset));}};
   const draw=()=>{sync();row.style.gridTemplateColumns=row.children.length>1?'':'1fr';};mc.render=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);}
- const hc=el('input',{type:'checkbox'});hc.checked=opt.hints;hc.onchange=()=>{opt.hints=hc.checked;saveOpt();};
- B.append(el('label',{class:'chk'},hc,'Show chord hints (notes under each sign, keys light up)'));
  B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'20 chords','about 3 min'],[40,'40 chords','about 6 min'],[80,'80 chords','about 12 min']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();}));
  const mu=el('input',{type:'checkbox'});mu.checked=opt.music!==false;mu.onchange=()=>{opt.music=mu.checked;saveOpt();};
  B.append(el('label',{class:'chk'},mu,'Backing music: bass and light drums (always off with the microphone)'));
- for(const [k,name] of [['vol','Volume'],['musicVol','Music volume']]){const sl=el('input',{type:'range',min:'0',max:'100',step:'5','aria-label':name}),tv=el('span',{});
+ for(const [k,name] of [['vol','Master volume'],['musicVol','Music']]){const sl=el('input',{type:'range',min:'0',max:'100',step:'5','aria-label':name}),tv=el('span',{});
   const sync=()=>{tv.textContent=Math.round(sl.value)+'%';};sl.value=Math.round((opt[k]??1)*100);sync();
   sl.oninput=()=>{opt[k]=+sl.value/100;applyVol();sync();};sl.onchange=saveOpt;   // live while dragging, saved when let go
   B.append(el('div',{class:'lab'},name),el('div',{class:'sl'},el('span',{},'0'),sl,tv));}
  if(over)B.append(el('p',{class:'note'},'The mic check, level test and reset are in Settings from the main menu.'));else{
- B.append(el('div',{class:'row'},btn('Take the level test',()=>begin({mode:'place'})),btn('Ask my level again',()=>openScr('onb'))));
- B.append(el('div',{class:'row'},btn('Reset progress',()=>{const w=$('rsConf');if(w){w.hidden=false;w.scrollIntoView({block:'nearest'});}})),
-  el('div',{class:'warn',id:'rsConf',hidden:'',style:'flex-basis:100%'},el('p',{style:'margin:0 0 8px'},'Delete ALL your stars, records, streak and chord stats on this device? This cannot be undone.'),
-   el('div',{class:'row'},btn('Cancel',()=>{$('rsConf').hidden=true;},'go'),btn('Yes, delete everything',()=>{for(const k of ['tavi-ch1-prog','tavi-stats'])localStorage.removeItem(k);location.reload();}))));}
+ B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Find my level',()=>openScr('onb'))));// B-1026: one button: the welcome screen offers a quick pick or the level test
+ {const ti=el('input',{type:'text',id:'rsWord',autocomplete:'off',autocapitalize:'characters',spellcheck:'false','aria-label':'Type DELETE to confirm',placeholder:'DELETE'}),yes=btn('Yes, delete everything',()=>{if(ti.value.trim().toUpperCase()!='DELETE')return;for(const k of ['tavi-ch1-prog','tavi-stats'])localStorage.removeItem(k);location.reload();},'ghost danger');yes.id='rsYes';yes.disabled=true;
+  ti.oninput=()=>{yes.disabled=ti.value.trim().toUpperCase()!='DELETE';};// B-1025: the delete button works only after the word DELETE is typed
+  B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Reset progress',()=>{const w=$('rsConf');if(w){w.hidden=false;ti.value='';yes.disabled=true;w.scrollIntoView({block:'nearest'});}},'ghost danger')),
+  el('div',{class:'warn',id:'rsConf',hidden:''},el('p',{style:'margin:0 0 8px'},'Delete ALL your stars, records, streak and chord stats on this device? This cannot be undone. Type DELETE to confirm.'),ti,
+   el('div',{class:'row'},btn('Cancel',()=>{$('rsConf').hidden=true;},'go'),yes)));}}
  B.append(el('p',{class:'note'},'Tavi '+TAVI_VERSION),el('p',{class:'note'},'Piano sound: Salamander Grand Piano by Alexander Holm (CC BY 3.0).'));};
 SCR.onb=B=>{$('scrT').textContent='Welcome!';let pick_=-1;
  B.append(el('p',{class:'sub'},'How comfortable are you with piano chords? This sets the chords and the tempo. You can change it any time in Settings.'));

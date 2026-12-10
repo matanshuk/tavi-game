@@ -37,7 +37,7 @@ async function open(b,{init,midi}={}){
    await p.evaluate(()=>__m.press(60,'keys'));await p.evaluate(()=>__m.release(60));
    ok((await snap()).paused,'a key press does not resume the run while Settings is open');
    // volume: live, no warning
-   await p.evaluate(()=>{const s=document.querySelector('#scrB input[aria-label="Volume"]');s.value=40;s.dispatchEvent(new Event('input'));s.dispatchEvent(new Event('change'));});
+   await p.evaluate(()=>{const s=document.querySelector('#scrB input[aria-label="Master volume"]');s.value=40;s.dispatchEvent(new Event('input'));s.dispatchEvent(new Event('change'));});
    ok(await p.evaluate(()=>Math.abs(__m.opt.vol-.4)<.01),'volume slider applies live');
    await p.click('#bBack');await p.waitForTimeout(100);
    const s3=await snap();ok(!s3.scr&&!s3.warn&&!s3.paused&&same(s1,s3),'closing after a volume change: no warning, run resumes (same stage, score, lives, run start)');
@@ -46,7 +46,7 @@ async function open(b,{init,midi}={}){
    await p.click('#bSet');await p.keyboard.press('Escape');await p.waitForTimeout(100);
    const s5=await snap();ok(!s5.scr&&!s5.paused,'Esc closes Settings and resumes');
    // from the pause panel: back to the pause panel
-   await p.click('#bPause');await p.click('#bSetP');await p.waitForTimeout(100);
+   await p.click('#bPause');await p.click('#bSet');await p.waitForTimeout(100);
    ok((await snap()).scr,'Settings opens from the pause panel');
    await p.click('#bBack');await p.waitForTimeout(100);const s6=await snap();ok(!s6.scr&&s6.pz&&s6.paused,'closing returns to the pause panel');
    await p.click('#bResume');await p.waitForTimeout(100);
@@ -94,7 +94,7 @@ async function open(b,{init,midi}={}){
    await p.evaluate(()=>__m.openScr('settings'));
    ok(await p.evaluate(()=>!!document.querySelector('#scrB .midiBtn')&&!document.querySelector('#scrB .midiBtn').hidden),'Settings has the Connect MIDI button');
    await p.click('#scrB .midiBtn');await p.waitForTimeout(200);
-   ok(await p.evaluate(()=>document.querySelector('#scrB .midiBtn').hidden&&/MIDI is on/.test(document.querySelector('#scrB .midiNote').textContent)),'MIDI permission granted: Settings says MIDI is on');
+   ok(await p.evaluate(()=>document.querySelector('#scrB .midiBtn').hidden&&document.querySelector('#scrB .midiNote').hidden),'MIDI permission granted: the button goes and no extra sentence is shown (B-1025)');
    await p.close();}
   {const p=await open(b,{init:{input:'keys',tier:1,onb:true},midi:'denied'});
    await p.evaluate(()=>__m.openScr('settings'));await p.click('#scrB .midiBtn');await p.waitForTimeout(200);
@@ -126,6 +126,54 @@ async function open(b,{init,midi}={}){
    ok(/Listening to your piano/.test(await hud()),'HUD in piano mode says "Listening to your piano..."');
    await p.evaluate(()=>{__m.opt.input='mic';__m.toMenu();__m.stopMic();__m.openScr('settings');});
    await p.click('#playRow [data-v="guitar"]');await p.click('#playRow [data-v="piano"]');ok(await p.evaluate(()=>!__m.isGtr()),'choosing Piano turns guitar detection off');
+   await p.close();}
+
+  // ---- B-1025: Settings cleanup ----
+  {const p=await open(b,{init:{input:'keys',tier:1,onb:true}});
+   const r=await p.evaluate(()=>{__m.openScr('settings');const B=document.getElementById('scrB'),t=B.textContent,labs=[...B.querySelectorAll('.lab')].map(x=>x.textContent),chk=[...B.querySelectorAll('label.chk')].map(x=>x.textContent);
+     const iH=[...B.children].findIndex(e=>e.classList&&e.classList.contains('hintChk')),iT=[...B.children].findIndex(e=>e.classList&&e.classList.contains('tierNote')),iS=[...B.children].findIndex(e=>e.classList&&e.classList.contains('sl'));
+     return {midi:/Have a MIDI piano|Plug in or switch on/.test(t),labs,iH,iT,iS,vol:[...B.querySelectorAll('input[type=range]')].map(x=>x.getAttribute('aria-label')+'='+x.value),redBtn:getComputedStyle([...B.querySelectorAll('button')].find(x=>x.textContent=='Reset progress')).backgroundColor};});
+   ok(!r.midi,'Settings has no "Have a MIDI piano" / "plug in" sentence');
+   ok(r.iH>r.iT&&r.iH-r.iT<=3&&r.iH<r.iS,'"Show chord hints" sits right after the difficulty text, before the tempo');
+   ok(r.labs.includes('Master volume')&&r.labs.includes('Music')&&!r.labs.includes('Volume')&&!r.labs.includes('Music volume'),'sliders are named "Master volume" and "Music" ('+r.labs.filter(x=>/olume|Music/.test(x)).join(', ')+')');
+   ok(r.vol.some(x=>/Music=45$/.test(x)),'music volume starts at 45% for a new player ('+r.vol.join(', ')+')');
+   ok(/rgb\((1[6-9]\d|2\d\d), ?\d+, ?\d+\)/.test(r.redBtn)&&(()=>{const m=r.redBtn.match(/\d+/g).map(Number);return m[0]>m[1]*2&&m[0]>m[2]*2;})(),'"Reset progress" is red ('+r.redBtn+')');
+   await p.evaluate(()=>{localStorage.setItem('tavi-ch1-prog',JSON.stringify({played:true,marker:1}));});
+   await p.click('#scrB button.danger');
+   ok(await p.evaluate(()=>!document.getElementById('rsConf').hidden&&document.getElementById('rsYes').disabled),'Reset progress opens the confirmation with the delete button disabled');
+   await p.fill('#rsWord','delet');ok(await p.evaluate(()=>document.getElementById('rsYes').disabled),'wrong word: the delete button stays disabled');
+   await p.evaluate(()=>{document.getElementById('rsYes').click();});ok(await p.evaluate(()=>!!localStorage.getItem('tavi-ch1-prog')),'a click on the disabled button deletes nothing');
+   await p.fill('#rsWord','delete');ok(await p.evaluate(()=>!document.getElementById('rsYes').disabled),'typing delete (any case) enables the button');
+   await p.fill('#rsWord','DELETE');await Promise.all([p.waitForNavigation({timeout:15000}).catch(()=>{}),p.click('#rsYes')]);
+   await p.waitForFunction(()=>window.__m,null,{timeout:30000});ok(await p.evaluate(()=>!JSON.parse(localStorage.getItem('tavi-ch1-prog')||'{}').marker),'DELETE typed: the progress is gone');
+   await p.close();}
+
+  // ---- B-1026: one "Find my level" button ----
+  {const p=await open(b,{init:{input:'keys',tier:1,onb:true}});
+   const bt=await p.evaluate(()=>{__m.openScr('settings');return [...document.querySelectorAll('#scrB button')].map(x=>x.textContent);});
+   ok(bt.includes('Find my level')&&!bt.includes('Take the level test')&&!bt.includes('Ask my level again'),'Settings has "Find my level" and no longer the two old buttons');
+   await p.click('text=Find my level');await p.waitForTimeout(200);
+   ok(await p.evaluate(()=>document.getElementById('scrT').textContent=='Welcome!'&&document.querySelectorAll('#scrB .card.lvl').length==4),'Find my level shows the quick pick (3 levels) and the test card');
+   await p.evaluate(()=>document.querySelectorAll('#scrB .card.lvl')[2].click());await p.click('#scrB .go');await p.waitForTimeout(300);
+   ok(await p.evaluate(()=>__m.opt.tier==2&&!document.getElementById('scr').hidden),'quick pick: choosing "I play chords well" sets Hard and goes on');
+   await p.evaluate(()=>__m.openScr('settings'));await p.click('text=Find my level');await p.click('text=Not sure? Take the 1-minute test');
+   await p.waitForFunction(()=>__m.G.mode=='place',null,{timeout:20000}).then(()=>ok(true,'test path: starts the level test'),()=>ok(false,'test path: starts the level test'));
+   await p.close();}
+
+  // ---- B-1027: pause panel and on-screen keys ----
+  {const p=await open(b,{init:{input:'keys',tier:1,onb:true}});
+   await p.evaluate(async()=>{__m.prog.played=true;await __m.begin({mode:'story',ch:1,how:'play',stage:1});});
+   await p.waitForFunction(()=>__m.G.state=='play',null,{timeout:30000});
+   const k=await p.evaluate(()=>[...document.querySelectorAll('#kb .k.w')].map(x=>x.textContent));
+   ok(k.length>=7&&k.every(x=>/^[A-G]$/.test(x)),'on-screen keys show only the note name, no octave and no keyboard letters ('+k.slice(0,8).join(' ')+')');
+   await p.click('#bPause');await p.waitForTimeout(150);
+   const z=await p.evaluate(()=>{const pz=document.getElementById('pz'),bs=[...pz.querySelectorAll('button')],r=bs.map(x=>x.getBoundingClientRect()),pr=pz.querySelector('.panel').getBoundingClientRect();
+     return {names:bs.map(x=>x.textContent),w:r.map(x=>Math.round(x.width)),h:r.map(x=>Math.round(x.height)),cx:r.map(x=>Math.round(x.left+x.width/2)),pcx:Math.round(pr.left+pr.width/2),txt:pz.textContent,set:!!pz.querySelector('#bSetP')};});
+   ok(z.names.join()=='Resume,Restart,Main menu'&&!z.set,'pause panel has Resume, Restart, Main menu (no Settings): '+z.names.join());
+   ok(new Set(z.w).size==1&&new Set(z.h).size==1&&z.cx.every(x=>Math.abs(x-z.pcx)<=2),'pause panel buttons are one size and centred (w '+z.w.join('/')+', h '+z.h.join('/')+')');
+   ok(!/Space or Esc/.test(z.txt),'the "Space or Esc also pauses" line is gone');
+   await p.keyboard.press('Escape');await p.waitForTimeout(150);ok(await p.evaluate(()=>!__m.G.paused),'Esc still resumes');
+   await p.keyboard.press('Escape');await p.waitForTimeout(150);ok(await p.evaluate(()=>__m.G.paused),'Esc still pauses');
    await p.close();}
 
   await b.close();

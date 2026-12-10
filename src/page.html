@@ -36,10 +36,10 @@
     <canvas id="logo" width="256" height="96" aria-label="TAVI"></canvas>
     <p class="sub">A piano chord adventure. Play real chords and bring the music back to the world.</p>
     <div class="hub">
-     <button class="card hot" data-go="story"><img data-ui="card_story" alt=""><b>Story</b><small>Chapters 1 to 7</small></button>
+     <button class="card hot" data-go="story"><img data-ui="card_story" alt=""><b>Story</b></button>
      <button class="card" data-go="practice"><img data-ui="card_practice" alt=""><b>Practice</b><small>Worlds and free play</small></button>
      <button class="card" data-go="chal"><img data-ui="card_challenge" alt=""><b>Challenges</b><small>Daily run and more</small></button>
-     <button class="card" data-go="progress"><img data-ui="icon_trophy" alt=""><b>Progress</b><small>Streak and stats</small></button>
+     <button class="card" data-go="progress"><img data-ui="card_progress" alt=""><b>Progress</b><small>Streak and stats</small></button>
      <button class="card" data-go="settings"><img data-ui="card_settings" alt=""><b>Settings</b><small>Level, tempo, input</small></button>
     </div>
     <p class="note" id="hubInfo"></p>
@@ -67,10 +67,7 @@
   <div class="ov" id="pz" hidden>
    <div class="panel">
     <h1 style="font-size:22px">Paused</h1>
-    <button class="go" id="bResume">Resume</button>
-    <button class="ghost" id="bSetP">Settings</button>
-    <div class="row"><button class="ghost" id="bRestart">Restart</button><button class="ghost" id="bHome">Main menu</button></div>
-    <p class="note">Space or Esc also pauses and resumes.</p>
+    <div class="pzBtns"><button class="go" id="bResume">Resume</button><button class="ghost" id="bRestart">Restart</button><button class="ghost" id="bHome">Main menu</button></div>
    </div>
   </div>
 

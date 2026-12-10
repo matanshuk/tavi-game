@@ -96,7 +96,7 @@ const LAND={width:844,height:390},PORT={width:390,height:844};
 
   // ---- B-22: volume sliders change the gain live and are remembered
   await p.evaluate(()=>{__m.toMenu();__m.openScr('settings');});
-  const vs=await p.evaluate(()=>{const r=[...document.querySelectorAll('#scrB input[type=range]')].filter(x=>/olume/.test(x.getAttribute('aria-label')||''));
+  const vs=await p.evaluate(()=>{const r=[...document.querySelectorAll('#scrB input[type=range]')].filter(x=>/Master volume|Music/.test(x.getAttribute('aria-label')||''));
     r[0].value=40;r[0].dispatchEvent(new Event('input'));r[0].dispatchEvent(new Event('change'));r[1].value=60;r[1].dispatchEvent(new Event('input'));r[1].dispatchEvent(new Event('change'));
     return {n:r.length,master:__m.master.gain.value,saved:JSON.parse(localStorage.getItem('tavi-ch1'))};});
   if(vs.n==2&&Math.abs(vs.master-.4)<.01&&vs.saved.vol==.4&&vs.saved.musicVol==.6)ok('B-22: master and music sliders change the gain and are saved');else fail('B-22: volume sliders '+JSON.stringify(vs));

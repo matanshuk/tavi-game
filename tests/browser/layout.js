@@ -5,7 +5,7 @@ require('./guard'); // hard timeout: a hang fails fast and says which step
 const path=require('path');
 const ios=require('./ios');
 // B-32: every menu must fit both ways round on a phone: portrait 320-430 wide, landscape 568x320 to 932x430
-const SIZES=[[320,568],[375,667],[430,932],[844,390],[667,375],[568,320],[932,430],[1280,720]];
+const SIZES=[[320,568],[375,667],[430,932],[844,390],[667,375],[568,320],[932,430],[1280,720],[768,1024],[1024,768],[1180,820]];// B-1028: the iPad sizes too
 // Playwright's WebKit on Windows has no Web Audio (AudioContext is undefined), so a run can't start there: the screens that need a run are skipped
 const NOAUDIO=ios.engine()=='webkit';
 const PAD=6,ART=16;// minimum distance between text and the inner (padding-box) edge of its button/panel
@@ -40,10 +40,11 @@ function menuExtras(){
     const rg=document.createRange();rg.selectNodeContents(kv);if(new Set([...rg.getClientRects()].map(x=>Math.round(x.top/4))).size>1)out.push(['#hubInfo .kv','setting "'+kv.textContent+'" wraps']);}
   const above=r(sub).top-r(logo).bottom,below=r(hot).top-r(sub).bottom;
   if(!(innerWidth>innerHeight&&innerHeight<=520)&&Math.abs(above-below)>6)out.push(['#menu .sub','tagline not centred between logo and Story button (above '+Math.round(above)+'px, below '+Math.round(below)+'px)']);
-  const b=hot.querySelector('b'),s=hot.querySelector('small'),im=hot.querySelector('img');
-  const mid=e=>r(e).top+r(e).height/2,bs=r(b).top,ss=r(s).bottom,cy=(bs+ss)/2;
-  if(Math.abs(cy-mid(im))>4)out.push(['.card.hot','Story texts are not centred next to the icon ('+Math.round(cy)+' vs '+Math.round(mid(im))+')']);
-  if(Math.abs(r(s).top-r(b).bottom)>8)out.push(['.card.hot','gap between "Story" and its subtitle is '+Math.round(r(s).top-r(b).bottom)+'px']);
+  const b=hot.querySelector('b'),s=hot.querySelector('small'),im=hot.querySelector('img');// B-1023: the Story card has no subtitle any more
+  const mid=e=>r(e).top+r(e).height/2,bs=r(b).top,ss=s?r(s).bottom:r(b).bottom,cy=(bs+ss)/2;
+  if(!s&&hot.textContent.trim()!='Story')out.push(['.card.hot','Story card has extra text: "'+hot.textContent.trim()+'"']);
+  if(s&&Math.abs(cy-mid(im))>4)out.push(['.card.hot','Story texts are not centred next to the icon ('+Math.round(cy)+' vs '+Math.round(mid(im))+')']);
+  if(s&&Math.abs(r(s).top-r(b).bottom)>8)out.push(['.card.hot','gap between "Story" and its subtitle is '+Math.round(r(s).top-r(b).bottom)+'px']);
   if(/browser will ask/i.test(document.getElementById('menu').textContent))out.push(['#menu','"Your browser will ask" line is still there']);
   if(document.querySelector('#menu .midiBtn,#menu .midiNote,#midiBtn'))out.push(['#menu','B-1013: the MIDI button must be only in Settings']);
   return out;}
@@ -78,7 +79,7 @@ function titleExtras(){
 // B-1011: the map's structure for a fresh player, a player who beat chapters 1 to 3, and one who beat everything. Runs in the page.
 function mapStructure(state){
   const out=[],r=e=>e.getBoundingClientRect(),n=state=='fresh'?0:state=='mid'?3:7;
-  __m.prog.ch={};for(let i=1;i<=n;i++)__m.prog.ch[i]={1:{stars:3,best:1}};
+  __m.prog.ch={};for(let i=1;i<=n;i++)__m.prog.ch[i]={1:{stars:3,best:1}};__m.prog.gateSeen=n;// B-1034: these gates were seen open already, so no gate animation
   __m.openScr('story');
   const mp=document.querySelector('.jmap'),M=r(mp),wb=[...mp.querySelectorAll('.wb')],gates=[...mp.querySelectorAll('.gate')],cl=mp.querySelector('.mcl'),pins=[...mp.querySelectorAll('.nd')],here=mp.querySelector('.here');
   const bad=m=>out.push(['.jmap',state+': '+m]);
@@ -168,6 +169,8 @@ function inspect(PAD,ART){
         for(const [sel,msg] of await p.evaluate('('+inspect.toString()+')('+PAD+','+ART+')'))bad.push([nm,w+'x'+h,sel,msg]);
         for(const [sel,msg] of await p.evaluate('('+titleExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);
         if(nm=='story map')for(const [sel,msg] of await p.evaluate('('+mapExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);
+        if(nm=='results'){const rb=await p.evaluate(()=>['bRetry','bMenu'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return Math.round(r.width);}));// B-1028: the results buttons keep their normal size
+          if(rb.some(x=>x>300))bad.push([nm,w+'x'+h,'#bRetry,#bMenu','results buttons stretch ('+rb.join(' / ')+' px wide, max 300)']);}
         if(nm=='menu')for(const [sel,msg] of await p.evaluate('('+menuExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);}
       catch(e){bad.push([nm,w+'x'+h,'-','test error: '+String(e).split('\n')[0]]);}
     }

@@ -95,15 +95,10 @@ const ST={
   banner:[['Stage 1 of 3','An aug chord grows a bridge. The next chord lands it'],['Stage 2 of 3','Auggie is with you: aug chords call his spiral beam'],['Stage 3 of 3','Grow and land, on the beat']]},
 };
 const WHO={Narrator:'',Static:'Static',Kid:'The kid',Willow:'Echo Willow',Bell:'Giant Bell',Jukebox:'Stuck Jukebox',Shadow:'Dimi\'s Shadow',Prism:'Crystal Prism',Red:'Red magnet',Blue:'Blue magnet'};
-const POR={Kid:'h_idle',Metronome:'b_idle',Red:'mag_r',Blue:'mag_b',Mino:'min_idle',Dimi:'dim_idle',Seve:'sev_fly',Shadow:'dim_idle@sh',Auggie:'aug_run'},porCache={};
-// Static has no sprite: a grey face with wild hair, drawn in code
-function staticPortrait(c){c.hidden=false;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,64,64);const F=UIIMG.portrait_frame;if(F&&F.complete)x.drawImage(F,0,0);
- x.fillStyle='#1a1a22';x.fillRect(14,14,36,36);x.fillStyle='#70747e';for(let i=0;i<7;i++)x.fillRect(16+i*5,15+(i%2)*3,5,9);x.fillStyle='#a9adb8';x.fillRect(20,22,24,24);
- x.fillStyle='#e8eef4';x.fillRect(24,28,6,5);x.fillRect(35,28,6,5);x.fillStyle='#14141a';x.fillRect(27,29,3,4);x.fillRect(38,29,3,4);x.fillRect(26,40,13,2);x.fillRect(24,42,2,2);x.fillRect(39,42,2,2);x.fillStyle='#7a7e88';x.fillRect(26,46,12,4);
- for(let i=0;i<14;i++){x.fillStyle=i%2?'#e8eef4':'#6d727c';x.fillRect(14+((i*53)%34),14+((i*31)%34),3,2);}}
-function portrait(who){const c=$('sPor'),n=POR[who];if(who=='Static'){staticPortrait(c);return;}if(n=='dim_idle@sh'&&!im[n]&&im.dim_idle){im[n]=remap(im.dim_idle,(r,g_,b,l)=>[l*.28+16,l*.1+6,l*.45+34]);META[n]=META.dim_idle;}const I=n&&im[n],m=n&&META[n];if(!I||!m||I.complete===false){c.hidden=true;return;}c.hidden=false;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,64,64);
+const POR={Kid:'h_idle',Metronome:'b_idle',Red:'mag_r',Blue:'mag_b',Mino:'min_idle',Dimi:'dim_idle',Seve:'sev_fly',Auggie:'aug_run',Shadow:'sd_idle',Static:'st_idle',Jukebox:'jk_idle',Prism:'pm_idle'},porCache={};// B-1033: the bosses use their new sprites (assets/pl/bosses2)
+function portrait(who){const c=$('sPor'),n=POR[who];const I=n&&im[n],m=n&&META[n];if(!I||!m||I.complete===false){c.hidden=true;return;}c.hidden=false;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,64,64);
  let bb=porCache[n];if(!bb){const t=document.createElement('canvas');t.width=m.fw;t.height=m.fh;const tx=t.getContext('2d');tx.drawImage(I,0,0,m.fw,m.fh,0,0,m.fw,m.fh);const d=tx.getImageData(0,0,m.fw,m.fh).data;let x0=m.fw,y0=m.fh,x1=0,y1=0;for(let y=0;y<m.fh;y++)for(let xx=0;xx<m.fw;xx++)if(d[(y*m.fw+xx)*4+3]>40){x0=Math.min(x0,xx);x1=Math.max(x1,xx);y0=Math.min(y0,y);y1=Math.max(y1,y);}bb=porCache[n]=[x0,y0,x1-x0+1,y1-y0+1];}
- const [bx,by,bw,bh]=bb,head=n=='h_idle'||n=='min_idle'||n=='dim_idle'||n=='dim_idle@sh'||n=='aug_run'?Math.min(bh,Math.round(bw*1.05)):bh,sz=Math.max(bw,head),cx=bx+bw/2;
+ const [bx,by,bw,bh]=bb,head=n=='h_idle'||n=='min_idle'||n=='dim_idle'||n=='aug_run'?Math.min(bh,Math.round(bw*1.05)):bh,sz=Math.max(bw,head),cx=bx+bw/2;
  const F=UIIMG.portrait_frame;if(F&&F.complete)x.drawImage(F,0,0);else{x.fillStyle='#2a1838';x.fillRect(14,14,36,36);}x.drawImage(I,Math.round(cx-sz/2),by,sz,sz,14,14,36,36);}
 let SQ=[],SD=null,cur=null,typ=0,shown=0,lastImg='',tpause=0;
 function story(list,done){SQ=list.map(s=>[s[0],s[1],typeof s[2]=='function'?s[2]():s[2]]);SD=done;G.state='story';$('btns').hidden=true;$('story').hidden=false;nextSlide();}
