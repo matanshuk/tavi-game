@@ -12,7 +12,7 @@ const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails.push(msg);};
 (async()=>{
   const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
   const page=async(tier,w=375,h=667)=>{const p=await (await b.newContext({viewport:{width:w,height:h}})).newPage();p.on('pageerror',e=>errs.push(String(e)));
-    await p.addInitScript(t=>localStorage.setItem('tavi-ch1',JSON.stringify({input:'keys',tier:t,onb:true})),tier);
+    await p.addInitScript(t=>localStorage.setItem('tavi-ch1',JSON.stringify({input:'keys',tier:t,onb:true,tips:{off:1}})),tier);
     await p.goto(URL);await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});return p;};
 
   // ---- B-1006 ----
@@ -52,8 +52,66 @@ const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails.push(msg);};
    ok(r.labels.includes('Bass note')&&!r.labels.includes('Roots'),'Free practice shows "Bass note" and no longer "Roots" ('+r.labels.join(' | ')+')');
    await p.close();}
 
+
+  // ---- B-1036: the eye and "Stop on each chord" (practice runs only) ----
+  const SHOT=path.resolve(__dirname,'..','..','docs','qa','items');const fs=require('fs');
+  const shot=async(p,item,name)=>{const d=path.join(SHOT,item);fs.mkdirSync(d,{recursive:true});await p.screenshot({path:path.join(d,name)});};
+  const frontInfo=()=>{const f=__m.front();return f?{n:f.ch.name,pcs:f.ch.pcs,x:Math.round(f.x),st:f.st}:null;};
+  {for(const [w,h,tag] of [[375,667,'375'],[320,568,'320']]){
+   const p=await page(1,w,h);
+   await p.evaluate(async()=>{__m.opt.input='keys';__m.opt.hints=false;__m.opt.stopEach=true;await __m.begin({mode:'practice',world:'pop',len:24});});
+   // the world waits at the first sign
+   const f1=await p.waitForFunction(()=>{const G=__m.G,f=__m.front();return f&&G.hold&&f.x<=300?{n:f.ch.name,x:Math.round(f.x)}:null;},null,{timeout:60000,polling:100}).then(h=>h.jsonValue());
+   await p.waitForTimeout(2600);
+   const w1=await p.evaluate(()=>{const f=__m.front();return {n:f.ch.name,x:Math.round(f.x),st:f.st,miss:__m.G.stats.miss,hold:__m.G.hold};});
+   ok(w1.n==f1.n&&Math.abs(w1.x-f1.x)<=2&&w1.st=='come'&&w1.miss==0&&w1.hold,tag+': Stop on each chord: the sign waits (x '+f1.x+' -> '+w1.x+', misses '+w1.miss+')');
+   ok(await p.evaluate(()=>!document.getElementById('bSkip').hidden&&!document.getElementById('bEye').hidden),tag+': Skip and the eye are shown');
+   await shot(p,'B-1036','waiting-'+tag+'.png');
+   // the eye shows the chord's notes on the on-screen keys even with hints off
+   const e0=await p.evaluate(()=>[...document.querySelectorAll('#kb .k.hint')].length);
+   await p.click('#bEye');
+   const e1=await p.evaluate(()=>({on:[...document.querySelectorAll('#kb .k.hint')].map(k=>+k.dataset.m%12).sort((a,b)=>a-b),want:[...__m.front().ch.pcs].sort((a,b)=>a-b),kb:document.getElementById('kb').classList.contains('on'),pr:document.getElementById('bEye').getAttribute('aria-pressed')}));
+   ok(e0==0&&JSON.stringify(e1.on)==JSON.stringify(e1.want)&&e1.kb&&e1.pr=='true',tag+': the eye lights the chord ('+e1.want+') on the keys; none lit before ('+e0+')');
+   await shot(p,'B-1036','eye-'+tag+'.png');
+   await p.click('#bEye');
+   ok(await p.evaluate(()=>document.querySelectorAll('#kb .k.hint').length==0),tag+': the eye again hides them');
+   // play it right: the world moves on
+   const r1=await p.evaluate(async()=>{const f=__m.front(),pcs=f.ch.pcs,base=48+pcs[0];const notes=pcs.map(pc=>base+((pc-pcs[0]+12)%12));for(const m of notes)__m.press(m);const t0=performance.now();while(f.st=='come'&&performance.now()-t0<1500)await new Promise(r=>setTimeout(r,16));for(const m of notes)__m.release(m);return {st:f.st,ok:__m.G.stats.ok};});
+   ok(r1.st=='ok'&&r1.ok==1,tag+': playing the chord right lets the run go on');
+   // skip: the next sign waits, Skip lets it go without a hit or a miss
+   await p.waitForFunction(()=>{const f=__m.front();return f&&__m.G.hold&&f.x<=300&&__m.G.armed===f;},null,{timeout:60000,polling:100});
+   const before=await p.evaluate(()=>({n:__m.front().ch.name,ok:__m.G.stats.ok,miss:__m.G.stats.miss,st:JSON.stringify(__m.stats)}));
+   await p.click('#bSkip');
+   const after=await p.evaluate(async()=>{await new Promise(r=>setTimeout(r,400));const f=__m.front();return {next:f?f.ch.name+'@'+Math.round(f.x):null,ok:__m.G.stats.ok,miss:__m.G.stats.miss,st:JSON.stringify(__m.stats),done:__m.G.done};});
+   ok(after.ok==before.ok&&after.miss==before.miss&&after.st==before.st&&after.done>=2,tag+': Skip lets "'+before.n+'" go: no hit, no miss, no stat change (done '+after.done+', next '+after.next+')');
+   await p.evaluate(()=>{__m.opt.stopEach=false;});
+   await p.evaluate(async()=>{await __m.begin({mode:'practice',world:'pop',len:24});});
+   ok(await p.evaluate(()=>document.getElementById('bSkip').hidden&&!document.getElementById('bEye').hidden&&!__m.G.run.stop),tag+': without the option there is no Skip button and the run does not wait');
+   await p.evaluate(async()=>{await __m.begin({mode:'story',ch:1,how:'play',stage:0});});
+   ok(await p.evaluate(()=>document.getElementById('bSkip').hidden&&document.getElementById('bEye').hidden),tag+': story runs have neither the eye nor Skip');
+   // the setup rows
+   await p.evaluate(()=>{__m.toMenu();__m.openScr('practice');});
+   ok(await p.evaluate(()=>!!document.getElementById('stopEach')&&!document.getElementById('stopEach').checked),tag+': the Practice screen has the option, off by default');
+   await p.evaluate(()=>{document.getElementById('stopEach').scrollIntoView({block:'center'});});await shot(p,'B-1036','option-'+tag+'.png');
+   await p.context().close();}}
+
+  // ---- B-1037: Free practice, chords from a scale ----
+  {for(const [w,h,tag] of [[375,667,'375'],[320,568,'320']]){
+   const p=await page(1,w,h);
+   await p.evaluate(()=>__m.openScr('free'));
+   ok(await p.evaluate(()=>!document.getElementById('scKey').offsetParent&&!document.getElementById('scScale').offsetParent),tag+': off by default: the key and scale pickers are hidden');
+   await p.evaluate(()=>[...document.querySelectorAll('#scrB .seg3 button')].find(b=>b.dataset.v=='scale').click());
+   const rowOk=await p.evaluate(()=>{const a=document.getElementById('scKey').getBoundingClientRect(),b=document.getElementById('scScale').getBoundingClientRect(),P=document.getElementById('scrB').getBoundingClientRect();return {sameRow:Math.abs(a.top-b.top)<3,inside:a.left>=P.left-1&&b.right<=P.right+1,h:Math.round(a.height)};});
+   ok(rowOk.sameRow&&rowOk.inside,tag+': key and scale are two small pickers on one row inside the screen ('+JSON.stringify(rowOk)+')');
+   await p.selectOption('#scKey','2');await p.selectOption('#scScale','dorian');
+   await p.evaluate(()=>document.getElementById('scKey').scrollIntoView({block:'center'}));await shot(p,'B-1037','free-scale-'+tag+'.png');
+   const r=await p.evaluate(async()=>{const want=__m.scaleChords(2,'dorian',false);const run=[...document.querySelectorAll('#scrB .go')].find(b=>/Start practice/.test(b.textContent));run.click();
+     await new Promise(r=>setTimeout(r,300));const got=new Set();for(let i=0;i<40;i++)__m.G.src().forEach(c=>got.add(c));return {want,got:[...got],title:__m.G.run.title};});
+   ok(r.got.length>=3&&r.got.every(c=>r.want.includes(c)),tag+': D dorian run asks only D dorian chords ('+r.got.join(' ')+' of '+r.want.join(' ')+')');
+   await p.context().close();}}
+
   await b.close();
   if(errs.length)console.log('page errors:',errs);
   if(fails.length){console.log('PRACTICE PROBLEMS:');fails.forEach(f=>console.log('  '+f));process.exit(1);}
-  console.log('practice ok: level buttons, keyed worlds, bass note');if(errs.length)process.exit(1);
+  console.log('practice ok: level buttons, keyed worlds, bass note, eye and stop-on-each-chord, scales');if(errs.length)process.exit(1);
 })();

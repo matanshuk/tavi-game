@@ -21,7 +21,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
 const TAVI_VERSION='/*VERSION*/';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
-function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
+function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachScreen(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
 // ---------- story map (B-1011): a winding road through the 7 worlds, painted in code ----------
@@ -220,6 +220,8 @@ SCR.story=B=>{$('scrT').textContent='Story';
  // scroll now and again after two frames (Safari can hold back animation frames for a while)
  const toHere=()=>{const top=mp.getBoundingClientRect().top-pnl.getBoundingClientRect().top+pnl.scrollTop+curY;if(top>pnl.clientHeight-90)pnl.scrollTop=Math.round(top-pnl.clientHeight*.45);};
  toHere();requestAnimationFrame(()=>requestAnimationFrame(toHere));setTimeout(()=>{auto=false;},300);};
+// B-1036: "Stop on each chord" for practice runs (worlds and Free practice): the world waits at every sign until it is played right; a Skip button lets one go
+const stopRow=()=>{const c=el('input',{type:'checkbox',id:'stopEach'});c.checked=!!opt.stopEach;c.onchange=()=>{opt.stopEach=c.checked;saveOpt();};return el('label',{class:'chk'},c,'Stop on each chord (wait until it is played, with a Skip button)');};
 SCR.practice=B=>{$('scrT').textContent='Practice';
  const secs=[],my=tdx(opt.tier);// B-1006: easier levels above the player's own worlds, harder ones below, each behind a normal-size button
  for(const lv of [0,1,2]){const tiles=el('div',{class:'tiles'}),mine=lv==my;
@@ -236,24 +238,28 @@ SCR.practice=B=>{$('scrT').textContent='Practice';
   const shot=()=>{try{img.src=worldShot(w.skin,1,380,320,180).toDataURL();}catch(e){}};allLoaded?shot():ready.then(shot);}}
  const L=el('div',{class:'list'});
  const w=weakList(6);if(w.length)L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Your weak chords'),el('div',{class:'weak'},...w.map(n=>el('span',{},n)))),el('div',{class:'acts'},btn('Drill them',()=>begin({mode:'practice',world:'free',src:'weak',len:24})))));
- B.append(el('p',{class:'note'},'Your level: '+TIERS[opt.tier].name+'. Every world has its own level and chord style. Practice never ends in game over.'),el('h2',{class:'sech'},'Practice worlds'),...secs,L,el('button',{class:'go bigfree',on:{click:()=>openScr('free')}},'Free practice',el('small',{},'Pick a key or random chords, chord types, tempo and length')));};
-let FREE={src:'key',key:0,minor:false,sev:false,quals:['maj','min'],bass:'root',len:16,bpm:0};
+ B.append(el('p',{class:'note'},'Your level: '+TIERS[opt.tier].name+'. Every world has its own level and chord style. Practice never ends in game over.'),stopRow(),el('h2',{class:'sech'},'Practice worlds'),...secs,L,el('button',{class:'go bigfree',on:{click:()=>openScr('free')}},'Free practice',el('small',{},'Pick a key or random chords, chord types, tempo and length')));};
+let FREE={src:'key',skey:0,scale:'major',key:0,minor:false,sev:false,quals:['maj','min'],bass:'root',len:16,bpm:0};
 try{Object.assign(FREE,JSON.parse(localStorage.getItem('tavi-free')||'{}'));}catch(e){}
 if(FREE.inv)FREE.bass='other';delete FREE.inv;delete FREE.roots;// B-1008: the old Inversions box became the bass choice, the old Roots choice is gone
 SCR.free=B=>{$('scrT').textContent='Free practice';const save=()=>{try{localStorage.setItem('tavi-free',JSON.stringify(FREE));}catch(e){}};
- const keyBox=el('div',{style:'display:grid;gap:8px'}),rndBox=el('div',{style:'display:grid;gap:8px'});
- const showSrc=()=>{keyBox.style.display=FREE.src=='key'?'grid':'none';rndBox.style.display=FREE.src=='random'?'grid':'none';};
- B.append(el('div',{class:'lab'},'Chords from'),seg([['key','A key','scale chords'],['random','Random','pick types']],()=>FREE.src,v=>{FREE.src=v;save();showSrc();},'seg3'));
+ const keyBox=el('div',{style:'display:grid;gap:8px'}),rndBox=el('div',{style:'display:grid;gap:8px'}),scBox=el('div',{style:'display:grid;gap:8px'});
+ const showSrc=()=>{keyBox.style.display=FREE.src=='key'?'grid':'none';rndBox.style.display=FREE.src=='random'?'grid':'none';scBox.style.display=FREE.src=='scale'?'grid':'none';};
+ B.append(el('div',{class:'lab'},'Chords from'),seg([['key','A key','chords'],['random','Random','pick types'],['scale','A scale','key + scale']],()=>FREE.src,v=>{FREE.src=v;save();showSrc();},'seg3'));
  keyBox.append(el('div',{class:'lab'},'Key'),seg([0,7,2,9,4,5,10,3].map(k=>[k,SP[k]]),()=>FREE.key,v=>{FREE.key=v;save();},'chips'),seg([[false,'Major'],[true,'Minor']],()=>FREE.minor,v=>{FREE.minor=v;save();},'chips'),
   el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'Use 7th chords (Cmaj7, Dm7, G7...)'));
  const qb=el('div',{class:'chips'});for(const k of Object.keys(PQUAL)){const b=el('button',{'aria-pressed':String(FREE.quals.includes(k))},PQN[k]);b.onclick=()=>{const i=FREE.quals.indexOf(k);if(i>=0){if(FREE.quals.length>1)FREE.quals.splice(i,1);}else FREE.quals.push(k);b.setAttribute('aria-pressed',String(FREE.quals.includes(k)));save();};qb.append(b);}
  rndBox.append(el('div',{class:'lab'},'Chord types'),qb,el('p',{class:'note'},'Easy and Medium use white-key roots, Hard and Master use all 12.'));
- B.append(keyBox,rndBox);showSrc();
+ // B-1037: one row, two small pickers (key, scale); off unless "A scale" is chosen
+ {const pk=(id,lab,opts,get,set)=>{const s=el('select',{id,'aria-label':lab,class:'pk'});for(const [v,t] of opts){const o=el('option',{value:String(v)},t);if(String(v)==String(get()))o.selected=true;s.append(o);}s.onchange=()=>{set(s.value);save();};return s;};
+  scBox.append(el('div',{class:'lab'},'Key and scale'),el('div',{class:'pkRow'},pk('scKey','Key',[...Array(12).keys()].map(k=>[k,keyLabel(k)]),()=>FREE.skey,v=>FREE.skey=+v),pk('scScale','Scale',SCALES.map(x=>[x.id,x.name]),()=>FREE.scale,v=>FREE.scale=v)),
+   el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'Use 7th chords (not for Blues: it asks I7, IV7, V7)'));}
+ B.append(keyBox,scBox,rndBox);showSrc();
  const bv=el('span',{},''),sl=tempoSlider(50,160);sl.value=FREE.bpm||tierBpm();const sb=()=>bv.textContent=sl.value+' BPM';sl.oninput=()=>{FREE.bpm=+sl.value;sb();save();};sb();
  B.append(el('div',{class:'lab'},'Tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,bv),
   el('div',{class:'lab'},'Length'),seg([[16,'16 chords'],[32,'32 chords'],[1e9,'Endless']],()=>FREE.len,v=>{FREE.len=v;save();},'chips'),
   el('div',{class:'lab'},'Bass note'),seg([['root','Root bass','C'],['other','Other bass','C/E']],()=>FREE.bass,v=>{FREE.bass=v;save();},'seg3'),el('p',{class:'note'},'Root bass: the root is the lowest note (C). Other bass: another note is lowest, like C/E (a C chord with E at the bottom).'),
-  btn('Start practice',()=>begin({mode:'practice',world:'free',...FREE,bpm:FREE.bpm||tierBpm()}),'go'));};
+  stopRow(),btn('Start practice',()=>begin({mode:'practice',world:'free',...FREE,bpm:FREE.bpm||tierBpm()}),'go'));};
 SCR.chal=B=>{$('scrT').textContent='Challenges';const lvl=f=>el('div',{class:'acts'},...tiersOpen().map(t=>btn(TIERS[t].name,()=>f(t),t==opt.tier?'go':'ghost')));const d=dayNum(),F=FAMOUS[Math.floor(rng(d*7919)()*FAMOUS.length)];
  const L=el('div',{class:'list'});
  L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Daily run #'+(d-20793)),el('p',{},'Today: '+F.name+' ('+F.p.slice(0,8).map(x=>simplify(x,opt.tier)).join(' ')+'). 20 chords, 3 hearts, same for everyone today.'),el('p',{},tiersOpen().map(t=>TIERS[t].name+' '+(prog.daily[d+'.'+t]!=null?prog.daily[d+'.'+t]+'/20':'–')).join(' · '))),lvl(t=>begin({mode:'daily',tier:t}))));
@@ -268,11 +274,15 @@ SCR.progress=B=>{$('scrT').textContent='Progress';const D=prog.days||{},today=da
  const days=[];for(let d=today-13;d<=today;d++)days.push([d,D[d]]);const mx=Math.max(goal(),...days.map(x=>x[1]?x[1].n:0));
  const ch=el('div',{class:'pchart'});for(const [d,x] of days){const n=x?x.n:0,acc=x&&x.n?Math.round(x.ok/x.n*100):0;ch.append(el('div',{class:'pcol'+(n>=goal()?' met':''),title:n+' chords · '+acc+'% right'},el('i',{style:'height:'+Math.round(n/mx*100)+'%'}),el('small',{},['S','M','T','W','T','F','S'][new Date((d)*86400000).getUTCDay()])));}
  B.append(el('div',{class:'lab'},'Last 14 days'),ch);
- const all=Object.entries(stats).filter(([k,s])=>s[0]+s[1]>=3).map(([k,s])=>[k,Math.round(s[0]/(s[0]+s[1])*100),s[0]?s[2]/s[0]:0]);
- const weak=all.filter(x=>x[1]<80).sort((a,b)=>a[1]-b[1]).slice(0,6),strong=all.filter(x=>x[1]>=80).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,6);
- const chips=(L)=>el('div',{class:'weak'},...L.map(([k,p])=>el('span',{},k+' '+p+'%')));
- if(all.length){// B-25: only chords really below 80 % count as weak; no weak chords, no heading
-  if(weak.length)B.append(el('div',{class:'lab'},'Needs practice'),chips(weak),btn('Drill my weak chords',()=>begin({mode:'practice',world:'free',src:'weak',len:24}),'go'));if(strong.length)B.append(el('div',{class:'lab'},'Your strongest'),chips(strong));}
+ // B-1035: every chord with a verdict (Weak, Shaky, Solid, Mastered), its first-try rate and a small trend of the recent results; worst first, the first CROWS shown and the rest behind a button
+ const rows=Object.entries(stats).map(([k,s])=>({k,v:chordVerdict(s[0],s[1]),p:Math.round(s[0]/(s[0]+s[1]||1)*100),n:s[0]+s[1],t:chordTrend(s[3]),rt:s[0]?s[2]/s[0]:0})).filter(x=>x.v).sort((a,b)=>VERDICTS.indexOf(a.v)-VERDICTS.indexOf(b.v)||a.p-b.p||a.rt-b.rt);
+ if(rows.length){const CROWS=8,weak=rows.filter(x=>x.v=='Weak'||x.v=='Shaky');
+  if(weak.length)B.append(btn('Drill my weak chords',()=>begin({mode:'practice',world:'free',src:'weak',len:24}),'go'));
+  const row=x=>el('div',{class:'crow v'+x.v},el('b',{},x.k),el('span',{class:'vd'},x.v),el('span',{class:'pc'},x.p+'%'),
+   el('span',{class:'tr',title:x.t.dir==null?'Not enough tries for a trend yet':x.t.dir>0?'Getting better':x.t.dir<0?'Getting worse':'Steady'},...x.t.pts.map(q=>el('i',{style:'height:'+Math.max(2,Math.round(q*14))+'px'})),x.t.dir==null?'-':x.t.dir>0?'\u25B2':x.t.dir<0?'\u25BC':'='));
+  const W=el('div',{class:'crows'},...rows.slice(0,CROWS).map(row));
+  B.append(el('div',{class:'lab'},'Your chords'),W);
+  if(rows.length>CROWS){const more=btn('Show all '+rows.length+' chords',()=>{W.replaceChildren(...rows.map(row));more.remove();});B.append(more);}}
  else B.append(el('p',{class:'note'},'Play a few runs and your chord stats show up here.'));
  const L=el('div',{class:'list'});for(const n of Object.keys(CHAPTERS).map(Number)){const pc=prog.ch[n]||{},bb=prog.bonus||{};L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Chapter '+n+': '+CHAPTERS[n].title),el('p',{},[0,1,2].map(t_=>TIERS[t_].name+' '+starTxt(pc[t_]&&pc[t_].stars)).join('   ')+'   · bonus '+['clean','fast','boss'].filter(k=>bb[n+k]).length+'/3'))));}
  B.append(el('div',{class:'lab'},'Stars'),L);
@@ -313,7 +323,9 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
   sl.oninput=()=>{opt[k]=+sl.value/100;applyVol();sync();};sl.onchange=saveOpt;   // live while dragging, saved when let go
   B.append(el('div',{class:'lab'},name),el('div',{class:'sl'},el('span',{},'0'),sl,tv));}
  if(over)B.append(el('p',{class:'note'},'The mic check, level test and reset are in Settings from the main menu.'));else{
- B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Find my level',()=>openScr('onb'))));// B-1026: one button: the welcome screen offers a quick pick or the level test
+ B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Find my level',()=>openScr('onb'))));
+ // B-1038: the tutorial tips and the coach marks on each main screen show again
+ {const tb=btn('Show the tips again',()=>{tipsAgain();tb.textContent='Tips will show again ✓';},'ghost');tb.id='tipsAgain';B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},tb));}// B-1026: one button: the welcome screen offers a quick pick or the level test
  {const ti=el('input',{type:'text',id:'rsWord',autocomplete:'off',autocapitalize:'characters',spellcheck:'false','aria-label':'Type DELETE to confirm',placeholder:'DELETE'}),yes=btn('Yes, delete everything',()=>{if(ti.value.trim().toUpperCase()!='DELETE')return;for(const k of ['tavi-ch1-prog','tavi-stats'])localStorage.removeItem(k);location.reload();},'ghost danger');yes.id='rsYes';yes.disabled=true;
   ti.oninput=()=>{yes.disabled=ti.value.trim().toUpperCase()!='DELETE';};// B-1025: the delete button works only after the word DELETE is typed
   B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Reset progress',()=>{const w=$('rsConf');if(w){w.hidden=false;ti.value='';yes.disabled=true;w.scrollIntoView({block:'nearest'});}},'ghost danger')),

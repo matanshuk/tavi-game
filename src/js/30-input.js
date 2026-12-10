@@ -58,7 +58,7 @@ const keyHtml=(m,white)=>white?'<b>'+LET[m%12]+'</b>':'';// B-1027: only the not
 function buildKb(){kb.innerHTML='';kbEls.clear();const WK=[0,2,4,5,7,9,11],top=innerWidth<700?72:84,wh=[];for(let m=60;m<top;m++)if(WK.includes(m%12))wh.push(m);const ww=100/wh.length;
  wh.forEach((m,i)=>{const d=document.createElement('div');d.className='k w';d.style.left=i*ww+'%';d.style.width=ww+'%';d.innerHTML=keyHtml(m,true);d.dataset.m=m;kb.appendChild(d);kbEls.set(m,d);});
  for(let m=60;m<top;m++)if(!WK.includes(m%12)){const i=wh.indexOf(m-1);const d=document.createElement('div');d.className='k b';d.style.left=(i+.66)*ww+'%';d.style.width=ww*.68+'%';d.innerHTML=keyHtml(m,false);d.dataset.m=m;kb.appendChild(d);kbEls.set(m,d);}paintKb();}
-const hintsOn=()=>opt.hints&&!(playing()&&G.tier>=2);
+const hintsOn=()=>(opt.hints&&!(playing()&&G.tier>=2))||(!!G.eye&&playing());// B-1036: the eye button shows the notes of the current chord in a practice run, whatever the hints setting says
 function paintKb(){for(const [m,d] of kbEls){d.classList.toggle('on',held.has(m));d.classList.toggle('hint',hintsOn()&&hint.has(m%12));}}
 const ptr=new Map();
 kb.addEventListener('pointerdown',e=>{const el=e.target.closest('.k');if(!el)return;kb.setPointerCapture(e.pointerId);const m=+el.dataset.m;ptr.set(e.pointerId,m);press(m,'keys');});

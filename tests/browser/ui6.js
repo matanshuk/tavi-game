@@ -10,7 +10,7 @@ require('./guard');
 const ios=require('./ios');
 const fails=[],errs=[];
 const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails.push(msg);};
-async function open(b,{w=960,h=640,init={input:'keys',tier:1,onb:true},prog}={}){
+async function open(b,{w=960,h=640,init={input:'keys',tier:1,onb:true,tips:{off:1}},prog}={}){
   const ctx=await b.newContext({viewport:{width:w,height:h}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
   await p.addInitScript(([o,pr])=>{if(!localStorage.getItem('tavi-ch1'))localStorage.setItem('tavi-ch1',JSON.stringify(o));if(pr&&!localStorage.getItem('tavi-ch1-prog'))localStorage.setItem('tavi-ch1-prog',JSON.stringify(pr));},[init,prog||null]);
   await p.goto(await ios.url());await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(600);return p;}
@@ -30,7 +30,7 @@ async function open(b,{w=960,h=640,init={input:'keys',tier:1,onb:true},prog}={})
     await p.close();}
   for(const [streakDays,name] of [[0,'streak 0'],[5,'streak 5']]){
     for(const [w,h] of [[320,568],[1280,720]]){
-      const p=await open(b,{w,h,init:{input:'keys',tier:1,onb:true,goal:20}});
+      const p=await open(b,{w,h,init:{input:'keys',tier:1,onb:true,tips:{off:1},goal:20}});
       await p.evaluate(n=>{const d=Math.floor(Date.now()/86400000);const D={};for(let i=0;i<n;i++)D[d-i]={n:99,ok:99};__m.prog.days=D;__m.toMenu();},streakDays);await p.waitForTimeout(500);
       // the buddy position is exposed through the draw: sample it by reading what the screen paints
       const info=await p.evaluate(()=>{const o=[],ft=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(s,x,y){o.push([String(s),x,y]);return ft.apply(this,arguments);};return new Promise(res=>setTimeout(()=>{CanvasRenderingContext2D.prototype.fillText=ft;res(o);},400));});

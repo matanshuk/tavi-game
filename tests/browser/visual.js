@@ -10,7 +10,7 @@ const ios=require('./ios');
   const ctx=await b.newContext(mob?ios.device({width:390,height:844}):{viewport:{width:1280,height:720}});if(mob)await ctx.addInitScript(ios.install); // phone run: the iOS shim (B-38)
   const p=await ctx.newPage();
   const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>{if(m.type()=='error')errs.push(m.text())});
-  await p.addInitScript(()=>localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true})));
+  await p.addInitScript(()=>localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true,tips:{off:1}})));
   await p.goto(PAGEURL);await p.waitForTimeout(2500);if(mob)await ios.tap(p); // the player's first tap: iOS keeps audio suspended until one
   const OUT=path.resolve(__dirname,'..','..','screens');fs.mkdirSync(OUT,{recursive:true});const P=path.join(OUT,mob?'m-':'d-');
   await p.evaluate(()=>__m.openScr('story'));await p.waitForTimeout(500);await p.screenshot({path:P+'map.png'});

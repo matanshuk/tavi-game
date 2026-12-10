@@ -16,7 +16,7 @@ const LAND={width:844,height:390},PORT={width:390,height:844};
   const p=await ctx.newPage();const errs=[],fails=[];p.on('pageerror',e=>errs.push(String(e)));
   const fail=m=>{fails.push(m);console.log('FAIL '+m);},ok=m=>console.log('ok   '+m);
   await p.addInitScript(()=>{
-    localStorage.setItem('tavi-ch1',JSON.stringify({input:'auto',tier:0,onb:true}));
+    localStorage.setItem('tavi-ch1',JSON.stringify({input:'auto',tier:0,onb:true,tips:{off:1}}));
     const tc=new __RawAudioContext(),dest=tc.createMediaStreamDestination();window.__tc=tc;
     __ios.stream=()=>dest.stream;
     let live=[];
@@ -176,7 +176,7 @@ const LAND={width:844,height:390},PORT={width:390,height:844};
 
   // ---- B-32: Android Chrome locks landscape for a run (full-screen + screen.orientation.lock) and lets go afterwards. iOS can't; this is a stub check of the calls.
   {const actx=await b.newContext(ios.device(PORT,{userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36'}));
-   await actx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'keys',tier:0,onb:true}));window.__or=[];
+   await actx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'keys',tier:0,onb:true,tips:{off:1}}));window.__or=[];
      try{screen.orientation.lock=o=>{window.__or.push('lock:'+o);return Promise.resolve();};screen.orientation.unlock=()=>{window.__or.push('unlock');};}catch(e){}
      Element.prototype.requestFullscreen=function(){window.__or.push('fs');return Promise.resolve();};});
    const q=await actx.newPage();q.on('pageerror',e=>errs.push(String(e)));await q.goto(PAGEURL);

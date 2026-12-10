@@ -55,6 +55,18 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .note{font:11px/1.5 var(--sk);opacity:.75;margin:0}
 .warn{background:#ffe0d6;border:3px solid var(--coral);padding:8px;font:12px var(--sk)}
 .warn[hidden]{display:none}
+#coach{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:calc(100% - 16px);max-width:430px;box-sizing:border-box;z-index:46;background:var(--cream);color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink),0 0 0 3px var(--gold);padding:8px 10px;display:grid;gap:8px;text-align:left}
+#coach[hidden]{display:none}
+#coach p{margin:0;font:9px/1.6 var(--px)}
+#coach .coachB{display:flex;gap:8px;justify-content:flex-end}
+#coach .coachB button{min-height:34px;min-width:64px;font:8px var(--px);padding:0 10px;border-width:3px;border-image:none;border-style:solid;border-color:var(--ink);box-shadow:none;background:#fff;color:var(--ink);text-shadow:none;cursor:pointer}
+#coach .coachB .go{background:var(--gold)}
+#coach .coachB button[hidden]{display:none}
+#coach.tut{bottom:auto;top:44px}
+@media (orientation:portrait){#coach{position:fixed;z-index:46}}
+.coachHi{outline:4px solid var(--gold);outline-offset:3px;animation:coachPulse 1s steps(2) infinite}
+@keyframes coachPulse{50%{outline-color:var(--coral)}}
+@media (prefers-reduced-motion:reduce){.coachHi{animation:none}}
 #toast{position:absolute;right:4px;top:52px;z-index:45;max-width:46%;box-sizing:border-box;display:flex;align-items:center;gap:6px;background:#ffc23d;color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);padding:5px 7px;font:8px/1.3 var(--px);pointer-events:none;transform:translateX(120%);transition:transform .35s steps(6)}
 #toast[hidden]{display:none}#toast.on{transform:none}#toast img{width:20px;height:20px;flex:none;image-rendering:pixelated}#toast small{display:block;font-size:7px;opacity:.75}#toast b{overflow-wrap:anywhere}
 #snd{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:50;max-width:92%;background:#ffc23d;color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);padding:8px 12px;font:10px/1.4 var(--px);cursor:pointer}
@@ -73,7 +85,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @keyframes bl{50%{opacity:0}}
 #btns{position:absolute;bottom:8px;left:8px;display:flex;gap:6px;z-index:4}
 #btns button{min-height:34px;padding:0 10px;border:3px solid var(--ink);background:var(--cream);color:var(--ink);font:8px var(--px);cursor:pointer}
-#btns[hidden]{display:none}
+#btns[hidden],#btns button[hidden]{display:none!important}
+#bSkip{font:8px var(--px)!important;padding:0 8px!important;white-space:nowrap}
 #kb{position:relative;height:var(--kbh,0px);background:#120a16;display:none;touch-action:none}
 #kb.on{display:block}
 .k{position:absolute;bottom:6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;justify-content:center;font:8px var(--px);padding-bottom:6px;cursor:pointer;border:2px solid #120a16}
@@ -134,6 +147,16 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .chk{display:flex;gap:8px;align-items:center;font:12px var(--sk);cursor:pointer;text-align:left}
 .res{font:12px/1.6 var(--sk);text-align:left;background:#fff;border:3px solid var(--ink);padding:8px 10px}
 .res b{font:9px var(--px)}
+.pkRow{display:flex;gap:8px}
+.pk{flex:1;min-width:0;min-height:44px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:9px var(--px);padding:0 4px}
+.crows{display:grid;gap:6px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px 8px;align-items:center;border:2px solid var(--ink);background:#fff;padding:6px 8px;font:8px/1.4 var(--px);text-align:left}
+.crow b{font:9px var(--px);overflow-wrap:anywhere}
+.crow .vd{padding:3px 5px;border:2px solid var(--ink);background:#ffe0d6;font-size:7px}
+.crow.vShaky .vd{background:#ffe9a8}.crow.vSolid .vd{background:#d6f2d2}.crow.vMastered .vd{background:#9fe3a8}
+.crow .tr{display:flex;align-items:flex-end;gap:2px;min-width:44px;height:16px;font-size:7px}
+.crow .tr i{display:block;width:5px;background:var(--teal)}
+@media(max-width:380px){.crow{grid-template-columns:minmax(0,1fr) auto auto;}.crow .tr{grid-column:1/-1}}
 .weak{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .weak span{font:9px var(--px);border:2px solid var(--ink);padding:4px 6px;background:#ffe0d6}
 #pz .panel{max-width:360px}
@@ -367,8 +390,9 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
  <div id="box">
   <canvas id="cw" width="640" height="360" aria-label="Tavi game"></canvas>
   <canvas id="ch"></canvas>
-  <div id="btns" hidden><button id="bPause" aria-label="Pause" title="Pause"><img data-ui="icon_pause" alt=""></button><button id="bKb" aria-label="On-screen keys" title="Keys"><img data-ui="icon_keyboard" alt=""></button><button id="bMute" aria-label="Sound" title="Sound"><img data-ui="icon_sound_on" alt=""></button><button id="bSet" aria-label="Settings" title="Settings"><img data-ui="icon_gear" alt=""></button><button id="bMenuTop" aria-label="Main menu" title="Main menu"><img data-ui="icon_home" alt=""></button></div>
+  <div id="btns" hidden><button id="bPause" aria-label="Pause" title="Pause"><img data-ui="icon_pause" alt=""></button><button id="bKb" aria-label="On-screen keys" title="Keys"><img data-ui="icon_keyboard" alt=""></button><button id="bMute" aria-label="Sound" title="Sound"><img data-ui="icon_sound_on" alt=""></button><button id="bEye" aria-label="Show the notes of this chord on the keys" aria-pressed="false" title="Show the notes" hidden><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path fill='%23fff4dc' d='M3 0h6v1h-6zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h1v1h-1zM5 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM4 3h4v1h-4zM11 3h1v1h-1zM0 4h1v1h-1zM4 4h4v1h-4zM11 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM11 5h1v1h-1zM1 6h2v1h-2zM9 6h2v1h-2zM3 7h6v1h-6z'/></svg>" alt=""></button><button id="bSkip" aria-label="Skip this chord" title="Skip this chord" hidden>Skip ›</button><button id="bSet" aria-label="Settings" title="Settings"><img data-ui="icon_gear" alt=""></button><button id="bMenuTop" aria-label="Main menu" title="Main menu"><img data-ui="icon_home" alt=""></button></div>
 
+  <div id="coach" role="status" aria-live="polite" hidden><p id="coachT"></p><div class="coachB"><button class="ghost" id="coachSkip" type="button">Skip</button><button class="go" id="coachNext" type="button">Next ›</button></div></div>
   <div id="toast" aria-live="polite" hidden></div>
   <button id="snd" hidden>Tap to turn the sound on</button>
   <div class="ov" id="menu">
@@ -820,7 +844,7 @@ const keyHtml=(m,white)=>white?'<b>'+LET[m%12]+'</b>':'';// B-1027: only the not
 function buildKb(){kb.innerHTML='';kbEls.clear();const WK=[0,2,4,5,7,9,11],top=innerWidth<700?72:84,wh=[];for(let m=60;m<top;m++)if(WK.includes(m%12))wh.push(m);const ww=100/wh.length;
  wh.forEach((m,i)=>{const d=document.createElement('div');d.className='k w';d.style.left=i*ww+'%';d.style.width=ww+'%';d.innerHTML=keyHtml(m,true);d.dataset.m=m;kb.appendChild(d);kbEls.set(m,d);});
  for(let m=60;m<top;m++)if(!WK.includes(m%12)){const i=wh.indexOf(m-1);const d=document.createElement('div');d.className='k b';d.style.left=(i+.66)*ww+'%';d.style.width=ww*.68+'%';d.innerHTML=keyHtml(m,false);d.dataset.m=m;kb.appendChild(d);kbEls.set(m,d);}paintKb();}
-const hintsOn=()=>opt.hints&&!(playing()&&G.tier>=2);
+const hintsOn=()=>(opt.hints&&!(playing()&&G.tier>=2))||(!!G.eye&&playing());// B-1036: the eye button shows the notes of the current chord in a practice run, whatever the hints setting says
 function paintKb(){for(const [m,d] of kbEls){d.classList.toggle('on',held.has(m));d.classList.toggle('hint',hintsOn()&&hint.has(m%12));}}
 const ptr=new Map();
 kb.addEventListener('pointerdown',e=>{const el=e.target.closest('.k');if(!el)return;kb.setPointerCapture(e.pointerId);const m=+el.dataset.m;ptr.set(e.pointerId,m);press(m,'keys');});
@@ -850,6 +874,12 @@ function tempoSlider(min,max){const sl=document.createElement('input');sl.type='
  sl.style.setProperty('--za',((TEMPO_ZONES[0]-min)/(max-min)*100).toFixed(1)+'%');sl.style.setProperty('--zb',((TEMPO_ZONES[1]-min)/(max-min)*100).toFixed(1)+'%');return sl;}
 // gap between obstacles in beats, per tier and stage
 const GB=[[[4],[4],[3]],[[4],[3],[3,3,2]],[[3],[3,2],[2]]];
+// B-1030: Easy's gentle start. In the Easy tier's first chapter the signs come one at a time with a rest (6 beats), then in pairs, and only the third stage has three in a row; tempo is unchanged.
+// A run = signs that follow each other closely (a gap of EASY_CLOSE beats or less). Later chapters use GB as before.
+const EASY_GB1=[[6],[4,6],[4,4,6]];
+const EASY_CLOSE=4;
+const gbFor=(tier,i,ch)=>tier==0&&ch==1?EASY_GB1[i]:GB[tdx(tier)][i];
+function maxRun(gb){if(gb.every(g=>g<=EASY_CLOSE))return Infinity;let best=1,run=1;for(let k=0;k<gb.length*2;k++){if(gb[k%gb.length]<=EASY_CLOSE){run++;best=Math.max(best,run);}else run=1;}return best;}
 // strip what a tier cannot play yet: Easy has no 7ths or inversions, Medium has no inversions.
 // B-1001: from chapter 4 on (ch = the story chapter) Easy keeps plain dominant 7ths (G7, C7, D7; root position, no m7 or maj7)
 function simplify(n,tier,ch=0){if(tier>=2)return n;n=n.split('/')[0];if(tier==1)return n;if(ch>=4&&/^[A-G][#b]?7$/.test(n))return n;return n.replace(/maj7$/,'').replace(/m7$/,'m').replace(/7sus4$/,'sus4').replace(/7$/,'');}
@@ -972,6 +1002,18 @@ function keyChords(root,minor,sev){
  const maj=sev?['maj7','m7','m7','maj7','7','m7']:['','m','m','','','m'],mn=sev?['m7','m7','maj7','m7','7','maj7','7']:['m','m','','m','','',''];
  if(!minor)return [0,2,4,5,7,9].map((iv,i)=>SP[(root+iv)%12]+maj[i]);
  return [0,5,3,7,7,8,10].map((iv,i)=>SP[(root+iv)%12]+mn[i]);}
+// B-1037: Free practice "A scale": a key and a scale (intervals in semitones from the root). The chords are the ones built by stacking thirds on each scale note (triads, or 7ths with "7th chords"),
+// named by the intervals they make; one the engine has no name for falls back to its triad. The blues scale is not a seven-note scale: it asks the three chords of a blues, I7, IV7 and V7 (the 12-bar blues; the minor-key chords and the tritone notes of the scale are not played as chords).
+const SCALES=[{id:'major',name:'Major',iv:[0,2,4,5,7,9,11]},{id:'minor',name:'Natural minor',iv:[0,2,3,5,7,8,10]},{id:'harm',name:'Harmonic minor',iv:[0,2,3,5,7,8,11]},
+ {id:'dorian',name:'Dorian',iv:[0,2,3,5,7,9,10]},{id:'mixo',name:'Mixolydian',iv:[0,2,4,5,7,9,10]},{id:'blues',name:'Blues',iv:[0,3,5,6,7,10],blues:[0,5,7]}];
+const SCALE_TRI={'4,7':'','3,7':'m','3,6':'dim','4,8':'aug'};
+const SCALE_SEV={'4,7,11':'maj7','4,7,10':'7','3,7,10':'m7','3,6,10':'m7b5','3,6,9':'dim7','3,7,11':'mmaj7','4,8,10':'aug7'};
+function scaleChords(root,id,sev){const S=SCALES.find(x=>x.id==id)||SCALES[0];
+ if(S.blues)return S.blues.map(iv=>SP[(root+iv)%12]+'7');
+ const n=S.iv.length,out=[];
+ for(let i=0;i<n;i++){const at=k=>(S.iv[(i+k)%n]-S.iv[i]+12)%12,tri=SCALE_TRI[at(2)+','+at(4)];if(tri==null)continue;
+  const sv=sev?SCALE_SEV[at(2)+','+at(4)+','+at(6)]:null;out.push(SP[(root+S.iv[i])%12]+(sv!=null?sv:tri));}
+ return out;}
 const PQUAL={maj:'',min:'m',sev:'7',maj7:'maj7',m7:'m7',sus:'sus4',dim:'dim',aug:'aug'};
 const PQN={maj:'Major',min:'Minor',sev:'7',maj7:'maj7',m7:'m7',sus:'sus',dim:'dim',aug:'aug'};
 
@@ -987,6 +1029,32 @@ function speedPool(lv){const all=q=>[...Array(12).keys()].flatMap(r=>q.map(x=>SP
 const partyFor=n=>['min','dim','aug'].filter((_,i)=>n>=[2,6,7][i]);
 // Auggie joins after his game in chapter 6, so a chapter 6 boss or a later stage already has him
 const partyEnd=n=>partyFor(n==6?7:n);
+
+// B-1035: per-chord verdicts. A chord's stats are [right, missed, reaction seconds, recent] where recent is a string of the last RECENT_MAX results ('1' right, '0' missed), oldest first.
+// first-try rate = right / (right + missed). Thresholds (a chord with fewer than VERDICT_MIN tries has no verdict yet; Mastered also needs MASTERED_MIN tries so that three lucky hits are not "mastered")
+const VERDICT_MIN=3;
+const MASTERED_MIN=10;
+const MASTERED_AT=.95;
+const SOLID_AT=.8;
+const SHAKY_AT=.6;
+const RECENT_MAX=20;
+const VERDICTS=['Weak','Shaky','Solid','Mastered'];
+function chordVerdict(ok,miss){const n=ok+miss;if(n<VERDICT_MIN)return null;const r=ok/n;return r>=MASTERED_AT&&n>=MASTERED_MIN?'Mastered':r>=SOLID_AT?'Solid':r>=SHAKY_AT?'Shaky':'Weak';}
+// trend from the recent results: up to 4 groups of 5 (oldest first, each a right-rate 0..1) and a direction (1 better, -1 worse, 0 steady, null not enough data: under 8 results)
+function chordTrend(recent){const b=(recent||'').split('').map(Number);if(b.length<8)return {dir:null,pts:[]};
+ const pts=[];for(let e=b.length;e>0&&pts.length<4;e-=5){const g=b.slice(Math.max(0,e-5),e);pts.unshift(g.reduce((a,x)=>a+x,0)/g.length);}
+ const h=b.length>>1,rate=a=>a.reduce((x,y)=>x+y,0)/a.length,d=rate(b.slice(h))-rate(b.slice(0,h));return {dir:d>=.15?1:d<=-.15?-1:0,pts};}
+
+// B-1038: the new-player tutorial and the coach marks. TUTOR = the three tips of the first play of chapter 1, stage 1; COACH = per main screen, a short mark on each key control (sel = what to point at, looked up inside the screen; a step whose control is not there is skipped).
+// Every text is one short line (at most COACH_MAX characters) so it fits a 320 px phone.
+const COACH_MAX=84;
+const TUTOR=['Read the sign: it names the chord to play.','Play that chord. The notes under the sign show which keys.','Keep the beat: signs land on the beat, so play as each one reaches you.'];
+const COACH={
+ story:[{sel:'.nd.cur',t:'Tap a stage to play it. The fourth one in each world is the boss.'},{sel:'.gate',t:'Beat a world\'s boss and the gate opens to the next world.'}],
+ practice:[{sel:'.tile',t:'Each world has its own music and chords. Tap one to play.'},{sel:'#stopEach',t:'Tick this and the song waits for you at every chord.'},{sel:'.bigfree',t:'Free practice: choose your own key, scale or chord types.'}],
+ chal:[{sel:'.item',t:'The daily run is the same for everyone today.'},{sel:'.item:nth-child(2)',t:'Speed climb gets faster as you play. How far can you go?'}],
+ progress:[{sel:'.pstat',t:'Your streak, your best speed and the chords you played.'},{sel:'.pchart',t:'The last 14 days. Reach your daily goal to keep the streak.'},{sel:'.crows',t:'Every chord you played, from shaky to mastered.'}],
+ settings:[{sel:'.seg',t:'Difficulty sets the chords and the tempo.'},{sel:'[data-v="keys"]',t:'How you play: a real piano with the mic, a MIDI piano, or the keys on screen.'},{sel:'.mcbox',t:'Mic check tunes the game to your piano and microphone.'}]};
 // 40-game.js (gameplay): Game state: chord stats, badges, saved progress, the day log and streak, the run state G, the hero and party, signs and hits, success and fail.
 // chord stats for weak-chord practice (kept on this device)
 let stats={};try{stats=JSON.parse(localStorage.getItem('tavi-stats')||'{}');}catch(e){}
@@ -1011,7 +1079,7 @@ function badgeChord(name,ok){if(!ok||G.mode=='demo'||(typeof inputNow!='undefine
  badge('first');if(prog.tot>=100)badge('c100');if(prog.tot>=1000)badge('c1000');if(G.combo>=25)badge('combo25');if(G.combo>=50)badge('combo50');if(Object.keys(prog.roots).length>=12)badge('keys12');if(prog.jz>=25)badge('jazz');if(streak()>=3)badge('streak3');if(streak()>=7)badge('streak7');}
 function badgeRun(st){if(inputNow=='demo')return;if(G.stats.miss==0&&G.stats.ok>=16)badge('clean');if(st>=3&&G.tier>=2)badge('hard');if(G.mode=='speed'){if(BPM>=120)badge('speed120');if(BPM>=150)badge('speed150');}
  if(G.mode=='story'&&G.chap&&G.chap.n==7)badge('ch7');const ok=[1,2,3,4,5,6,7].every(n=>{const pc=prog.ch[n]||{};return [0,1,2,3].some(t=>pc[t]&&pc[t].stars>=3);});if(ok)badge('allstars');}
-function stat(name,ok,rt){badgeChord(name,ok);if(G.trail)G.trail.push(ok?1:0);if(!ok&&G.runMiss)G.runMiss[name]=(G.runMiss[name]||0)+1;if(ok&&rt)G.rtSum=(G.rtSum||0)+rt;if(typeof inputNow!='undefined'&&inputNow=='demo')return;const s=stats[name]||(stats[name]=[0,0,0]);if(ok){s[0]++;s[2]+=rt||0;}else s[1]++;saveStats();logDay(ok);}
+function stat(name,ok,rt){badgeChord(name,ok);if(G.trail)G.trail.push(ok?1:0);if(!ok&&G.runMiss)G.runMiss[name]=(G.runMiss[name]||0)+1;if(ok&&rt)G.rtSum=(G.rtSum||0)+rt;if(typeof inputNow!='undefined'&&inputNow=='demo')return;const s=stats[name]||(stats[name]=[0,0,0]);if(ok){s[0]++;s[2]+=rt||0;}else s[1]++;s[3]=((s[3]||'')+(ok?1:0)).slice(-RECENT_MAX);saveStats();logDay(ok);}
 function weakList(n=6){return Object.entries(stats).filter(([k,s])=>s[0]+s[1]>=2&&s[1]>0).map(([k,s])=>[k,s[1]/(s[0]+s[1])]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);}
 // seeded random for the daily run: everyone gets the same one on the same day
 function rng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
@@ -1055,7 +1123,7 @@ function startStage(i){
  Object.assign(G,{state:'play',stage:i,obs:[],done:0,lives:G.run.lives,combo:0,queue:[],boss:null,paused:false,armed:null,last:null,last2:null,beat0:T,nextArr:0,gi:0,spawned:0,prevSp:null,pendGap:null,hold:false,wasHold:false,next:0,ev:null});
  if(G.run.warp){G.grey=1;G.warpI=0;setBpm(G.run.bpm);setStageWorld(i,0);G.staticT=0;}
  if(G.mode=='story'||G.mode=='party')G.color=G.colorT=Math.max(G.color,i/3*.85);Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1,win:0});
- {const bn=G.run.banner?G.run.banner[i]:[G.run.title,G.mode=='speed'?'It gets faster every 4 chords':G.mode=='daily'?G.run.fam.name+' · 3 hearts':'Play the chord on each sign'];const b=typeof bn=='function'?bn():bn;G.banner={t:T,a:b[0],b:b[1]};}$('btns').hidden=false;
+ {const bn=G.run.banner?G.run.banner[i]:[G.run.title,G.mode=='speed'?'It gets faster every 4 chords':G.mode=='daily'?G.run.fam.name+' · 3 hearts':'Play the chord on each sign'];const b=bannerTip(i,typeof bn=='function'?bn():bn);G.banner={t:T,a:b[0],b:b[1]};}$('btns').hidden=false;syncPractice();
 }
 // tension and its release: sus to its own chord, V7 to I (or i)
 function resolves(a,b){if(!a||!b)return false;
@@ -1083,7 +1151,7 @@ function spawn(arr){
  if(type=='gap')gap.a=o;if(type=='plank')gap.b=o;
  if(G.prevSp&&resolves(G.prevSp.ch,c))o.rope=G.prevSp;
  G.prevSp=o;G.spawned++;
- G.obs.push(o);G.seen[c.name]=(G.seen[c.name]||0)+1;o.showNotes=G.seen[c.name]<=3||G.mode=='party'||G.tier==0;
+ G.obs.push(o);G.seen[c.name]=(G.seen[c.name]||0)+1;o.showNotes=G.seen[c.name]<=3||G.mode=='party'||G.tier==0||(G.runMiss&&G.runMiss[c.name]>=2);// B-1029: a chord missed twice in this run gets its notes under the sign again
 }
 function front(){let f=null;for(const o of G.obs)if(o.st=='come'&&(!f||o.x<f.x))f=o;return f;}
 
@@ -1162,7 +1230,7 @@ function fail(o,why){
  popText(why||'Ouch!',TX+10,FY-110,'#ffb3a8');
  if(G.lives<=0&&!G.run.free){G.state='dying';after(.8,gameOver);}
 }
-function gameOver(){if(G.state!='dying')return;const wasBoss=!!G.boss;G.state='over';$('btns').hidden=true;showKb(false);
+function gameOver(){if(G.state!='dying')return;markHard(true);const wasBoss=!!G.boss;G.state='over';$('btns').hidden=true;showKb(false);
  if(G.mode=='daily'||G.mode=='speed'){runEnd(false);return;}
  $('oT').textContent='Out of hearts';plate('OOPS');$('oS').textContent=wasBoss?G.run.bossLose:G.run.lose+' Try stage '+(G.stage+1)+' again.';$('oX').innerHTML='';G.retry=wasBoss?'boss':G.stage;$('bRetry').textContent='Try again';$('over').hidden=false;}
 function popText(t,x,y,c){pops.push({t,x,y,c,life:1});}
@@ -1180,7 +1248,8 @@ function startBoss(){
  G.boss={bt,phase:0,seqK:0,bpm0:BPM,kind:C.boss,D,hp:Math.round(D.hp*bt.hp),max:Math.round(D.hp*bt.hp),beat0:T,anim:'b_idle',at:0,next:2.4,streak:0,open:false,seq:null,si:0,st:0,cnt:0,cn:0,x:VX1+140,dead:0,flash:0,act:null,fin:null,lift:0,ring:-9,call:-1};
  if(C.boss=='static'){Object.assign(G.boss,{mech:0,base:0,sw:1});G.world='volcano';G.grey=0;G.stage=0;G.staticT=T;}
  const sq=G.run.seq.join(' ');
- G.banner={t:T,a:tc(C.bossName)+(bt.ph>2?' · '+bt.ph+' phases':''),b:C.boss=='willow'?'Defend '+bt.def+' times. Then echo her phrase on the beat':C.boss=='bell'?'Defend '+bt.def+' times. Then lift and drop him: '+sq:C.boss=='jukebox'?'Defend '+bt.def+' times. Then finish his song on the beat: '+sq:C.boss=='shadow'?'Defend '+bt.def+' times. Then freeze him and land him: '+sq:C.boss=='prism'?'Defend '+bt.def+' times. Then play the true chord of each sign: '+sq:'Defend '+bt.def+' times. Then play '+sq+' ON THE BEAT'};
+ const bossTip=C.boss=='willow'?'Defend '+bt.def+' times. Then echo her phrase on the beat':C.boss=='bell'?'Defend '+bt.def+' times. Then lift and drop him: '+sq:C.boss=='jukebox'?'Defend '+bt.def+' times. Then finish his song on the beat: '+sq:C.boss=='shadow'?'Defend '+bt.def+' times. Then freeze him and land him: '+sq:C.boss=='prism'?'Defend '+bt.def+' times. Then play the true chord of each sign: '+sq:'Defend '+bt.def+' times. Then play '+sq+' ON THE BEAT';
+ G.banner={t:T,a:tc(C.bossName)+(bt.ph>2?' · '+bt.ph+' phases':''),b:G.mode=='story'?(tipOnce('bossb.'+C.n,bossTip,C.n)||'Defend '+bt.def+' times'):bossTip};
  sfx('stage');$('btns').hidden=false;Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1});
 }
 // B-1004: the Crystal Prism and the Auggie reflections: fake chord names that sound different from the true one (an aug chord has the same notes in three roots, so Caug and Eaug can never be each other's fake)
@@ -1287,7 +1356,7 @@ function fortissimo(b){
  G.colorT=1;addSplat(TX,700);addSplat(tx,700);G.wflash=b.kind=='static'?.6:.25;G.shake=b.kind=='static'?20:12;G.sdx=1;sfx('big');sfx('hearts');if(b.kind=='static'){after(.4,()=>{G.shake=16;sfx('big');burst(tx,ty,50,['#fff','#ffd56b','#6bc8ff']);});after(.8,()=>{G.wflash=.5;sfx('fanfare');burst(tx,ty,60,['#ff6b8a','#7be08a','#b98aff','#fff']);});}
  burst(tx,ty,40,['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff']);
 }
-function victory(){$('btns').hidden=true;showKb(false);const s=G.score.toLocaleString('en-US');
+function victory(){markHard(false);$('btns').hidden=true;showKb(false);const s=G.score.toLocaleString('en-US');
  story(G.mode=='party'?[['s6','','Party test complete. '+s+' points, '+G.stats.ok+' chords right.']]:G.run.end,()=>G.mode=='story'&&G.chap.n==7?theEnd(()=>endPanel(s)):endPanel(s));}
 // the very end of the story: a clear card, then the results and the way back to the menu
 function theEnd(done){$('endO').hidden=false;sfx('fanfare');$('endGo').onclick=()=>{$('endO').hidden=true;done();};}
@@ -1377,7 +1446,7 @@ function update(rdt){
  if(!playing()&&G.state!='dying'&&G.state!='win'){G.dist+=24*dt;G.runPh+=dt*4;stepFx(dt);paintKb();return;}
  const S=STAGES[Math.min(G.stage,2)];
  // first time ever: the world waits at the first two signs until the chord is played
- G.hold=G.state=='play'&&G.obs.some(o=>o.tut&&o.st=='come'&&o.x<=TX+130);
+ G.hold=G.state=='play'&&G.obs.some(o=>(o.tut||G.run.stop)&&o.st=='come'&&o.x<=TX+130);// B-1036: with "Stop on each chord" (practice) every sign waits like the first two ever do
  const v=(G.state=='play'&&!G.hold)||(G.state=='cage'&&G.ev&&G.ev.x>TX+210)?S.v:0;G.vNow=v;
  G.dist+=v*dt;G.runPh+=dt*12*Math.min(1.25,v/78);
  beatTick();
@@ -2363,39 +2432,39 @@ $('sImg').addEventListener('load',()=>{$('sBg').src=$('sImg').src;});
 const seqTxt=()=>G.run.seq.join('  ');
 const S1=[['s1','Narrator','Every night, the boy played the same chord.'],['s1','Narrator','Tonight, the piano played back.'],['s1b','Kid','W-what is happening?!'],
  ['s2','Kid','Hello? Why is everything so... quiet?'],['s2','Narrator','The Major Meadow had lost its color. And its song.'],
- ['s3','Narrator','A white baton was in his hand. He pointed it at a wilted flower, and played.'],['s3','Kid','Whoa. The music brings the color back!'],['s3','','Play the chord on each sign. Flowers bloom, rocks melt into music, imps get blasted.']];
+ ['s3','Narrator','A white baton was in his hand. He pointed it at a wilted flower, and played.'],['s3','Kid','Whoa. The music brings the color back!'],tipSlide('s3','tip.s3','Play the chord on each sign. Flowers bloom, rocks melt into music, imps get blasted.',1)];
 const S4=[['s4','Narrator','Out of the cracks crawled the Noise Imps. They eat color.'],['s4','Kid','They hate harmony? Then let us give them some.']];
-const S5=[['s5','Metronome','TICK. TOCK. TOO. SLOW. EVERY-THING. OFF. BEAT.'],['s5','Kid','He is not evil... he is just broken. I can fix him!'],['s5','',()=>'Defend 3 times. Then his core opens: play '+seqTxt()+' right on the beat. PERFECT hits count double.']];
+const S5=[['s5','Metronome','TICK. TOCK. TOO. SLOW. EVERY-THING. OFF. BEAT.'],['s5','Kid','He is not evil... he is just broken. I can fix him!'],tipSlide('s5','tip.s5',()=>'Defend 3 times. Then his core opens: play '+seqTxt()+' right on the beat. PERFECT hits count double.',1)];
 const END=[['s6','Metronome','Tick... tock... Thank you, little conductor. The beat is back.'],['s6','Narrator','Color poured over the hills, and the meadow sang again.'],
  ['s7','Metronome','But the Noise went east, into the Minor Forest.'],['s7','Metronome','Someone there is waiting for you.'],['s7','Narrator','Chapter 1 complete.']];
 const F_INTRO=[['f1','Narrator','East of the meadow, the rain never stopped.'],['f1','Narrator','The Minor Forest was not grey. It was dark, and every tree was weeping notes.'],['f1','Kid','It is so sad here... but it is kind of beautiful too.'],
  ['f2','Narrator','A shadow giggled in the branches.'],['f2','Dimi','Hee hee! Looking for the cello player? The key to his cage is MINE now!'],['f2','Dimi','Static promised me quiet. No more music. Bye-bye!'],['f2','Kid','Hey! Come back!'],
- ['f3','Narrator','The boy lifted his baton and played a minor chord. Soft moonlight answered.'],['f3','',()=>'Minor chords light the forest: '+G.chap.learn[tdx(G.tier)]+'. Play the chord on each sign, and the rain turns into glowing notes.']];
-const F_CAGE=[['f4','Narrator','In a cage of noise thorns sat a small creature with a cello.'],['f4','Mino','Oh. A visitor. Sorry... I only know sad songs.'],['f4','Kid','Sad songs are still songs. You play, and I will answer.'],['f4','',()=>'Mino plays a chord. Answer with the same chord to break a thorn: '+G.chap.cage[tdx(G.tier)].join(', ')+'.']];
-const F_JOIN=[['f5','Mino','You... answered me. Nobody ever answers.'],['f5','Mino','I am Mino. Minor chords are my thing. Leave them to me!'],['f5','','Mino joins the orchestra! Every minor chord now calls his rain wave.']];
-const F_BOSS=[['f6','Narrator','At the heart of the forest stood the Echo Willow.'],['f6','Willow','...alone... alone... I only hear myself... myself...'],['f6','Mino','She repeats everything, too late. She has not heard anyone in years.'],['f6','',()=>'Defend 3 times. Then she sings a phrase: '+seqTxt()+'. Echo it back on the beat.']];
+ ['f3','Narrator','The boy lifted his baton and played a minor chord. Soft moonlight answered.'],tipSlide('f3','tip.f3',()=>'Minor chords light the forest: '+G.chap.learn[tdx(G.tier)]+'. Play the chord on each sign, and the rain turns into glowing notes.',2)];
+const F_CAGE=[['f4','Narrator','In a cage of noise thorns sat a small creature with a cello.'],['f4','Mino','Oh. A visitor. Sorry... I only know sad songs.'],['f4','Kid','Sad songs are still songs. You play, and I will answer.'],tipSlide('f4','tip.f4',()=>'Mino plays a chord. Answer with the same chord to break a thorn: '+G.chap.cage[tdx(G.tier)].join(', ')+'.',2)];
+const F_JOIN=[['f5','Mino','You... answered me. Nobody ever answers.'],['f5','Mino','I am Mino. Minor chords are my thing. Leave them to me!'],tipSlide('f5','tip.f5','Mino joins the orchestra! Every minor chord now calls his rain wave.',2)];
+const F_BOSS=[['f6','Narrator','At the heart of the forest stood the Echo Willow.'],['f6','Willow','...alone... alone... I only hear myself... myself...'],['f6','Mino','She repeats everything, too late. She has not heard anyone in years.'],tipSlide('f6','tip.f6',()=>'Defend 3 times. Then she sings a phrase: '+seqTxt()+'. Echo it back on the beat.',2)];
 const F_END=[['f7','Willow','I... heard you. Not my echo. You.'],['f7','Narrator','The rain kept falling. But now every drop glowed like a little note.'],['f7','Mino','Static is dragging everyone up to the volcano. And that shadow went toward the peaks.'],['f7','Kid','Then we go to the peaks. Together.'],['f7','Narrator','Chapter 2 complete.']];
 const P_INTRO=[['p1','Narrator','Above the clouds, mountains floated in the air. Nothing here touched the ground.'],['p1','Kid','Mino, where is the path?'],['p1','Mino','There is no path. Everything here is... waiting.'],
  ['p2','Narrator','On two peaks, a red magnet and a blue magnet looked at each other across the gap.'],['p2','Red','Blue! I can\'t reach you!'],['p2','Blue','Red! Static pulled us apart, and the bridge fell!'],
- ['p2','',()=>'A sus chord lifts the stones and holds them in the air. The next chord resolves it and sets them down. '+(G.tier==1?'Csus4 wants C, Dsus2 wants Dm.':'Csus4 wants C, Gsus4 wants G.')]];
-const P_BRIDGE=[['p3','Narrator','Stone by stone, the bridge came back. The magnets flew into each other.'],['p3','Magnets','TOGETHER AGAIN!'],['p3','Blue','Every sus is a little goodbye, and every resolution is a hug.'],['p3','Red','Call us when you need us!'],['p3','','The magnets join! On a sus chord the red one flies down to hold the attack. Resolve it for a double hit.']];
-const P_BOSS=[['p4','Narrator','At the very top hung a giant bell, chained above nothing.'],['p4','Bell','BONNNG... I hang... I wait... I never... land...'],['p4','Kid','A bell that never lands. That sounds like a sus chord to me.'],['p4','',()=>'Defend 3 times. Then lift and drop him on the beat: '+seqTxt()+'.']];
+ tipSlide('p2','tip.p2',()=>'A sus chord lifts the stones and holds them in the air. The next chord resolves it and sets them down. '+(G.tier==1?'Csus4 wants C, Dsus2 wants Dm.':'Csus4 wants C, Gsus4 wants G.'),3)];
+const P_BRIDGE=[['p3','Narrator','Stone by stone, the bridge came back. The magnets flew into each other.'],['p3','Magnets','TOGETHER AGAIN!'],['p3','Blue','Every sus is a little goodbye, and every resolution is a hug.'],['p3','Red','Call us when you need us!'],tipSlide('p3','tip.p3','The magnets join! On a sus chord the red one flies down to hold the attack. Resolve it for a double hit.',3)];
+const P_BOSS=[['p4','Narrator','At the very top hung a giant bell, chained above nothing.'],['p4','Bell','BONNNG... I hang... I wait... I never... land...'],['p4','Kid','A bell that never lands. That sounds like a sus chord to me.'],tipSlide('p4','tip.p4',()=>'Defend 3 times. Then lift and drop him on the beat: '+seqTxt()+'.',3)];
 const P_END=[['p5','Bell','I... landed. I rang all the way through. What a sound!'],['p5','Narrator','The fog rolled away, and the peaks shone pink and gold.'],['p6','Narrator','Far below, in the shadow of the clouds, someone was watching.'],['p6','Dimi','Hee... they fixed the bell too. Static will not like this. Not one bit.'],['p6','Narrator','Chapter 3 complete.']];
 // chapter 4: the Sevenths City (script: docs/product/story-ch4-7.md)
 const joinTxt=()=>G.chap.join[tdx(G.tier)].map(c=>c.join(' to ')).join(', ');
 const C_INTRO=[['c1','Narrator','Past the peaks, a city glowed in the dark. Neon signs, tall towers, and not one sound.'],['c1','Kid','Wow. A whole city... and it is so quiet.'],['c1','Mino','Listen. It is not quiet. It is holding its breath.'],
  ['c2','Narrator','Every traffic light was stuck on yellow. Every elevator had stopped between floors.'],['c2','Blue','Nobody here ever gets anywhere.'],['c2','Red','That is so sad. Even we got to hug in the end.'],
  ['c3','Narrator','The boy played a G7. The whole street leaned forward, waiting.'],['c3','Narrator','Then he played C. The lamps blinked on, all at once.'],['c3','Kid','It wanted to go home! The 7 pulls, and C is home.'],
- ['c3','',()=>'A 7th chord pulls toward home. Play it, then the chord it wants, and the street lights up: '+G.chap.learn[tdx(G.tier)]+'.']];
+ tipSlide('c3','tip.c3',()=>'A 7th chord pulls toward home. Play it, then the chord it wants, and the street lights up: '+G.chap.learn[tdx(G.tier)]+'.',4)];
 const C_POLE=[['c4','Narrator','On the corner stood an old power pole. Something inside it was buzzing like crazy.'],['c4','Seve','Bzzt! Finally! Somebody! Get me OUT! I have been waiting FOREVER!'],['c4','Kid','Who are you?'],
  ['c4','Seve','Seve! The 7! I pull, I push, I zap! But nothing in this city ever lands, so I just... BUZZ.'],['c4','Mino','I think he is going to explode.'],
- ['c4','',()=>'Seve plays a 7th. Answer with the chord it pulls to, and a spark breaks free: '+joinTxt()+'.']];
+ tipSlide('c4','tip.c4',()=>'Seve plays a 7th. Answer with the chord it pulls to, and a spark breaks free: '+joinTxt()+'.',4)];
 const C_JOIN=[['c5','Seve','Oh. OH. That feels amazing. Is that what landing feels like?'],['c5','Kid','Every time. Want to come with us?'],['c5','Seve','Do I WANT to? I am already flying!'],
- ['c5','','Seve joins the orchestra! He flies above you. When a 7th goes home, his lightning hits twice.']];
+ tipSlide('c5','tip.c5','Seve joins the orchestra! He flies above you. When a 7th goes home, his lightning hits twice.',4)];
 const C_DARK=[['c6','Narrator','Then every light in the city went out at once.'],['c6','Dimi','Shhh! Stop it! If the city wakes up, Static will hear!'],['c6','Kid','Dimi! Why do you keep doing this?'],
  ['c6','Dimi','B-because he promised. No music. No mistakes. Nothing scary. Just quiet. Bye-bye!'],['c6','Seve','Did you see his hands? He was shaking.']];
 const C_BOSS=[['c7','Narrator','In the main square stood a giant jukebox, glowing red.'],['c7','Jukebox','G7... G7... G7... The song is almost over... almost... almost...'],['c7','Seve','He has been playing the last chord of one song for a hundred years!'],
- ['c7','Kid','Then let us help him finish it.'],['c7','',()=>'Defend 3 times. Then finish his song on the beat: '+seqTxt()+'. Every 7th must go home.']];
+ ['c7','Kid','Then let us help him finish it.'],tipSlide('c7','tip.c7',()=>'Defend 3 times. Then finish his song on the beat: '+seqTxt()+'. Every 7th must go home.',4)];
 const C_END=[['c8','Jukebox','...and C. THE END. Oh, what a lovely ending. Thank you!'],['c8','Narrator','The lights turned green. The elevators went ding. The whole city sighed, and started to dance.'],
  ['c9','Seve','Hey, hey, look down there! The shadow!'],['c9','Narrator','Far below, Dimi was running to the edge of the city, where the ground turned purple and wet.'],['c9','Mino','The swamp. He is scared of something.'],
  ['c9','Kid','Then we follow him. Not to fight him. To find out why.'],['c9','Narrator','Chapter 4 complete.']];
@@ -2404,35 +2473,35 @@ const defN=()=>BT[tdx(G.tier)].def;
 const D_INTRO=[['d1','Narrator','South of the city, the lights gave up. The ground turned soft, purple and wet.'],['d1','Narrator','In the Diminished Swamp, nothing stood still. The trees leaned one way, then the other.'],['d1','Kid','Everything here feels like it is about to fall over.'],['d1','Seve','Bzz... I do not like it. Nothing wants to stay put.'],
  ['d2','Narrator','A crooked house stood in the middle of the mud. Its windows were full of shadows.'],['d2','Dimi','GO AWAY! This is MY swamp! No music here!'],['d2','Mino','That voice. From the cage.'],
  ['d3','Narrator','The boy played a diminished chord. It sounded scared, like a question nobody answers.'],['d3','Narrator','Then he played the chord one step up, and the mud turned solid under his feet.'],['d3','Kid','It is scary on its own. But it knows exactly where it wants to go.'],
- ['d3','',()=>'A diminished chord is a shaky step. Play it, then step up to the chord it leads to: '+G.chap.learn[tdx(G.tier)]+'. Do not stop on it.']];
+ tipSlide('d3','tip.d3',()=>'A diminished chord is a shaky step. Play it, then step up to the chord it leads to: '+G.chap.learn[tdx(G.tier)]+'. Do not stop on it.',5)];
 const D_AFTER=[['d4','Narrator','The swamp tilted. The fireflies scattered, and the path slid away.'],['d4','Mino','He locked me in that cage, you know.'],['d4','Kid','I know. Are you angry?'],['d4','Mino','I was. But when he locked it, his hands were shaking. Like mine do, before I play.'],
- ['d5','Dimi','Hee... hee... You think you can fix everything? Nobody can fix ME.'],['d5','Kid','Nobody said you were broken.'],['d5','','The swamp is shifting. Shaky signs sink if you wait. Play the dim chord, then step up, fast.']];
+ ['d5','Dimi','Hee... hee... You think you can fix everything? Nobody can fix ME.'],['d5','Kid','Nobody said you were broken.'],tipSlide('d5','tip.d5','The swamp is shifting. Shaky signs sink if you wait. Play the dim chord, then step up, fast.',5)];
 const D_BOSS=[['d6','Narrator','The door of the crooked house flew open. A huge shadow rose up, with claws as long as trees.'],['d6','Shadow','I AM THE SHADOW OF THE SWAMP! TURN BACK!'],['d6','Seve','Uh... look at the bottom. The shadow is coming out of... him.'],['d6','Narrator','At its feet stood Dimi. Small, purple, holding the shadow up with both shaking hands.'],['d6','Kid','Dimi. You do not have to be big to be brave.'],
- ['d6','',()=>'Defend '+defN()+' times. Then show him where he is going: '+seqTxt()+'. Every shaky chord steps up and lands.']];
+ tipSlide('d6','tip.d6',()=>'Defend '+defN()+' times. Then show him where he is going: '+seqTxt()+'. Every shaky chord steps up and lands.',5)];
 const D_END=[['d7','Narrator','The shadow shrank, and shrank, until it was only Dimi\'s own little shadow again.'],['d7','Dimi','That chord... it went somewhere. Did I... land? I never land.'],['d7','Kid','You just did. With us.'],
- ['d8','Dimi','Wait. I have to tell you something. About the great concert.'],['d8','Dimi','Static was conducting. My chord was supposed to lead him home, to the very last chord.'],['d8','Dimi','But everyone was watching. I got scared. I did not play.'],['d8','Dimi','Static froze on the chord before the end. Everyone laughed at him. It was my fault.'],['d8','Mino','So he promised you quiet. Because in the quiet, nobody can make a mistake.'],['d8','Kid','Then let us go and finish that song. All of us. You too.'],['d8','','Dimi joins the orchestra! Every diminished chord now calls his shadow claws.'],
+ ['d8','Dimi','Wait. I have to tell you something. About the great concert.'],['d8','Dimi','Static was conducting. My chord was supposed to lead him home, to the very last chord.'],['d8','Dimi','But everyone was watching. I got scared. I did not play.'],['d8','Dimi','Static froze on the chord before the end. Everyone laughed at him. It was my fault.'],['d8','Mino','So he promised you quiet. Because in the quiet, nobody can make a mistake.'],['d8','Kid','Then let us go and finish that song. All of us. You too.'],tipSlide('d8','tip.d8','Dimi joins the orchestra! Every diminished chord now calls his shadow claws.',5),
  ['d9','Dimi','Static is in the volcano. But first we need one more friend. Someone who is still dreaming.'],['d9','Narrator','Chapter 5 complete.']];
 // chapter 6: the Crystal Isles (script: docs/product/story-ch4-7.md)
 const mirrorTxt=()=>G.chap.mirror[tdx(G.tier)].join(', ');
 const I_INTRO=[['i1','Narrator','Past the swamp lay the sea. Above it floated islands made of glass.'],['i1','Narrator','Every crystal hummed a chord. Not happy, not sad. Just... floating.'],['i1','Kid','It sounds like a dream right before you wake up.'],['i1','Dimi','The Crystal Isles. People who come here stay, and dream forever.'],
  ['i2','Narrator','Between the islands there were no bridges. Only gaps, and the sea far below.'],['i2','Seve','Cannot zap across that. Cannot hug across it either.'],['i2','Blue','Hey! We heard that.'],
  ['i3','Narrator','The boy played an augmented chord. A crystal sprouted from the edge and grew toward the next island.'],['i3','Narrator','The next chord made it land, with a bright little ping.'],['i3','Kid','This chord keeps growing! It just needs somewhere to go.'],
- ['i3','',()=>'An augmented chord grows a crystal bridge. The next chord lands it on the other side: '+G.chap.learn[tdx(G.tier)]+'.']];
+ tipSlide('i3','tip.i3',()=>'An augmented chord grows a crystal bridge. The next chord lands it on the other side: '+G.chap.learn[tdx(G.tier)]+'.',6)];
 const I_MIRROR=[['i4','Narrator','On the biggest island, inside a tall crystal, three golden creatures played three golden harps.'],['i4','Auggie','Are you real? Am I? Which one of us is dreaming the other?'],['i4','Mino','There are three of him. Which one is the real one?'],['i4','Dimi','Listen to the chords. Only the real one plays them right.'],
- ['i4','',()=>'Each Auggie plays a chord. Answer the real one with the same chord, and the reflections fade: '+mirrorTxt()+'.']];
-const I_JOIN=[['i5','Auggie','Oh. One of me. Just one. How strange, and how nice.'],['i5','Auggie','I dreamed so long I forgot how to land. A chord that grows must grow into something, yes?'],['i5','Kid','Yes. Into the next chord. Come with us, and we will show you.'],['i5','','Auggie joins the orchestra! Every augmented chord now calls his spiral beam.']];
+ tipSlide('i4','tip.i4',()=>'Each Auggie plays a chord. Answer the real one with the same chord, and the reflections fade: '+mirrorTxt()+'.',6)];
+const I_JOIN=[['i5','Auggie','Oh. One of me. Just one. How strange, and how nice.'],['i5','Auggie','I dreamed so long I forgot how to land. A chord that grows must grow into something, yes?'],['i5','Kid','Yes. Into the next chord. Come with us, and we will show you.'],tipSlide('i5','tip.i5','Auggie joins the orchestra! Every augmented chord now calls his spiral beam.',6)];
 const I_BOSS=[['i6','Narrator','On the last island turned a giant crystal. Every sound that touched it split into three.'],['i6','Prism','Three... and three... and three... Which voice is true? I cannot tell anymore.'],['i6','Auggie','She split my song too. That is how I got lost.'],['i6','Kid','Then we give her one clear chord. Just one.'],
- ['i6','',()=>'Defend '+defN()+' times. Then the Prism shows each sign three times. Play the true one: '+seqTxt()+'.']];
+ tipSlide('i6','tip.i6',()=>'Defend '+defN()+' times. Then the Prism shows each sign three times. Play the true one: '+seqTxt()+'.',6)];
 const I_END=[['i7','Prism','One voice. One clear voice. I had forgotten how bright that is.'],['i7','Narrator','Light poured through the crystals, and rainbows bridged every island.'],
  ['i8','Narrator','But far to the north, the sky had turned grey. A mountain rumbled, and a crackle filled the air.'],['i8','Static','So. You found them all. The little orchestra.'],['i8','Static','Come, then. Play for me. And when you miss, everyone will hear.'],['i8','Kid','...We are coming.'],['i8','Narrator','Chapter 6 complete.']];
 // chapter 7: the Noise Volcano and the ending (script: docs/product/story-ch4-7.md)
 const V_INTRO=[['v1','Narrator','The Noise Volcano stood at the edge of Harmonia. Instead of lava, grey static poured down its sides.'],['v1','Narrator','Every sound that came near it turned into a hiss.'],['v1','Kid','So this is where all the color went. All the songs.'],['v1','Dimi','He is at the top. He has stood there since the concert. Not moving.'],
- ['v2','Narrator','The static rose and took shapes: a meadow, a forest, a city. All grey. All silent.'],['v2','Mino','He copied every place we healed. Without the music.'],['v2','Seve','Then we play them all again! Faster! Louder! Bzzt!'],['v2','','Everything you learned, all together. Every friend attacks with their own chord.']];
+ ['v2','Narrator','The static rose and took shapes: a meadow, a forest, a city. All grey. All silent.'],['v2','Mino','He copied every place we healed. Without the music.'],['v2','Seve','Then we play them all again! Faster! Louder! Bzzt!'],tipSlide('v2','tip.v2','Everything you learned, all together. Every friend attacks with their own chord.',7)];
 const V_AFTER=[['v3','Static','Faster. Slower. Faster. Can you keep up, little conductor? Nobody could keep up with me.'],['v3','Narrator','The beat wobbled. The signs came too early, then too late.'],['v3','Narrator','Then, through the noise: tick. Tock. Steady as a heartbeat.'],
- ['v4','Metronome','TICK. TOCK. I have got your beat, little conductor.'],['v4','Willow','And I can hear you. I am listening.'],['v4','Bell','BONNNG! We came to help!'],['v4','Jukebox','Every song needs an ending. Let us give him one!'],['v4','','The friends you healed are here. The Metronome keeps the beat steady.']];
+ ['v4','Metronome','TICK. TOCK. I have got your beat, little conductor.'],['v4','Willow','And I can hear you. I am listening.'],['v4','Bell','BONNNG! We came to help!'],['v4','Jukebox','Every song needs an ending. Let us give him one!'],tipSlide('v4','tip.v4','The friends you healed are here. The Metronome keeps the beat steady.',7)];
 const V_BOSS=[['v5','Narrator','At the top stood a tall figure in a torn tailcoat. His black baton was raised, and frozen.'],['v5','Static','You came all this way to laugh at me. Go on. Everyone else did.'],['v5','Kid','Nobody is laughing. Who are you?'],['v5','Static','I was the Conductor of Harmonia. At the great concert, I stopped on the chord before the end.'],
  ['v5','Static','The hall went silent. Then they laughed. So I made the whole world silent. Silence never laughs.'],['v5','Dimi','It was not your fault! It was mine! I was supposed to lead you home, and I got scared!'],['v5','Static','...You? All this time, I thought it was only me.'],['v5','Static','It does not matter now. Nothing ends. NOTHING RESOLVES!'],
- ['v5','',()=>'Defend '+defN()+' times in each phase. Then play '+seqTxt()+' on the beat. Noise may cover a sign: keep playing.']];
+ tipSlide('v5','tip.v5',()=>'Defend '+defN()+' times in each phase. Then play '+seqTxt()+' on the beat. Noise may cover a sign: keep playing.',7)];
 const V_END=[['v6','Narrator','Static held his chord, and held it, and held it. A G7, waiting a hundred years.'],['v6','Narrator','The boy lifted his white baton and played the chord he played every night. C.'],['v6','Narrator','And the whole orchestra played it with him.'],
  ['v7','Static','...Home. It was right there all along. One more chord.'],['v7','Static','I missed it once. And I let one wrong moment stop the whole song.'],['v7','Kid','I miss notes all the time. You just keep playing.'],['v7','Static','Keep playing... Yes. From the top, then. All of us.'],['v7','Narrator','The grey melted into color, and every land of Harmonia sang at once.'],
  ['v8','Narrator','The boy opened his eyes. He was at his piano, in his pajamas, in his room.'],['v8','Narrator','On the keys lay a tiny golden note.'],['v8','Kid','...Was it a dream?'],['v8','Narrator','He played the chord he played every night. And the piano played back.'],['v8','Narrator','The end. Thank you for playing.']];
@@ -2461,7 +2530,8 @@ function portrait(who){const c=$('sPor'),n=POR[who];const I=n&&im[n],m=n&&META[n
  const [bx,by,bw,bh]=bb,head=n=='h_idle'||n=='min_idle'||n=='dim_idle'||n=='aug_run'?Math.min(bh,Math.round(bw*1.05)):bh,sz=Math.max(bw,head),cx=bx+bw/2;
  const F=UIIMG.portrait_frame;if(F&&F.complete)x.drawImage(F,0,0);else{x.fillStyle='#2a1838';x.fillRect(14,14,36,36);}x.drawImage(I,Math.round(cx-sz/2),by,sz,sz,14,14,36,36);}
 let SQ=[],SD=null,cur=null,typ=0,shown=0,lastImg='',tpause=0;
-function story(list,done){SQ=list.map(s=>[s[0],s[1],typeof s[2]=='function'?s[2]():s[2]]);SD=done;G.state='story';$('btns').hidden=true;$('story').hidden=false;nextSlide();}
+function story(list,done){SQ=list.map(s=>[s[0],s[1],typeof s[2]=='function'?s[2]():s[2]]).filter(s=>s[2]!=null);// B-1029: a tip slide the player does not need now comes back as null and is left out
+ SD=done;G.state='story';$('btns').hidden=true;$('story').hidden=false;nextSlide();}
 function nextSlide(){const s=SQ.shift();if(!s){$('story').hidden=true;const d=SD;SD=null;cur=null;d&&d();return;}cur=s;
  if(s[0]!=lastImg){const el=$('sImg');el.style.opacity=0;const src=storySrc(s[0]);setTimeout(()=>{el.src=src;el.style.opacity=1;},lastImg?200:0);lastImg=s[0];}
  $('sWho').textContent=s[1] in WHO?WHO[s[1]]:s[1];portrait(s[1]);$('sTxt').textContent='';typ=0;shown=0;$('sTip').hidden=true;}
@@ -2477,12 +2547,13 @@ function invert(n,always){const c=CH[n];if(c.bass!=null||(!always&&Math.random()
 function walk(pool,k=4,inv){const out=[];let last=G.lastPick;for(let i=0;i<k;i++){let n,tries=0;do{n=weighted(pool);}while(n==last&&pool.length>1&&++tries<8);out.push(inv?invert(n,inv==='all'):n);last=n;}G.lastPick=last;return out;}
 function freePool(c){if(c.src=='weak'){const w=weakList(8);if(w.length>=2)return w.map(n=>n.split('/')[0]);}
  if(c.src=='random'){const roots=opt.tier>=2?[...Array(12).keys()]:[0,2,4,5,7,9,11],q=c.quals.length?c.quals:['maj','min'];const out=[];for(const r of roots)for(const k of q)out.push(SP[r]+PQUAL[k]);return out;}
+ if(c.src=='scale')return scaleChords(c.skey||0,c.scale||'major',!!c.sev);
  return keyChords(c.key||0,!!c.minor,!!c.sev);}
 function makeRun(cfg){
  const tier=cfg.tier!=null?cfg.tier:opt.tier;
  if(cfg.mode=='story'||cfg.mode=='party'){
   const party=cfg.mode=='party',n=party?1:cfg.ch,C=CHAPTERS[n],S_=ST[n];
-  const stages=[0,1,2].map(i=>({n:[8,10,12][i],v:[70,82,92][i],imp:party?[.2,.4,.45][i]:tier>=2?0:C.imp[i],flower:party?[.3,.25,.2][i]:C.flower[i],gb:party?[[4],[3],[3,3,2]][i]:GB[tdx(tier)][i],P:party?PROGP:C.pools[tdx(tier)][Math.min(i,C.pools[tdx(tier)].length-1)]}));
+  const stages=[0,1,2].map(i=>({n:[8,10,12][i],v:[70,82,92][i],imp:party?[.2,.4,.45][i]:tier>=2?0:C.imp[i],flower:party?[.3,.25,.2][i]:C.flower[i],gb:party?[[4],[3],[3,3,2]][i]:gbFor(tier,i,n),P:party?PROGP:C.pools[tdx(tier)][Math.min(i,C.pools[tdx(tier)].length-1)]}));
   return {chap:C,world:C.world,music:C.music||C.world,bpm:party?76:tierBpm(),stages,lives:cfg.lives||5,tier,
    src:()=>pick(STAGES[Math.min(G.stage,2)].P).map(x=>party?x:tier>=3&&Math.random()<.6?upgrade(x):simplify(x,tier,n)),
    party:party?['min','dim','aug']:n>=3?partyFor(n):[],help:party?{sev:true,mag:true}:{sev:n>=5,mag:n>=4},
@@ -2499,7 +2570,7 @@ function makeRun(cfg){
   const rk=pw&&pw.lvl>=KEYED_LVL?(cfg.rkey!=null?cfg.rkey:Math.random()*12|0):null;// B-1007: one random key of the 12 for the whole round
   const src=rk!=null?()=>{const out=pick(pw.progs).map(x=>simplify(trans(x,rk),wt));return wt>=3?out.map(x=>Math.random()<.75?upgrade(x):x):out;}
    :pw?()=>harden(pick(pw.progs).map(x=>simplify(trans(x,cfg.key||0),wt)),wt):()=>walk(freePool(cfg),4,cfg.bass=='other'?'all':0);
-  return {...base,keyName:rk!=null?keyLabel(rk):null,banner:rk!=null?[[pw.name,'Key of '+keyLabel(rk)+' · Play the chord on each sign']]:null,tier:wt,world:pw?pw.skin:'meadow',music:pw?pw.music:'meadow',bpm:cfg.bpm||(pw?(opt.bpm||TIERS[wt].bpm):tierBpm()),stages:st(len,cfg.gb||[4,3,2,2][wt]),src,free:true,len,title:pw?pw.name:'Free practice'};}
+  return {...base,keyName:rk!=null?keyLabel(rk):null,banner:rk!=null?[[pw.name,'Key of '+keyLabel(rk)+' · Play the chord on each sign']]:null,tier:wt,world:pw?pw.skin:'meadow',music:pw?pw.music:'meadow',bpm:cfg.bpm||(pw?(opt.bpm||TIERS[wt].bpm):tierBpm()),stages:st(len,cfg.gb||[4,3,2,2][wt]),src,free:true,len,stop:!!opt.stopEach,title:pw?pw.name:'Free practice'};}
  if(cfg.mode=='lib'){const F=FAMOUS.find(f=>f.id==cfg.id);
   return {...base,world:'pop',music:F.id=='blues12'?'blues':F.id=='twofive'||F.id=='royal'?'jazz':F.id=='andalusian'||F.id=='sadaxis'?'cine':'pop',bpm:tierBpm(),stages:st(24,[4,3,2,2][tier]),src:()=>harden(F.p.map(x=>simplify(x,tier)),tier),free:true,len:24,title:F.name,fam:F};}
  if(cfg.mode=='daily'){const d=dayNum(),F=FAMOUS[Math.floor(rng(d*7919)()*FAMOUS.length)];
@@ -2513,6 +2584,11 @@ function makeRun(cfg){
 }
 
 // ---------- flow ----------
+// B-1036: practice runs only. The eye shows the current chord's notes on the on-screen keys; with "Stop on each chord" (opt.stopEach, set before the run starts) the world waits at each sign until it is played, and Skip lets a sign go without a hit or a miss.
+function syncPractice(){const pr=G.mode=='practice';$('bEye').hidden=!pr;$('bSkip').hidden=!(pr&&G.run&&G.run.stop);$('bEye').setAttribute('aria-pressed',String(!!G.eye));}
+$('bEye').onclick=()=>{G.eye=!G.eye;if(G.eye&&!kb.classList.contains('on')){if(!kbEls.size)buildKb();showKb(true);}syncPractice();paintKb();};
+function skipSign(){const f=front();if(!f||G.state!='play'||!G.run.stop||G.paused)return;f.st='skip';f.t=T;hitTarget(f,f.ch,1);popText('Skipped',f.x,FY-96,'#ddd');}
+$('bSkip').onclick=skipSign;
 function pause(on){if(setOver)return;G.paused=on;$('pz').hidden=!(on&&playing());if(!on)releaseAll();}
 function togglePause(){pause(!G.paused);}
 $('bPause').onclick=togglePause;$('bResume').onclick=()=>pause(false);
@@ -2553,7 +2629,7 @@ async function begin(cfg){
  for(const id of ['menu','over','scr','pz'])$(id).hidden=true;$('bRetry').textContent='Try again';
  if(cfg.mode!='place')await streakScreen();
  G.lastCfg=cfg;const R_=makeRun(cfg);G.run=R_;setBpm(R_.bpm);G.runT0=performance.now();
- Object.assign(G,{spLv:null,grey:0,metro:!!(R_.warp&&(cfg.how=='boss'||(cfg.stage||0)>=1)),warpI:0,stageHalf:-1,mode:cfg.mode,tier:R_.tier,score:0,stats:{ok:0,miss:0},seen:{},color:0,colorT:0,last:null,last2:null,ev:null,boss:null,obs:[],paused:false,trail:[],runMiss:{},rtSum:0,lastPick:null,
+ Object.assign(G,{eye:false,spLv:null,grey:0,metro:!!(R_.warp&&(cfg.how=='boss'||(cfg.stage||0)>=1)),warpI:0,stageHalf:-1,mode:cfg.mode,tier:R_.tier,score:0,stats:{ok:0,miss:0},seen:{},color:0,colorT:0,last:null,last2:null,ev:null,boss:null,obs:[],paused:false,trail:[],runMiss:{},rtSum:0,lastPick:null,
   buddy:cfg.mode!='place'&&BUD.st!='none',world:R_.world,music:R_.music,party:[...R_.party],help:{...R_.help},chap:R_.chap,ch:R_.chap.n,fin:R_.fin||'C',src:R_.src});
  STAGES=R_.stages;G.tutor=cfg.mode=='story'&&cfg.ch==1&&!prog.played;timers.length=0;splats.length=0;shots.length=0;parts.length=0;pops.length=0;
  for(const k of ['sev','mag']){const x=HELP[k];x.mode=k=='sev'?'home':'hug';x.x=x.hx;x.y=x.hy;}
@@ -2563,7 +2639,7 @@ async function begin(cfg){
  else{if(cfg.how!='story'&&(cfg.stage||0)>=1){if(R_.helpLate)G.help={...R_.helpLate};if(R_.partyLate)G.party=[...R_.partyLate];}startStage(cfg.stage||0);}
 }
 function stageDone(){
- sfx('stage');
+ sfx('stage');markHard(false);
  if(G.run.single){runEnd(true);return;}
  if(G.mode=='story'&&G.ch==1&&G.stage==0&&G.tutor){G.tutor=false;prog.played=true;saveProg();}
  const k=G.stage,nx=()=>{if(k<2)startStage(k+1);else if(G.mode=='party')startBoss();else story(G.run.preboss,startBoss);};
@@ -2600,7 +2676,7 @@ $('bRetry').onclick=()=>{$('over').hidden=true;if(G.retry=='again'){begin({...G.
 $('bMenu').onclick=()=>toMenu();
 function toMenu(warn){setOver=null;document.documentElement.classList.remove('setOver');mc.leave();stopMic();// B-41: menus hold no microphone, so coming back from another app there never prompts
  $('cp').hidden=true;timers.length=0;G.state='menu';G.won=false;G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
- for(const id of ['over','scr','pz','story','endO'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
+ coachLeave();for(const id of ['over','scr','pz','story','endO'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
  G.world='meadow';G.music='meadow';G.grey=0;G.metro=0;G.party=[];G.help={sev:false,mag:false};G.color=G.colorT=.2;
  $('warn').hidden=!warn;if(warn)$('warn').textContent=warn;hubInfo();}
 
@@ -2631,6 +2707,52 @@ function signAt(px,py){const hit=(x,y,w,h)=>px>=x-w/2&&px<=x+w/2&&py>=y&&py<=y+h
  const b=G.boss;if(b&&b.open&&b.seq){const m=META.sign,s=.6,w=Math.round(m.fw*s),hh=Math.round(m.fh*s);for(let i=0;i<b.seq.length;i++){const x=W/2+(i-1.5)*56;if(hit(x,56,w,hh))return b.seq[i];}}
  return null;}
 $('box').addEventListener('pointerdown',e=>{if(!playing()||!$('cp').hidden||e.target.closest('button,.ov,#kb'))return;const r=cw.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*LW-OX,py=(e.clientY-r.top)/r.height*LH-OY;const n=signAt(px,py);if(n){e.stopPropagation();openChord(n);}},true);
+// 85-tips.js (story/data): Tips and tutorial. B-1029: a tip only when it helps (first time a thing appears, or after the player lost in that chapter). B-1038: the first-play tutorial and the coach marks on the main screens. What was shown is remembered in opt.tips.
+// opt.tips = {id:1} for everything shown (opt.tips.off = everything counts as seen: the tests set it); opt.hard = {chapter:1} when the player lost a story run there (cleared when they win it).
+const tipSeen=id=>!!(opt.tips&&(opt.tips[id]||opt.tips.off));
+function tipMark(id){opt.tips=opt.tips||{};if(opt.tips[id])return;opt.tips[id]=1;saveOpt();}
+// the text the first time (id not seen), or again while the player is struggling in chapter ch; otherwise null (a story slide with null is left out, a banner uses its short line)
+function tipOnce(id,text,ch){const hard=ch!=null&&!!(opt.hard&&opt.hard[ch]);if(tipSeen(id)&&!hard)return null;tipMark(id);return text;}
+// a tip slide of the story, as one list entry
+function tipSlide(img,id,text,ch){return [img,'',()=>{if(tipSeen(id)&&!(opt.hard&&opt.hard[ch]))return null;return tipOnce(id,typeof text=='function'?text():text,ch);}];}
+// B-1029: the second line of a stage banner. A story stage says what is new (the chapter's own line) the first time, or after a lost run in that chapter; later it only names the world.
+// Other runs say how to play once, then give the level and tempo.
+function bannerTip(i,b){const run=G.run;
+ if(G.mode=='story'&&run.banner){const t=tipOnce('stg.'+G.ch+'.'+i,b[1],G.ch);return [b[0],t!=null?t:G.chap.title];}
+ if(G.mode=='practice'||G.mode=='lib'||G.mode=='speed'||G.mode=='place'){const t=tipOnce('run.'+G.mode,b[1]);return [b[0],t!=null?t:TIERS[G.tier].name+' · '+BPM+' BPM'];}
+ return b;}
+function markHard(on){const n=G.chap&&G.chap.n;if(G.mode!='story'||!n)return;opt.hard=opt.hard||{};if(on)opt.hard[n]=1;else delete opt.hard[n];saveOpt();}
+function tipsAgain(){opt.tips={};opt.hard={};saveOpt();}
+// ---------- the bubble: one element, used by the coach marks and the tutorial ----------
+const coachEl=$('coach');let coachTimer=0;
+function coachClear(){document.querySelectorAll('.coachHi').forEach(e=>e.classList.remove('coachHi'));}
+function coachHide(){coachEl.hidden=true;coachClear();clearTimeout(coachTimer);}
+// show one line; opts: n/of (step counter), next (label of the Next button or null), onNext, onSkip, top (above the action instead of at the bottom), target (an element to point at)
+function coachSay(text,o={}){clearTimeout(coachTimer);coachClear();$('coachT').textContent=(o.of>1?o.n+'/'+o.of+'  ':'')+text;coachEl.classList.toggle('tut',!!o.top);
+ const nx=$('coachNext'),sk=$('coachSkip');nx.hidden=!o.next;nx.textContent=o.next||'';nx.onclick=o.onNext||null;sk.textContent=o.skip||'Skip';sk.onclick=o.onSkip||coachHide;coachEl.hidden=false;
+ if(o.target){o.target.classList.add('coachHi');const P=$('scr').querySelector('.panel');requestAnimationFrame(()=>{if(!o.target.isConnected)return;o.target.scrollIntoView({block:'center'});const r=o.target.getBoundingClientRect(),c=coachEl.getBoundingClientRect();if(r.bottom>c.top-8)P.scrollTop+=r.bottom-c.top+8;});}}
+// ---------- coach marks on the main screens, once each ----------
+let coachSeq=0;
+function coachScreen(k){const steps=COACH[k];coachHide();const seq=++coachSeq;if(!steps||tipSeen('coach.'+k)||(k=='settings'&&setOver))return;
+ setTimeout(()=>{if(seq!==coachSeq||$('scr').hidden)return;const B=$('scrB'),list=steps.map(s=>({el:B.querySelector(s.sel),t:s.t})).filter(s=>s.el);if(!list.length){return;}
+  const done=()=>{tipMark('coach.'+k);coachHide();};let i=0;
+  const go=()=>{const s=list[i],last=i==list.length-1;coachSay(s.t,{n:i+1,of:list.length,next:last?'Got it':'Next ›',onNext:()=>{if(last)done();else{i++;go();}},onSkip:done,target:s.el});};go();},k=='story'?900:350);}
+// leaving the screen closes its marks; the ones not finished come back next visit
+function coachLeave(){coachSeq++;if(!tut)coachHide();}
+// ---------- the tutorial: first play of chapter 1, stage 1 ----------
+// 0 read the sign (Next, or 5 s), 1 play the chord (until the first one is right), 2 keep the beat (Got it, or 6 s), 3 finished. Skip ends it at once.
+let tut=null;
+function tutEnd(){tipMark('tutor');tut=null;coachHide();}
+function tutShow(){const i=tut.i;coachSay(TUTOR[i],{n:i+1,of:3,top:true,next:i==1?null:i==2?'Got it':'Next ›',onNext:()=>{tut.i=i+1;tut.t=performance.now();if(tut.i>2)tutEnd();else tutShow();},onSkip:tutEnd,skip:'Skip tips'});tut.t=performance.now();}
+setInterval(()=>{
+ const want=G.mode=='story'&&G.ch==1&&G.stage==0&&G.state=='play'&&playing()&&!tipSeen('tutor');
+ if(!tut){if(want&&!G.paused&&G.obs.some(o=>o.st=='come')){tut={i:0,t:0,ok:G.stats.ok};tutShow();}return;}
+ if(!want){tut=null;coachHide();return;}// the run was left or restarted somewhere else
+ const age=performance.now()-tut.t;
+ if(tut.i==0&&age>5000){tut.i=1;tutShow();}
+ else if(tut.i==1&&G.stats.ok>tut.ok){tut.i=2;tutShow();}
+ else if(tut.i==2&&age>6000)tutEnd();
+},200);
 // 90-menus.js (screens): Menus: the UI kit images and CSS variables, the logo, element helpers, every screen (SCR.*), the version stamp and the free-play settings.
 // ---------- UI kit: CSS images, the logo, icons ----------
 const UIIMG={};for(const k in UIK){const i=new Image();i.src=UIK[k];UIIMG[k]=i;}
@@ -2653,8 +2775,8 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Difficulty',TIERS[opt.tier].name]];// B-1023: only the streak and the difficulty
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.6 · 580127e';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
-function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
+const TAVI_VERSION='v0.6 · 785b8a9';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb';$('bBack').textContent=k=='free'?'‹ Back':'‹ Menu';$('bBack').onclick=()=>k=='free'?openScr('practice'):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachScreen(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
 // ---------- story map (B-1011): a winding road through the 7 worlds, painted in code ----------
@@ -2853,6 +2975,8 @@ SCR.story=B=>{$('scrT').textContent='Story';
  // scroll now and again after two frames (Safari can hold back animation frames for a while)
  const toHere=()=>{const top=mp.getBoundingClientRect().top-pnl.getBoundingClientRect().top+pnl.scrollTop+curY;if(top>pnl.clientHeight-90)pnl.scrollTop=Math.round(top-pnl.clientHeight*.45);};
  toHere();requestAnimationFrame(()=>requestAnimationFrame(toHere));setTimeout(()=>{auto=false;},300);};
+// B-1036: "Stop on each chord" for practice runs (worlds and Free practice): the world waits at every sign until it is played right; a Skip button lets one go
+const stopRow=()=>{const c=el('input',{type:'checkbox',id:'stopEach'});c.checked=!!opt.stopEach;c.onchange=()=>{opt.stopEach=c.checked;saveOpt();};return el('label',{class:'chk'},c,'Stop on each chord (wait until it is played, with a Skip button)');};
 SCR.practice=B=>{$('scrT').textContent='Practice';
  const secs=[],my=tdx(opt.tier);// B-1006: easier levels above the player's own worlds, harder ones below, each behind a normal-size button
  for(const lv of [0,1,2]){const tiles=el('div',{class:'tiles'}),mine=lv==my;
@@ -2869,24 +2993,28 @@ SCR.practice=B=>{$('scrT').textContent='Practice';
   const shot=()=>{try{img.src=worldShot(w.skin,1,380,320,180).toDataURL();}catch(e){}};allLoaded?shot():ready.then(shot);}}
  const L=el('div',{class:'list'});
  const w=weakList(6);if(w.length)L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Your weak chords'),el('div',{class:'weak'},...w.map(n=>el('span',{},n)))),el('div',{class:'acts'},btn('Drill them',()=>begin({mode:'practice',world:'free',src:'weak',len:24})))));
- B.append(el('p',{class:'note'},'Your level: '+TIERS[opt.tier].name+'. Every world has its own level and chord style. Practice never ends in game over.'),el('h2',{class:'sech'},'Practice worlds'),...secs,L,el('button',{class:'go bigfree',on:{click:()=>openScr('free')}},'Free practice',el('small',{},'Pick a key or random chords, chord types, tempo and length')));};
-let FREE={src:'key',key:0,minor:false,sev:false,quals:['maj','min'],bass:'root',len:16,bpm:0};
+ B.append(el('p',{class:'note'},'Your level: '+TIERS[opt.tier].name+'. Every world has its own level and chord style. Practice never ends in game over.'),stopRow(),el('h2',{class:'sech'},'Practice worlds'),...secs,L,el('button',{class:'go bigfree',on:{click:()=>openScr('free')}},'Free practice',el('small',{},'Pick a key or random chords, chord types, tempo and length')));};
+let FREE={src:'key',skey:0,scale:'major',key:0,minor:false,sev:false,quals:['maj','min'],bass:'root',len:16,bpm:0};
 try{Object.assign(FREE,JSON.parse(localStorage.getItem('tavi-free')||'{}'));}catch(e){}
 if(FREE.inv)FREE.bass='other';delete FREE.inv;delete FREE.roots;// B-1008: the old Inversions box became the bass choice, the old Roots choice is gone
 SCR.free=B=>{$('scrT').textContent='Free practice';const save=()=>{try{localStorage.setItem('tavi-free',JSON.stringify(FREE));}catch(e){}};
- const keyBox=el('div',{style:'display:grid;gap:8px'}),rndBox=el('div',{style:'display:grid;gap:8px'});
- const showSrc=()=>{keyBox.style.display=FREE.src=='key'?'grid':'none';rndBox.style.display=FREE.src=='random'?'grid':'none';};
- B.append(el('div',{class:'lab'},'Chords from'),seg([['key','A key','scale chords'],['random','Random','pick types']],()=>FREE.src,v=>{FREE.src=v;save();showSrc();},'seg3'));
+ const keyBox=el('div',{style:'display:grid;gap:8px'}),rndBox=el('div',{style:'display:grid;gap:8px'}),scBox=el('div',{style:'display:grid;gap:8px'});
+ const showSrc=()=>{keyBox.style.display=FREE.src=='key'?'grid':'none';rndBox.style.display=FREE.src=='random'?'grid':'none';scBox.style.display=FREE.src=='scale'?'grid':'none';};
+ B.append(el('div',{class:'lab'},'Chords from'),seg([['key','A key','chords'],['random','Random','pick types'],['scale','A scale','key + scale']],()=>FREE.src,v=>{FREE.src=v;save();showSrc();},'seg3'));
  keyBox.append(el('div',{class:'lab'},'Key'),seg([0,7,2,9,4,5,10,3].map(k=>[k,SP[k]]),()=>FREE.key,v=>{FREE.key=v;save();},'chips'),seg([[false,'Major'],[true,'Minor']],()=>FREE.minor,v=>{FREE.minor=v;save();},'chips'),
   el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'Use 7th chords (Cmaj7, Dm7, G7...)'));
  const qb=el('div',{class:'chips'});for(const k of Object.keys(PQUAL)){const b=el('button',{'aria-pressed':String(FREE.quals.includes(k))},PQN[k]);b.onclick=()=>{const i=FREE.quals.indexOf(k);if(i>=0){if(FREE.quals.length>1)FREE.quals.splice(i,1);}else FREE.quals.push(k);b.setAttribute('aria-pressed',String(FREE.quals.includes(k)));save();};qb.append(b);}
  rndBox.append(el('div',{class:'lab'},'Chord types'),qb,el('p',{class:'note'},'Easy and Medium use white-key roots, Hard and Master use all 12.'));
- B.append(keyBox,rndBox);showSrc();
+ // B-1037: one row, two small pickers (key, scale); off unless "A scale" is chosen
+ {const pk=(id,lab,opts,get,set)=>{const s=el('select',{id,'aria-label':lab,class:'pk'});for(const [v,t] of opts){const o=el('option',{value:String(v)},t);if(String(v)==String(get()))o.selected=true;s.append(o);}s.onchange=()=>{set(s.value);save();};return s;};
+  scBox.append(el('div',{class:'lab'},'Key and scale'),el('div',{class:'pkRow'},pk('scKey','Key',[...Array(12).keys()].map(k=>[k,keyLabel(k)]),()=>FREE.skey,v=>FREE.skey=+v),pk('scScale','Scale',SCALES.map(x=>[x.id,x.name]),()=>FREE.scale,v=>FREE.scale=v)),
+   el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'Use 7th chords (not for Blues: it asks I7, IV7, V7)'));}
+ B.append(keyBox,scBox,rndBox);showSrc();
  const bv=el('span',{},''),sl=tempoSlider(50,160);sl.value=FREE.bpm||tierBpm();const sb=()=>bv.textContent=sl.value+' BPM';sl.oninput=()=>{FREE.bpm=+sl.value;sb();save();};sb();
  B.append(el('div',{class:'lab'},'Tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,bv),
   el('div',{class:'lab'},'Length'),seg([[16,'16 chords'],[32,'32 chords'],[1e9,'Endless']],()=>FREE.len,v=>{FREE.len=v;save();},'chips'),
   el('div',{class:'lab'},'Bass note'),seg([['root','Root bass','C'],['other','Other bass','C/E']],()=>FREE.bass,v=>{FREE.bass=v;save();},'seg3'),el('p',{class:'note'},'Root bass: the root is the lowest note (C). Other bass: another note is lowest, like C/E (a C chord with E at the bottom).'),
-  btn('Start practice',()=>begin({mode:'practice',world:'free',...FREE,bpm:FREE.bpm||tierBpm()}),'go'));};
+  stopRow(),btn('Start practice',()=>begin({mode:'practice',world:'free',...FREE,bpm:FREE.bpm||tierBpm()}),'go'));};
 SCR.chal=B=>{$('scrT').textContent='Challenges';const lvl=f=>el('div',{class:'acts'},...tiersOpen().map(t=>btn(TIERS[t].name,()=>f(t),t==opt.tier?'go':'ghost')));const d=dayNum(),F=FAMOUS[Math.floor(rng(d*7919)()*FAMOUS.length)];
  const L=el('div',{class:'list'});
  L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Daily run #'+(d-20793)),el('p',{},'Today: '+F.name+' ('+F.p.slice(0,8).map(x=>simplify(x,opt.tier)).join(' ')+'). 20 chords, 3 hearts, same for everyone today.'),el('p',{},tiersOpen().map(t=>TIERS[t].name+' '+(prog.daily[d+'.'+t]!=null?prog.daily[d+'.'+t]+'/20':'–')).join(' · '))),lvl(t=>begin({mode:'daily',tier:t}))));
@@ -2901,11 +3029,15 @@ SCR.progress=B=>{$('scrT').textContent='Progress';const D=prog.days||{},today=da
  const days=[];for(let d=today-13;d<=today;d++)days.push([d,D[d]]);const mx=Math.max(goal(),...days.map(x=>x[1]?x[1].n:0));
  const ch=el('div',{class:'pchart'});for(const [d,x] of days){const n=x?x.n:0,acc=x&&x.n?Math.round(x.ok/x.n*100):0;ch.append(el('div',{class:'pcol'+(n>=goal()?' met':''),title:n+' chords · '+acc+'% right'},el('i',{style:'height:'+Math.round(n/mx*100)+'%'}),el('small',{},['S','M','T','W','T','F','S'][new Date((d)*86400000).getUTCDay()])));}
  B.append(el('div',{class:'lab'},'Last 14 days'),ch);
- const all=Object.entries(stats).filter(([k,s])=>s[0]+s[1]>=3).map(([k,s])=>[k,Math.round(s[0]/(s[0]+s[1])*100),s[0]?s[2]/s[0]:0]);
- const weak=all.filter(x=>x[1]<80).sort((a,b)=>a[1]-b[1]).slice(0,6),strong=all.filter(x=>x[1]>=80).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,6);
- const chips=(L)=>el('div',{class:'weak'},...L.map(([k,p])=>el('span',{},k+' '+p+'%')));
- if(all.length){// B-25: only chords really below 80 % count as weak; no weak chords, no heading
-  if(weak.length)B.append(el('div',{class:'lab'},'Needs practice'),chips(weak),btn('Drill my weak chords',()=>begin({mode:'practice',world:'free',src:'weak',len:24}),'go'));if(strong.length)B.append(el('div',{class:'lab'},'Your strongest'),chips(strong));}
+ // B-1035: every chord with a verdict (Weak, Shaky, Solid, Mastered), its first-try rate and a small trend of the recent results; worst first, the first CROWS shown and the rest behind a button
+ const rows=Object.entries(stats).map(([k,s])=>({k,v:chordVerdict(s[0],s[1]),p:Math.round(s[0]/(s[0]+s[1]||1)*100),n:s[0]+s[1],t:chordTrend(s[3]),rt:s[0]?s[2]/s[0]:0})).filter(x=>x.v).sort((a,b)=>VERDICTS.indexOf(a.v)-VERDICTS.indexOf(b.v)||a.p-b.p||a.rt-b.rt);
+ if(rows.length){const CROWS=8,weak=rows.filter(x=>x.v=='Weak'||x.v=='Shaky');
+  if(weak.length)B.append(btn('Drill my weak chords',()=>begin({mode:'practice',world:'free',src:'weak',len:24}),'go'));
+  const row=x=>el('div',{class:'crow v'+x.v},el('b',{},x.k),el('span',{class:'vd'},x.v),el('span',{class:'pc'},x.p+'%'),
+   el('span',{class:'tr',title:x.t.dir==null?'Not enough tries for a trend yet':x.t.dir>0?'Getting better':x.t.dir<0?'Getting worse':'Steady'},...x.t.pts.map(q=>el('i',{style:'height:'+Math.max(2,Math.round(q*14))+'px'})),x.t.dir==null?'-':x.t.dir>0?'\u25B2':x.t.dir<0?'\u25BC':'='));
+  const W=el('div',{class:'crows'},...rows.slice(0,CROWS).map(row));
+  B.append(el('div',{class:'lab'},'Your chords'),W);
+  if(rows.length>CROWS){const more=btn('Show all '+rows.length+' chords',()=>{W.replaceChildren(...rows.map(row));more.remove();});B.append(more);}}
  else B.append(el('p',{class:'note'},'Play a few runs and your chord stats show up here.'));
  const L=el('div',{class:'list'});for(const n of Object.keys(CHAPTERS).map(Number)){const pc=prog.ch[n]||{},bb=prog.bonus||{};L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Chapter '+n+': '+CHAPTERS[n].title),el('p',{},[0,1,2].map(t_=>TIERS[t_].name+' '+starTxt(pc[t_]&&pc[t_].stars)).join('   ')+'   · bonus '+['clean','fast','boss'].filter(k=>bb[n+k]).length+'/3'))));}
  B.append(el('div',{class:'lab'},'Stars'),L);
@@ -2946,7 +3078,9 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
   sl.oninput=()=>{opt[k]=+sl.value/100;applyVol();sync();};sl.onchange=saveOpt;   // live while dragging, saved when let go
   B.append(el('div',{class:'lab'},name),el('div',{class:'sl'},el('span',{},'0'),sl,tv));}
  if(over)B.append(el('p',{class:'note'},'The mic check, level test and reset are in Settings from the main menu.'));else{
- B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Find my level',()=>openScr('onb'))));// B-1026: one button: the welcome screen offers a quick pick or the level test
+ B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Find my level',()=>openScr('onb'))));
+ // B-1038: the tutorial tips and the coach marks on each main screen show again
+ {const tb=btn('Show the tips again',()=>{tipsAgain();tb.textContent='Tips will show again ✓';},'ghost');tb.id='tipsAgain';B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},tb));}// B-1026: one button: the welcome screen offers a quick pick or the level test
  {const ti=el('input',{type:'text',id:'rsWord',autocomplete:'off',autocapitalize:'characters',spellcheck:'false','aria-label':'Type DELETE to confirm',placeholder:'DELETE'}),yes=btn('Yes, delete everything',()=>{if(ti.value.trim().toUpperCase()!='DELETE')return;for(const k of ['tavi-ch1-prog','tavi-stats'])localStorage.removeItem(k);location.reload();},'ghost danger');yes.id='rsYes';yes.disabled=true;
   ti.oninput=()=>{yes.disabled=ti.value.trim().toUpperCase()!='DELETE';};// B-1025: the delete button works only after the word DELETE is typed
   B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Reset progress',()=>{const w=$('rsConf');if(w){w.hidden=false;ti.value='';yes.disabled=true;w.scrollIntoView({block:'nearest'});}},'ghost danger')),
@@ -2975,7 +3109,7 @@ requestAnimationFrame(frame);
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={isGtr,mcSteps,micKey,GTR,PNO,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micCfg,micErrText,micFit,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={scaleChords,chordVerdict,tipSeen,tipsAgain,skipSign,coachSay,isGtr,mcSteps,micKey,GTR,PNO,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micCfg,micErrText,micFit,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>

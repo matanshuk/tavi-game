@@ -34,7 +34,7 @@ async function session(b,room){
  const p=await b.newPage({viewport:{width:1280,height:720}});
  p.on('pageerror',e=>errs.push(String(e)));
  await p.addInitScript(()=>{
-  localStorage.setItem('tavi-ch1',JSON.stringify({input:'mic',tier:1,onb:true}));
+  localStorage.setItem('tavi-ch1',JSON.stringify({input:'mic',tier:1,onb:true,tips:{off:1}}));
   const tc=new AudioContext(),dest=tc.createMediaStreamDestination();window.__tc=tc;window.__dest=dest;
   navigator.mediaDevices.getUserMedia=async()=>dest.stream;
   // a quiet room (B-29): continuous brown-ish noise (fan / street) at the RMS given by ?room= in the URL hash (default 0 = digital silence)

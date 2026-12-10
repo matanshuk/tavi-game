@@ -10,7 +10,7 @@ const ios=require('./ios');
   const ctx=await b.newContext({viewport:{width:1280,height:720}});
   const p=await ctx.newPage();
   const errs=[];let step='start';p.on('pageerror',e=>errs.push(step+': '+String(e).split('\n')[0]));p.on('console',m=>{if(m.type()=='error')errs.push(step+': '+m.text().split('\n')[0])});
-  await p.addInitScript(()=>localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true})));
+  await p.addInitScript(()=>localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true,tips:{off:1}})));
   await p.goto(PAGEURL);await p.waitForTimeout(2500);
   const OUT=process.env.OUT?path.resolve(process.env.OUT):path.resolve(__dirname,'..','..','screens');fs.mkdirSync(OUT,{recursive:true});
   const B=[[2,'willow'],[3,'bell'],[4,'jukebox'],[5,'shadow'],[6,'prism'],[7,'static']];

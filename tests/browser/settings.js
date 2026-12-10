@@ -23,7 +23,7 @@ async function open(b,{init,midi}={}){
   const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
 
   // ---- B-1010 ----
-  {const p=await open(b,{init:{input:'keys',tier:1,onb:true}});
+  {const p=await open(b,{init:{input:'keys',tier:1,onb:true,tips:{off:1}}});
    await p.evaluate(async()=>{__m.prog.played=true;await __m.begin({mode:'story',ch:1,how:'play',stage:1});});
    await p.waitForFunction(()=>__m.G.state=='play'&&__m.G.obs.length>0,null,{timeout:30000});
    const snap=()=>p.evaluate(()=>({T:__m.T,state:__m.G.state,stage:__m.G.stage,paused:__m.G.paused,score:__m.G.score,lives:__m.G.lives,n:__m.G.obs.length,x:__m.G.obs.map(o=>Math.round(o.x)).join(),t0:__m.G.runT0,scr:!document.getElementById('scr').hidden,pz:!document.getElementById('pz').hidden,warn:!!document.getElementById('runWarn')&&!document.getElementById('runWarn').hidden}));
@@ -65,7 +65,7 @@ async function open(b,{init,midi}={}){
    await p.close();}
 
   // boss fight: Settings pauses and resumes the same boss
-  {const p=await open(b,{init:{input:'keys',tier:1,onb:true}});
+  {const p=await open(b,{init:{input:'keys',tier:1,onb:true,tips:{off:1}}});
    await p.evaluate(async()=>{__m.prog.played=true;await __m.begin({mode:'story',ch:1,how:'boss'});});
    await p.waitForFunction(()=>__m.G.state=='boss'&&__m.G.boss,null,{timeout:30000});
    const bs=()=>p.evaluate(()=>({state:__m.G.state,boss:window.__b0?__m.G.boss===window.__b0:(window.__b0=__m.G.boss,true),hp:JSON.stringify([__m.G.boss.hp,__m.G.boss.ph]),paused:__m.G.paused,T:__m.T}));
@@ -74,7 +74,7 @@ async function open(b,{init,midi}={}){
    await p.close();}
 
   // ---- B-1012: level buttons carry only the name ----
-  {const p=await open(b,{init:{input:'keys',tier:1,onb:true}});
+  {const p=await open(b,{init:{input:'keys',tier:1,onb:true,tips:{off:1}}});
    const r=await p.evaluate(()=>{__m.openScr('settings');const bs=[...document.querySelectorAll('#scrB .seg3 button[data-v]')].slice(0,3).map(x=>[x.textContent,!!x.querySelector('small')]);
      const note=document.querySelector('#scrB .tierNote').textContent;document.querySelector('#scrB .seg3 button[data-v="0"]').click();return {bs,note,after:document.querySelector('#scrB .tierNote').textContent};});
    ok(r.bs.map(x=>x[0]).join()=='Easy,Medium,Hard'&&r.bs.every(x=>!x[1]),'Settings level buttons show only the names');
@@ -89,14 +89,14 @@ async function open(b,{init,midi}={}){
    await p.close();}
 
   // ---- B-1013: MIDI only in Settings ----
-  {const p=await open(b,{init:{input:'keys',tier:1,onb:true},midi:'granted'});
+  {const p=await open(b,{init:{input:'keys',tier:1,onb:true,tips:{off:1}},midi:'granted'});
    ok(await p.evaluate(()=>{__m.toMenu();return !document.getElementById('midiBtn')&&!document.querySelector('#menu .midiBtn,#menu .midiNote');}),'start screen has no MIDI button or MIDI line');
    await p.evaluate(()=>__m.openScr('settings'));
    ok(await p.evaluate(()=>!!document.querySelector('#scrB .midiBtn')&&!document.querySelector('#scrB .midiBtn').hidden),'Settings has the Connect MIDI button');
    await p.click('#scrB .midiBtn');await p.waitForTimeout(200);
    ok(await p.evaluate(()=>document.querySelector('#scrB .midiBtn').hidden&&document.querySelector('#scrB .midiNote').hidden),'MIDI permission granted: the button goes and no extra sentence is shown (B-1025)');
    await p.close();}
-  {const p=await open(b,{init:{input:'keys',tier:1,onb:true},midi:'denied'});
+  {const p=await open(b,{init:{input:'keys',tier:1,onb:true,tips:{off:1}},midi:'denied'});
    await p.evaluate(()=>__m.openScr('settings'));await p.click('#scrB .midiBtn');await p.waitForTimeout(200);
    ok(await p.evaluate(()=>/blocked/.test(document.querySelector('#scrB .midiNote').textContent)),'MIDI permission refused: Settings explains how to allow it');
    await p.close();}
@@ -129,7 +129,7 @@ async function open(b,{init,midi}={}){
    await p.close();}
 
   // ---- B-1025: Settings cleanup ----
-  {const p=await open(b,{init:{input:'keys',tier:1,onb:true}});
+  {const p=await open(b,{init:{input:'keys',tier:1,onb:true,tips:{off:1}}});
    const r=await p.evaluate(()=>{__m.openScr('settings');const B=document.getElementById('scrB'),t=B.textContent,labs=[...B.querySelectorAll('.lab')].map(x=>x.textContent),chk=[...B.querySelectorAll('label.chk')].map(x=>x.textContent);
      const iH=[...B.children].findIndex(e=>e.classList&&e.classList.contains('hintChk')),iT=[...B.children].findIndex(e=>e.classList&&e.classList.contains('tierNote')),iS=[...B.children].findIndex(e=>e.classList&&e.classList.contains('sl'));
      return {midi:/Have a MIDI piano|Plug in or switch on/.test(t),labs,iH,iT,iS,vol:[...B.querySelectorAll('input[type=range]')].map(x=>x.getAttribute('aria-label')+'='+x.value),redBtn:getComputedStyle([...B.querySelectorAll('button')].find(x=>x.textContent=='Reset progress')).backgroundColor};});
@@ -149,7 +149,7 @@ async function open(b,{init,midi}={}){
    await p.close();}
 
   // ---- B-1026: one "Find my level" button ----
-  {const p=await open(b,{init:{input:'keys',tier:1,onb:true}});
+  {const p=await open(b,{init:{input:'keys',tier:1,onb:true,tips:{off:1}}});
    const bt=await p.evaluate(()=>{__m.openScr('settings');return [...document.querySelectorAll('#scrB button')].map(x=>x.textContent);});
    ok(bt.includes('Find my level')&&!bt.includes('Take the level test')&&!bt.includes('Ask my level again'),'Settings has "Find my level" and no longer the two old buttons');
    await p.click('text=Find my level');await p.waitForTimeout(200);
@@ -161,7 +161,7 @@ async function open(b,{init,midi}={}){
    await p.close();}
 
   // ---- B-1027: pause panel and on-screen keys ----
-  {const p=await open(b,{init:{input:'keys',tier:1,onb:true}});
+  {const p=await open(b,{init:{input:'keys',tier:1,onb:true,tips:{off:1}}});
    await p.evaluate(async()=>{__m.prog.played=true;await __m.begin({mode:'story',ch:1,how:'play',stage:1});});
    await p.waitForFunction(()=>__m.G.state=='play',null,{timeout:30000});
    const k=await p.evaluate(()=>[...document.querySelectorAll('#kb .k.w')].map(x=>x.textContent));

@@ -35,10 +35,10 @@ function grab(name) {
   throw new Error('check-data: could not find the end of "' + name + '"');
 }
 
-const NAMES = ['LET', 'TYPES', 'RPC', 'pcOf', 'chord', 'SP', 'trans', 'UPG', 'simplify', 'CHAPTERS', 'PWORLDS', 'KEYED_LVL', 'keyLabel', 'FAMOUS',
+const NAMES = ['GB', 'tdx', 'EASY_GB1', 'EASY_CLOSE', 'gbFor', 'maxRun', 'VERDICT_MIN', 'MASTERED_MIN', 'MASTERED_AT', 'SOLID_AT', 'SHAKY_AT', 'RECENT_MAX', 'VERDICTS', 'chordVerdict', 'chordTrend', 'SCALES', 'SCALE_TRI', 'SCALE_SEV', 'scaleChords', 'COACH_MAX', 'TUTOR', 'COACH', 'tipSeen', 'tipMark', 'tipOnce', 'tipSlide', 'LET', 'TYPES', 'RPC', 'pcOf', 'chord', 'SP', 'trans', 'UPG', 'simplify', 'CHAPTERS', 'PWORLDS', 'KEYED_LVL', 'keyLabel', 'FAMOUS',
   'keyChords', 'PQUAL', 'CH', 'invert', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'I_INTRO', 'I_MIRROR', 'I_JOIN', 'I_BOSS', 'I_END', 'V_INTRO', 'V_AFTER', 'V_BOSS', 'V_END', 'V_MISS', 'ST', 'partyFor', 'partyEnd', 'qc', 'resolves', 'BT', 'STATIC_MECH'];
 const code = NAMES.map(grab).join(';\n') + ';\n({' + NAMES.join(',') + '})';
-const D = vm.runInNewContext(code, { W: 640, H: 360, GY: 294, FY: 306, TX: 170 });
+const D = vm.runInNewContext(code, { W: 640, H: 360, GY: 294, FY: 306, TX: 170, opt: { tips: { off: 1 } }, saveOpt() {} });
 
 const errs = [];
 const bad = (where, msg) => errs.push(where + ': ' + msg);
@@ -278,4 +278,50 @@ if (uniq.length) {
     if (b === c.root || !c.pcs.includes(b)) { bad('invert', '"' + s + '": the bass must be another note of ' + n); break; }
   }
 }
+{ // B-1030: Easy's gentle start: in chapter 1 the first stage asks single signs (a rest between them), the second pairs, and a run of three comes only in the third stage; tempo stays the tier's
+  const runs = [0, 1, 2].map(i => D.maxRun(D.gbFor(0, i, 1)));
+  if (runs[0] !== 1) bad('Easy ramp', 'chapter 1 stage 1 must ask single signs with rests, got runs of ' + runs[0]);
+  if (runs[1] !== 2) bad('Easy ramp', 'chapter 1 stage 2 must ask pairs, got runs of ' + runs[1]);
+  if (runs[2] !== 3) bad('Easy ramp', 'chapter 1 stage 3 is where three in a row come, got runs of ' + runs[2]);
+  for (const t of [1, 2, 3]) for (const ch of [1, 2]) for (let i = 0; i < 3; i++) if (JSON.stringify(D.gbFor(t, i, ch)) !== JSON.stringify(D.GB[D.tdx(t)][i])) bad('Easy ramp', 'only the Easy tier changes the gaps (tier ' + t + ')');
+  for (const ch of [2, 3, 4, 5, 6, 7]) for (let i = 0; i < 3; i++) if (JSON.stringify(D.gbFor(0, i, ch)) !== JSON.stringify(D.GB[0][i])) bad('Easy ramp', 'chapter ' + ch + ' keeps the old Easy gaps');
+}
+{ // B-1035: the verdict thresholds
+  const V = D.chordVerdict;
+  if (V(2, 0) !== null) bad('verdict', 'fewer than ' + D.VERDICT_MIN + ' tries has no verdict');
+  if (V(3, 0) !== 'Solid') bad('verdict', '3 of 3 right is Solid, not Mastered (needs ' + D.MASTERED_MIN + ' tries): ' + V(3, 0));
+  if (V(10, 0) !== 'Mastered' || V(19, 1) !== 'Mastered') bad('verdict', '10 of 10 and 19 of 20 are Mastered');
+  if (V(9, 1) !== 'Solid' || V(4, 1) !== 'Solid') bad('verdict', '80 to 94 % is Solid');
+  if (V(3, 2) !== 'Shaky' || V(6, 4) !== 'Shaky') bad('verdict', '60 to 79 % is Shaky');
+  if (V(1, 2) !== 'Weak' || V(5, 5) !== 'Weak') bad('verdict', 'under 60 % is Weak');
+  if (!(D.SHAKY_AT < D.SOLID_AT && D.SOLID_AT < D.MASTERED_AT)) bad('verdict', 'thresholds must rise from Shaky to Mastered');
+  if (D.chordTrend('1010').dir !== null) bad('trend', 'under 8 results has no trend');
+  if (D.chordTrend('0000011111').dir !== 1 || D.chordTrend('1111100000').dir !== -1 || D.chordTrend('10101010').dir !== 0) bad('trend', 'direction wrong');
+  const t = D.chordTrend('00001111100001111111'); if (t.pts.length !== 4 || t.pts.some(x => x < 0 || x > 1)) bad('trend', 'a trend has up to 4 points between 0 and 1');
+}
+{ // B-1037: every scale asks only chords the engine knows, in every key, with and without 7ths; the blues asks I7, IV7, V7
+  for (const sc of D.SCALES) for (let r = 0; r < 12; r++) for (const sev of [false, true]) {
+    const cs = D.scaleChords(r, sc.id, sev);
+    if (cs.length < 3) bad('scale ' + sc.id, 'needs at least 3 chords, got ' + cs.length);
+    for (const c of cs) parses(c, 'scale ' + sc.id + ' in ' + D.SP[r]);
+  }
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (!eq(D.scaleChords(0, 'major', false), ['C', 'Dm', 'Em', 'F', 'G', 'Am', 'Bdim'])) bad('scale major', 'C major triads wrong: ' + D.scaleChords(0, 'major', false));
+  if (!eq(D.scaleChords(0, 'major', true), ['Cmaj7', 'Dm7', 'Em7', 'Fmaj7', 'G7', 'Am7', 'Bm7b5'])) bad('scale major', 'C major 7ths wrong: ' + D.scaleChords(0, 'major', true));
+  if (!eq(D.scaleChords(9, 'minor', false), ['Am', 'Bdim', 'C', 'Dm', 'Em', 'F', 'G'])) bad('scale minor', 'A minor triads wrong');
+  if (!eq(D.scaleChords(9, 'harm', false), ['Am', 'Bdim', 'Caug', 'Dm', 'E', 'F', 'Abdim'])) bad('scale harmonic minor', 'A harmonic minor triads wrong: ' + D.scaleChords(9, 'harm', false));
+  if (!eq(D.scaleChords(2, 'dorian', false), ['Dm', 'Em', 'F', 'G', 'Am', 'Bdim', 'C'])) bad('scale dorian', 'D dorian triads wrong');
+  if (!eq(D.scaleChords(7, 'mixo', true), ['G7', 'Am7', 'Bm7b5', 'Cmaj7', 'Dm7', 'Em7', 'Fmaj7'])) bad('scale mixolydian', 'G mixolydian 7ths wrong: ' + D.scaleChords(7, 'mixo', true));
+  if (!eq(D.scaleChords(0, 'blues', true), ['C7', 'F7', 'G7']) || !eq(D.scaleChords(0, 'blues', false), ['C7', 'F7', 'G7'])) bad('scale blues', 'blues must ask I7, IV7, V7');
+}
+{ // B-1038: the tutorial and the coach marks are short (they must fit a 320 px phone); every screen with marks has at least one
+  if (D.TUTOR.length !== 3) bad('TUTOR', 'the tutorial has three tips');
+  for (const t of D.TUTOR) if (t.length > D.COACH_MAX) bad('TUTOR', 'too long (' + t.length + '): ' + t);
+  for (const k of ['story', 'practice', 'chal', 'progress', 'settings']) {
+    if (!D.COACH[k] || !D.COACH[k].length) bad('COACH', k + ' has no coach marks');
+    for (const s of D.COACH[k] || []) { if (!s.sel || !s.t) bad('COACH.' + k, 'a mark needs sel and t'); else if (s.t.length > D.COACH_MAX) bad('COACH.' + k, 'too long (' + s.t.length + '): ' + s.t); }
+  }
+}
+const uniq2 = [...new Set(errs)];
+if (uniq2.length) { console.log(uniq2.length + ' problem(s) in the game data:\n- ' + uniq2.slice(0, 60).join('\n- ')); process.exit(1); }
 console.log('data ok: ' + Object.keys(D.CHAPTERS).length + ' chapters, ' + D.PWORLDS.length + ' practice worlds, ' + D.FAMOUS.length + ' famous progressions, speed levels, level test and practice keys');

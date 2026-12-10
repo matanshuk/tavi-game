@@ -101,7 +101,7 @@ function inspect(PAD,ART){
   const out=[];
   const vis=e=>{if(!e.getClientRects().length)return false;for(let x=e;x&&x!==document.body;x=x.parentElement){const s=getComputedStyle(x);if(x.hidden||s.display=='none'||s.visibility=='hidden')return false;}return true;};
   const name=e=>{let s=e.tagName.toLowerCase();if(e.id)s+='#'+e.id;else if(e.classList.length)s+='.'+[...e.classList].join('.');const t=(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,24);return s+(t?' "'+t+'"':'');};
-  const BOX='button,.panel,.item,.tile,.warn,.res,.pstat>div,.bdg,.jinfo,.cap,.who,.weak span,.chipb';
+  const BOX='button,.panel,.item,.tile,.warn,.res,.pstat>div,.bdg,.jinfo,.cap,.who,.weak span,.crow,.crow .vd,.chipb';
   const SCROLLERS=new Set(['panel','ov']);
   const inner=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e),bw=p=>parseFloat(s['border'+p+'Width'])||0;return {l:r.left+bw('Left'),r:r.right-bw('Right'),t:r.top+bw('Top'),b:r.bottom-bw('Bottom')};};
   const seen=new Set(),add=(e,m)=>{const k=name(e)+m;if(!seen.has(k)){seen.add(k);out.push([name(e),m]);}};
@@ -161,7 +161,7 @@ function inspect(PAD,ART){
   const bad=[],errs=[];
   for(const [w,h] of SIZES){
     const ctx=await b.newContext(w<=844?ios.device({width:w,height:h}):{viewport:{width:w,height:h}});
-    await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true}));localStorage.setItem('tavi-sk','1');});
+    await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true,tips:{off:1}}));localStorage.setItem('tavi-sk','1');});
     const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
     await p.goto(PAGEURL);await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(500);
     for(const [nm,fn] of SCREENS){if(NOAUDIO&&(nm=='results'||nm.startsWith('settings over a run')))continue;
@@ -188,7 +188,7 @@ function inspect(PAD,ART){
   const rotState=p=>p.evaluate(()=>{const r=document.getElementById('rot'),c=getComputedStyle(r),b=r.getBoundingClientRect();return {show:c.display!='none',want:r.dataset.want,paused:!!__m.G.paused,full:b.width>=innerWidth-1&&b.height>=innerHeight-1,fit:r.scrollWidth<=r.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1};});
   if(!NOAUDIO)for(const [w,h,phone] of [...PH.map(x=>[...x,true]),...TAB.map(x=>[...x,false])]){
     const ctx=await b.newContext(phone||w<1200?ios.device({width:w,height:h}):{viewport:{width:w,height:h}});
-    await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true}));localStorage.setItem('tavi-sk','1');});
+    await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true,tips:{off:1}}));localStorage.setItem('tavi-sk','1');});
     const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
     await p.goto(PAGEURL);await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(400);
     const chk=async(label,exp)=>{await p.waitForTimeout(300);const st=await rotState(p);

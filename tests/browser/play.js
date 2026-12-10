@@ -10,7 +10,7 @@ const SIGNS=4;
 // a re-press anywhere inside the second sign's window does, and so does a C pressed after the first sign was cleared and held until the second one arms.
 async function held(){
   const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});const p=await b.newPage();
-  await p.addInitScript(()=>localStorage.setItem('tavi-ch1',JSON.stringify({input:'keys',tier:0,onb:true})));
+  await p.addInitScript(()=>localStorage.setItem('tavi-ch1',JSON.stringify({input:'keys',tier:0,onb:true,tips:{off:1}})));
   await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'));
   const r=await p.evaluate(async()=>{__m.opt.input='keys';__m.prog.played=true;await __m.begin({mode:'story',ch:1,how:'play',stage:0});
     let first=null,second=null,t2=0,stillHeld=null;const t0=performance.now();
@@ -31,7 +31,7 @@ if(process.argv[2]=='held'){held();return;}
   const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
   const p=await b.newPage({viewport:{width:1280,height:720}});
   const errs=[],fails=[];p.on('pageerror',e=>errs.push(String(e)));
-  await p.addInitScript(()=>localStorage.setItem('tavi-ch1',JSON.stringify({input:'keys',tier:0,onb:true})));
+  await p.addInitScript(()=>localStorage.setItem('tavi-ch1',JSON.stringify({input:'keys',tier:0,onb:true,tips:{off:1}})));
   await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));
   await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});
   for(const [label,run] of RUNS){

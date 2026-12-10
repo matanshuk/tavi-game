@@ -32,6 +32,18 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .note{font:11px/1.5 var(--sk);opacity:.75;margin:0}
 .warn{background:#ffe0d6;border:3px solid var(--coral);padding:8px;font:12px var(--sk)}
 .warn[hidden]{display:none}
+#coach{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:calc(100% - 16px);max-width:430px;box-sizing:border-box;z-index:46;background:var(--cream);color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink),0 0 0 3px var(--gold);padding:8px 10px;display:grid;gap:8px;text-align:left}
+#coach[hidden]{display:none}
+#coach p{margin:0;font:9px/1.6 var(--px)}
+#coach .coachB{display:flex;gap:8px;justify-content:flex-end}
+#coach .coachB button{min-height:34px;min-width:64px;font:8px var(--px);padding:0 10px;border-width:3px;border-image:none;border-style:solid;border-color:var(--ink);box-shadow:none;background:#fff;color:var(--ink);text-shadow:none;cursor:pointer}
+#coach .coachB .go{background:var(--gold)}
+#coach .coachB button[hidden]{display:none}
+#coach.tut{bottom:auto;top:44px}
+@media (orientation:portrait){#coach{position:fixed;z-index:46}}
+.coachHi{outline:4px solid var(--gold);outline-offset:3px;animation:coachPulse 1s steps(2) infinite}
+@keyframes coachPulse{50%{outline-color:var(--coral)}}
+@media (prefers-reduced-motion:reduce){.coachHi{animation:none}}
 #toast{position:absolute;right:4px;top:52px;z-index:45;max-width:46%;box-sizing:border-box;display:flex;align-items:center;gap:6px;background:#ffc23d;color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);padding:5px 7px;font:8px/1.3 var(--px);pointer-events:none;transform:translateX(120%);transition:transform .35s steps(6)}
 #toast[hidden]{display:none}#toast.on{transform:none}#toast img{width:20px;height:20px;flex:none;image-rendering:pixelated}#toast small{display:block;font-size:7px;opacity:.75}#toast b{overflow-wrap:anywhere}
 #snd{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:50;max-width:92%;background:#ffc23d;color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);padding:8px 12px;font:10px/1.4 var(--px);cursor:pointer}
@@ -50,7 +62,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @keyframes bl{50%{opacity:0}}
 #btns{position:absolute;bottom:8px;left:8px;display:flex;gap:6px;z-index:4}
 #btns button{min-height:34px;padding:0 10px;border:3px solid var(--ink);background:var(--cream);color:var(--ink);font:8px var(--px);cursor:pointer}
-#btns[hidden]{display:none}
+#btns[hidden],#btns button[hidden]{display:none!important}
+#bSkip{font:8px var(--px)!important;padding:0 8px!important;white-space:nowrap}
 #kb{position:relative;height:var(--kbh,0px);background:#120a16;display:none;touch-action:none}
 #kb.on{display:block}
 .k{position:absolute;bottom:6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;justify-content:center;font:8px var(--px);padding-bottom:6px;cursor:pointer;border:2px solid #120a16}
@@ -111,6 +124,16 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .chk{display:flex;gap:8px;align-items:center;font:12px var(--sk);cursor:pointer;text-align:left}
 .res{font:12px/1.6 var(--sk);text-align:left;background:#fff;border:3px solid var(--ink);padding:8px 10px}
 .res b{font:9px var(--px)}
+.pkRow{display:flex;gap:8px}
+.pk{flex:1;min-width:0;min-height:44px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:9px var(--px);padding:0 4px}
+.crows{display:grid;gap:6px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px 8px;align-items:center;border:2px solid var(--ink);background:#fff;padding:6px 8px;font:8px/1.4 var(--px);text-align:left}
+.crow b{font:9px var(--px);overflow-wrap:anywhere}
+.crow .vd{padding:3px 5px;border:2px solid var(--ink);background:#ffe0d6;font-size:7px}
+.crow.vShaky .vd{background:#ffe9a8}.crow.vSolid .vd{background:#d6f2d2}.crow.vMastered .vd{background:#9fe3a8}
+.crow .tr{display:flex;align-items:flex-end;gap:2px;min-width:44px;height:16px;font-size:7px}
+.crow .tr i{display:block;width:5px;background:var(--teal)}
+@media(max-width:380px){.crow{grid-template-columns:minmax(0,1fr) auto auto;}.crow .tr{grid-column:1/-1}}
 .weak{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .weak span{font:9px var(--px);border:2px solid var(--ink);padding:4px 6px;background:#ffe0d6}
 #pz .panel{max-width:360px}
