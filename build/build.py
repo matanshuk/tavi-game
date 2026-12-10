@@ -108,6 +108,8 @@ PL=AS+'/pl'
 for wn in ['pop','blues','jazz','city','swamp','volcano','isles']:
     for L in ['sky','far','mid']: single('w_%s_%s'%(wn,L),'%s/worlds/%s/%s.png'%(PL,wn,L))
     for f in sorted(glob.glob('%s/worlds/%s/prop_*.png'%(PL,wn))): single('wp_%s_%s'%(wn,os.path.basename(f)[5:-4]),f)
+# B-1041: the crystal isles' own ground strip (piano keys between crystal rubble) and one bridge plank (cut into pieces in code)
+single('w_isles_ground',PL+'/worlds/isles/ground.png');single('w_isles_bridge',PL+'/worlds/isles/bridge.png')
 
 # remix worlds: mix skies, layers and props of pop/blues/jazz with a colour grade per world (no PixelLab)
 from PIL import ImageEnhance

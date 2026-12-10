@@ -11,6 +11,8 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-10 13:20 | feature | Story scenes fill every screen shape: each frame is drawn for the shape of its picture area (wider world, characters kept in the middle), no blurred side bands; new check storyfit.js | Matan | B-1039, PR #17 |
+| 2026-12-10 13:20 | art | Crystal isles: PixelLab ground strip, bridge plank and unlit crystal replace the code-drawn ones | Matan | B-1041, PR #17 |
 | 2026-12-10 13:00 | feature | Hints only when needed: story tip slides, stage and boss banner lines show the first time or after a lost run in that chapter, otherwise the banner names the world or the level and tempo; a chord missed twice gets its notes under the sign again. List of tips: docs/qa/items/B-1029/tips.md (B-1029) | Matan | B-1029 (PR pending) |
 | 2026-12-10 13:00 | feature | Easy gentler start: in chapter 1 the first stage asks single signs with a 6-beat rest, the second pairs (4,6), three in a row only in stage 3 (4,4,6); tempo and other chapters unchanged (B-1030) | Matan | B-1030 (PR pending) |
 | 2026-12-10 13:00 | feature | Progress: every chord with a verdict (Weak under 60 %, Shaky 60-79, Solid 80-94, Mastered 95+ with 10+ tries; none under 3 tries), first-try rate and a trend of the last 20 results (B-1035) | Matan | B-1035 (PR pending) |

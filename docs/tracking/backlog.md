@@ -7,9 +7,7 @@
 
 ## Open
 
-- [ ] **B-1039 · Story scene images fit each screen** · Matan, 2026-12-10: scene images are blurred at the sides on some screens. · **How:** wider PixelLab versions of each scene (Matan agreed, 2026-12-10), made on Matan's PC, so there are no blurred side bands, without hurting what the player sees in the run. · **Size:** medium · Matan, 2026-12-10
 - [ ] **B-1040 · Story roadmap image for the new chapters** · Matan, 2026-12-10 · **How:** merged into B-1042 (Matan, 2026-12-10: the story map itself, made in PixelLab). · **Size:** small · Matan, 2026-12-10
-- [ ] **B-1041 · Crystal isles world in PixelLab art** · Matan, 2026-12-10: the crystal world is still drawn in code. · **How:** on Matan's PC (PixelLab MCP): generate options, Matan picks, then replace the code-drawn parts. · **Size:** medium · Matan, 2026-12-10
 - [ ] **B-1042 · Story map art from PixelLab** · Matan, 2026-12-10: the map is drawn fully in code. · **How:** on Matan's PC: PixelLab gates, clouds and ground tiles per world; options first, Matan picks, then they replace the code drawings (B-1011 map). · **Size:** medium–large · Matan, 2026-12-10
 
 

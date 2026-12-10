@@ -108,5 +108,7 @@ function nextSlide(){const s=SQ.shift();if(!s){$('story').hidden=true;const d=SD
  $('sWho').textContent=s[1] in WHO?WHO[s[1]]:s[1];portrait(s[1]);$('sTxt').textContent='';typ=0;shown=0;$('sTip').hidden=true;}
 function storyTick(dt){if(!cur||$('story').hidden)return;const s=cur[2];if(shown>=s.length){$('sTip').hidden=false;return;}if(tpause>0){tpause-=dt;return;}typ+=dt*38;const n=Math.min(s.length,Math.floor(typ));if(n>shown){for(let i=shown;i<n;i++)if(i%2==0&&s[i]!=' ')blip(cur[1],i);shown=n;$('sTxt').textContent=s.slice(0,n);const ch=s[n-1];if(n<s.length&&/[.!?]/.test(ch)&&!/[.!?]/.test(s[n]||'')){tpause=.32;typ=n;}else if(ch==','){tpause=.14;typ=n;}}}
 function storyTap(){if(!cur)return;if(shown<cur[2].length){shown=cur[2].length;typ=shown;$('sTxt').textContent=cur[2];$('sTip').hidden=false;}else nextSlide();}
+// B-1039: a turned phone or resized window draws the frame again for the new shape of the picture area
+addEventListener('resize',()=>{if($('story').hidden||!SCENES[lastImg])return;const src=storySrc(lastImg),el=$('sImg');if(el.dataset.k!=lastImg+src.length){el.dataset.k=lastImg+src.length;el.src=src;}});
 $('sCap').onclick=storyTap;$('sImg').onclick=storyTap;$('sSkip').onclick=()=>{SQ=[];nextSlide();};
 {let lt=performance.now();const loop=ts=>{storyTick(Math.min(.05,(ts-lt)/1000));lt=ts;requestAnimationFrame(loop);};requestAnimationFrame(loop);}

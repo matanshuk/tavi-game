@@ -124,7 +124,7 @@ function drawParty(){
 function drawObs(o){
  const sk=o.sink?Math.max(0,Math.min(1,(VX1-o.x)/(VX1-TX))):0;
  const fade=o.st=='bad'&&o.type!='flower'&&o.type!='imp'?Math.max(0,1-(T-o.t)/1.2):1;
- if(o.type=='rock'||o.type=='gap'){const rn=tn(o.rock),m=META[o.rock],s=o.rock=='rock1'?.8:.9,w=Math.round(m.fw*s),hh=Math.round(m.fh*s),X=Math.round(o.x-w/2),Y=Math.round(FY-m.by*s);o.top=FY-(m.by-m.ty)*s;
+ if(o.type=='rock'||o.type=='gap'){const rk=o.type=='gap'&&o.st=='come'&&o.rock=='wp_isles_crystal_on'&&im.wp_isles_crystal_off?'wp_isles_crystal_off':o.rock,rn=tn(rk),m=META[rk],s=o.rock=='rock1'?.8:.9,w=Math.round(m.fw*s),hh=Math.round(m.fh*s),X=Math.round(o.x-w/2),Y=Math.round(FY-m.by*s);o.top=FY-(m.by-m.ty)*s;
   if(o.dead){const k=(T-o.dead)/.32;if(k<1){const sq=Math.round(hh*k*.4);g.globalAlpha=1-k;g.drawImage(im[rn],X,Y+sq,w,hh-sq);if(k<.4){g.globalAlpha=(1-k/.4)*.8;g.drawImage(wht(rn),X,Y+sq,w,hh-sq);}g.globalAlpha=1;}}
   else if(o.sink){const dn=Math.round(sk*hh*.55);o.top+=dn;shadow(o.x,FY,w*.7);g.save();g.beginPath();g.rect(VX0-20,VY0-20,LW+40,FY+1-VY0+20);g.clip();g.globalAlpha=fade;g.drawImage(im[rn],X,Y+dn,w,hh);g.globalAlpha=1;g.restore();mudRings(o.x,sk,fade);}
   else{shadow(o.x,FY,w*.7);g.globalAlpha=fade;g.drawImage(im[rn],X,Y,w,hh);g.globalAlpha=1;}}
