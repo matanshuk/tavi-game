@@ -26,7 +26,7 @@ document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAud
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
 // ---------- story map (B-1011): a winding road through the 7 worlds, painted in code ----------
 // Layout in CSS px: world i spans MAP.TOP+i*SEC .. +SEC; its banner sits just under the gate, then 4 pins (3 stages + boss); the gate to the next world is on the boundary.
-const MAP={PS:3,SEC:360,TOP:24,PIN0:118,PIN:58,AMP:.25,PER:260,PATHR:13,GATE:[128,80]};
+const MAP={PS:3,SEC:380,TOP:24,PIN0:140,PIN:56,BAN:44,AMP:.25,PER:260,PATHR:13,GATE:[128,80]};
 const mulb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 // g ground [base,dark,light] · p road [fill,edge,speck] · st stone [light,dark,carving] · rl record label · tr tree colours · bf butterfly [wing,note] · gl gate flag
 const MAPW=[
@@ -83,20 +83,21 @@ const mapFinURL=done=>mapSheet('fin'+done,()=>mapSprite(28,20,c=>{c.fillStyle=OU
 function mapEll(c,cx,cy,rx,ry,col){c.fillStyle=col;ry=Math.max(1,Math.round(ry));for(let j=-ry;j<=ry;j++){const w=Math.floor(rx*Math.sqrt(1-j*j/(ry*ry+.01))+.5);c.fillRect(Math.round(cx-w),Math.round(cy+j),w*2+1,1);}}
 const MAPF={// ground details per world (painted before the road, so the road simply covers them)
  meadow:(c,r,aw,y0,y1,P)=>{for(let k=0;k<aw*(y1-y0)/60;k++){const x=2+r()*(aw-4)|0,y=y0+3+(r()*(y1-y0-6)|0);if(r()<.4){mapPx(c,P.g[1],[[x,y,1,2],[x-1,y+1],[x+1,y+1]]);}else{mapPx(c,'#fff4dc',[[x-1,y],[x+1,y],[x,y-1],[x,y+1]]);mapPx(c,['#e0563a','#ffd56b','#ff9fd0','#ffc23d'][r()*4|0],[[x,y]]);}}},
- forest:(c,r,aw,y0,y1,P)=>{for(let k=0;k<aw*(y1-y0)/70;k++){const x=2+r()*(aw-4)|0,y=y0+3+(r()*(y1-y0-6)|0);if(r()<.45){mapPx(c,'#e0563a',[[x,y,3,1],[x+1,y-1]]);mapPx(c,'#fff4dc',[[x+1,y]]);mapPx(c,'#e8d49a',[[x+1,y+1]]);}else mapPx(c,P.g[1],[[x,y,3,1],[x+1,y+1]]);}},
+ forest:(c,r,aw,y0,y1,P)=>{for(let k=0;k<aw*(y1-y0)/110;k++){const x=2+r()*(aw-4)|0,y=y0+3+(r()*(y1-y0-6)|0);mapPx(c,r()<.2?P.g[2]:P.g[1],[[x,y,3,1],[x+1,y+1]]);}},// B-1045: only dark and light grass tufts, no red mushrooms (they read as confetti)
  peaks:(c,r,aw,y0,y1,P)=>{for(let k=0;k<aw*(y1-y0)/380;k++){const x=r()*aw,y=y0+4+r()*(y1-y0-8),rx=3+r()*5,ry=1+r()*2;mapEll(c,x,y,rx+1,ry+1,'#c9c4d8');mapEll(c,x,y,rx,ry,'#f4f4fa');}for(let k=0;k<aw*(y1-y0)/90;k++)mapPx(c,P.g[1],[[r()*aw|0,y0+(r()*(y1-y0)|0),2,1]]);},
  city:(c,r,aw,y0,y1,P)=>{c.fillStyle=P.g[1];for(let y=y0;y<y1;y+=6){c.fillRect(0,y,aw,1);for(let x=(((y-y0)/6|0)%2)*6;x<aw;x+=12)c.fillRect(x,y,1,6);}for(let k=0;k<aw*(y1-y0)/500;k++)mapEll(c,r()*aw,y0+4+r()*(y1-y0-8),3+r()*3,1,'#5a6aa0');},
  swamp:(c,r,aw,y0,y1,P)=>{for(let k=0;k<aw*(y1-y0)/260;k++){const x=r()*aw,y=y0+5+r()*(y1-y0-10),rx=5+r()*6,ry=2+r()*2;mapEll(c,x,y,rx+1,ry+1,'#2a3d26');mapEll(c,x,y,rx,ry,'#2f4f4a');mapPx(c,'#4f7a70',[[x-rx/2|0,y|0,3,1],[x+rx/3|0,(y|0)+1,2,1]]);}
   for(let k=0;k<aw*(y1-y0)/120;k++){const x=r()*aw|0,y=y0+4+(r()*(y1-y0-8)|0);mapPx(c,'#7a9a52',[[x,y,1,4],[x+2,y+1,1,3]]);mapPx(c,'#6b4a2a',[[x,y-1,1,1],[x+2,y,1,1]]);}},
  isles:(c,r,aw,y0,y1,P)=>{for(let k=0;k<aw*(y1-y0)/70;k++){const x=r()*aw|0,y=y0+(r()*(y1-y0)|0);mapPx(c,P.g[2],[[x,y,3,1],[x+3,y+1,2,1]]);}
   for(let k=0;k<aw*(y1-y0)/700;k++){const x=r()*aw,y=y0+8+r()*(y1-y0-16),rx=5+r()*4;mapEll(c,x,y+1,rx+1,3,'#9c7e46');mapEll(c,x,y,rx,3,'#e8d8a0');mapEll(c,x,y-1,rx-2,2,'#6fbf4a');}},
- volcano:(c,r,aw,y0,y1,P)=>{for(let k=0;k<aw*(y1-y0)/500;k++){let x=r()*aw|0,y=y0+(r()*(y1-y0-20)|0);for(let s=0;s<8+r()*8;s++){mapPx(c,r()<.3?'#ffc23d':'#ff7a1a',[[x,y]]);x+=(r()*3|0)-1;y+=r()<.7?1:0;}}
-  for(let k=0;k<aw*(y1-y0)/900;k++){const x=r()*aw,y=y0+6+r()*(y1-y0-12),rx=4+r()*4;mapEll(c,x,y,rx+1,3,'#2b1616');mapEll(c,x,y,rx,2,'#ff7a1a');mapPx(c,'#ffc23d',[[x|0,y|0,3,1]]);}
-  for(let k=0;k<aw*(y1-y0)/60;k++)mapPx(c,'#ff9a4a',[[r()*aw|0,y0+(r()*(y1-y0)|0)]]);}
+ volcano:(c,r,aw,y0,y1,P)=>{// B-1045: fewer and dimmer lava (dark red-orange, never brighter than the pins and labels)
+  for(let k=0;k<aw*(y1-y0)/1500;k++){let x=r()*aw|0,y=y0+(r()*(y1-y0-20)|0);for(let s=0;s<6+r()*6;s++){mapPx(c,r()<.3?'#b0541e':'#8a3a1a',[[x,y]]);x+=(r()*3|0)-1;y+=r()<.7?1:0;}}
+  for(let k=0;k<aw*(y1-y0)/2400;k++){const x=r()*aw,y=y0+6+r()*(y1-y0-12),rx=4+r()*3;mapEll(c,x,y,rx+1,3,'#2b1616');mapEll(c,x,y,rx,2,'#9a4a1c');mapPx(c,'#c06a28',[[x|0,y|0,3,1]]);}
+  for(let k=0;k<aw*(y1-y0)/260;k++)mapPx(c,'#7a3a22',[[r()*aw|0,y0+(r()*(y1-y0)|0)]]);}
 };
 // paints everything that depends on the map's width: ground, road, scenery, clouds and the little animated things
 function mapBuild(mp,W,S){
- const {PS,SEC,TOP,PIN0,PIN,PATHR}=MAP,H=S.H,aw=Math.ceil(W/PS),ah=Math.ceil(H/PS),B=i=>TOP+i*SEC,cx=y=>W*(.5+MAP.AMP*Math.sin(y*6.2832/MAP.PER)),rnd=mulb(1234+W);
+ const {PS,SEC,TOP,PIN0,PIN,PATHR,BAN}=MAP,H=S.H,aw=Math.ceil(W/PS),ah=Math.ceil(H/PS),B=i=>TOP+i*SEC,cx=y=>W*(.5+MAP.AMP*Math.sin(y*6.2832/MAP.PER)),rnd=mulb(1234+W);
  mp.querySelectorAll('.mg,.mcl,.pf,.bell,.bf').forEach(e=>e.remove());
  // the tiles come from the core bundle; if one is still decoding (the map opened in the first moments), draw once more when they are ready
  const late=Object.keys(UIK).filter(k=>k.startsWith('map_')&&!UIIMG[k].complete);if(late.length&&!mp._wait){mp._wait=1;Promise.all(late.map(k=>UIIMG[k].decode().catch(()=>0))).then(()=>{if(mp.isConnected)mapBuild(mp,W,S);});}
@@ -106,6 +107,8 @@ function mapBuild(mp,W,S){
  for(let i=0;i<7;i++){c.fillStyle=pat('ground_'+MAPW[i].id)||MAPW[i].g[0];for(let x=0;x<aw;x++){const y0=i?by(i,x):0,y1=i<6?by(i+1,x):ah;c.fillRect(x,y0,1,y1-y0);}}
  for(let i=0;i<7;i++){const P=MAPW[i],y0=Math.round(B(i)/PS),y1=i<6?Math.round(B(i+1)/PS):ah;
   MAPF[P.id](c,rnd,aw,y0,y1,P);}
+ // B-1045: the same ragged fringe on every boundary: a dark edge line and grass-like tufts of the world below poking into the one above
+ for(let i=1;i<7;i++){const L=MAPW[i];for(let x=0;x<aw;x++){const y0=by(i,x),h=(x*7+i*5)%4==0?3:(x*5+i)%3==0?2:1;c.fillStyle=L.g[0];c.fillRect(x,y0-h,1,h);c.fillStyle=L.g[1];c.fillRect(x,y0-h-1,1,1);}}
  // the road
  const pts=[];for(let y=B(0);y<=B(7);y+=6)pts.push([cx(y),y]);mp._pts=pts;
  for(let ay=Math.floor(B(0)/PS);ay<=Math.floor(B(7)/PS);ay++){const y=ay*PS,w=Math.min(6,Math.max(0,Math.floor((y-TOP)/SEC))),P=MAPW[w],a=cx(y+1)/PS,b=cx(y+PS+1)/PS,l=Math.floor(Math.min(a,b))-4,rr=Math.ceil(Math.max(a,b))+4;
@@ -114,7 +117,7 @@ function mapBuild(mp,W,S){
   if(w<S.r0&&ay%6==0)mapPx(c,'#ffd56b',[[Math.round((a+b)/2),ay]]);}
  // scenery beside the road, never on a pin, a banner or a gate
  const occ=[],add=(x,y,w,h)=>occ.push({x,y,w,h}),inRoad=(x,y,w,h)=>{for(let yy=y;yy<=y+h+5;yy+=6)if(x<cx(yy)+PATHR+6&&x+w>cx(yy)-PATHR-6)return true;return false;};
- for(let i=0;i<7;i++){add((W-196)/2,B(i)+28,196,62);if(i)add(cx(B(i))-66,B(i)-42,132,84);for(let k=0;k<4;k++){const ny=B(i)+PIN0+k*PIN;add(cx(ny)-30,ny-32,60,78);}}
+ for(let i=0;i<7;i++){add((W-196)/2,B(i)+BAN-2,196,78);if(i)add(cx(B(i))-66,B(i)-42,132,84);for(let k=0;k<4;k++){const ny=B(i)+PIN0+k*PIN;add(cx(ny)-30,ny-32,60,78);}}
  add(cx(B(7))-50,B(7)-36,100,90);
  const ok=(x,y,w,h)=>x>=4&&x+w<=W-4&&!inRoad(x,y,w,h)&&!occ.some(o=>x<o.x+o.w+3&&x+w>o.x-3&&y<o.y+o.h+3&&y+h>o.y-3);
  const placed=[],bells=[];
@@ -122,6 +125,7 @@ function mapBuild(mp,W,S){
   for(const [nm,cnt] of MAPPLAN[i])for(let n=0;n<cnt;n++){const it=MAPI[nm],w=it.w*PS,h=it.h*PS;
    for(let t=0;t<24;t++){const y=ya+h+rnd()*(yb-ya-h),x=cx(y)+(rnd()<.5?-1:1)*(PATHR+8+rnd()*Math.max(10,W*.3))-w/2;
     if(ok(x,y-h,w,h)){add(x,y-h,w,h);placed.push({it,x,y,w,h,P});if(it.bell&&bl>0&&rnd()<.75){bl--;bells.push([x+it.bell[0]*PS,y-h+it.bell[1]*PS]);}break;}}}}
+ mp._deco=placed.map(p=>({x:p.x,y:p.y-p.h,w:p.w,h:p.h}));// B-1046: where the scenery stands, so the stage labels stay off it
  placed.sort((p,q)=>p.y-q.y).forEach(p=>p.it.f(c,Math.round(p.x/PS),Math.round((p.y-p.h)/PS),p.P));
  mp.prepend(cv);
  // the little animated things: swinging bells and notes that flutter like butterflies
@@ -131,14 +135,22 @@ function mapBuild(mp,W,S){
   mp.append(el('i',{class:'bf',style:'left:'+Math.round(x)+'px;top:'+Math.round(y)+'px;background-image:url('+mapButterURL(i)+');animation-duration:.5s,'+(7+rnd()*6).toFixed(1)+'s;animation-delay:-'+(rnd()*5).toFixed(1)+'s,-'+(rnd()*8).toFixed(1)+'s'}));}
  // clouds over the worlds the player has not reached yet (from the closed gate down to the end)
  if(S.r0<=5){const top=B(S.r0+1)-14,chh=H-top,ach=Math.ceil(chh/PS),cc=el('canvas',{class:'mcl',width:aw,height:ach,style:'top:'+top+'px;height:'+chh+'px'}),g=cc.getContext('2d');
-  const edge=x=>4+Math.round(4*Math.sin(x*.33)+2.5*Math.sin(x*.8+1));
-  const wc=y=>MAPW[Math.min(6,Math.max(0,Math.floor((top+y*PS-TOP)/SEC)))].g[2],cloudTone=(col,y,k)=>mixc(col,wc(y),k);// a faint hint of the land under the clouds
-  g.fillStyle='#dbe6f5';for(let x=0;x<aw;x++)g.fillRect(x,edge(x),1,ach-edge(x));
-  for(let y=0;y<ach;y+=6){g.fillStyle=cloudTone('#dbe6f5',y,.22);g.fillRect(0,y+8,aw,6);}
-  const CI=UIIMG.map_cloud_A;if(CI&&CI.complete&&CI.naturalWidth){// B-1042: the cover is cloud_A stamped along the edge and over the rest (the puff sits at x 18..46, y 5..26 of its 64x32)
-   const st=(x,y)=>g.drawImage(CI,Math.round(x-32),Math.round(y-16));
-   for(let x=-8;x<aw+24;x+=12)st(x+(rnd()*5|0),edge(x)+4);
-   for(let k=0,n=aw*ach/260;k<n;k++)st(rnd()*(aw+20)-4,10+rnd()*(ach-10));}
+  const edge=x=>5+Math.round(5*Math.sin(x*.21)+3.5*Math.sin(x*.57+1)+2*Math.sin(x*1.3+2));// B-1045: an irregular top edge
+  const wc=y=>MAPW[Math.min(6,Math.max(0,Math.floor((top+y*PS-TOP)/SEC)))].g[2],cloudTone=(col,y,k)=>mixc(col,wc(y),k);
+  // a thin veil, not a wall: transparent at the edge and about half see-through below, tinted by the land under it, so the worlds show faintly
+  const bands=[];for(let y=0;y<ach;y+=6)bands.push(cloudTone('#cfdcf0',y,.35));
+  for(let x=0;x<aw;x++){const e=edge(x);for(let y=e;y<ach;y+=6){g.globalAlpha=.5*Math.min(1,(y-e+3)/18);g.fillStyle=bands[y/6|0]||bands[bands.length-1];g.fillRect(x,y,1,Math.min(6,ach-y));}}
+  g.globalAlpha=.92;
+  const CI=UIIMG.map_cloud_A;if(CI&&CI.complete&&CI.naturalWidth){// B-1042: cloud_A stamped along the edge and sparsely over the rest (the puff sits at x 18..46, y 5..26 of its 64x32)
+   const st=(x,y,k=1)=>g.drawImage(CI,Math.round(x-32*k),Math.round(y-16*k),Math.round(64*k),Math.round(32*k));
+   for(let x=-8;x<aw+24;x+=9+(rnd()*9|0)){const k=.55+rnd()*.45;st(x,edge(x)+2+rnd()*6,k);}
+   for(let k=0,n=aw*ach/1300;k<n;k++)st(rnd()*(aw+20)-4,16+rnd()*(ach-16),.45+rnd()*.4);}
+  g.globalAlpha=1;
+  // every gate under the clouds stands on a clearing, so it sits on the land instead of floating in the white
+  g.globalCompositeOperation='destination-out';
+  for(let j=S.r0+1;j<=6;j++){const gx=(W*(.5+MAP.AMP*Math.sin(B(j)*6.2832/MAP.PER)))/PS,gy=(B(j)-top)/PS;
+   g.globalAlpha=.4;mapEll(g,gx,gy,34,16,'#000');g.globalAlpha=1;mapEll(g,gx,gy,26,12,'#000');}
+  g.globalCompositeOperation='source-over';
   cc.onclick=e=>mp._cloud&&mp._cloud(e);mp.append(cc);
   const pu='url('+mapCloudURL()+')',n=Math.min(14,Math.round(chh/130)+2);
   for(let k=0;k<n;k++){const d=24+rnd()*26;mp.append(el('i',{class:'pf',style:'top:'+Math.round(top-8+(k?rnd()*(chh-20):0))+'px;background-image:'+pu+';--dx:'+Math.max(20,W-134)+'px;animation-duration:'+d.toFixed(0)+'s;animation-delay:-'+(rnd()*d).toFixed(1)+'s'}));}}
@@ -155,7 +167,7 @@ SCR.story=B=>{$('scrT').textContent='Story';
  const px=y=>(50+MAP.AMP*100*Math.sin(y*6.2832/MAP.PER)).toFixed(2)+'%';
  const mp=el('div',{class:'jmap long',style:'height:'+H+'px','data-reached':r0,'data-worlds':CHN.length}),info=el('div',{class:'jinfo',hidden:''});
  const say=(title,text,y,acts)=>{info.innerHTML='';info.hidden=false;info.append(el('h3',{},title),el('p',{},text));if(acts)info.append(acts);info.append(btn('Close',()=>{info.hidden=true;}));info.style.top=Math.min(H-200,Math.max(0,y))+'px';};
- CHN.forEach(([n,nm],i)=>mp.append(el('div',{class:'wb','data-world':n,style:'top:'+(Bk(i)+30)+'px'},n+' · '+nm,...(CHAPTERS[n]?[el('small',{},'Learn: '+CHAPTERS[n].learn[tdx(opt.tier)]),el('small',{},'Boss: '+tc(CHAPTERS[n].bossName))]:[]))));// B-1031: what the world teaches and its boss
+ CHN.forEach(([n,nm],i)=>mp.append(el('div',{class:'wb','data-world':n,style:'top:'+(Bk(i)+MAP.BAN)+'px'},n+' · '+nm,...(CHAPTERS[n]?[el('small',{},'Learn: '+CHAPTERS[n].learn[tdx(opt.tier)]),el('small',{},'Boss: '+tc(CHAPTERS[n].bossName))]:[]))));// B-1031: what the world teaches and its boss
  for(let i=0;i<6;i++){const open=gopen(i),n=i+1;mp.append(el('button',{class:'gate '+(open?'open':'closed'),'data-after':n,style:'left:'+px(Bk(i+1))+';top:'+Bk(i+1)+'px','aria-label':'Gate after chapter '+n+(open?' (open)':' (closed)'),
   on:{click:()=>say(gopen(i)?'The gate is open':'The gate is closed',gopen(i)?'The boss of chapter '+n+' is beaten. On to '+CHN[i+1][1]+'!':'Beat the boss of chapter '+n+' to open it.',Bk(i+1)+34)}},el('img',{src:mapGate(open),alt:''})));}
  mp.append(el('div',{class:'fin'+(bt[6]?' done':''),role:'img','aria-label':bt[6]?'The journey is done':'The end of the journey','style':'left:'+px(Bk(7))+';top:'+Bk(7)+'px'},el('img',{src:mapFinURL(!!bt[6]),alt:''})));
@@ -165,7 +177,9 @@ SCR.story=B=>{$('scrT').textContent='Story';
   const b=el('button',{class:'nd'+(bs?' bs':'')+(d.n-1==r0&&d.k==0?' cur':''),style:'left:'+px(d.y)+';top:'+d.y+'px','aria-label':live?'Chapter '+d.n+(bs?' boss':' stage '+(d.k+1)):'Chapter '+d.n+' (coming soon)'},el('img',{src:UIK[src]||'',alt:''}),el('b',{},bs?'BOSS':'Stage '+(d.k+1)));
   if(live)b.onclick=()=>showInfo(d,b);else b.disabled=true;mp.append(b);});
  const nodeY=r0<7?nodes[r0*4].y:Bk(7),curY=nodeY-(r0<7?24:34);
- mp.append(el('i',{class:'here','aria-hidden':'true',style:'left:'+px(nodeY)+';top:'+curY+'px;background-image:url('+mapHeroURL()+')'}));
+ // B-1043: the hero stands beside the stage-1 pin (on the side with more room), not above it, so it never covers the world banner; at the finish it stands above the flag
+ const hx=50+MAP.AMP*100*Math.sin(nodeY*6.2832/MAP.PER),hs=r0<7?'left:calc('+hx.toFixed(2)+'% '+(hx>50?'-':'+')+' 40px);top:'+(nodeY+10)+'px':'left:'+px(nodeY)+';top:'+curY+'px';
+ mp.append(el('i',{class:'here','aria-hidden':'true',style:hs+';background-image:url('+mapHeroURL()+')'}));
  function showInfo(d,b){const C=CHAPTERS[d.n],pc=prog.ch[d.n]||{},bb=prog.bonus||{},told=!!(prog.told||{})[d.n]||[0,1,2,3].some(t=>pc[t]&&pc[t].stars);info.innerHTML='';info.hidden=false;
   // B-1031: Play first and big; the stars compact (one nowrap pair per level, clear gaps); the bonuses as icons with short labels; the Learn and Boss line lives on the world banner
   info.append(el('h3',{},'Chapter '+d.n+': '+C.title+(d.k==3?' · Boss':' · Stage '+(d.k+1))));
@@ -204,6 +218,7 @@ SCR.story=B=>{$('scrT').textContent='Story';
    for(const sp of SPOTS){Object.assign(b.style,sp);const r=b.getBoundingClientRect();let bad=road(r);
     if(r.left<M.left+2||r.right>M.right-2)bad+=1000;
     for(const o of pins)if(o!==nd&&hit(r,o.getBoundingClientRect(),2))bad+=60;
+    bad*=1000;for(const d of mp._deco||[])if(hit(r,{left:M.left+d.x,right:M.left+d.x+d.w,top:M.top+d.y,bottom:M.top+d.y+d.h},1))bad+=1;// the road, the pins and the map edge come first; the scenery only breaks a tie
     if(!best||bad<best.bad)best={bad,sp};if(!bad)break;}
    Object.assign(b.style,best.sp);}}
  // place now (Safari can hold back animation frames for a while), again after two frames and once the fonts are in, since label widths depend on them
@@ -287,7 +302,7 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
   el('div',{class:'row'},btn('Restart the run',restartRun,'go'),btn('Keep playing (undo)',()=>{[opt.tier,opt.bpm,opt.input]=setOver.snap;saveOpt();endSettingsOver();}))));}
  const tn=el('p',{class:'note tierNote'},tierText(opt.tier));
  B.append(el('div',{class:'lab'},'Difficulty'),seg(tiersOpen().map(i=>[i,TIERS[i].name]),()=>opt.tier,v=>{opt.tier=v;saveOpt();syncT();tn.textContent=tierText(v);},tiersOpen().length>3?'seg3 seg4':'seg3'),tn);
- if(!prog.master)B.append(el('p',{class:'note'},'🔒 Master: get 3 stars on any Hard run (story, Hard world or daily) to unlock it. '),btn('Test build: unlock Master now',()=>{prog.master=true;saveProg();badge('master');openScr('settings');}));
+ if(!prog.master)B.append(el('p',{class:'note'},'🔒 Master: get 3 stars on any Hard run (story, Hard world or daily) to unlock it. '),btn('Test: unlock Master',()=>{prog.master=true;saveProg();badge('master');openScr('settings');}));
  const hc=el('input',{type:'checkbox'});hc.checked=opt.hints;hc.onchange=()=>{opt.hints=hc.checked;saveOpt();};// B-1025: the hints sit next to the difficulty
  B.append(el('label',{class:'chk hintChk'},hc,'Show chord hints (notes under each sign, keys light up)'));
  const tv=el('span',{}),sl=tempoSlider(50,140),auto=el('input',{type:'checkbox'});

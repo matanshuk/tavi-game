@@ -14,6 +14,14 @@ const SCENES=['s1','s2','s7','f2','p6','c9','i1','i3','i8','v2','v3','v7','v8'];
     await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true,tips:{off:1}}));localStorage.setItem('tavi-sk','1');});
     const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
     await p.goto(PAGEURL);await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(400);
+    // B-1044: with Keys input on a phone in landscape the on-screen keys are hidden during a scene and the picture gets at least 45% of the screen height
+    if(w<=932&&w>h){await ios.tap(p);
+      await p.evaluate(async()=>{localStorage.removeItem('tavi-sk');__m.toMenu();__m.opt.input='keys';__m.inputNow='keys';__m.prog.played=true;await __m.begin({mode:'story',ch:2,how:'story'});});
+      await p.waitForFunction(()=>!document.getElementById('story').hidden,null,{timeout:15000}).catch(()=>{});await p.waitForTimeout(700);
+      const q=await p.evaluate(()=>{const i=document.getElementById('sImg').getBoundingClientRect();return {h:i.height,kb:document.getElementById('kb').classList.contains('on'),sw:document.getElementById('story').hidden,n:innerHeight};});
+      if(q.sw||q.kb||q.h<q.n*.45)bad.push(['keys scene',w+'x'+h,'picture area '+Math.round(q.h)+' px of '+q.n+' ('+Math.round(100*q.h/q.n)+'%, need 45%), on-screen keys '+(q.kb?'shown':'hidden')+(q.sw?', no scene':'')]);
+      if(shots)await p.screenshot({path:path.join(shots,'keys-scene-'+w+'x'+h+'.png')});
+      await p.evaluate(()=>{__m.toMenu();});}
     for(const k of SCENES){
       await p.evaluate(k=>{__m.toMenu();__m.story([[k,'Kid','Hello there, this is a line of story text to read.']],()=>{});},k);
       await p.waitForFunction(()=>{const i=document.getElementById('sImg');return i.complete&&i.naturalWidth>0;});await p.waitForTimeout(450);

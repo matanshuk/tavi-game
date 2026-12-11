@@ -100,10 +100,12 @@ function portrait(who){const c=$('sPor'),n=POR[who];const I=n&&im[n],m=n&&META[n
  let bb=porCache[n];if(!bb){const t=document.createElement('canvas');t.width=m.fw;t.height=m.fh;const tx=t.getContext('2d');tx.drawImage(I,0,0,m.fw,m.fh,0,0,m.fw,m.fh);const d=tx.getImageData(0,0,m.fw,m.fh).data;let x0=m.fw,y0=m.fh,x1=0,y1=0;for(let y=0;y<m.fh;y++)for(let xx=0;xx<m.fw;xx++)if(d[(y*m.fw+xx)*4+3]>40){x0=Math.min(x0,xx);x1=Math.max(x1,xx);y0=Math.min(y0,y);y1=Math.max(y1,y);}bb=porCache[n]=[x0,y0,x1-x0+1,y1-y0+1];}
  const [bx,by,bw,bh]=bb,head=n=='h_idle'||n=='min_idle'||n=='dim_idle'||n=='aug_run'?Math.min(bh,Math.round(bw*1.05)):bh,sz=Math.max(bw,head),cx=bx+bw/2;
  const F=UIIMG.portrait_frame;if(F&&F.complete)x.drawImage(F,0,0);else{x.fillStyle='#2a1838';x.fillRect(14,14,36,36);}x.drawImage(I,Math.round(cx-sz/2),by,sz,sz,14,14,36,36);}
-let SQ=[],SD=null,cur=null,typ=0,shown=0,lastImg='',tpause=0;
+let SQ=[],SD=null,storyKb=false,cur=null,typ=0,shown=0,lastImg='',tpause=0;
 function story(list,done){SQ=list.map(s=>[s[0],s[1],typeof s[2]=='function'?s[2]():s[2]]).filter(s=>s[2]!=null);// B-1029: a tip slide the player does not need now comes back as null and is left out
- SD=done;G.state='story';$('btns').hidden=true;$('story').hidden=false;nextSlide();}
-function nextSlide(){const s=SQ.shift();if(!s){$('story').hidden=true;const d=SD;SD=null;cur=null;d&&d();return;}cur=s;
+ SD=done;G.state='story';$('btns').hidden=true;$('story').hidden=false;
+ if(kb.classList.contains('on')){storyKb=true;showKb(false);}// B-1044: the on-screen keys are not used in a scene; the picture gets their room, and they come back when the scene ends
+ nextSlide();}
+function nextSlide(){const s=SQ.shift();if(!s){$('story').hidden=true;if(storyKb){storyKb=false;if(G.state=='story')showKb(true);}const d=SD;SD=null;cur=null;d&&d();return;}cur=s;
  if(s[0]!=lastImg){const el=$('sImg');el.style.opacity=0;const src=storySrc(s[0]);setTimeout(()=>{el.src=src;el.style.opacity=1;},lastImg?200:0);lastImg=s[0];}
  $('sWho').textContent=s[1] in WHO?WHO[s[1]]:s[1];portrait(s[1]);$('sTxt').textContent='';typ=0;shown=0;$('sTip').hidden=true;}
 function storyTick(dt){if(!cur||$('story').hidden)return;const s=cur[2];if(shown>=s.length){$('sTip').hidden=false;return;}if(tpause>0){tpause-=dt;return;}typ+=dt*38;const n=Math.min(s.length,Math.floor(typ));if(n>shown){for(let i=shown;i<n;i++)if(i%2==0&&s[i]!=' ')blip(cur[1],i);shown=n;$('sTxt').textContent=s.slice(0,n);const ch=s[n-1];if(n<s.length&&/[.!?]/.test(ch)&&!/[.!?]/.test(s[n]||'')){tpause=.32;typ=n;}else if(ch==','){tpause=.14;typ=n;}}}

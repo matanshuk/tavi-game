@@ -46,6 +46,9 @@ function menuExtras(){
   if(!s&&hot.textContent.trim()!='Story')out.push(['.card.hot','Story card has extra text: "'+hot.textContent.trim()+'"']);
   if(s&&Math.abs(cy-mid(im))>4)out.push(['.card.hot','Story texts are not centred next to the icon ('+Math.round(cy)+' vs '+Math.round(mid(im))+')']);
   if(s&&Math.abs(r(s).top-r(b).bottom)>8)out.push(['.card.hot','gap between "Story" and its subtitle is '+Math.round(r(s).top-r(b).bottom)+'px']);
+  // B-1046: in portrait the label of a small card keeps a visible gap above the bottom bevel of the plank art (the art is thicker than the CSS border, so measure from the outer edge: at least 18 px)
+  if(innerHeight>innerWidth)for(const cd of document.querySelectorAll('#menu .card:not(.hot)')){const bb=cd.querySelector('b');if(bb&&r(cd).bottom-r(bb).bottom<18)out.push(['#menu .card','label "'+bb.textContent+'" is only '+Math.round(r(cd).bottom-r(bb).bottom)+' px above the card bottom (need 18)']);}
+  // B-1046: the Test build button in Settings is checked by the general text-fit rules (one line at 320)
   if(/browser will ask/i.test(document.getElementById('menu').textContent))out.push(['#menu','"Your browser will ask" line is still there']);
   if(document.querySelector('#menu .midiBtn,#menu .midiNote,#midiBtn'))out.push(['#menu','B-1013: the MIDI button must be only in Settings']);
   return out;}
@@ -95,7 +98,16 @@ function mapStructure(state){
     if(c.bottom<M.bottom-8)bad('clouds stop before the end of the map');
     if(mp.querySelectorAll('.pf').length<2)bad('no drifting cloud puffs');}}
   if(!here)bad('no marker for the current position');
-  else if(n<7){const h=r(here),p=r(pins[n*4]);if(Math.abs((h.left+h.right)/2-(p.left+p.right)/2)>6||h.bottom>p.top+8)bad('position marker is not on stage 1 of world '+(n+1));}
+  else if(n<7){const h=r(here),p=r(pins[n*4]),hy=(h.top+h.bottom)/2,py=(p.top+p.bottom)/2,dx=Math.abs((h.left+h.right)/2-(p.left+p.right)/2);
+    // B-1043: the marker stands right beside the stage-1 pin (level with it, touching distance), never over the pin and never over a banner
+    if(dx<20||dx>70||Math.abs(hy-py)>30||h.left<M.left||h.right>M.right)bad('position marker is not beside stage 1 of world '+(n+1)+' (dx '+Math.round(dx)+', dy '+Math.round(hy-py)+')');}
+  // B-1043: a banner is clear of the marker and of every gate and finish flag; gates sit on the map and not on the stage pins
+  const hit=(a,b,g=0)=>a.left<b.right+g&&a.right>b.left-g&&a.top<b.bottom+g&&a.bottom>b.top-g;
+  wb.forEach((w,i)=>{const q=r(w);if(here&&hit(q,r(here)))bad('position marker covers the banner of world '+(i+1));
+    gates.forEach((g,j)=>{const gr=r(g.querySelector('img'));if(hit(q,gr))bad('banner of world '+(i+1)+' crosses gate '+(j+1));});
+    const f=mp.querySelector('.fin');if(f&&hit(q,r(f)))bad('banner of world '+(i+1)+' crosses the finish');
+    pins.forEach((p,k)=>{if(hit(q,r(p)))bad('banner of world '+(i+1)+' covers pin '+(k+1));});});
+  gates.forEach((g,j)=>{const gr=r(g.querySelector('img'));pins.forEach((p,k)=>{if(hit(gr,r(p)))bad('gate '+(j+1)+' covers pin '+(k+1));});});
   return out;}
 // runs in the page: returns a list of [selector, problem]
 function inspect(PAD,ART){
