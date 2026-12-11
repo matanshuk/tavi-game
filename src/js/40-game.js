@@ -60,7 +60,10 @@ const HELP={sev:{hx:132,hy:96,x:132,y:96,mode:'home',t:0},mag:{hx:64,hy:84,x:64,
 const fx=[],parts=[],pops=[],shots=[],splats=[];
 let setOver=null;// B-1010: while Settings is open on top of a run: {was: the run was already paused, snap: level, tempo and input when it opened}
 const playing=()=>G.state=='play'||G.state=='boss'||G.state=='cage';
-function nextChord(){if(!G.queue.length)G.queue=[...G.src()];return CH[G.queue.shift()];}
+// Never the same chord twice in a row (Matan): a chord held or still ringing must not clear the next sign too. A repeat at the front of the queue is dropped (a progression keeps its order);
+// only a source that gives nothing else (a one-chord drill) may repeat.
+const sameCh=(a,b)=>!!b&&a.key==b.key&&a.bass==b.bass;
+function nextChord(){for(let n=0;n<64;n++){if(!G.queue.length)G.queue=[...G.src()];if(!sameCh(CH[G.queue[0]],G.lastCh))break;if(n<63)G.queue.shift();}return G.lastCh=CH[G.queue.shift()];}
 const pick=a=>a[Math.random()*a.length|0];
 function startStage(i){
  Object.assign(G,{state:'play',stage:i,obs:[],done:0,lives:G.run.lives,combo:0,queue:[],boss:null,paused:false,armed:null,last:null,last2:null,beat0:T,nextArr:0,gi:0,spawned:0,prevSp:null,pendGap:null,hold:false,wasHold:false,next:0,ev:null});

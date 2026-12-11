@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-11 19:45 | feature | No chord comes twice in a row anywhere in the game (nextChord drops a repeat; a one-chord drill may still repeat), so a held or ringing chord can never clear the next sign too; detect.js pauses the practice run during the B-43 checks (root cause of the B-46 flake: the run's own judge took the strike) | Matan | #18, B-46 |
 | 2026-12-11 18:20 | feature | AI chord detection next to the classic one: Settings > Detection (Classic / AI, beta). Spotify's Basic Pitch model with TensorFlow.js (wasm) in a Web Worker, fed by an AudioWorklet tap; tavi-ai.js (~2.7 MB) loads only when AI is chosen; judging checks the asked chord's notes like Simply Piano/Skoove do; `detect.js ai` runs the detection test in AI mode | Matan | B-1048 (PR pending) |
 | 2026-12-11 18:20 | feature | Mic check is a playable stage: a sign per chord in the meadow, the world waits until it hears the chord, the notes light on the on-screen keys (guitar: the shape on top), retry/skip, quiet step, result panel with Copy my mic data | Matan | B-1049 (PR pending) |
 | 2026-12-11 13:20 | deploy | Round 6 live as v0.6 (PR #17 merged after green CI; `deploy` fast-forwarded to main); live page shows "v0.6 · 5256f87" | Matan | PR #17 |
