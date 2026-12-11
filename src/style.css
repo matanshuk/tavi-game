@@ -273,7 +273,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .k.hint::after{background:#ffe9a8;opacity:.55}
 .pbar{height:auto;background:none;border:0;display:grid;justify-items:center;padding-top:16px}.pbar .fr{position:relative;width:min(100%,384px);aspect-ratio:192/14;background:var(--ui-pf) center/100% 100% no-repeat;image-rendering:pixelated}.pbar .fr i{position:absolute;left:8.33%;top:28.6%;height:42.9%;background:var(--ui-pfill) 0 0/auto 100% repeat-x;image-rendering:pixelated}.pbar span{position:absolute;top:0;left:0;right:0;text-align:center;font:8px var(--px);color:#5a2e08;text-shadow:none;line-height:12px}
 .jmap{position:relative;height:150px;margin:0 0 10px;background:#6fbf4a;image-rendering:pixelated;border:3px solid #2b1a12;box-shadow:0 0 0 2px #8a5a32;overflow:hidden;contain:layout paint}
-.jmap .mg,.jmap .mcl{position:absolute;left:0;top:0;width:100%;image-rendering:pixelated;display:block}.jmap .mg{height:100%}
+.jmap .mg,.jmap .mgd,.jmap .mcl{position:absolute;left:0;top:0;width:100%;image-rendering:pixelated;display:block}.jmap .mg{height:100%}.jmap .mgd{width:auto;z-index:1;pointer-events:none}
 .jmap .mcl{z-index:4;cursor:pointer}
 .jmap .nd{position:absolute;z-index:3;width:clamp(30px,7vw,48px);height:clamp(30px,7vw,48px);transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:pointer;image-rendering:pixelated}
 .jmap .nd img{width:100%;height:100%;image-rendering:pixelated;display:block;filter:drop-shadow(0 2px 0 rgba(20,10,24,.55))}.jmap .nd.bs img{width:84%;height:84%;margin:8%}
@@ -282,9 +282,9 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .jmap .nd b{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font:7px/1.2 var(--px);color:#3a1e08;background:rgba(255,244,220,.94);border:2px solid #4a2410;padding:2px 4px}/* placeLabels() moves each label to the spot where the road and the pins don't touch it (B-19) */
 .jmap .wb{position:absolute;z-index:2;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);box-sizing:border-box;text-align:center;font:8px/1.4 var(--px);color:#fff4dc;background:#8a5a32;border:3px solid #2b1a12;box-shadow:inset 0 0 0 2px #b07a45,0 3px 0 rgba(20,10,24,.45);padding:6px 10px;text-wrap:balance;pointer-events:none}
 .jmap .gate{position:absolute;z-index:6;width:128px;height:80px;transform:translate(-50%,-50%);padding:0;border:0;background:none;cursor:pointer;image-rendering:pixelated}.jmap .gate img,.jmap .fin img{width:100%;height:100%;display:block;image-rendering:pixelated}
-.jmap .fin{position:absolute;z-index:2;width:84px;height:60px;transform:translate(-50%,-50%);pointer-events:none}
+.jmap .fin{position:absolute;z-index:2;width:48px;height:64px;transform:translate(-50%,-50%);pointer-events:none}
 .jmap .here{position:absolute;z-index:3;width:32px;height:32px;transform:translate(-50%,-100%);background:center/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none;animation:hereBob .8s steps(2) infinite}
-.jmap .bell{position:absolute;z-index:2;width:21px;height:27px;background:center/100% 100% no-repeat;image-rendering:pixelated;transform-origin:50% 0;animation:bellSwing 2.2s ease-in-out infinite alternate;pointer-events:none}
+.jmap .bell{position:absolute;z-index:2;width:20px;height:28px;background:center/100% 100% no-repeat;image-rendering:pixelated;transform-origin:50% 0;animation:bellSwing 2.2s ease-in-out infinite alternate;pointer-events:none}
 .jmap .bf{position:absolute;z-index:2;width:27px;height:27px;background:0 0/54px 27px no-repeat;image-rendering:pixelated;animation:bfFlap .5s steps(1) infinite,bfFly 9s ease-in-out infinite alternate;pointer-events:none;will-change:transform}
 .jmap .pf{position:absolute;z-index:5;left:0;width:128px;height:64px;background:center/100% 100% no-repeat;image-rendering:pixelated;opacity:.9;animation:cloudDrift 30s linear infinite alternate;pointer-events:none;will-change:transform}
 @keyframes bellSwing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
