@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-11 03:32 | fix | "Find my level" from Settings has a Back button to Settings (the first-run welcome still has none); settings.js covers it | Matan | B-1026, PR #17 |
 | 2026-12-11 03:30 | bug | QA round 6 fix: the extra buttons in the run-end results (Back to challenges / Back to practice, Drill my weak chords, Copy result to share) stretched to the panel width while Again and Main menu are 280 px (B-1028 only fixed those two): now the same 280 px and 48 px; the weak-chord chips get 6 px padding (4 px failed the headroom rule). `layout.js` gets a `results (run end)` screen that checks them at all 11 sizes. QA pass written in `docs/qa/qa.md`; four new backlog items B-1043 to B-1046. | Matan | direct |
 | 2026-12-11 02:50 | art | Story map art: PixelLab gate A (closed/open pair, same opening animation) and cloud A replace the code-drawn gates and cloud puffs (the cloud cover is cloud A stamped); each world's ground and road is its own 32x32 seamless tile, pattern-filled at the map's pixel scale (tiles hand-made in Pillow in the PixelLab meadow style, gates and clouds PixelLab); art in `assets/pl/map`, core bundle; asset check extended | Matan | B-1042, PR #17 |
 | 2026-12-10 13:20 | feature | Story scenes fill every screen shape: each frame is drawn for the shape of its picture area (wider world, characters kept in the middle), no blurred side bands; new check storyfit.js | Matan | B-1039, PR #17 |

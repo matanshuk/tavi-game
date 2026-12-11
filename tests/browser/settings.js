@@ -154,6 +154,10 @@ async function open(b,{init,midi}={}){
    ok(bt.includes('Find my level')&&!bt.includes('Take the level test')&&!bt.includes('Ask my level again'),'Settings has "Find my level" and no longer the two old buttons');
    await p.click('text=Find my level');await p.waitForTimeout(200);
    ok(await p.evaluate(()=>document.getElementById('scrT').textContent=='Welcome!'&&document.querySelectorAll('#scrB .card.lvl').length==4),'Find my level shows the quick pick (3 levels) and the test card');
+   ok(await p.evaluate(()=>!document.getElementById('bBack').hidden),'Find my level from Settings has a Back button');
+   await p.click('#bBack');await p.waitForTimeout(150);
+   ok(await p.evaluate(()=>document.getElementById('scrT').textContent=='Settings'),'Back from Find my level returns to Settings');
+   await p.click('text=Find my level');await p.waitForTimeout(200);
    await p.evaluate(()=>document.querySelectorAll('#scrB .card.lvl')[2].click());await p.click('#scrB .go');await p.waitForTimeout(300);
    ok(await p.evaluate(()=>__m.opt.tier==2&&!document.getElementById('scr').hidden),'quick pick: choosing "I play chords well" sets Hard and goes on');
    await p.evaluate(()=>__m.openScr('settings'));await p.click('text=Find my level');await p.click('text=Not sure? Take the 1-minute test');
