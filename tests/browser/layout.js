@@ -26,6 +26,7 @@ const SCREENS=[
   ['settings (master)',()=>{__m.prog.master=true;__m.openScr('settings');}],
   ['streak',()=>{__m.toMenu();__m.streakScreen();}],
   ['results',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});__m.G.score=12345;__m.G.stats={ok:30,miss:1};__m.endPanel('12,345');}],
+  ['results (run end)',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});__m.G.stats={ok:30,miss:1};__m.G.runMiss={C:3,G:2};__m.runEnd(true);}],// the extra buttons inside the results (Back to practice, Drill my weak chords)
   ['story dialog',()=>{__m.toMenu();__m.story([['s2','Kid','Where am I? Everything is grey and quiet here, and I cannot hear a single note anywhere at all.'],['s5','Metronome','Tick. Tock. Nobody plays out of time in my meadow!']],()=>{});}],
   ['settings over a run',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],len:30,bpm:100});document.getElementById('bSet').click();}],
   ['settings over a run (restart asked)',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],len:30,bpm:100});document.getElementById('bSet').click();document.querySelector('#scrB .seg3 button[data-v="2"]').click();document.getElementById('bBack').click();}],
@@ -164,13 +165,15 @@ function inspect(PAD,ART){
     await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true,tips:{off:1}}));localStorage.setItem('tavi-sk','1');});
     const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
     await p.goto(PAGEURL);await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(500);
-    for(const [nm,fn] of SCREENS){if(NOAUDIO&&(nm=='results'||nm.startsWith('settings over a run')))continue;
+    for(const [nm,fn] of SCREENS){if(NOAUDIO&&(nm.startsWith('results')||nm.startsWith('settings over a run')))continue;
       try{await p.evaluate(fn);await p.waitForTimeout(250);
         for(const [sel,msg] of await p.evaluate('('+inspect.toString()+')('+PAD+','+ART+')'))bad.push([nm,w+'x'+h,sel,msg]);
         for(const [sel,msg] of await p.evaluate('('+titleExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);
         if(nm=='story map')for(const [sel,msg] of await p.evaluate('('+mapExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);
-        if(nm=='results'){const rb=await p.evaluate(()=>['bRetry','bMenu'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return Math.round(r.width);}));// B-1028: the results buttons keep their normal size
-          if(rb.some(x=>x>300))bad.push([nm,w+'x'+h,'#bRetry,#bMenu','results buttons stretch ('+rb.join(' / ')+' px wide, max 300)']);}
+        if(nm.startsWith('results')){const rb=await p.evaluate(()=>['bRetry','bMenu'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return Math.round(r.width);}));// B-1028: the results buttons keep their normal size
+          if(rb.some(x=>x>300))bad.push([nm,w+'x'+h,'#bRetry,#bMenu','results buttons stretch ('+rb.join(' / ')+' px wide, max 300)']);
+          const xb=await p.evaluate(()=>[...document.querySelectorAll('#oX>button')].map(b=>Math.round(b.getBoundingClientRect().width)));// the extra buttons inside the results panel
+          if(xb.some(x=>x>300))bad.push([nm,w+'x'+h,'#oX>button','results extra buttons stretch ('+xb.join(' / ')+' px wide, max 300)']);}
         if(nm=='menu')for(const [sel,msg] of await p.evaluate('('+menuExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);}
       catch(e){bad.push([nm,w+'x'+h,'-','test error: '+String(e).split('\n')[0]]);}
     }
