@@ -5,6 +5,16 @@
 > **When:** at the end of a round with visible changes, before a deploy, or when Bar asks.
 > **Entry format:** one section per pass (template below). When a finding is handled, mark it ✅, or move it to the [backlog](../tracking/backlog.md) as a B item and link it. Screenshots go in `shots/<date or round>/`; material for one backlog item in `items/B-n/`.
 
+## 2026-12-11: the model as the only detector, speed and accuracy (round 8, B-1050..B-1054, B-1061)
+How: headless Chromium in the cloud container, generated Salamander piano and synthesized guitar into a stubbed mic (`detect.js`, `detectGuitar.js`, `micCheck.js`).
+- Strike-to-accept latency (C chord, `micMatch` true; the judge adds its own .1 s stability on top): **before 466 ms median (323-484), after 350 ms median (316-483)**; one model run 185-210 ms (wasm). Before, the answer came after the run that happened to be going (every 200 ms, 1 or 2 runs after the strike); now one run starts 120 ms after the strike's energy is heard.
+- `detect.js`: 25 single cases + 5 B-43 strikes + soft sweep + 2 room-noise sets of 22 cases: no wrong accept (near chords Cmaj7, C7, C6, Cm, Csus2, Csus4 against C; C against Csus2, Csus4, Cmaj7, C7; C against C/E), 0 misses, two runs in a row; the early rule was first tried at 45 ms and wrongly accepted Cmaj7/C7 for C, so a chord must be heard for 110 ms before it counts.
+- `detectGuitar.js` (4 pages): 158/162 right chords accepted (97.5%), 66/66 wrong, near and noise rejected (100%). With 1-2 pages the same run gives 96-98%; it is sensitive to machine load.
+- Mic check stage: a played chord fills the ring and the step is done 0.85 s after the strike (was 1.5 s fixed); all 11 chords on the first try for piano and for the synthesized guitar; nothing played ends the stage by itself.
+- WebGL: software GL here is 1.6-1.7 s a run (8x slower than wasm), so the game keeps wasm; the forced path (`__forceGl=3`) is tested for identical output (diff 0) and for hearing a chord. Not measurable here: a real GPU.
+- B-1050 cause (stage feels long, boss loses less health): see backlog item.
+- Real device: play on an iPhone and a phone with a GPU; read the model's ms per run; try the boss beats and a quick chord change.
+
 ## 2026-12-11: AI detection and the mic check stage (round 7, B-1048, B-1049)
 How: headless Chromium in the cloud container (4 cores, busy), generated Salamander piano chords into a stubbed mic (`tests/browser/detect.js ai`), fps over 300 frames in a practice run at 1280x720.
 - Basic Pitch alone (bench page): one 2 s window takes ~135 ms (wasm, SIMD, one thread); webgl via software GL ~1.6 s, plain cpu ~2.5 s, so wasm it is. A C chord is clear in the model 0.05-0.1 s after the strike, at normal and at -20 dB alike.

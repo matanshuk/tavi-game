@@ -27,8 +27,8 @@ const REJECT=[['Am','C'],['C','Am'],['Em','G'],['G','Em'],['Dsus4','D'],['D','Ds
 // played X, asked Y: accepted (a guitar shape with a different lowest note, or the same chord of a plain name)
 const ALSO_HIT=[['C/E','C'],['D/F#','D']];
 // Real weak spots of the guitar mode found by this test: printed as KNOWN, they do not fail the run (the rates below still must hold). 'shape / strum' or 'played>asked / strum'.
-// They are near-chord confusions where the chroma of a strummed guitar is ambiguous (a 7th that is only one weak string, a sus4 that shares two notes with the triad, a missing bass fundamental).
-const KNOWN=new Set(['E7 / nylon down slow soft','Am7 / steel up fast','C/E / steel down loud','Dsus4>D / steel down normal','Dsus4>D / steel down loud','Am>Am7 / nylon down slow soft','Em>E / steel down normal','Em>E / steel down loud','Cmaj7>C / nylon down slow soft','Dsus2>Dsus4 / steel down loud','C>C/E / steel down normal']);
+// Empty since the model became the only detector (B-1053): a wrong chord accepted is a failure to fix, never a known weak spot.
+const KNOWN=new Set([]);
 const MIN_ACCEPT=.95,MIN_REJECT=.9;   // overall rates the run must reach
 // ---- harness ----
 const NPAGES=+process.env.PAGES||4;   // pages (each its own AudioContext and mic) that play cases in parallel
@@ -54,18 +54,18 @@ const NPAGES=+process.env.PAGES||4;   // pages (each its own AudioContext and mi
   await p.addInitScript(G.INIT);
   await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));await p.waitForTimeout(1500);
   await p.evaluate(()=>{window.judge=()=>{};/* the game's own judging would commit strikes of its own signs (B-43) */__m.opt.input='mic';__m.opt.play='guitar';__m.begin({mode:'practice',world:'pop',src:'random',quals:['maj','min'],roots:'all',len:30,bpm:60});});
-  await p.waitForFunction(()=>__m.det.on&&__m.det.ready,null,{timeout:15000});
+  await p.waitForFunction(()=>__m.det.on&&__m.det.ready,null,{timeout:90000});
   if(!await p.evaluate(()=>__m.isGtr()))throw new Error('guitar mode is not on');
   return p;};
  const pages=await Promise.all(Array.from({length:NPAGES},setup));
  const play=async(p,j)=>{
   await p.evaluate(()=>{__stop();__gstop();});await p.waitForTimeout(250);
-  // wait until the detector has let go of the last chord (the guitar mode holds a chord for a moment after the sound ends)
-  await p.waitForFunction(()=>!__m.det.active&&__m.det.chroma.every(x=>x<.02),null,{timeout:4000}).catch(()=>{});
+  // wait until the model has heard the silence (no strike in its last second), so a late answer about the last case is never judged as this one
+  await p.waitForFunction(()=>!__m.ai.res||!__m.ai.res.struck,null,{timeout:6000}).catch(()=>{});
   await p.evaluate(()=>{window.__c0=__m.det.clk;});
   if(j.noiseOnly)await p.evaluate(([v,s])=>__noise(v,s),[j.noiseOnly.vel,j.noiseOnly.seed]);
   else{if(j.o.noise)await p.evaluate(v=>__noise(v,9),j.o.noise);await p.evaluate(([m,oo])=>__strum(m,oo),[j.midis,j.o]);}
-  const seen=await p.evaluate(async([a,ms])=>{const out=[],t0=performance.now();while(performance.now()-t0<ms){out.push(__probe(a));await new Promise(r=>setTimeout(r,25));}return out;},[j.ask,1000]);
+  const seen=await p.evaluate(async([a,ms])=>{const out=[],t0=performance.now();while(performance.now()-t0<ms){out.push(__probe(a));await new Promise(r=>setTimeout(r,25));}return out;},[j.ask,1600]);
   await p.evaluate(()=>{__stop();__gstop();});
   // longest run of consecutive accepted probes, in ms
   let run0=null,longest=0,any=false;for(const s of seen){if(s.ok){any=true;if(run0==null)run0=s.t;longest=Math.max(longest,s.t-run0);}else run0=null;}

@@ -172,12 +172,12 @@ J=lambda d:'{'+','.join('"%s":"%s"'%(k,v) for k,v in d.items())+'}'
 core_src,n1=bundle('tavi-core.js',('TAVI','{IMG:%s,META:%s,UI:%s}'%(J(core),json.dumps(META),json.dumps(UI))))
 late_src,n2=bundle('tavi-late.js',('TAVI_LATE',J(late)))
 smp_src,n3=bundle('tavi-piano.js',('TAVI_SMP',json.dumps(SMP)))
-# B-1048: tavi-ai.js, the AI chord detector, loaded only when Settings > Detection is AI and the mic starts: TensorFlow.js 3.21 (core, converter, wasm backend; Apache-2.0)
+# B-1048: tavi-ai.js, the chord detector, loaded in the background once the menu shows: TensorFlow.js 3.21 (core, converter, wasm and webgl backends; Apache-2.0)
 # and Spotify's Basic Pitch model (Apache-2.0), all from assets/ai. The wasm files and the weights are base64 so it also works from file://; the game runs it in a Web Worker.
 AI=AS+'/ai/'
 _b64=lambda f:base64.b64encode(open(AI+f,'rb').read()).decode()
 _bp=json.load(open(AI+'basic-pitch.json'))
-ai_src,n4=bundle('tavi-ai.js',('TAVI_AI',json.dumps({'lib':''.join(open(AI+f,encoding='utf-8').read()+'\n' for f in ('tf-core.min.js','tf-converter.min.js','tf-backend-wasm.min.js')),
+ai_src,n4=bundle('tavi-ai.js',('TAVI_AI',json.dumps({'lib':''.join(open(AI+f,encoding='utf-8').read()+'\n' for f in ('tf-core.min.js','tf-converter.min.js','tf-backend-wasm.min.js','tf-backend-webgl.min.js')),
     'wasm':_b64('tfjs-backend-wasm.wasm'),'simd':_b64('tfjs-backend-wasm-simd.wasm'),'topo':_bp['modelTopology'],'specs':_bp['weightsManifest'][0]['weights'],'w':_b64('basic-pitch.bin')},separators=(',',':'))))
 # App icon (B-17): the hero's face from his idle sprite on the game's teal, scaled with nearest-neighbour so it stays crisp pixel art.
 _f=Image.open(h+'idle_strip.png').convert('RGBA');_f=_f.crop((0,0,_f.width//4,_f.height)).crop((26,14,66,54))
