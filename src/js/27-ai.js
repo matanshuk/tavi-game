@@ -3,7 +3,7 @@
 // the mic audio (an AudioWorklet tap, 2048-sample blocks) goes straight to the worker, which resamples it to 22050 Hz, keeps the last 2 s (the model's fixed window) and runs the model whenever new audio came in.
 // It answers with each key's activity in the last ~60 ms and the time of the latest note onset; aiAnalyse turns that into the chroma, bass and strike that micMatch and the HUD read.
 const aiOn=()=>opt.det=='ai',aiActive=()=>aiOn()&&ai.st!='err';// a failed AI load falls back to the classic detector
-const AI_LO=.2,AI_EX=.4,AI_CLEAR=.7,AI_STRIKE=.25,AI_BASS=.7;// model activity (0-1): a chord note counts from AI_LO; a note outside the chord at AI_EX, or at AI_CLEAR of the weakest chord note, makes it a different chord (noise lights many keys a little); onsets closer than AI_STRIKE seconds are one strike
+const AI_LO=.2,AI_EX=.4,AI_CLEAR=.7,AI_STRIKE=.45,AI_BASS=.7;// model activity (0-1): a chord note counts from AI_LO; a note outside the chord at AI_EX, or at AI_CLEAR of the weakest chord note, makes it a different chord (noise lights many keys a little); onsets closer than AI_STRIKE seconds are one strike
 const AI_CFG=Object.freeze({thr:MIC_DEF.thr,gate:0,mar:MIC_DEF.mar,snr:1,corr:MIC_ONE});// the mic check's learned settings colour the classic chroma; the model's notes need none
 const ai={st:'off',w:null,tap:null,src:null,res:null,lastOn:-1e9,newOn:false,pc:new Float32Array(12),rms:0,ms:0,err:''};
 let aiJs=null;const loadAiJs=()=>aiJs||(aiJs=loadScript(BUNDLES.ai));
@@ -16,7 +16,7 @@ function aiWorker(){
   carry=p-x.length;const n=Math.min(out.length,N);buf.copyWithin(0,n);buf.set(out.slice(out.length-n),N-n);fresh+=n;total+=n;}
  async function run(){const t0=performance.now(),end=total;fresh=0;const x=tf.tensor(buf,[1,N,1]),[fr,on]=model.execute(x,['Identity_1','Identity_2']);const F=await fr.data(),O=await on.data();x.dispose();fr.dispose();on.dispose();
   const notes=new Float32Array(88);for(let f=FR-5;f<FR;f++)for(let k=0;k<88;k++)if(F[f*88+k]>notes[k])notes[k]=F[f*88+k];// keys sounding in the last 5 frames (~60 ms)
-  let onF=-1;for(let f=FR-86;f<FR;f++)for(let k=0;k<88;k++)if(O[f*88+k]>.5)onF=f;// the latest frame with a note onset (last ~1 s); a struck chord scores .75-.95, a ringing one now and then up to ~.45
+  let onF=-1;for(let f=FR-86;f<FR;f++)for(let k=0;k<88;k++)if(O[f*88+k]>.7)onF=f;// the latest frame with a strike (last ~1 s): a struck chord scores .75-.95, soft or loud; a ringing chord, or its notes settling .2-.35 s after the strike, now and then .3-.55 (that counted twice: PR #18 CI)
   const peak=new Float32Array(notes);if(onF>=0)for(let f=onF;f<FR;f++)for(let k=0;k<88;k++)if(F[f*88+k]>peak[k])peak[k]=F[f*88+k];// each key's strongest since that onset: low keys rise a few frames later
   return {notes,peak,end,rms,onAt:onF<0?-1:end-N+onF*HOP,ms:performance.now()-t0};}
  self.onmessage=async e=>{const m=e.data;

@@ -28,6 +28,9 @@ const CASES=[
  {n:'room noise (seed 17)',play:'noise',ask:'C',vel:.02, expect:'none',seed:17},// Bbdim7 .752
 ];
 const SOFT=[.4,.25,.16,.1,.06,.04,.025,.015,.01]; // C at decreasing volume (sample gain; normal is .63)
+// AI: the model answers 0.3-1.5 s late on a busy machine (CI). Before the next case, wait until it has heard the silence (no strike in its last second),
+// so a late answer about the last case is never judged as this one. This tests the judging, not the delay (measured in docs/qa/qa.md).
+const settle=p=>p.waitForFunction(()=>__m.ai.res&&!__m.ai.res.struck,null,{timeout:6000}).catch(()=>console.log('   (AI still busy after 6 s)'));
 const errs=[],AI=!!process.env.AI||process.argv.includes('ai');let softMiss=0;// AI: the model answers on its own clock, so a chord at -30 dB is now and then missed; up to 2 such misses are reported, not failed
 // one browser page with the game listening to the stubbed mic; room = RMS of a continuous room noise heard by the mic (0 = digital silence)
 async function session(b,room){
@@ -60,7 +63,7 @@ async function session(b,room){
  await p.waitForFunction(()=>__m.det.on&&__m.det.ready&&Object.keys(__m.PB).length>=15,null,{timeout:AI?40000:15000});
  if(AI){const st=await p.evaluate(()=>({st:__m.ai.st,ms:__m.ai.ms,on:__m.aiActive()}));console.log('AI detector:',JSON.stringify(st));if(!st.on)throw new Error('AI detector not active: '+JSON.stringify(st));}
  const run=async(play,ask,vel,seed)=>{
-  await p.evaluate(()=>__stop());await p.waitForTimeout(AI?1300:450);// AI: the model answers 0.3-0.9 s late on a busy machine, so let the last case's answers pass first
+  await p.evaluate(()=>__stop());await p.waitForTimeout(AI?600:450);if(AI)await settle(p);// AI: the model answers 0.3-0.9 s late on a busy machine, so let the last case's answers pass first
   if(play=='noise')await p.evaluate(([v,s])=>__noise(v,s),[vel,seed||1]);else if(play)await p.evaluate(([m,v])=>__play(m,v),[play,vel]);
   const seen=[];const t0=Date.now();
   while(Date.now()-t0<(AI?1600:1100)){seen.push(await p.evaluate(a=>__probe(a),ask));await p.waitForTimeout(40);}
@@ -95,8 +98,11 @@ async function session(b,room){
  // B-43: every sign needs its own strike. matchNow() is the game's judge; a new `since` is a new sign. Case 3 is a second, softer strike while the first still rings.
  await p.close();({p,run}=await session(b,0));
  {const sign=(ask,since,ms)=>p.evaluate(async([a,s,ms])=>{__m.inputNow='mic';const c=__m.CH[a];const t0=performance.now();while(performance.now()-t0<ms){if(matchNow(c,s))return true;await new Promise(r=>setTimeout(r,30));}return false;},[ask,since,ms]);
-  const play=(m,v)=>p.evaluate(([m,v])=>__play(m,v),[m,v]);const stop=async()=>{await p.evaluate(()=>__stop());await p.waitForTimeout(500);};
-  const chk=async(ok,msg)=>{console.log((ok?'ok   ':'FAIL ')+msg);if(!ok){fail++;if(AI)console.log('   AI state:',JSON.stringify(await p.evaluate(()=>({st:__m.ai.st,ms:__m.ai.ms,pc:[...__m.ai.pc].map(v=>+v.toFixed(2)),struck:__m.ai.res&&__m.ai.res.struck,onsetC:__m.det.onsetC,clk:__m.det.clk,bass:__m.det.bass}))));}};
+  const play=(m,v)=>p.evaluate(([m,v])=>__play(m,v),[m,v]);const stop=async()=>{await p.evaluate(()=>__stop());await p.waitForTimeout(500);if(AI)await settle(p);};
+  const chk=async(ok,msg)=>{console.log((ok?'ok   ':'FAIL ')+msg);if(!ok){fail++;if(AI)console.log('   AI state:',JSON.stringify(await p.evaluate(()=>({st:__m.ai.st,ms:__m.ai.ms,pc:[...__m.ai.pc].map(v=>+v.toFixed(2)),struck:__m.ai.res&&__m.ai.res.struck,lastOn:__m.ai.lastOn,onsetC:__m.det.onsetC,clk:__m.det.clk,bass:__m.det.bass}))));}};
+  // B-46: the practice run behind this test judges its own signs with the same matchNow, so it could take the strike first (then the test's sign saw no new strike).
+  // Pause the run: the mic is still analysed, only the game's judge stops.
+  await p.evaluate(()=>{__m.G.paused=true;});
   await play(V.C,VEL);await p.waitForTimeout(800);await stop();await p.waitForTimeout(700);// warm-up: the first sound of a fresh page can be late on a busy machine
   await stop();await play(V.C,VEL);await chk(await sign('C',1000,2800),'B-43 first C sign cleared by a strike');
   await chk(!await sign('C',2000,1800),'B-43 second C sign, chord struck once and still held/ringing: not cleared');
