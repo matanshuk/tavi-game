@@ -152,6 +152,8 @@ UI={}
 for f in sorted(glob.glob(PL+'/ui_kit/*.png'))+sorted(glob.glob(PL+'/ui_kit2/*.png')):
     if 'preview' in f: continue
     b2=io.BytesIO();Image.open(f).convert('RGBA').save(b2,'PNG',optimize=True);UI[os.path.basename(f)[:-4]]='data:image/png;base64,'+base64.b64encode(b2.getvalue()).decode()
+for f in sorted(glob.glob(PL+'/map/*.png')):# B-1042: story map art (gates, cloud, ground and road tiles), in the core bundle so the map never shows missing art
+    b2=io.BytesIO();Image.open(f).convert('RGBA').save(b2,'PNG',optimize=True);UI['map_'+os.path.basename(f)[:-4]]='data:image/png;base64,'+base64.b64encode(b2.getvalue()).decode()
 for k,v in REMIX_UI.items():
     b2=io.BytesIO();v.save(b2,'PNG',optimize=True);UI[k]='data:image/png;base64,'+base64.b64encode(b2.getvalue()).decode()
 # Output: index.html (the page, tiny) plus three scripts next to it that the browser fetches in parallel and caches:

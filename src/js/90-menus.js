@@ -26,7 +26,7 @@ document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAud
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
 // ---------- story map (B-1011): a winding road through the 7 worlds, painted in code ----------
 // Layout in CSS px: world i spans MAP.TOP+i*SEC .. +SEC; its banner sits just under the gate, then 4 pins (3 stages + boss); the gate to the next world is on the boundary.
-const MAP={PS:3,SEC:360,TOP:24,PIN0:118,PIN:58,AMP:.25,PER:260,PATHR:13,GATE:[84,54]};
+const MAP={PS:3,SEC:360,TOP:24,PIN0:118,PIN:58,AMP:.25,PER:260,PATHR:13,GATE:[128,80]};
 const mulb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 // g ground [base,dark,light] · p road [fill,edge,speck] · st stone [light,dark,carving] · rl record label · tr tree colours · bf butterfly [wing,note] · gl gate flag
 const MAPW=[
@@ -73,19 +73,11 @@ const MAPPLAN=[// per world: what gets scattered beside the road (variety, so no
 const MC={},mapSheet=(key,f)=>MC[key]||(MC[key]=f());
 function mapSprite(w,h,f,sc=1){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');f(x);return c.toDataURL();}
 const mapBellURL=()=>mapSheet('bell',()=>mapSprite(7,9,x=>mapBlit(x,['...K...','...S...','..GGG..','.GGGGG.','.GGGGG.','GGGGGGG','GgGgGgG','...d...'].map(r=>r.padEnd(7,'.')),{K:'#2b1a12',S:'#5a3a1a',G:'#ffc23d',g:'#c98a1a',d:'#7a4a10'},0,0,null)));
-const mapCloudURL=()=>mapSheet('cloud',()=>mapSprite(26,12,x=>{mapDisc(x,13,7,5.5,'#b9c9e0');mapDisc(x,7,8,3.5,'#b9c9e0');mapDisc(x,19,8,3.5,'#b9c9e0');mapDisc(x,13,6,4.5,'#f5f9ff');mapDisc(x,7,7,2.6,'#f5f9ff');mapDisc(x,19,7,2.6,'#f5f9ff');x.fillStyle='#dbe6f5';x.fillRect(4,9,18,2);}));
+const mapCloudURL=()=>UIK.map_cloud_A;// B-1042: PixelLab clouds, gates and ground/road tiles (assets/pl/map)
 const mapButterURL=i=>mapSheet('bf'+i,()=>mapSprite(18,9,x=>{const P=MAPW[i];const A=['W.......W','WW..NN.WW','WWW.N.NWW','.WW.N.WW.','..W.N.W..','....N....','..NNN....','..NN.....'],B=['.........','....NN...','....N.N..','.WW.N.WW.','WWW.N.WWW','WW..N..WW','W.NNN...W','..NN.....'];
  mapBlit(x,A,{W:P.bf[0],N:P.bf[1]},0,0,null);mapBlit(x,B,{W:P.bf[0],N:P.bf[1]},9,0,null);}));
 let mapHero=null;const mapHeroURL=()=>{if(mapHero)return mapHero;const m=META.h_idle,i=im.h_idle;if(!m||!i)return '';try{mapHero=mapSprite(40,40,x=>{x.drawImage(i,0,0,m.fw,m.fh,-26,-14,m.fw,m.fh);});}catch(e){mapHero='';}return mapHero;};
-function mapGate(open,i){const P=MAPW[i+1];return mapSheet('gate'+open+i,()=>mapSprite(28,18,c=>{
- c.fillStyle=OUTL;c.fillRect(0,2,28,16);c.fillStyle='#8f95ad';c.fillRect(1,3,5,15);c.fillRect(22,3,5,15);c.fillStyle='#b9bdd0';c.fillRect(1,3,2,15);c.fillRect(22,3,2,15);
- c.fillStyle='#8f95ad';c.fillRect(1,2,26,3);c.fillStyle='#b9bdd0';c.fillRect(1,2,26,1);c.fillStyle='#5f6580';c.fillRect(6,5,16,1);
- if(open){c.fillStyle='#ead59c';c.fillRect(6,6,16,12);c.fillStyle='#fff0c0';c.fillRect(11,6,6,12);c.fillStyle='#8a5a32';c.fillRect(6,6,2,12);c.fillRect(20,6,2,12);c.fillStyle='#5a3418';c.fillRect(6,6,1,12);c.fillRect(21,6,1,12);
-  mapPx(c,'#fff4dc',[[13,8],[15,12],[12,15]]);mapPx(c,'#ffd56b',[[14,7],[11,11],[17,10]]);}
- else{c.fillStyle='#5a3418';c.fillRect(6,6,16,12);c.fillStyle='#8a5a32';for(let x=7;x<22;x+=3)c.fillRect(x,6,2,12);c.fillStyle='#2b1a12';c.fillRect(13,6,2,12);c.fillRect(6,9,16,1);c.fillRect(6,14,16,1);
-  c.fillStyle='#ffc23d';c.fillRect(12,10,4,4);c.fillStyle='#c98a1a';c.fillRect(12,13,4,1);mapPx(c,'#2b1a12',[[13,9,2,1],[13,8,1,1],[14,8,1,1]]);}
- c.fillStyle=OUTL;c.fillRect(2,0,1,3);c.fillRect(24,0,1,3);c.fillStyle=P.g[2];c.fillRect(3,0,3,2);c.fillRect(25,0,3,2);c.fillStyle=P.g[1];c.fillRect(3,1,3,1);c.fillRect(25,1,3,1);
- c.fillStyle='#ffc23d';c.fillRect(12,2,4,2);c.fillStyle=OUTL;c.fillRect(13,2,1,1);}));}
+const mapGate=open=>UIK[open?'map_gate_A_open':'map_gate_A_closed'];
 const mapFinURL=done=>mapSheet('fin'+done,()=>mapSprite(28,20,c=>{c.fillStyle=OUTL;c.fillRect(2,12,24,8);c.fillStyle='#8f95ad';c.fillRect(3,13,22,6);c.fillStyle='#b9bdd0';c.fillRect(3,13,22,1);c.fillStyle='#5f6580';c.fillRect(3,18,22,1);
  const g=done?'#ffc23d':'#9a94ae',h=done?'#fff0a0':'#b9b4c8';c.fillStyle=OUTL;c.fillRect(9,2,10,9);c.fillRect(11,10,6,3);c.fillStyle=g;c.fillRect(10,3,8,6);c.fillRect(12,9,4,3);c.fillStyle=h;c.fillRect(11,4,2,4);if(done){mapPx(c,'#fff',[[6,4],[22,6],[8,9],[21,2]]);}}));
 function mapEll(c,cx,cy,rx,ry,col){c.fillStyle=col;ry=Math.max(1,Math.round(ry));for(let j=-ry;j<=ry;j++){const w=Math.floor(rx*Math.sqrt(1-j*j/(ry*ry+.01))+.5);c.fillRect(Math.round(cx-w),Math.round(cy+j),w*2+1,1);}}
@@ -106,23 +98,23 @@ const MAPF={// ground details per world (painted before the road, so the road si
 function mapBuild(mp,W,S){
  const {PS,SEC,TOP,PIN0,PIN,PATHR}=MAP,H=S.H,aw=Math.ceil(W/PS),ah=Math.ceil(H/PS),B=i=>TOP+i*SEC,cx=y=>W*(.5+MAP.AMP*Math.sin(y*6.2832/MAP.PER)),rnd=mulb(1234+W);
  mp.querySelectorAll('.mg,.mcl,.pf,.bell,.bf').forEach(e=>e.remove());
+ // the tiles come from the core bundle; if one is still decoding (the map opened in the first moments), draw once more when they are ready
+ const late=Object.keys(UIK).filter(k=>k.startsWith('map_')&&!UIIMG[k].complete);if(late.length&&!mp._wait){mp._wait=1;Promise.all(late.map(k=>UIIMG[k].decode().catch(()=>0))).then(()=>{if(mp.isConnected)mapBuild(mp,W,S);});}
  const cv=el('canvas',{class:'mg',width:aw,height:ah}),c=cv.getContext('2d');
+ const pat=n=>{const I=UIIMG['map_'+n];try{return I&&I.complete&&I.naturalWidth?c.createPattern(I,'repeat'):null;}catch(e){return null;}};// a 32x32 tile painted at art-pixel scale, so every pixel stays a clean PS x PS square
  const by=(i,x)=>Math.round(B(i)/PS+1.6*Math.sin(x*.7+i*2)+((x*31+i*17)%3)-1);
- for(let i=0;i<7;i++){c.fillStyle=MAPW[i].g[0];for(let x=0;x<aw;x++){const y0=i?by(i,x):0,y1=i<6?by(i+1,x):ah;c.fillRect(x,y0,1,y1-y0);}}
+ for(let i=0;i<7;i++){c.fillStyle=pat('ground_'+MAPW[i].id)||MAPW[i].g[0];for(let x=0;x<aw;x++){const y0=i?by(i,x):0,y1=i<6?by(i+1,x):ah;c.fillRect(x,y0,1,y1-y0);}}
  for(let i=0;i<7;i++){const P=MAPW[i],y0=Math.round(B(i)/PS),y1=i<6?Math.round(B(i+1)/PS):ah;
-  for(let k=0,n=aw*(y1-y0)/38;k<n;k++){c.fillStyle=rnd()<.5?P.g[1]:P.g[2];c.fillRect(rnd()*aw|0,y0+(rnd()*(y1-y0)|0),rnd()<.3?2:1,1);}
   MAPF[P.id](c,rnd,aw,y0,y1,P);}
  // the road
  const pts=[];for(let y=B(0);y<=B(7);y+=6)pts.push([cx(y),y]);mp._pts=pts;
- for(let ay=Math.floor(B(0)/PS);ay<=Math.floor(B(7)/PS);ay++){const y=ay*PS,w=Math.min(6,Math.max(0,Math.floor((y-TOP)/SEC))),P=MAPW[w],a=cx(y+1)/PS,b=cx(y+PS+1)/PS,l=Math.floor(Math.min(a,b))-4,rr=Math.ceil(Math.max(a,b))+4,plank=w==4||w==5?(w==4?4:3):0;
-  const edge=plank&&ay%plank==0?P.p[1]:P.p[1];c.fillStyle=P.p[1];c.fillRect(l-1,ay,rr-l+3,1);
-  c.fillStyle=plank&&ay%plank==0?P.p[1]:P.p[0];c.fillRect(l,ay,rr-l+1,1);
-  if(!plank||ay%plank)for(let x=l;x<=rr;x++)if(rnd()<.14)mapPx(c,rnd()<.5?P.p[2]:P.p[1],[[x,ay]]);
-  if(w==3&&ay%4==0){c.fillStyle=P.p[1];for(let x=l+(ay%8?2:0);x<=rr;x+=4)c.fillRect(x,ay,1,3);}
+ for(let ay=Math.floor(B(0)/PS);ay<=Math.floor(B(7)/PS);ay++){const y=ay*PS,w=Math.min(6,Math.max(0,Math.floor((y-TOP)/SEC))),P=MAPW[w],a=cx(y+1)/PS,b=cx(y+PS+1)/PS,l=Math.floor(Math.min(a,b))-4,rr=Math.ceil(Math.max(a,b))+4;
+  c.fillStyle=P.p[1];c.fillRect(l-1,ay,rr-l+3,1);
+  c.fillStyle=pat('road_'+P.id)||P.p[0];c.fillRect(l,ay,rr-l+1,1);
   if(w<S.r0&&ay%6==0)mapPx(c,'#ffd56b',[[Math.round((a+b)/2),ay]]);}
  // scenery beside the road, never on a pin, a banner or a gate
  const occ=[],add=(x,y,w,h)=>occ.push({x,y,w,h}),inRoad=(x,y,w,h)=>{for(let yy=y;yy<=y+h+5;yy+=6)if(x<cx(yy)+PATHR+6&&x+w>cx(yy)-PATHR-6)return true;return false;};
- for(let i=0;i<7;i++){add((W-196)/2,B(i)+28,196,62);if(i)add(cx(B(i))-50,B(i)-36,100,72);for(let k=0;k<4;k++){const ny=B(i)+PIN0+k*PIN;add(cx(ny)-30,ny-32,60,78);}}
+ for(let i=0;i<7;i++){add((W-196)/2,B(i)+28,196,62);if(i)add(cx(B(i))-66,B(i)-42,132,84);for(let k=0;k<4;k++){const ny=B(i)+PIN0+k*PIN;add(cx(ny)-30,ny-32,60,78);}}
  add(cx(B(7))-50,B(7)-36,100,90);
  const ok=(x,y,w,h)=>x>=4&&x+w<=W-4&&!inRoad(x,y,w,h)&&!occ.some(o=>x<o.x+o.w+3&&x+w>o.x-3&&y<o.y+o.h+3&&y+h>o.y-3);
  const placed=[],bells=[];
@@ -143,11 +135,13 @@ function mapBuild(mp,W,S){
   const wc=y=>MAPW[Math.min(6,Math.max(0,Math.floor((top+y*PS-TOP)/SEC)))].g[2],cloudTone=(col,y,k)=>mixc(col,wc(y),k);// a faint hint of the land under the clouds
   g.fillStyle='#dbe6f5';for(let x=0;x<aw;x++)g.fillRect(x,edge(x),1,ach-edge(x));
   for(let y=0;y<ach;y+=6){g.fillStyle=cloudTone('#dbe6f5',y,.22);g.fillRect(0,y+8,aw,6);}
-  for(let x=0;x<aw+4;x+=4){mapDisc(g,x,edge(x)+2,6,'#b9c9e0');mapDisc(g,x-1,edge(x)+.5,5,'#f5f9ff');}
-  for(let k=0,n=aw*ach/90;k<n;k++){const x=rnd()*aw,y=8+rnd()*(ach-8),r=3.5+rnd()*5;mapDisc(g,x,y+1,r,cloudTone('#b9c9e0',y,.3));mapDisc(g,x-1,y-1,r-1.6,rnd()<.7?cloudTone('#f5f9ff',y,.12):cloudTone('#dbe6f5',y,.2));}
+  const CI=UIIMG.map_cloud_A;if(CI&&CI.complete&&CI.naturalWidth){// B-1042: the cover is cloud_A stamped along the edge and over the rest (the puff sits at x 18..46, y 5..26 of its 64x32)
+   const st=(x,y)=>g.drawImage(CI,Math.round(x-32),Math.round(y-16));
+   for(let x=-8;x<aw+24;x+=12)st(x+(rnd()*5|0),edge(x)+4);
+   for(let k=0,n=aw*ach/260;k<n;k++)st(rnd()*(aw+20)-4,10+rnd()*(ach-10));}
   cc.onclick=e=>mp._cloud&&mp._cloud(e);mp.append(cc);
   const pu='url('+mapCloudURL()+')',n=Math.min(14,Math.round(chh/130)+2);
-  for(let k=0;k<n;k++){const d=24+rnd()*26;mp.append(el('i',{class:'pf',style:'top:'+Math.round(top-8+(k?rnd()*(chh-20):0))+'px;background-image:'+pu+';--dx:'+Math.max(40,W-84)+'px;animation-duration:'+d.toFixed(0)+'s;animation-delay:-'+(rnd()*d).toFixed(1)+'s'}));}}
+  for(let k=0;k<n;k++){const d=24+rnd()*26;mp.append(el('i',{class:'pf',style:'top:'+Math.round(top-8+(k?rnd()*(chh-20):0))+'px;background-image:'+pu+';--dx:'+Math.max(20,W-134)+'px;animation-duration:'+d.toFixed(0)+'s;animation-delay:-'+(rnd()*d).toFixed(1)+'s'}));}}
 }
 SCR.story=B=>{$('scrT').textContent='Story';
  // B-1011: a world map. One winding road through the 7 chapter worlds, a gate after each boss, clouds over the worlds not reached yet
@@ -163,7 +157,7 @@ SCR.story=B=>{$('scrT').textContent='Story';
  const say=(title,text,y,acts)=>{info.innerHTML='';info.hidden=false;info.append(el('h3',{},title),el('p',{},text));if(acts)info.append(acts);info.append(btn('Close',()=>{info.hidden=true;}));info.style.top=Math.min(H-200,Math.max(0,y))+'px';};
  CHN.forEach(([n,nm],i)=>mp.append(el('div',{class:'wb','data-world':n,style:'top:'+(Bk(i)+30)+'px'},n+' · '+nm,...(CHAPTERS[n]?[el('small',{},'Learn: '+CHAPTERS[n].learn[tdx(opt.tier)]),el('small',{},'Boss: '+tc(CHAPTERS[n].bossName))]:[]))));// B-1031: what the world teaches and its boss
  for(let i=0;i<6;i++){const open=gopen(i),n=i+1;mp.append(el('button',{class:'gate '+(open?'open':'closed'),'data-after':n,style:'left:'+px(Bk(i+1))+';top:'+Bk(i+1)+'px','aria-label':'Gate after chapter '+n+(open?' (open)':' (closed)'),
-  on:{click:()=>say(gopen(i)?'The gate is open':'The gate is closed',gopen(i)?'The boss of chapter '+n+' is beaten. On to '+CHN[i+1][1]+'!':'Beat the boss of chapter '+n+' to open it.',Bk(i+1)+34)}},el('img',{src:mapGate(open,i),alt:''})));}
+  on:{click:()=>say(gopen(i)?'The gate is open':'The gate is closed',gopen(i)?'The boss of chapter '+n+' is beaten. On to '+CHN[i+1][1]+'!':'Beat the boss of chapter '+n+' to open it.',Bk(i+1)+34)}},el('img',{src:mapGate(open),alt:''})));}
  mp.append(el('div',{class:'fin'+(bt[6]?' done':''),role:'img','aria-label':bt[6]?'The journey is done':'The end of the journey','style':'left:'+px(Bk(7))+';top:'+Bk(7)+'px'},el('img',{src:mapFinURL(!!bt[6]),alt:''})));
  const nodes=[];for(const [n,nm] of CHN){for(let k=0;k<4;k++)nodes.push({n,k,nm,y:Bk(n-1)+PIN0+k*PIN});}
  nodes.forEach(d=>{const live=!!CHAPTERS[d.n],pc=prog.ch[d.n]||{},done=[0,1,2,3].some(t=>pc[t]&&pc[t].stars),bs=d.k==3;
@@ -196,7 +190,7 @@ SCR.story=B=>{$('scrT').textContent='Story';
   const tmp=el('div'),old=el('div',{class:'cloudsOld','aria-hidden':'true'}),ot=Bk(r0)-14,nt=Bk(r0+1)-14;mapBuild(tmp,bw,{H,r0:r0-1});tmp.querySelectorAll('.mcl,.pf').forEach(e=>old.append(e));
   old.style.cssText='height:'+H+'px;clip-path:inset('+ot+'px 0 '+Math.max(0,H-nt)+'px 0)';mp.append(old);
   setTimeout(()=>{if(!mp.isConnected)return;gateDone=true;const g=mp.querySelector('.gate[data-after="'+r0+'"]');
-   if(g){g.className='gate open opening';g.setAttribute('aria-label','Gate after chapter '+r0+' (open)');g.querySelector('img').src=mapGate(true,r0-1);}
+   if(g){g.className='gate open opening';g.setAttribute('aria-label','Gate after chapter '+r0+' (open)');g.querySelector('img').src=mapGate(true);}
    old.classList.add('away');setTimeout(()=>old.remove(),3200);},900);}
  // B-19: each label goes to the first spot (below, beside, above the pin) that stays on the map and clear of the road and the other pins
  const SPOTS=[{top:'100%',left:'50%',transform:'translateX(-50%)'},{top:'100%',left:'50%',transform:'translateX(-100%)'},{top:'100%',left:'50%',transform:'none'},

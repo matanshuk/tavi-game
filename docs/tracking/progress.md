@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-11 02:50 | art | Story map art: PixelLab gate A (closed/open pair, same opening animation) and cloud A replace the code-drawn gates and cloud puffs (the cloud cover is cloud A stamped); each world's ground and road is its own 32x32 seamless tile, pattern-filled at the map's pixel scale (tiles hand-made in Pillow in the PixelLab meadow style, gates and clouds PixelLab); art in `assets/pl/map`, core bundle; asset check extended | Matan | B-1042, PR #17 |
 | 2026-12-10 13:20 | feature | Story scenes fill every screen shape: each frame is drawn for the shape of its picture area (wider world, characters kept in the middle), no blurred side bands; new check storyfit.js | Matan | B-1039, PR #17 |
 | 2026-12-10 13:20 | art | Crystal isles: PixelLab ground strip, bridge plank and unlit crystal replace the code-drawn ones | Matan | B-1041, PR #17 |
 | 2026-12-10 13:00 | feature | Hints only when needed: story tip slides, stage and boss banner lines show the first time or after a lost run in that chapter, otherwise the banner names the world or the level and tempo; a chord missed twice gets its notes under the sign again. List of tips: docs/qa/items/B-1029/tips.md (B-1029) | Matan | B-1029 (PR pending) |

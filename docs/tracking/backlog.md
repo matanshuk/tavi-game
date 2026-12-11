@@ -8,7 +8,6 @@
 ## Open
 
 - [ ] **B-1040 · Story roadmap image for the new chapters** · Matan, 2026-12-10 · **How:** merged into B-1042 (Matan, 2026-12-10: the story map itself, made in PixelLab). · **Size:** small · Matan, 2026-12-10
-- [ ] **B-1042 · Story map art from PixelLab** · Matan, 2026-12-10: the map is drawn fully in code. · **How:** on Matan's PC: PixelLab gates, clouds and ground tiles per world; options first, Matan picks, then they replace the code drawings (B-1011 map). · **Size:** medium–large · Matan, 2026-12-10
 
 
 - [ ] **B-46 · Flaky detect case "B-43 first C sign cleared by a strike"** · found in round 4 testing, 2026-12-09 · **Why:** it failed twice in full `npm test` runs on Windows (passing on rerun), probably under CPU load; `npm run deploy` runs `npm test`, so a flake blocks a deploy. · **How:** in `tests/browser/detect.js` find why the first strike is sometimes missed (strike detection timing vs the test clock, warm-up, `ONSET_JUMP` in `src/js/25-mic.js`); fix the test timing, or the detector if a real strike can be missed. · **Done when:** `node tests/browser/detect.js` passes 10 runs in a row, also while another test runs at the same time. · **Size:** small · Bar, 2026-12-09
