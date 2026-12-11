@@ -5,6 +5,17 @@
 > **When:** at the end of a round with visible changes, before a deploy, or when Bar asks.
 > **Entry format:** one section per pass (template below). When a finding is handled, mark it ✅, or move it to the [backlog](../tracking/backlog.md) as a B item and link it. Screenshots go in `shots/<date or round>/`; material for one backlog item in `items/B-n/`.
 
+## 2026-12-11: AI detection and the mic check stage (round 7, B-1048, B-1049)
+How: headless Chromium in the cloud container (4 cores, busy), generated Salamander piano chords into a stubbed mic (`tests/browser/detect.js ai`), fps over 300 frames in a practice run at 1280x720.
+- Basic Pitch alone (bench page): one 2 s window takes ~135 ms (wasm, SIMD, one thread); webgl via software GL ~1.6 s, plain cpu ~2.5 s, so wasm it is. A C chord is clear in the model 0.05-0.1 s after the strike, at normal and at -20 dB alike.
+- In the game (worker, game running): ~200-350 ms a run; strike to accept 0.4-0.9 s on this machine (classic: ~0.1-0.2 s). On a phone expect slower: to measure on real devices. Fine with Stop on each chord and the mic check; may feel late in fast story runs.
+- `detect.js ai`: all chord cases, B-43 strikes and the room-noise cases pass; soft C accepted down to -36 dB; 3 of 5 full runs had no miss, the other two missed one chord at -30 dB (allowed: up to 2 soft misses).
+- fps with the mic on: classic 60 (p95 16.8 ms), AI 60 (p95 16.8 ms, model 210 ms a run in the worker).
+- Mic check stage in AI mode: C, Am, F taken on the first try.
+- Screenshots of the stage: [docs/qa/items/B-1049/](items/B-1049/). Small phones (568x320): the result panel needs a scroll to reach its buttons.
+
+**Real-device list (round 7):** Settings > Detection > AI, then on two or three real pianos (phone and computer): does it hear chords the classic one missed, how late does it feel in a story run, does a held chord ever count twice, wrong chords rejected? Play the mic check stage once in each mode. iPhone Safari: does AI load (Settings shows no error, the HUD stops saying "Loading the AI detector...")?
+
 <!-- One section per pass:
 
 ## 2026-12-08: round 3 load numbers (B-23, B-24; round 3 branch)
