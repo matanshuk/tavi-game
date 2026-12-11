@@ -20,6 +20,12 @@ function tempoSlider(min,max){const sl=document.createElement('input');sl.type='
  sl.style.setProperty('--za',((TEMPO_ZONES[0]-min)/(max-min)*100).toFixed(1)+'%');sl.style.setProperty('--zb',((TEMPO_ZONES[1]-min)/(max-min)*100).toFixed(1)+'%');return sl;}
 // gap between obstacles in beats, per tier and stage
 const GB=[[[4],[4],[3]],[[4],[3],[3,3,2]],[[3],[3,2],[2]]];
+// B-1030: Easy's gentle start. In the Easy tier's first chapter the signs come one at a time with a rest (6 beats), then in pairs, and only the third stage has three in a row; tempo is unchanged.
+// A run = signs that follow each other closely (a gap of EASY_CLOSE beats or less). Later chapters use GB as before.
+const EASY_GB1=[[6],[4,6],[4,4,6]];
+const EASY_CLOSE=4;
+const gbFor=(tier,i,ch)=>tier==0&&ch==1?EASY_GB1[i]:GB[tdx(tier)][i];
+function maxRun(gb){if(gb.every(g=>g<=EASY_CLOSE))return Infinity;let best=1,run=1;for(let k=0;k<gb.length*2;k++){if(gb[k%gb.length]<=EASY_CLOSE){run++;best=Math.max(best,run);}else run=1;}return best;}
 // strip what a tier cannot play yet: Easy has no 7ths or inversions, Medium has no inversions.
 // B-1001: from chapter 4 on (ch = the story chapter) Easy keeps plain dominant 7ths (G7, C7, D7; root position, no m7 or maj7)
 function simplify(n,tier,ch=0){if(tier>=2)return n;n=n.split('/')[0];if(tier==1)return n;if(ch>=4&&/^[A-G][#b]?7$/.test(n))return n;return n.replace(/maj7$/,'').replace(/m7$/,'m').replace(/7sus4$/,'sus4').replace(/7$/,'');}
@@ -142,6 +148,18 @@ function keyChords(root,minor,sev){
  const maj=sev?['maj7','m7','m7','maj7','7','m7']:['','m','m','','','m'],mn=sev?['m7','m7','maj7','m7','7','maj7','7']:['m','m','','m','','',''];
  if(!minor)return [0,2,4,5,7,9].map((iv,i)=>SP[(root+iv)%12]+maj[i]);
  return [0,5,3,7,7,8,10].map((iv,i)=>SP[(root+iv)%12]+mn[i]);}
+// B-1037: Free practice "A scale": a key and a scale (intervals in semitones from the root). The chords are the ones built by stacking thirds on each scale note (triads, or 7ths with "7th chords"),
+// named by the intervals they make; one the engine has no name for falls back to its triad. The blues scale is not a seven-note scale: it asks the three chords of a blues, I7, IV7 and V7 (the 12-bar blues; the minor-key chords and the tritone notes of the scale are not played as chords).
+const SCALES=[{id:'major',name:'Major',iv:[0,2,4,5,7,9,11]},{id:'minor',name:'Natural minor',iv:[0,2,3,5,7,8,10]},{id:'harm',name:'Harmonic minor',iv:[0,2,3,5,7,8,11]},
+ {id:'dorian',name:'Dorian',iv:[0,2,3,5,7,9,10]},{id:'mixo',name:'Mixolydian',iv:[0,2,4,5,7,9,10]},{id:'blues',name:'Blues',iv:[0,3,5,6,7,10],blues:[0,5,7]}];
+const SCALE_TRI={'4,7':'','3,7':'m','3,6':'dim','4,8':'aug'};
+const SCALE_SEV={'4,7,11':'maj7','4,7,10':'7','3,7,10':'m7','3,6,10':'m7b5','3,6,9':'dim7','3,7,11':'mmaj7','4,8,10':'aug7'};
+function scaleChords(root,id,sev){const S=SCALES.find(x=>x.id==id)||SCALES[0];
+ if(S.blues)return S.blues.map(iv=>SP[(root+iv)%12]+'7');
+ const n=S.iv.length,out=[];
+ for(let i=0;i<n;i++){const at=k=>(S.iv[(i+k)%n]-S.iv[i]+12)%12,tri=SCALE_TRI[at(2)+','+at(4)];if(tri==null)continue;
+  const sv=sev?SCALE_SEV[at(2)+','+at(4)+','+at(6)]:null;out.push(SP[(root+S.iv[i])%12]+(sv!=null?sv:tri));}
+ return out;}
 const PQUAL={maj:'',min:'m',sev:'7',maj7:'maj7',m7:'m7',sus:'sus4',dim:'dim',aug:'aug'};
 const PQN={maj:'Major',min:'Minor',sev:'7',maj7:'maj7',m7:'m7',sus:'sus',dim:'dim',aug:'aug'};
 
@@ -157,3 +175,29 @@ function speedPool(lv){const all=q=>[...Array(12).keys()].flatMap(r=>q.map(x=>SP
 const partyFor=n=>['min','dim','aug'].filter((_,i)=>n>=[2,6,7][i]);
 // Auggie joins after his game in chapter 6, so a chapter 6 boss or a later stage already has him
 const partyEnd=n=>partyFor(n==6?7:n);
+
+// B-1035: per-chord verdicts. A chord's stats are [right, missed, reaction seconds, recent] where recent is a string of the last RECENT_MAX results ('1' right, '0' missed), oldest first.
+// first-try rate = right / (right + missed). Thresholds (a chord with fewer than VERDICT_MIN tries has no verdict yet; Mastered also needs MASTERED_MIN tries so that three lucky hits are not "mastered")
+const VERDICT_MIN=3;
+const MASTERED_MIN=10;
+const MASTERED_AT=.95;
+const SOLID_AT=.8;
+const SHAKY_AT=.6;
+const RECENT_MAX=20;
+const VERDICTS=['Weak','Shaky','Solid','Mastered'];
+function chordVerdict(ok,miss){const n=ok+miss;if(n<VERDICT_MIN)return null;const r=ok/n;return r>=MASTERED_AT&&n>=MASTERED_MIN?'Mastered':r>=SOLID_AT?'Solid':r>=SHAKY_AT?'Shaky':'Weak';}
+// trend from the recent results: up to 4 groups of 5 (oldest first, each a right-rate 0..1) and a direction (1 better, -1 worse, 0 steady, null not enough data: under 8 results)
+function chordTrend(recent){const b=(recent||'').split('').map(Number);if(b.length<8)return {dir:null,pts:[]};
+ const pts=[];for(let e=b.length;e>0&&pts.length<4;e-=5){const g=b.slice(Math.max(0,e-5),e);pts.unshift(g.reduce((a,x)=>a+x,0)/g.length);}
+ const h=b.length>>1,rate=a=>a.reduce((x,y)=>x+y,0)/a.length,d=rate(b.slice(h))-rate(b.slice(0,h));return {dir:d>=.15?1:d<=-.15?-1:0,pts};}
+
+// B-1038: the new-player tutorial and the coach marks. TUTOR = the three tips of the first play of chapter 1, stage 1; COACH = per main screen, a short mark on each key control (sel = what to point at, looked up inside the screen; a step whose control is not there is skipped).
+// Every text is one short line (at most COACH_MAX characters) so it fits a 320 px phone.
+const COACH_MAX=84;
+const TUTOR=['Read the sign: it names the chord to play.','Play that chord. The notes under the sign show which keys.','Keep the beat: signs land on the beat, so play as each one reaches you.'];
+const COACH={
+ story:[{sel:'.nd.cur',t:'Tap a stage to play it. The fourth one in each world is the boss.'},{sel:'.gate',t:'Beat a world\'s boss and the gate opens to the next world.'}],
+ practice:[{sel:'.tile',t:'Each world has its own music and chords. Tap one to play.'},{sel:'#stopEach',t:'Tick this and the song waits for you at every chord.'},{sel:'.bigfree',t:'Free practice: choose your own key, scale or chord types.'}],
+ chal:[{sel:'.item',t:'The daily run is the same for everyone today.'},{sel:'.item:nth-child(2)',t:'Speed climb gets faster as you play. How far can you go?'}],
+ progress:[{sel:'.pstat',t:'Your streak, your best speed and the chords you played.'},{sel:'.pchart',t:'The last 14 days. Reach your daily goal to keep the streak.'},{sel:'.crows',t:'Every chord you played, from shaky to mastered.'}],
+ settings:[{sel:'.seg',t:'Difficulty sets the chords and the tempo.'},{sel:'[data-v="keys"]',t:'How you play: a real piano with the mic, a MIDI piano, or the keys on screen.'},{sel:'.mcbox',t:'Mic check tunes the game to your piano and microphone.'}]};

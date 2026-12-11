@@ -10,7 +10,8 @@ function startBoss(){
  G.boss={bt,phase:0,seqK:0,bpm0:BPM,kind:C.boss,D,hp:Math.round(D.hp*bt.hp),max:Math.round(D.hp*bt.hp),beat0:T,anim:'b_idle',at:0,next:2.4,streak:0,open:false,seq:null,si:0,st:0,cnt:0,cn:0,x:VX1+140,dead:0,flash:0,act:null,fin:null,lift:0,ring:-9,call:-1};
  if(C.boss=='static'){Object.assign(G.boss,{mech:0,base:0,sw:1});G.world='volcano';G.grey=0;G.stage=0;G.staticT=T;}
  const sq=G.run.seq.join(' ');
- G.banner={t:T,a:tc(C.bossName)+(bt.ph>2?' · '+bt.ph+' phases':''),b:C.boss=='willow'?'Defend '+bt.def+' times. Then echo her phrase on the beat':C.boss=='bell'?'Defend '+bt.def+' times. Then lift and drop him: '+sq:C.boss=='jukebox'?'Defend '+bt.def+' times. Then finish his song on the beat: '+sq:C.boss=='shadow'?'Defend '+bt.def+' times. Then freeze him and land him: '+sq:C.boss=='prism'?'Defend '+bt.def+' times. Then play the true chord of each sign: '+sq:'Defend '+bt.def+' times. Then play '+sq+' ON THE BEAT'};
+ const bossTip=C.boss=='willow'?'Defend '+bt.def+' times. Then echo her phrase on the beat':C.boss=='bell'?'Defend '+bt.def+' times. Then lift and drop him: '+sq:C.boss=='jukebox'?'Defend '+bt.def+' times. Then finish his song on the beat: '+sq:C.boss=='shadow'?'Defend '+bt.def+' times. Then freeze him and land him: '+sq:C.boss=='prism'?'Defend '+bt.def+' times. Then play the true chord of each sign: '+sq:'Defend '+bt.def+' times. Then play '+sq+' ON THE BEAT';
+ G.banner={t:T,a:tc(C.bossName)+(bt.ph>2?' · '+bt.ph+' phases':''),b:G.mode=='story'?(tipOnce('bossb.'+C.n,bossTip,C.n)||'Defend '+bt.def+' times'):bossTip};
  sfx('stage');$('btns').hidden=false;Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1});
 }
 // B-1004: the Crystal Prism and the Auggie reflections: fake chord names that sound different from the true one (an aug chord has the same notes in three roots, so Caug and Eaug can never be each other's fake)
@@ -117,7 +118,7 @@ function fortissimo(b){
  G.colorT=1;addSplat(TX,700);addSplat(tx,700);G.wflash=b.kind=='static'?.6:.25;G.shake=b.kind=='static'?20:12;G.sdx=1;sfx('big');sfx('hearts');if(b.kind=='static'){after(.4,()=>{G.shake=16;sfx('big');burst(tx,ty,50,['#fff','#ffd56b','#6bc8ff']);});after(.8,()=>{G.wflash=.5;sfx('fanfare');burst(tx,ty,60,['#ff6b8a','#7be08a','#b98aff','#fff']);});}
  burst(tx,ty,40,['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff']);
 }
-function victory(){$('btns').hidden=true;showKb(false);const s=G.score.toLocaleString('en-US');
+function victory(){markHard(false);$('btns').hidden=true;showKb(false);const s=G.score.toLocaleString('en-US');
  story(G.mode=='party'?[['s6','','Party test complete. '+s+' points, '+G.stats.ok+' chords right.']]:G.run.end,()=>G.mode=='story'&&G.chap.n==7?theEnd(()=>endPanel(s)):endPanel(s));}
 // the very end of the story: a clear card, then the results and the way back to the menu
 function theEnd(done){$('endO').hidden=false;sfx('fanfare');$('endGo').onclick=()=>{$('endO').hidden=true;done();};}

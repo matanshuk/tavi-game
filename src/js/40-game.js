@@ -22,7 +22,7 @@ function badgeChord(name,ok){if(!ok||G.mode=='demo'||(typeof inputNow!='undefine
  badge('first');if(prog.tot>=100)badge('c100');if(prog.tot>=1000)badge('c1000');if(G.combo>=25)badge('combo25');if(G.combo>=50)badge('combo50');if(Object.keys(prog.roots).length>=12)badge('keys12');if(prog.jz>=25)badge('jazz');if(streak()>=3)badge('streak3');if(streak()>=7)badge('streak7');}
 function badgeRun(st){if(inputNow=='demo')return;if(G.stats.miss==0&&G.stats.ok>=16)badge('clean');if(st>=3&&G.tier>=2)badge('hard');if(G.mode=='speed'){if(BPM>=120)badge('speed120');if(BPM>=150)badge('speed150');}
  if(G.mode=='story'&&G.chap&&G.chap.n==7)badge('ch7');const ok=[1,2,3,4,5,6,7].every(n=>{const pc=prog.ch[n]||{};return [0,1,2,3].some(t=>pc[t]&&pc[t].stars>=3);});if(ok)badge('allstars');}
-function stat(name,ok,rt){badgeChord(name,ok);if(G.trail)G.trail.push(ok?1:0);if(!ok&&G.runMiss)G.runMiss[name]=(G.runMiss[name]||0)+1;if(ok&&rt)G.rtSum=(G.rtSum||0)+rt;if(typeof inputNow!='undefined'&&inputNow=='demo')return;const s=stats[name]||(stats[name]=[0,0,0]);if(ok){s[0]++;s[2]+=rt||0;}else s[1]++;saveStats();logDay(ok);}
+function stat(name,ok,rt){badgeChord(name,ok);if(G.trail)G.trail.push(ok?1:0);if(!ok&&G.runMiss)G.runMiss[name]=(G.runMiss[name]||0)+1;if(ok&&rt)G.rtSum=(G.rtSum||0)+rt;if(typeof inputNow!='undefined'&&inputNow=='demo')return;const s=stats[name]||(stats[name]=[0,0,0]);if(ok){s[0]++;s[2]+=rt||0;}else s[1]++;s[3]=((s[3]||'')+(ok?1:0)).slice(-RECENT_MAX);saveStats();logDay(ok);}
 function weakList(n=6){return Object.entries(stats).filter(([k,s])=>s[0]+s[1]>=2&&s[1]>0).map(([k,s])=>[k,s[1]/(s[0]+s[1])]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);}
 // seeded random for the daily run: everyone gets the same one on the same day
 function rng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
@@ -66,7 +66,7 @@ function startStage(i){
  Object.assign(G,{state:'play',stage:i,obs:[],done:0,lives:G.run.lives,combo:0,queue:[],boss:null,paused:false,armed:null,last:null,last2:null,beat0:T,nextArr:0,gi:0,spawned:0,prevSp:null,pendGap:null,hold:false,wasHold:false,next:0,ev:null});
  if(G.run.warp){G.grey=1;G.warpI=0;setBpm(G.run.bpm);setStageWorld(i,0);G.staticT=0;}
  if(G.mode=='story'||G.mode=='party')G.color=G.colorT=Math.max(G.color,i/3*.85);Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1,win:0});
- {const bn=G.run.banner?G.run.banner[i]:[G.run.title,G.mode=='speed'?'It gets faster every 4 chords':G.mode=='daily'?G.run.fam.name+' · 3 hearts':'Play the chord on each sign'];const b=typeof bn=='function'?bn():bn;G.banner={t:T,a:b[0],b:b[1]};}$('btns').hidden=false;
+ {const bn=G.run.banner?G.run.banner[i]:[G.run.title,G.mode=='speed'?'It gets faster every 4 chords':G.mode=='daily'?G.run.fam.name+' · 3 hearts':'Play the chord on each sign'];const b=bannerTip(i,typeof bn=='function'?bn():bn);G.banner={t:T,a:b[0],b:b[1]};}$('btns').hidden=false;syncPractice();
 }
 // tension and its release: sus to its own chord, V7 to I (or i)
 function resolves(a,b){if(!a||!b)return false;
@@ -94,7 +94,7 @@ function spawn(arr){
  if(type=='gap')gap.a=o;if(type=='plank')gap.b=o;
  if(G.prevSp&&resolves(G.prevSp.ch,c))o.rope=G.prevSp;
  G.prevSp=o;G.spawned++;
- G.obs.push(o);G.seen[c.name]=(G.seen[c.name]||0)+1;o.showNotes=G.seen[c.name]<=3||G.mode=='party'||G.tier==0;
+ G.obs.push(o);G.seen[c.name]=(G.seen[c.name]||0)+1;o.showNotes=G.seen[c.name]<=3||G.mode=='party'||G.tier==0||(G.runMiss&&G.runMiss[c.name]>=2);// B-1029: a chord missed twice in this run gets its notes under the sign again
 }
 function front(){let f=null;for(const o of G.obs)if(o.st=='come'&&(!f||o.x<f.x))f=o;return f;}
 
@@ -173,7 +173,7 @@ function fail(o,why){
  popText(why||'Ouch!',TX+10,FY-110,'#ffb3a8');
  if(G.lives<=0&&!G.run.free){G.state='dying';after(.8,gameOver);}
 }
-function gameOver(){if(G.state!='dying')return;const wasBoss=!!G.boss;G.state='over';$('btns').hidden=true;showKb(false);
+function gameOver(){if(G.state!='dying')return;markHard(true);const wasBoss=!!G.boss;G.state='over';$('btns').hidden=true;showKb(false);
  if(G.mode=='daily'||G.mode=='speed'){runEnd(false);return;}
  $('oT').textContent='Out of hearts';plate('OOPS');$('oS').textContent=wasBoss?G.run.bossLose:G.run.lose+' Try stage '+(G.stage+1)+' again.';$('oX').innerHTML='';G.retry=wasBoss?'boss':G.stage;$('bRetry').textContent='Try again';$('over').hidden=false;}
 function popText(t,x,y,c){pops.push({t,x,y,c,life:1});}

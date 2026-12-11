@@ -15,7 +15,7 @@ const srv = http.createServer((q, r) => {
   await new Promise(r => srv.listen(0, r));
   const b = await chromium.launch(), errs = [], bad = [];
   const ctx = await b.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
-  await ctx.addInitScript(() => { localStorage.setItem('tavi-ch1', JSON.stringify({ input: 'demo', tier: 1, onb: true })); });
+  await ctx.addInitScript(() => { localStorage.setItem('tavi-ch1', JSON.stringify({ input: 'demo', tier: 1, onb: true, tips: { off: 1 } })); });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e)));
   await p.goto('http://localhost:' + srv.address().port + '/index.html');
   await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });

@@ -69,7 +69,7 @@ function update(rdt){
  if(!playing()&&G.state!='dying'&&G.state!='win'){G.dist+=24*dt;G.runPh+=dt*4;stepFx(dt);paintKb();return;}
  const S=STAGES[Math.min(G.stage,2)];
  // first time ever: the world waits at the first two signs until the chord is played
- G.hold=G.state=='play'&&G.obs.some(o=>o.tut&&o.st=='come'&&o.x<=TX+130);
+ G.hold=G.state=='play'&&G.obs.some(o=>(o.tut||G.run.stop)&&o.st=='come'&&o.x<=TX+130);// B-1036: with "Stop on each chord" (practice) every sign waits like the first two ever do
  const v=(G.state=='play'&&!G.hold)||(G.state=='cage'&&G.ev&&G.ev.x>TX+210)?S.v:0;G.vNow=v;
  G.dist+=v*dt;G.runPh+=dt*12*Math.min(1.25,v/78);
  beatTick();

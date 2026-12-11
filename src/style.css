@@ -32,6 +32,18 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .note{font:11px/1.5 var(--sk);opacity:.75;margin:0}
 .warn{background:#ffe0d6;border:3px solid var(--coral);padding:8px;font:12px var(--sk)}
 .warn[hidden]{display:none}
+#coach{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:calc(100% - 16px);max-width:430px;box-sizing:border-box;z-index:46;background:var(--cream);color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink),0 0 0 3px var(--gold);padding:8px 10px;display:grid;gap:8px;text-align:left}
+#coach[hidden]{display:none}
+#coach p{margin:0;font:9px/1.6 var(--px)}
+#coach .coachB{display:flex;gap:8px;justify-content:flex-end}
+#coach .coachB button{min-height:34px;min-width:64px;font:8px var(--px);padding:0 10px;border-width:3px;border-image:none;border-style:solid;border-color:var(--ink);box-shadow:none;background:#fff;color:var(--ink);text-shadow:none;cursor:pointer}
+#coach .coachB .go{background:var(--gold)}
+#coach .coachB button[hidden]{display:none}
+#coach.tut{bottom:auto;top:44px}
+@media (orientation:portrait){#coach{position:fixed;z-index:46}}
+.coachHi{outline:4px solid var(--gold);outline-offset:3px;animation:coachPulse 1s steps(2) infinite}
+@keyframes coachPulse{50%{outline-color:var(--coral)}}
+@media (prefers-reduced-motion:reduce){.coachHi{animation:none}}
 #toast{position:absolute;right:4px;top:52px;z-index:45;max-width:46%;box-sizing:border-box;display:flex;align-items:center;gap:6px;background:#ffc23d;color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);padding:5px 7px;font:8px/1.3 var(--px);pointer-events:none;transform:translateX(120%);transition:transform .35s steps(6)}
 #toast[hidden]{display:none}#toast.on{transform:none}#toast img{width:20px;height:20px;flex:none;image-rendering:pixelated}#toast small{display:block;font-size:7px;opacity:.75}#toast b{overflow-wrap:anywhere}
 #snd{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:50;max-width:92%;background:#ffc23d;color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);padding:8px 12px;font:10px/1.4 var(--px);cursor:pointer}
@@ -50,7 +62,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @keyframes bl{50%{opacity:0}}
 #btns{position:absolute;bottom:8px;left:8px;display:flex;gap:6px;z-index:4}
 #btns button{min-height:34px;padding:0 10px;border:3px solid var(--ink);background:var(--cream);color:var(--ink);font:8px var(--px);cursor:pointer}
-#btns[hidden]{display:none}
+#btns[hidden],#btns button[hidden]{display:none!important}
+#bSkip{font:8px var(--px)!important;padding:0 8px!important;white-space:nowrap}
 #kb{position:relative;height:var(--kbh,0px);background:#120a16;display:none;touch-action:none}
 #kb.on{display:block}
 .k{position:absolute;bottom:6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;justify-content:center;font:8px var(--px);padding-bottom:6px;cursor:pointer;border:2px solid #120a16}
@@ -58,7 +71,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .k.b{background:#2a1c30;color:#bbb;top:4px;height:58%;z-index:2}
 .k.hint.w{background:#ffd56b;color:#6b4300}.k.hint.b{background:#d99a1c;color:#fff}
 .k.on.w{background:#8ff0e2}.k.on.b{background:#1fb5a5}
-.k small{font:7px var(--px);opacity:.55;margin-top:4px}.k.b small{color:#ddd}
+.k b{font:14px var(--px);color:#5a4a3c}.k.hint.w b{color:#6b4300}
+#pz .pzBtns{display:flex;flex-direction:column;align-items:center;gap:10px;margin:10px 0 0}#pz .pzBtns button{width:min(240px,100%);min-height:48px;font-size:11px}
 .stars{font:28px/1.2 var(--px);color:#e8a317;letter-spacing:6px;text-shadow:2px 2px 0 var(--ink)}
 /* rotate screen: phones only (script decides). Menus want portrait, runs and boss fights want landscape. */
 #rot{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;padding:24px;z-index:60;background:#1a1020;color:#fff4dc;font:12px/1.8 var(--px)}
@@ -110,8 +124,18 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .chk{display:flex;gap:8px;align-items:center;font:12px var(--sk);cursor:pointer;text-align:left}
 .res{font:12px/1.6 var(--sk);text-align:left;background:#fff;border:3px solid var(--ink);padding:8px 10px}
 .res b{font:9px var(--px)}
+.pkRow{display:flex;gap:8px}
+.pk{flex:1;min-width:0;min-height:44px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:9px var(--px);padding:0 4px}
+.crows{display:grid;gap:6px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px 8px;align-items:center;border:2px solid var(--ink);background:#fff;padding:6px 8px;font:8px/1.4 var(--px);text-align:left}
+.crow b{font:9px var(--px);overflow-wrap:anywhere}
+.crow .vd{padding:3px 5px;border:2px solid var(--ink);background:#ffe0d6;font-size:7px}
+.crow.vShaky .vd{background:#ffe9a8}.crow.vSolid .vd{background:#d6f2d2}.crow.vMastered .vd{background:#9fe3a8}
+.crow .tr{display:flex;align-items:flex-end;gap:2px;min-width:44px;height:16px;font-size:7px}
+.crow .tr i{display:block;width:5px;background:var(--teal)}
+@media(max-width:380px){.crow{grid-template-columns:minmax(0,1fr) auto auto;}.crow .tr{grid-column:1/-1}}
 .weak{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.weak span{font:9px var(--px);border:2px solid var(--ink);padding:4px 6px;background:#ffe0d6}
+.weak span{font:9px var(--px);border:2px solid var(--ink);padding:6px 8px;background:#ffe0d6}
 #pz .panel{max-width:360px}
 
 /* ---------- pixel UI kit (PixelLab): wood, parchment and brass, drawn at 2x ---------- */
@@ -143,7 +167,7 @@ h1{color:#c2451f;text-shadow:3px 3px 0 #2b1a12}
 @media (max-width:360px){.ov{padding:6px}.panel{border-width:12px;border-image-width:12px;padding:6px 8px 8px}}
 #scr .panel{overflow-x:hidden;touch-action:pan-y;overscroll-behavior-x:none}#scr .top{min-height:36px}#scr .top>h2{grid-area:1/1/2/-1;justify-self:center}#scr .top .ghost{grid-area:1/1;justify-self:start;z-index:1}/* title centred on the whole card, Menu button on the left */
 .scrHint{position:sticky;bottom:2px;justify-self:center;z-index:6;font:8px/1 var(--px);color:#fff4dc;background:rgba(43,26,18,.85);padding:6px 10px;border:2px solid #ffc23d;pointer-events:none;animation:hintBob 1.2s steps(2) infinite}.scrHint[hidden]{display:none}@keyframes hintBob{50%{transform:translateY(3px)}}
-#menu .panel{position:relative}#ver{position:absolute;top:0;left:8px;font:8px/1 var(--sk);color:#5a3418;opacity:.55;pointer-events:none;white-space:nowrap}
+#menu .panel{position:relative}#ver{position:absolute;top:0;left:8px;font:10px/1 var(--sk);color:#3a220f;opacity:.85;pointer-events:none;white-space:nowrap}
 #logo{width:min(100%,512px);height:auto;aspect-ratio:256/96;image-rendering:pixelated;margin:-6px auto 0;display:block}
 #hubInfo{font-size:10px;opacity:.6}
 #hubInfo{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}
@@ -236,7 +260,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 #story .tip{right:-8px;bottom:-14px;width:32px;height:32px;background:var(--ui-nxt) 0 0/64px 32px no-repeat;image-rendering:pixelated;font-size:0;animation:nx .5s steps(1) infinite}
 @keyframes nx{50%{background-position:-32px 0}}
 #sPor{flex:none;width:96px;height:96px;image-rendering:pixelated;margin:-10px 0 -10px -6px}
-#sPor[hidden]{display:none}
+#sPor[hidden]{display:block;visibility:hidden}/* B-1032: the portrait space stays reserved when nobody is shown, so the text and the box do not jump between narrator and kid */
 #oB{position:relative;width:min(100%,440px);aspect-ratio:256/160;margin:0 auto;background:var(--ui-rb) center/100% 100% no-repeat;image-rendering:pixelated}
 #oPl{position:absolute;left:34.4%;right:34.4%;top:5%;height:8.2%;display:grid;place-items:center;font:clamp(6px,1.6vw,9px) var(--px);color:#5a2e08;letter-spacing:1px}
 #oBd{position:absolute;left:12.5%;right:12.9%;top:24.4%;bottom:18.8%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;color:#3a1e08}
@@ -249,7 +273,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .k.hint::after{background:#ffe9a8;opacity:.55}
 .pbar{height:auto;background:none;border:0;display:grid;justify-items:center;padding-top:16px}.pbar .fr{position:relative;width:min(100%,384px);aspect-ratio:192/14;background:var(--ui-pf) center/100% 100% no-repeat;image-rendering:pixelated}.pbar .fr i{position:absolute;left:8.33%;top:28.6%;height:42.9%;background:var(--ui-pfill) 0 0/auto 100% repeat-x;image-rendering:pixelated}.pbar span{position:absolute;top:0;left:0;right:0;text-align:center;font:8px var(--px);color:#5a2e08;text-shadow:none;line-height:12px}
 .jmap{position:relative;height:150px;margin:0 0 10px;background:#6fbf4a;image-rendering:pixelated;border:3px solid #2b1a12;box-shadow:0 0 0 2px #8a5a32;overflow:hidden;contain:layout paint}
-.jmap .mg,.jmap .mcl{position:absolute;left:0;top:0;width:100%;image-rendering:pixelated;display:block}.jmap .mg{height:100%}
+.jmap .mg,.jmap .mgd,.jmap .mcl{position:absolute;left:0;top:0;width:100%;image-rendering:pixelated;display:block}.jmap .mg{height:100%}.jmap .mgd{width:auto;z-index:1;pointer-events:none}
 .jmap .mcl{z-index:4;cursor:pointer}
 .jmap .nd{position:absolute;z-index:3;width:clamp(30px,7vw,48px);height:clamp(30px,7vw,48px);transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:pointer;image-rendering:pixelated}
 .jmap .nd img{width:100%;height:100%;image-rendering:pixelated;display:block;filter:drop-shadow(0 2px 0 rgba(20,10,24,.55))}.jmap .nd.bs img{width:84%;height:84%;margin:8%}
@@ -257,12 +281,12 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .jmap .nd.cur::before{content:'';position:absolute;inset:-5px;border:3px solid #ffd56b;box-shadow:0 0 0 2px #2b1a12;animation:ringPulse 1s steps(2) infinite}
 .jmap .nd b{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font:7px/1.2 var(--px);color:#3a1e08;background:rgba(255,244,220,.94);border:2px solid #4a2410;padding:2px 4px}/* placeLabels() moves each label to the spot where the road and the pins don't touch it (B-19) */
 .jmap .wb{position:absolute;z-index:2;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);box-sizing:border-box;text-align:center;font:8px/1.4 var(--px);color:#fff4dc;background:#8a5a32;border:3px solid #2b1a12;box-shadow:inset 0 0 0 2px #b07a45,0 3px 0 rgba(20,10,24,.45);padding:6px 10px;text-wrap:balance;pointer-events:none}
-.jmap .gate{position:absolute;z-index:6;width:84px;height:54px;transform:translate(-50%,-50%);padding:0;border:0;background:none;cursor:pointer;image-rendering:pixelated}.jmap .gate img,.jmap .fin img{width:100%;height:100%;display:block;image-rendering:pixelated}
-.jmap .fin{position:absolute;z-index:2;width:84px;height:60px;transform:translate(-50%,-50%);pointer-events:none}
+.jmap .gate{position:absolute;z-index:6;width:128px;height:80px;transform:translate(-50%,-50%);padding:0;border:0;background:none;cursor:pointer;image-rendering:pixelated}.jmap .gate img,.jmap .fin img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.jmap .fin{position:absolute;z-index:2;width:48px;height:64px;transform:translate(-50%,-50%);pointer-events:none}
 .jmap .here{position:absolute;z-index:3;width:32px;height:32px;transform:translate(-50%,-100%);background:center/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none;animation:hereBob .8s steps(2) infinite}
-.jmap .bell{position:absolute;z-index:2;width:21px;height:27px;background:center/100% 100% no-repeat;image-rendering:pixelated;transform-origin:50% 0;animation:bellSwing 2.2s ease-in-out infinite alternate;pointer-events:none}
+.jmap .bell{position:absolute;z-index:2;width:20px;height:28px;background:center/100% 100% no-repeat;image-rendering:pixelated;transform-origin:50% 0;animation:bellSwing 2.2s ease-in-out infinite alternate;pointer-events:none}
 .jmap .bf{position:absolute;z-index:2;width:27px;height:27px;background:0 0/54px 27px no-repeat;image-rendering:pixelated;animation:bfFlap .5s steps(1) infinite,bfFly 9s ease-in-out infinite alternate;pointer-events:none;will-change:transform}
-.jmap .pf{position:absolute;z-index:5;left:0;width:78px;height:36px;background:center/100% 100% no-repeat;image-rendering:pixelated;opacity:.9;animation:cloudDrift 30s linear infinite alternate;pointer-events:none;will-change:transform}
+.jmap .pf{position:absolute;z-index:5;left:0;width:128px;height:64px;background:center/100% 100% no-repeat;image-rendering:pixelated;opacity:.9;animation:cloudDrift 30s linear infinite alternate;pointer-events:none;will-change:transform}
 @keyframes bellSwing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 @keyframes bfFlap{0%{background-position:0 0}50%{background-position:-27px 0}}
 @keyframes bfFly{0%{transform:translate(0,0)}33%{transform:translate(20px,-14px)}66%{transform:translate(36px,8px)}100%{transform:translate(10px,-20px)}}
@@ -317,3 +341,23 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
 #scr .top .ghost{padding:6px 12px;white-space:nowrap}
 /* B-35: on a narrow upright phone the title is centred on its own line under the Menu button (beside it there is no room to centre a long title) */
 @media (max-width:440px) and (orientation:portrait){#scr .top{grid-template-rows:auto auto;row-gap:6px}#scr .top>h2{grid-area:2/1/3/-1}}
+
+.ghost.danger{border:3px solid #2b1a12;border-image:none;background:#c0392b;color:#fff;text-shadow:1px 1px 0 #2b1a12;box-shadow:0 3px 0 #2b1a12}.ghost.danger:hover{background:#d4483a}.ghost.danger:disabled{opacity:.45;cursor:not-allowed}
+#rsWord{width:100%;box-sizing:border-box;min-height:40px;margin:0 0 8px;border:3px solid #2b1a12;background:#fff;color:#2b1a12;font:12px var(--px);padding:0 8px;text-transform:uppercase}
+.k.w{justify-content:flex-end;padding-bottom:10px}/* B-1027: the note name sits under the black keys */
+#over .panel>button{justify-self:center;width:min(280px,100%);min-height:48px}/* B-1028: results buttons keep a normal size instead of stretching */
+#over #oX>button{justify-self:center;width:min(280px,100%);min-height:48px;padding:6px 16px;line-height:1.3}/* QA round 6: the extra buttons inside the results (Back to challenges, Drill my weak chords, Copy result) too, not full width */
+/* B-1031: chapter panel */
+.jinfo .acts.big{display:grid;grid-template-columns:1fr;justify-items:stretch;gap:6px}.jinfo .acts.big .go{min-height:52px}
+.jstars{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px 8px}.jstars .lv{display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}.jstars i{font:8px var(--px);font-style:normal;color:#5a3418}.jstars b{font:18px/1 var(--sk);font-weight:400;color:#c9820a;letter-spacing:2px}
+.jinfo .bonus{margin:0;gap:6px;flex-wrap:nowrap}.jinfo .bonus .bl{font-size:7px}.jinfo .bonus .chipb{display:inline-flex;align-items:center;justify-content:center;flex:1;min-width:0;gap:4px;min-height:32px;padding:0 4px;border:2px solid #6b3f20;border-image:none;background:rgba(255,236,200,.7);color:#4a2410;text-shadow:none;box-shadow:none}.jinfo .bonus .chipb.got{background:#ffd56b;color:#3a1e08}.bonus .chipb img{width:14px;height:14px;image-rendering:pixelated}
+.jmap .wb small{display:block;font:7px/1.4 var(--px);opacity:.85;margin-top:2px}
+/* B-1034: the gate opens and the clouds over its world fly away (once) */
+.jmap .cloudsOld{position:absolute;left:0;top:0;width:100%;z-index:5;pointer-events:none;translate:0 0;opacity:1}.jmap .cloudsOld .mcl{pointer-events:none}
+.jmap .cloudsOld.away{translate:130% -6%;opacity:0;transition:translate 2.6s cubic-bezier(.5,0,.9,.6),opacity 2.6s ease-in}
+.jmap .gate.opening img{animation:gateOpen .9s steps(6) 1}@keyframes gateOpen{0%{transform:scale(1);filter:brightness(1)}40%{transform:scale(1.25);filter:brightness(1.8)}100%{transform:scale(1);filter:brightness(1)}}
+@media (prefers-reduced-motion:reduce){.jmap .gate.opening img{animation:none}}
+body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Settings) stays reachable above the pause panel */
+@media (orientation:landscape) and (max-height:520px){#pz h1{font-size:16px!important;margin:0 0 4px}#pz .pzBtns{flex-direction:row;gap:8px;margin:4px 0 0}#pz .pzBtns button{width:auto;flex:1 1 0;min-width:0;height:40px;min-height:40px;font-size:8px;white-space:nowrap;padding:0 2px}#pz .panel{max-width:min(96vw,460px)}}/* B-1027: on a short screen the three buttons sit in one row so the panel stays clear of the button bar */
+#menu .card.hot b{align-self:center;grid-row:1/span 2;grid-column:2}/* B-1023: the Story card has no subtitle; its name sits in the middle next to the icon */
+@media (orientation:portrait){#menu .card:not(.hot){padding-bottom:14px}}/* B-1046: the label keeps a clear gap above the bottom bevel of the card art at 320 px */

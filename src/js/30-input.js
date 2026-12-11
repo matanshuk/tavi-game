@@ -26,9 +26,9 @@ function midiStatus(){
   if(midiState=='unsupported')t='MIDI keyboards work in Chrome on a computer.';
   else if(midiState=='denied')t=MIDI_HELP;
   else if(midiState=='asking')t='Your browser will ask to use MIDI devices. Choose Allow.';
-  else if(midiState=='ok')t=midiCount?'MIDI piano connected and takes priority ✓':'MIDI is on. Plug in or switch on your piano and it connects by itself.';
-  else t='Have a MIDI piano? Tap "Connect MIDI piano".';
-  for(const n of document.querySelectorAll('.midiNote')){n.textContent=t;n.hidden=NO_MIDI&&!!n.closest('#menu');}
+  else if(midiState=='ok')t=midiCount?'MIDI piano connected and takes priority ✓':'';// B-1025: no sentence until a piano is connected
+  else t='';// B-1025: the button says it
+  for(const n of document.querySelectorAll('.midiNote')){n.textContent=t;n.hidden=!t||(NO_MIDI&&!!n.closest('#menu'));}
   for(const b of document.querySelectorAll('.midiBtn'))b.hidden=midiState=='ok'||midiState=='unsupported';
 }
 function bindMidi(acc){
@@ -54,12 +54,11 @@ function initMidiIfAllowed(){
 }
 function onMidi(e){const [s,d1,d2]=e.data,c=s&0xf0;if(c==0x90&&d2>0){press(d1,'midi');if(opt.input=='auto'&&inputNow!='demo')inputNow='midi';}else if(c==0x80||(c==0x90&&d2==0))release(d1);else if(c==0xB0&&(d1==120||d1==123))releaseAll();}
 const kb=$('kb'),kbEls=new Map();let hint=new Set();
-const KL={};for(const k in KEYMAP)KL[KEYMAP[k]]=k.replace('Key','').replace('Semicolon',';').replace('Quote',"'");
-const keyHtml=(m,white)=>(white?'<b>'+LET[m%12]+'</b>':'')+(KL[m]&&matchMedia('(hover:hover)').matches?'<small>'+KL[m]+'</small>':'');
+const keyHtml=(m,white)=>white?'<b>'+LET[m%12]+'</b>':'';// B-1027: only the note name (no octave, no computer-keyboard letters; those keys still work)
 function buildKb(){kb.innerHTML='';kbEls.clear();const WK=[0,2,4,5,7,9,11],top=innerWidth<700?72:84,wh=[];for(let m=60;m<top;m++)if(WK.includes(m%12))wh.push(m);const ww=100/wh.length;
  wh.forEach((m,i)=>{const d=document.createElement('div');d.className='k w';d.style.left=i*ww+'%';d.style.width=ww+'%';d.innerHTML=keyHtml(m,true);d.dataset.m=m;kb.appendChild(d);kbEls.set(m,d);});
  for(let m=60;m<top;m++)if(!WK.includes(m%12)){const i=wh.indexOf(m-1);const d=document.createElement('div');d.className='k b';d.style.left=(i+.66)*ww+'%';d.style.width=ww*.68+'%';d.innerHTML=keyHtml(m,false);d.dataset.m=m;kb.appendChild(d);kbEls.set(m,d);}paintKb();}
-const hintsOn=()=>opt.hints&&!(playing()&&G.tier>=2);
+const hintsOn=()=>(opt.hints&&!(playing()&&G.tier>=2))||(!!G.eye&&playing());// B-1036: the eye button shows the notes of the current chord in a practice run, whatever the hints setting says
 function paintKb(){for(const [m,d] of kbEls){d.classList.toggle('on',held.has(m));d.classList.toggle('hint',hintsOn()&&hint.has(m%12));}}
 const ptr=new Map();
 kb.addEventListener('pointerdown',e=>{const el=e.target.closest('.k');if(!el)return;kb.setPointerCapture(e.pointerId);const m=+el.dataset.m;ptr.set(e.pointerId,m);press(m,'keys');});

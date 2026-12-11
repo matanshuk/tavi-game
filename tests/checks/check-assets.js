@@ -127,6 +127,9 @@ function buildNames(py, files) {
   for (const dir of ['ui_kit', 'ui_kit2']) for (const f of fileGlob('assets/pl/' + dir, /\.png$/)) {
     used.add(f); if (!f.includes('preview')) ui.add(path.basename(f, '.png'));
   }
+  // B-1042: the story map art, every png in assets/pl/map becomes UI image map_<name>
+  if (!py.includes("glob.glob(PL+'/map/*.png')")) errs.push('build.py: the story map glob changed (update tests/checks/check-assets.js)');
+  for (const f of fileGlob('assets/pl/map', /\.png$/)) { used.add(f); ui.add('map_' + path.basename(f, '.png')); }
   // piano samples are globbed whole
   used.add('assets/sal/');
   return { sprites, ui, used, remix, errs };

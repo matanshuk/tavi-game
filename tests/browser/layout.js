@@ -5,7 +5,7 @@ require('./guard'); // hard timeout: a hang fails fast and says which step
 const path=require('path');
 const ios=require('./ios');
 // B-32: every menu must fit both ways round on a phone: portrait 320-430 wide, landscape 568x320 to 932x430
-const SIZES=[[320,568],[375,667],[430,932],[844,390],[667,375],[568,320],[932,430],[1280,720]];
+const SIZES=[[320,568],[375,667],[430,932],[844,390],[667,375],[568,320],[932,430],[1280,720],[768,1024],[1024,768],[1180,820]];// B-1028: the iPad sizes too
 // Playwright's WebKit on Windows has no Web Audio (AudioContext is undefined), so a run can't start there: the screens that need a run are skipped
 const NOAUDIO=ios.engine()=='webkit';
 const PAD=6,ART=16;// minimum distance between text and the inner (padding-box) edge of its button/panel
@@ -26,6 +26,7 @@ const SCREENS=[
   ['settings (master)',()=>{__m.prog.master=true;__m.openScr('settings');}],
   ['streak',()=>{__m.toMenu();__m.streakScreen();}],
   ['results',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});__m.G.score=12345;__m.G.stats={ok:30,miss:1};__m.endPanel('12,345');}],
+  ['results (run end)',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});__m.G.stats={ok:30,miss:1};__m.G.runMiss={C:3,G:2};__m.runEnd(true);}],// the extra buttons inside the results (Back to practice, Drill my weak chords)
   ['story dialog',()=>{__m.toMenu();__m.story([['s2','Kid','Where am I? Everything is grey and quiet here, and I cannot hear a single note anywhere at all.'],['s5','Metronome','Tick. Tock. Nobody plays out of time in my meadow!']],()=>{});}],
   ['settings over a run',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],len:30,bpm:100});document.getElementById('bSet').click();}],
   ['settings over a run (restart asked)',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],len:30,bpm:100});document.getElementById('bSet').click();document.querySelector('#scrB .seg3 button[data-v="2"]').click();document.getElementById('bBack').click();}],
@@ -40,10 +41,14 @@ function menuExtras(){
     const rg=document.createRange();rg.selectNodeContents(kv);if(new Set([...rg.getClientRects()].map(x=>Math.round(x.top/4))).size>1)out.push(['#hubInfo .kv','setting "'+kv.textContent+'" wraps']);}
   const above=r(sub).top-r(logo).bottom,below=r(hot).top-r(sub).bottom;
   if(!(innerWidth>innerHeight&&innerHeight<=520)&&Math.abs(above-below)>6)out.push(['#menu .sub','tagline not centred between logo and Story button (above '+Math.round(above)+'px, below '+Math.round(below)+'px)']);
-  const b=hot.querySelector('b'),s=hot.querySelector('small'),im=hot.querySelector('img');
-  const mid=e=>r(e).top+r(e).height/2,bs=r(b).top,ss=r(s).bottom,cy=(bs+ss)/2;
-  if(Math.abs(cy-mid(im))>4)out.push(['.card.hot','Story texts are not centred next to the icon ('+Math.round(cy)+' vs '+Math.round(mid(im))+')']);
-  if(Math.abs(r(s).top-r(b).bottom)>8)out.push(['.card.hot','gap between "Story" and its subtitle is '+Math.round(r(s).top-r(b).bottom)+'px']);
+  const b=hot.querySelector('b'),s=hot.querySelector('small'),im=hot.querySelector('img');// B-1023: the Story card has no subtitle any more
+  const mid=e=>r(e).top+r(e).height/2,bs=r(b).top,ss=s?r(s).bottom:r(b).bottom,cy=(bs+ss)/2;
+  if(!s&&hot.textContent.trim()!='Story')out.push(['.card.hot','Story card has extra text: "'+hot.textContent.trim()+'"']);
+  if(s&&Math.abs(cy-mid(im))>4)out.push(['.card.hot','Story texts are not centred next to the icon ('+Math.round(cy)+' vs '+Math.round(mid(im))+')']);
+  if(s&&Math.abs(r(s).top-r(b).bottom)>8)out.push(['.card.hot','gap between "Story" and its subtitle is '+Math.round(r(s).top-r(b).bottom)+'px']);
+  // B-1046: in portrait the label of a small card keeps a visible gap above the bottom bevel of the plank art (the art is thicker than the CSS border, so measure from the outer edge: at least 18 px)
+  if(innerHeight>innerWidth)for(const cd of document.querySelectorAll('#menu .card:not(.hot)')){const bb=cd.querySelector('b');if(bb&&r(cd).bottom-r(bb).bottom<18)out.push(['#menu .card','label "'+bb.textContent+'" is only '+Math.round(r(cd).bottom-r(bb).bottom)+' px above the card bottom (need 18)']);}
+  // B-1046: the Test build button in Settings is checked by the general text-fit rules (one line at 320)
   if(/browser will ask/i.test(document.getElementById('menu').textContent))out.push(['#menu','"Your browser will ask" line is still there']);
   if(document.querySelector('#menu .midiBtn,#menu .midiNote,#midiBtn'))out.push(['#menu','B-1013: the MIDI button must be only in Settings']);
   return out;}
@@ -78,7 +83,7 @@ function titleExtras(){
 // B-1011: the map's structure for a fresh player, a player who beat chapters 1 to 3, and one who beat everything. Runs in the page.
 function mapStructure(state){
   const out=[],r=e=>e.getBoundingClientRect(),n=state=='fresh'?0:state=='mid'?3:7;
-  __m.prog.ch={};for(let i=1;i<=n;i++)__m.prog.ch[i]={1:{stars:3,best:1}};
+  __m.prog.ch={};for(let i=1;i<=n;i++)__m.prog.ch[i]={1:{stars:3,best:1}};__m.prog.gateSeen=n;// B-1034: these gates were seen open already, so no gate animation
   __m.openScr('story');
   const mp=document.querySelector('.jmap'),M=r(mp),wb=[...mp.querySelectorAll('.wb')],gates=[...mp.querySelectorAll('.gate')],cl=mp.querySelector('.mcl'),pins=[...mp.querySelectorAll('.nd')],here=mp.querySelector('.here');
   const bad=m=>out.push(['.jmap',state+': '+m]);
@@ -93,14 +98,23 @@ function mapStructure(state){
     if(c.bottom<M.bottom-8)bad('clouds stop before the end of the map');
     if(mp.querySelectorAll('.pf').length<2)bad('no drifting cloud puffs');}}
   if(!here)bad('no marker for the current position');
-  else if(n<7){const h=r(here),p=r(pins[n*4]);if(Math.abs((h.left+h.right)/2-(p.left+p.right)/2)>6||h.bottom>p.top+8)bad('position marker is not on stage 1 of world '+(n+1));}
+  else if(n<7){const h=r(here),p=r(pins[n*4]),hy=(h.top+h.bottom)/2,py=(p.top+p.bottom)/2,dx=Math.abs((h.left+h.right)/2-(p.left+p.right)/2);
+    // B-1043: the marker stands right beside the stage-1 pin (level with it, touching distance), never over the pin and never over a banner
+    if(dx<20||dx>70||Math.abs(hy-py)>30||h.left<M.left||h.right>M.right)bad('position marker is not beside stage 1 of world '+(n+1)+' (dx '+Math.round(dx)+', dy '+Math.round(hy-py)+')');}
+  // B-1043: a banner is clear of the marker and of every gate and finish flag; gates sit on the map and not on the stage pins
+  const hit=(a,b,g=0)=>a.left<b.right+g&&a.right>b.left-g&&a.top<b.bottom+g&&a.bottom>b.top-g;
+  wb.forEach((w,i)=>{const q=r(w);if(here&&hit(q,r(here)))bad('position marker covers the banner of world '+(i+1));
+    gates.forEach((g,j)=>{const gr=r(g.querySelector('img'));if(hit(q,gr))bad('banner of world '+(i+1)+' crosses gate '+(j+1));});
+    const f=mp.querySelector('.fin');if(f&&hit(q,r(f)))bad('banner of world '+(i+1)+' crosses the finish');
+    pins.forEach((p,k)=>{if(hit(q,r(p)))bad('banner of world '+(i+1)+' covers pin '+(k+1));});});
+  gates.forEach((g,j)=>{const gr=r(g.querySelector('img'));pins.forEach((p,k)=>{if(hit(gr,r(p)))bad('gate '+(j+1)+' covers pin '+(k+1));});});
   return out;}
 // runs in the page: returns a list of [selector, problem]
 function inspect(PAD,ART){
   const out=[];
   const vis=e=>{if(!e.getClientRects().length)return false;for(let x=e;x&&x!==document.body;x=x.parentElement){const s=getComputedStyle(x);if(x.hidden||s.display=='none'||s.visibility=='hidden')return false;}return true;};
   const name=e=>{let s=e.tagName.toLowerCase();if(e.id)s+='#'+e.id;else if(e.classList.length)s+='.'+[...e.classList].join('.');const t=(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,24);return s+(t?' "'+t+'"':'');};
-  const BOX='button,.panel,.item,.tile,.warn,.res,.pstat>div,.bdg,.jinfo,.cap,.who,.weak span,.chipb';
+  const BOX='button,.panel,.item,.tile,.warn,.res,.pstat>div,.bdg,.jinfo,.cap,.who,.weak span,.crow,.crow .vd,.chipb';
   const SCROLLERS=new Set(['panel','ov']);
   const inner=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e),bw=p=>parseFloat(s['border'+p+'Width'])||0;return {l:r.left+bw('Left'),r:r.right-bw('Right'),t:r.top+bw('Top'),b:r.bottom-bw('Bottom')};};
   const seen=new Set(),add=(e,m)=>{const k=name(e)+m;if(!seen.has(k)){seen.add(k);out.push([name(e),m]);}};
@@ -160,14 +174,18 @@ function inspect(PAD,ART){
   const bad=[],errs=[];
   for(const [w,h] of SIZES){
     const ctx=await b.newContext(w<=844?ios.device({width:w,height:h}):{viewport:{width:w,height:h}});
-    await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true}));localStorage.setItem('tavi-sk','1');});
+    await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true,tips:{off:1}}));localStorage.setItem('tavi-sk','1');});
     const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
     await p.goto(PAGEURL);await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(500);
-    for(const [nm,fn] of SCREENS){if(NOAUDIO&&(nm=='results'||nm.startsWith('settings over a run')))continue;
+    for(const [nm,fn] of SCREENS){if(NOAUDIO&&(nm.startsWith('results')||nm.startsWith('settings over a run')))continue;
       try{await p.evaluate(fn);await p.waitForTimeout(250);
         for(const [sel,msg] of await p.evaluate('('+inspect.toString()+')('+PAD+','+ART+')'))bad.push([nm,w+'x'+h,sel,msg]);
         for(const [sel,msg] of await p.evaluate('('+titleExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);
         if(nm=='story map')for(const [sel,msg] of await p.evaluate('('+mapExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);
+        if(nm.startsWith('results')){const rb=await p.evaluate(()=>['bRetry','bMenu'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return Math.round(r.width);}));// B-1028: the results buttons keep their normal size
+          if(rb.some(x=>x>300))bad.push([nm,w+'x'+h,'#bRetry,#bMenu','results buttons stretch ('+rb.join(' / ')+' px wide, max 300)']);
+          const xb=await p.evaluate(()=>[...document.querySelectorAll('#oX>button')].map(b=>Math.round(b.getBoundingClientRect().width)));// the extra buttons inside the results panel
+          if(xb.some(x=>x>300))bad.push([nm,w+'x'+h,'#oX>button','results extra buttons stretch ('+xb.join(' / ')+' px wide, max 300)']);}
         if(nm=='menu')for(const [sel,msg] of await p.evaluate('('+menuExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);}
       catch(e){bad.push([nm,w+'x'+h,'-','test error: '+String(e).split('\n')[0]]);}
     }
@@ -185,7 +203,7 @@ function inspect(PAD,ART){
   const rotState=p=>p.evaluate(()=>{const r=document.getElementById('rot'),c=getComputedStyle(r),b=r.getBoundingClientRect();return {show:c.display!='none',want:r.dataset.want,paused:!!__m.G.paused,full:b.width>=innerWidth-1&&b.height>=innerHeight-1,fit:r.scrollWidth<=r.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1};});
   if(!NOAUDIO)for(const [w,h,phone] of [...PH.map(x=>[...x,true]),...TAB.map(x=>[...x,false])]){
     const ctx=await b.newContext(phone||w<1200?ios.device({width:w,height:h}):{viewport:{width:w,height:h}});
-    await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true}));localStorage.setItem('tavi-sk','1');});
+    await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true,tips:{off:1}}));localStorage.setItem('tavi-sk','1');});
     const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
     await p.goto(PAGEURL);await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(400);
     const chk=async(label,exp)=>{await p.waitForTimeout(300);const st=await rotState(p);

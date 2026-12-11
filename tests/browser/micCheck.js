@@ -23,7 +23,7 @@ const COLOURS={flat:{hp:0,lp:0,g:1,room:0},coloured:{hp:250,lp:3000,g:.008,room:
  const errs=[],fails=[];p.on('pageerror',e=>errs.push(String(e)));
  const chk=(ok,m)=>{console.log((ok?'ok   ':'FAIL ')+m);if(!ok)fails.push(m);};
  await p.addInitScript(()=>{
-  localStorage.setItem('tavi-ch1',JSON.stringify({input:'mic',tier:1,onb:true}));
+  localStorage.setItem('tavi-ch1',JSON.stringify({input:'mic',tier:1,onb:true,tips:{off:1}}));
   if(typeof __RawAudioContext=='undefined')return;
   const tc=new __RawAudioContext(),dest=tc.createMediaStreamDestination();window.__tc=tc;window.__dest=dest;
   __ios.stream=()=>dest.stream.clone(); // the shim refuses it like iOS does in 'playback' (B-36), without a tap, or when __ios.gumFail is set

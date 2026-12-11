@@ -20,6 +20,7 @@ function draw(){
  if(G.boss)drawBoss();
  if(G.party.length||G.help.mag||G.help.sev)drawParty();
  drawBuddy();
+ drawHomeBuddy();
  drawHero();
  for(const s of shots){if(s.n=='x7h'){const m=META.x7h,x0=s.x,len=Math.max(20,(s.tx||s.x)-x0);g.drawImage(im.x7h,((T*14|0)%m.n)*m.fw,0,m.fw,m.fh,Math.round(x0),Math.round(s.y-16),Math.round(len),32);}else fxDraw(s.n,(s.t*16)%META[s.n].n,s.x,s.y,s.vis?.4:s.n=='x7f'?.8:.7);}
  for(const f of fx)fxDraw(f.n,f.t*f.fps,f.x,f.y,f.sc);
@@ -85,6 +86,16 @@ function drawBuddy(){if(!G.buddy)return;const b=BUD,still=playing()&&G.vNow==0;
  if(b.anim=='sad'){spr(base+'_sad',Math.floor(el*10),b.x,b.y,sc);return;}
  spr(base,Math.floor(T*8),b.x,b.y,sc);
  if(b.stg>=3&&Math.random()<.04)parts.push({x:b.x+(Math.random()-.5)*10,y:b.y-30,vx:0,vy:-20,life:1,dl:1.2,ng:1,col:b.stg==4?'#ffe066':'#ffb347',sz:2});}
+// B-1024: on the home screen the streak buddy walks back and forth in the corner of the world (beside the menu panel, never on it) with the streak number above it
+let HB=null;
+function homeBuddySpot(){const pn=document.querySelector('#menu .panel'),cr=cw.getBoundingClientRect();if(!pn||!cr.width)return null;const k=cr.width/LW,pr=pn.getBoundingClientRect(),
+ l=[VX0+8,(pr.left-cr.left)/k-OX-8],r=[(pr.right-cr.left)/k-OX+8,VX1-8],a=l[1]-l[0]>=r[1]-r[0]?l:r;if(a[1]-a[0]>=70)return {a,fy:VY0+88,tm:0};
+ const pt=(pr.top-cr.top)/k-OY;// no room beside the panel (a phone held upright): fly along the strip of sky above it, the number to the right
+ return pt-VY0>=58?{a:[VX0+30,VX1-70],fy:Math.round(VY0+(pt-VY0)/2+22),tm:1}:null;}
+function drawHomeBuddy(){HB=null;if(G.state!='menu'||$('menu').hidden)return;const S=homeBuddySpot();if(!S)return;buddySync();const a=S.a,n=streak(),b=BUD,asleep=n==0,fz=b.st=='frozen',stg=asleep?1:b.stg;
+ const lo=a[0]+22,hi=a[1]-22,L=Math.max(0,hi-lo),sp=asleep?0:22,ph=L?(T*sp)%(2*L):0,fw=ph<L,x=asleep?lo:Math.round(lo+(fw?ph:2*L-ph)),fy=S.fy+(asleep?0:Math.round(Math.sin(T*2.6)*3));
+ HB=S.tm?{x:x+30,n,y:fy-14,tm:1}:{x,n,y:fy-44};shadow(x,fy+22,14,22);
+ if(asleep)spr('sb1',0,x,fy,.8,false,.5);else{const base='sb'+stg;if(fz)spr(base+'_freeze',6,x,fy,.8,!fw);else spr(base,Math.floor(T*8),x,fy,.8,!fw);}}
 function drawParty(){
  const still=playing()&&G.vNow==0&&!(G.boss&&G.boss.dead);
  for(const p of PARTY){if(!G.party.includes(p.id))continue;const y=p.fy-(p.y||0)+(still?0:Math.round(Math.sin(T*9+p.ph*6)));shadow(p.x,p.fy,24,p.y||0);
@@ -113,7 +124,7 @@ function drawParty(){
 function drawObs(o){
  const sk=o.sink?Math.max(0,Math.min(1,(VX1-o.x)/(VX1-TX))):0;
  const fade=o.st=='bad'&&o.type!='flower'&&o.type!='imp'?Math.max(0,1-(T-o.t)/1.2):1;
- if(o.type=='rock'||o.type=='gap'){const rn=tn(o.rock),m=META[o.rock],s=o.rock=='rock1'?.8:.9,w=Math.round(m.fw*s),hh=Math.round(m.fh*s),X=Math.round(o.x-w/2),Y=Math.round(FY-m.by*s);o.top=FY-(m.by-m.ty)*s;
+ if(o.type=='rock'||o.type=='gap'){const rk=o.type=='gap'&&o.st=='come'&&o.rock=='wp_isles_crystal_on'&&im.wp_isles_crystal_off?'wp_isles_crystal_off':o.rock,rn=tn(rk),m=META[rk],s=o.rock=='rock1'?.8:.9,w=Math.round(m.fw*s),hh=Math.round(m.fh*s),X=Math.round(o.x-w/2),Y=Math.round(FY-m.by*s);o.top=FY-(m.by-m.ty)*s;
   if(o.dead){const k=(T-o.dead)/.32;if(k<1){const sq=Math.round(hh*k*.4);g.globalAlpha=1-k;g.drawImage(im[rn],X,Y+sq,w,hh-sq);if(k<.4){g.globalAlpha=(1-k/.4)*.8;g.drawImage(wht(rn),X,Y+sq,w,hh-sq);}g.globalAlpha=1;}}
   else if(o.sink){const dn=Math.round(sk*hh*.55);o.top+=dn;shadow(o.x,FY,w*.7);g.save();g.beginPath();g.rect(VX0-20,VY0-20,LW+40,FY+1-VY0+20);g.clip();g.globalAlpha=fade;g.drawImage(im[rn],X,Y+dn,w,hh);g.globalAlpha=1;g.restore();mudRings(o.x,sk,fade);}
   else{shadow(o.x,FY,w*.7);g.globalAlpha=fade;g.drawImage(im[rn],X,Y,w,hh);g.globalAlpha=1;}}
@@ -189,8 +200,11 @@ function drawHud(){
  if(playing()||G.state=='dying'||G.state=='win'){
   h.textAlign='left';txt(G.score.toLocaleString('en-US'),10,26,16,'#fff6c2',4);h.textAlign='center';
   const R_=G.run;txt(G.boss?G.chap.bossName:R_.free?(R_.len<1e6?'CHORD '+Math.min(G.done+1,R_.len)+' / '+R_.len:'ENDLESS')+'  ·  '+acc()+'%'+(R_.keyName?'  ·  KEY '+R_.keyName:''):R_.meter+' '+Math.round(G.color*100)+'%',W/2,G.boss?48:32,8,'#fff6c2',3);
-  if(R_.free||G.mode=='speed'){h.textAlign='right';txt(BPM+' BPM',W-10,R_.free?26:42,8,'#fff6c2',3);h.textAlign='center';}
-  if(G.combo>=3){const cy_=(R_.free||G.mode!='speed')?40:58,I=UIIMG.combo_flame;if(I&&I.complete){h.imageSmoothingEnabled=false;const z=G.combo>=10?28:22;h.drawImage(I,(Math.floor(T*12)%6)*32,0,32,32,W-112-z/2,cy_-z+4,z,z);}txt('COMBO '+G.combo,W-60,cy_,8,G.combo>=10?'#ff9f4a':'#ffd56b',3);}
+  if(R_.free||G.mode=='speed'){h.textAlign='right';txt(BPM+' BPM',W-10,42,8,'#fff6c2',3);h.textAlign='center';}
+  // B-1028: the combo sits on the hearts' line (hearts are 16 px tall, top 8): same size flame, text centred on the same line, ending just left of the hearts
+  if(G.combo>=3){const he=R_.free?W-8:W-24-(R_.lives-1)*18-8,I=UIIMG.combo_flame,z=16,s=G.combo>=3?'COMBO '+G.combo:'';h.font='8px '+PX;const tw=h.measureText(s).width;
+   h.textAlign='right';txt(s,he,20,8,G.combo>=10?'#ff9f4a':'#ffd56b',3);h.textAlign='center';
+   if(I&&I.complete){h.imageSmoothingEnabled=false;h.drawImage(I,(Math.floor(T*12)%6)*32,0,32,32,Math.round(he-tw-z-3),8,z,z);}}
   if(G.hold&&Math.floor(T*2)%2==0)txt('Play the chord on the sign',W/2,100,8,'#fff6c2',3);
   const b=G.boss;
   if(b&&b.open){const sh=Math.round(META.sign.fh*.6);b.seq.forEach((c,i)=>{const x=W/2+(i-1.5)*56;if(b.kind=='prism'&&i==b.si&&T>=b.st-.3&&b.tri&&b.tri[i]){const P=b.tri[i];for(let k=0;k<3;k++){const n2=P.echo&&k!=P.slot?'?':P.names[k],s2=n2.length<=3?16:n2.length<=5?12:8;h.globalAlpha=k==P.slot||P.echo?1:.75;txt(n2,x,54+k*(sh+2)+Math.round(sh*.56)+8,s2,'#fff4dc',4);h.globalAlpha=1;}return;}const y=56-(i==b.si&&T>=b.st-.3?2:0)+Math.round(sh*.56)+8,hid=b.fadeOn&&T>=b.st-.3&&i>=b.si,nm=hid?'?':c.name,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,x+stJit(b,i),y,sz,i<b.si?'#7be08a':i==b.call?'#9fd3ff':i==b.si&&T>=b.st-.3?'#ffd56b':'#fff4dc',4);if(b.nzs&&b.nzs[i]&&i>b.si&&!hid){const sw_=Math.round(META.sign.fw*.6);staticCover(h,x-sw_/2,56,sw_,sh,b.nzs[i],i*7);}});
@@ -204,6 +218,7 @@ function drawHud(){
  h.imageSmoothingEnabled=false;for(let i=hfx.length-1;i>=0;i--){const f=hfx[i],a=T-f.t,fr=Math.floor(a/.06);if(fr>=6||a<0){hfx.splice(i,1);continue;}const I=UIIMG['fx_'+f.k];if(I&&I.complete)h.drawImage(I,fr*64,0,64,64,Math.round(f.x-48),Math.round(f.y-48),96,96);
   if(a<.3){h.globalAlpha=1-a/.3;txt(f.k=='perfect'?'PERFECT':f.k=='good'?'GOOD':'MISS',f.x,Math.round(f.y-40-a*30),8,f.k=='perfect'?'#ffd56b':f.k=='good'?'#7be0b4':'#c9c0c9',3);h.globalAlpha=1;}}
  for(const p of pops){h.globalAlpha=Math.min(1,p.life*2);txt(p.t,p.x,p.y,8,p.c,3);}h.globalAlpha=1;
+ if(HB){h.globalAlpha=HB.n?1:.6;if(HB.tm)h.textAlign='left';txt(String(HB.n),HB.x,HB.y,16,HB.n?'#ffd56b':'#c9c0c9',4);h.textAlign='center';h.globalAlpha=1;}
  if(G.banner&&T-G.banner.t<2.8&&playing()){const k=(T-G.banner.t)/2.8,boss=G.state=='boss'||G.banner.boss,pl=UIIMG[boss?'banner_boss':'banner_plaque'];h.globalAlpha=k<.1?k*10:k>.8?(1-k)*5:1;
   const drop=k<.1?Math.round((1-k*10)*-24):0;h.imageSmoothingEnabled=false;if(pl&&pl.complete)h.drawImage(pl,W/2-208,106+drop,416,83);else{h.fillStyle='rgba(20,10,24,.9)';h.fillRect(W/2-200,116,400,58);}
   const cy=106+(boss?35:33)*1.3+drop;h.font='8px '+PX;let L1=G.banner.b,L2='';if(h.measureText(L1).width>296){const w=L1.split(' ');let a='';for(const x of w){if(h.measureText(a+' '+x).width>296&&a){break;}a=(a?a+' ':'')+x;}L2=L1.slice(a.length+1);L1=a;}

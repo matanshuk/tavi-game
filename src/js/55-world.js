@@ -218,6 +218,7 @@ function drawAmb(c,w,k=1){const A=AMB[w],I=A&&UIIMG[A.n];if(!A||!I||!I.complete)
   const fr=Math.floor(T*A.fps+i*3)%A.f,d=A.fw*A.sc;c.globalAlpha=w=='blues'?.6+.4*Math.sin(T*3+i):w=='city'?.25+.75*k:w=='swamp'?1-.6*k:1;c.drawImage(I,fr*A.fw,0,A.fw,I.height,Math.round(x),Math.round(y),d,Math.round(I.height*A.sc));}c.globalAlpha=1;}
 function drawFG(c){const w=G.world,I=UIIMG['fg_'+w];if(!PLW[w]||!I||!I.complete)return;const sc=.75,fw=Math.round(I.width*sc),fh=Math.round(I.height*sc),off=Math.floor((G.dist*1.35)%fw);
  c.globalAlpha=w=='city'||w=='swamp'?.5+.42*G.color:.92;for(let x=tileX0(off,fw);x<VX1;x+=fw)c.drawImage(I,x,VY1-fh+4,fw,fh);c.globalAlpha=1;}
+const ISLE_GROUND_UP=34;// B-1041: the isles ground strip is drawn this far above the ground line, so its piano keys sit where the keys of the other worlds do
 function drawPainted(c,full){
  const w=G.world,D_=PAINT[w],usePL=PLW[w]&&im['w_'+w+'_sky'],pc=usePL?{lit:[],dark:[]}:painted(w),k=D_.always||full?1:G.color;
  if(usePL){drawPL(c,w,D_);if(w!='city'&&w!='swamp'&&w!='isles')drawAmb(c,w);pc.lit.gf=PAL[w].lit.gf;if(PAL[w].dark)pc.dark.gf=PAL[w].dark.gf;}else{
@@ -232,7 +233,7 @@ function drawPainted(c,full){
  if(w=='peaks'&&k<1){c.fillStyle='rgba(238,236,246,'+(.45*(1-k)).toFixed(3)+')';c.fillRect(VX0,GY-120,LW,90);c.fillStyle='rgba(238,236,246,'+(.28*(1-k)).toFixed(3)+')';c.fillRect(VX0,GY-60,LW,64);}
  }
  c.fillStyle=(k>.5?pc.lit.gf:(pc.dark.gf||pc.lit.gf));c.fillRect(VX0-10,GY+30,LW+20,VY1-GY-30+10);
- {const m=META.ground,ww=m.fw,off=Math.floor(G.dist%ww);if(GTINT[w]){const gk='ground@'+w;if(!im[gk])im[gk]=remap(im.ground,GTINT[w]);for(let x=tileX0(off,ww);x<VX1+ww;x+=ww)c.drawImage(im[gk],x,GY-m.ty);}else for(let x=tileX0(off,ww);x<VX1+ww;x+=ww)wimg(c,'ground',x,GY-m.ty,ww,m.fh,full||D_.always);}
+ {const ig=w=='isles'&&im.w_isles_ground;if(ig){const m=META.w_isles_ground,ww=m.fw,off=Math.floor(G.dist%ww);for(let x=tileX0(off,ww);x<VX1+ww;x+=ww)c.drawImage(ig,x,GY-ISLE_GROUND_UP);}else{const m=META.ground,ww=m.fw,off=Math.floor(G.dist%ww);if(GTINT[w]){const gk='ground@'+w;if(!im[gk])im[gk]=remap(im.ground,GTINT[w]);for(let x=tileX0(off,ww);x<VX1+ww;x+=ww)c.drawImage(im[gk],x,GY-m.ty);}else for(let x=tileX0(off,ww);x<VX1+ww;x+=ww)wimg(c,'ground',x,GY-m.ty,ww,m.fh,full||D_.always);}}
  if(w=='city')cityGrade(c,k);
  if(w=='swamp')swampGrade(c,k);
  if(w=='isles')isleGrade(c,k);
@@ -279,8 +280,13 @@ function stepRain(dt){for(const d of RAIN){d.y+=d.s*dt;d.x-=d.s*.18*dt;if(d.y>GY
 
 // ---------- the sus peaks: gaps bridged by stones ----------
 function stone_(x,y,col,joint){x=Math.round(x);y=Math.round(y);g.fillStyle='#3e3550';g.fillRect(x-1,y-1,18,12);g.fillStyle=col||'#9a91a8';g.fillRect(x,y,16,10);g.fillStyle='#cfc8db';g.fillRect(x,y,16,2);g.fillStyle='#665d76';g.fillRect(x,y+8,16,2);if(joint){g.fillStyle='rgba(255,213,107,'+joint+')';g.fillRect(x+15,y,2,10);g.fillRect(x-1,y,2,10);}}
-// a crystal bridge piece (chapter 6): bright when it grows, dull and cracked when a wrong chord broke it
-function shard(x,y,col,joint){x=Math.round(x);y=Math.round(y);g.fillStyle='#3a2468';g.fillRect(x-1,y-1,18,12);g.fillStyle=col||'#c79bff';g.fillRect(x,y,16,10);g.fillStyle=col?'#9a98a8':'#f3dcff';g.fillRect(x,y,16,2);g.fillRect(x+2,y+3,4,2);g.fillStyle=col?'#5e5c6e':'#8a5ad0';g.fillRect(x,y+8,16,2);g.fillRect(x+10,y+4,6,4);
+// a crystal bridge piece (chapter 6, B-1041): a 16 px slice of the PixelLab crystal plank (w_isles_bridge): pointed left end, body, pointed right end.
+// Bright when it grows; dull and cracked (the same art in grey, cracks drawn on top) when a wrong chord broke it. Falls back to a flat block until the art is loaded.
+function shardArt(grey){const k='w_isles_bridge'+(grey?'@grey':'');if(!im.w_isles_bridge)return null;if(!im[k]){im[k]=grey?remap(im.w_isles_bridge,(r,gg,b,l)=>[l*.5+38,l*.5+38,l*.6+46]):im.w_isles_bridge;}return im[k];}
+function shard(x,y,col,joint,i=0,n=1){x=Math.round(x);y=Math.round(y);const a=shardArt(!!col);
+ if(a){const bw=a.width,sx=i==0?0:i==n-1?bw-16:16+((i-1)%3)*18;g.drawImage(a,sx,0,16,a.height,x,y-2,16,a.height);
+  if(col){g.fillStyle='#2a2638';g.fillRect(x+3+(i%2)*5,y,1,4);g.fillRect(x+4+(i%2)*5,y+4,1,3);g.fillRect(x+2+(i%2)*5,y+7,1,3);g.fillRect(x+11-(i%3)*3,y+1,1,3);g.fillRect(x+10-(i%3)*3,y+4,1,4);}}
+ else{g.fillStyle='#3a2468';g.fillRect(x-1,y-1,18,12);g.fillStyle=col||'#c79bff';g.fillRect(x,y,16,10);}
  if(joint){g.fillStyle='rgba(190,250,255,'+joint+')';g.fillRect(x+15,y-2,2,14);g.fillRect(x-1,y-2,2,14);}}
 function drawGapAt(x0,w,st,t,grey){
  x0=Math.round(x0);const lit=G.color>.5,cr=G.world=='isles',stone=cr?shard:stone_;
@@ -292,7 +298,7 @@ function drawGapAt(x0,w,st,t,grey){
   if(st=='float')y=GY-34+Math.sin(T*4+i*1.3)*3;
   else if(st=='built'){const k=Math.min(1,(T-t)/.15);y=GY-34+(30)*k;j=Math.max(0,1-(T-t)/.6);}
   else if(st=='fell'){const d=T-t;y=GY-34+d*d*700;}
-  if(y!=null&&y<H)stone(sx,y,grey?(cr?'#7a7890':'#8a8890'):null,j);
+  if(y!=null&&y<H)stone(sx,y,grey?(cr?'#7a7890':'#8a8890'):null,j,i,n);
   if(st=='float'&&HELP.mag.mode=='apart'&&G.help.mag){g.fillStyle='rgba(255,213,107,.5)';g.fillRect(sx+7,Math.round(y-14),2,12);}}
 }
 function drawGap(o){const gp=o.gap;if(!gp||!gp.b)return;drawGapAt(o.x+12,64,gp.st,gp.t,gp.grey);}
@@ -391,10 +397,10 @@ let WIL=null;
 // every boss frame is 160x160, faces left and stands on the last row (the Prism floats). One table says which strip plays when:
 // idle (pp = ping-pong), hit, def(eat), the attack strips per kind of attack (swing = along the ground, spit = notes), wu = how many frames are the wind-up, frz/phase = extra strips
 const BS={
- jukebox:{sc:1.5,cy:-88,sh:130,idle:'jk_idle',pp:1,hit:'jk_hit',def:'jk_defeat',atk:{swing:'jk_attack',spit:'jk_attack2'},wu:4,glow:'rgba(255,90,60,.28)'},
+ jukebox:{flip:1,sc:1.5,cy:-88,sh:130,idle:'jk_idle',pp:1,hit:'jk_hit',def:'jk_defeat',atk:{swing:'jk_attack',spit:'jk_attack2'},wu:4,glow:'rgba(255,90,60,.28)'},
  shadow:{sc:1.3,cy:-100,sh:150,idle:'sd_idle',hit:'sd_hit',def:'sd_defeat',frz:'sd_frozen',atk:{swing:'sd_claw',spit:'sd_attack2'},wu:4,glow:'rgba(255,138,106,.3)'},
  prism:{sc:1.6,cy:-124,sh:110,fl:1,idle:'pm_idle',hit:'pm_hit',def:'pm_defeat',atk:{swing:'pm_attack',spit:'pm_attack2'},wu:3,glow:'rgba(255,244,200,.35)'},
- static:{sc:1.7,cy:-122,sh:100,idle:'st_idle',pp:1,hit:'st_hit',def:'st_defeat',phase:'st_phase',atk:{swing:'st_atk1',spit:'st_atk2'},wu:3,glow:'rgba(255,244,200,.35)'}};
+ static:{flip:1,sc:1.7,cy:-122,sh:100,idle:'st_idle',pp:1,hit:'st_hit',def:'st_defeat',phase:'st_phase',atk:{swing:'st_atk1',spit:'st_atk2'},wu:3,glow:'rgba(255,244,200,.35)'}};
 const pingpong=(i,k)=>{const j=i%Math.max(1,2*k-2);return j<k?j:2*k-2-j;};
 // which strip and frame a boss shows now: defeat once healed, phase change, frozen, hit, the attack (wind-up while warning, release after), else idle
 function bossPose(b,C){
@@ -408,8 +414,9 @@ function bossPose(b,C){
  else{n=C.idle;fr=C.pp?pingpong(Math.floor(T*7),n_(n)):Math.floor(T*8);}
  return [n,Math.max(0,fr)];}
 // a sprite frame: feet at y (or its centre at y when mid=1); alpha stays as it is unless given
-function bspr(n,fr,x,y,sc,a,flash=0,mid=0,src=null){const m=META[n];if(!m||!im[n])return;fr=Math.max(0,Math.min(m.n-1,fr|0));const w=Math.round(m.fw*sc),h=Math.round(m.fh*sc),dx=Math.round(x-w/2),dy=Math.round(mid?y-h/2:y-h);
- g.save();if(a!=null)g.globalAlpha=a;g.drawImage(src||im[n],src?0:fr*m.fw,0,m.fw,m.fh,dx,dy,w,h);
+function bspr(n,fr,x,y,sc,a,flash=0,mid=0,src=null,fl=0){const m=META[n];if(!m||!im[n])return;fr=Math.max(0,Math.min(m.n-1,fr|0));const w=Math.round(m.fw*sc),h=Math.round(m.fh*sc),dx=Math.round(x-w/2),dy=Math.round(mid?y-h/2:y-h);
+ g.save();if(a!=null)g.globalAlpha=a;if(fl){g.translate(dx*2+w,0);g.scale(-1,1);}// B-1033: mirrored in code when drawn, so the boss faces the hero
+ g.drawImage(src||im[n],src?0:fr*m.fw,0,m.fw,m.fh,dx,dy,w,h);
  if(flash>0){g.globalAlpha*=Math.min(.7,flash*6);g.drawImage(wht(n),fr*m.fw,0,m.fw,m.fh,dx,dy,w,h);}g.restore();}
 // a projectile or effect frame centred on x,y (keeps the current alpha); false if the art is not loaded yet
 function pj(n,fr,x,y,sc){const m=META[n];if(!m||!im[n])return false;const w=Math.round(m.fw*sc),h=Math.round(m.fh*sc);g.drawImage(im[n],((fr|0)%m.n+m.n)%m.n*m.fw,0,m.fw,m.fh,Math.round(x-w/2),Math.round(y-h/2),w,h);return true;}
@@ -419,8 +426,8 @@ function coreGlow(b,C,col){if(!(b.open||(b.fin&&b.fin.st=='prompt'))||b.anim=='b
 function drawBossSpr(b,C){
  if(!META[C.idle]||!im[C.idle])return;
  const [n,fr]=bossPose(b,C),hit=b.anim=='b_hit'&&T-(b.at||0)<.3,warn=b.anim=='b_warn',jit=hit?Math.round(Math.sin(T*60)*3):warn?Math.round(Math.sin(T*50)*2):0,cx=Math.round(b.x)+jit;
- if(C.fl){const bob=Math.round(Math.sin(T*1.5)*5);shadow(b.x,FY+2,C.sh,60);bspr(n,fr,cx,FY+C.cy+bob,C.sc,null,b.flash||0,1);}
- else{shadow(b.x,FY+2,C.sh);bspr(n,fr,cx,FY+3,C.sc,null,b.flash||0);}
+ if(C.fl){const bob=Math.round(Math.sin(T*1.5)*5);shadow(b.x,FY+2,C.sh,60);bspr(n,fr,cx,FY+C.cy+bob,C.sc,null,b.flash||0,1,null,C.flip);}
+ else{shadow(b.x,FY+2,C.sh);bspr(n,fr,cx,FY+3,C.sc,null,b.flash||0,0,null,C.flip);}
  coreGlow(b,C);return [n,fr,cx];}
 function drawJukebox(b){drawBossSpr(b,BS.jukebox);}
 
@@ -430,7 +437,7 @@ function drawShadow(b){
  drawBossSpr(b,BS.shadow);if(b.cameo||!META.sd_idle)return;
  const healed=b.anim=='b_healed',frozen=!!(b.freeze&&b.open&&!healed),cx=Math.round(b.x);
  // little Dimi at its feet, shaking (his own tiny shadow when healed)
- const shk=healed||frozen?0:Math.round(Math.sin(T*38)*1),dx=cx-8+shk,jy=healed?Math.round(-Math.abs(Math.sin(T*3))*5):0;spr('dim_idle',Math.floor(T*(healed?5:3)),dx,FY+2+jy,1.05);
+ const shk=healed||frozen?0:Math.round(Math.sin(T*38)*1),dx=cx-8+shk,jy=healed?Math.round(-Math.abs(Math.sin(T*3))*5):0;spr('dim_idle',Math.floor(T*(healed?5:3)),dx,FY+2+jy,1.05,true);// B-1033: mirrored, facing the hero
  if(healed){g.fillStyle='rgba(20,8,40,.55)';g.fillRect(dx-20,FY-1,40,4);g.fillRect(dx-12,FY-3,24,2);for(let i=0;i<9;i++){const a=T*1.2+i*.7,r=34+i%3*10;g.globalAlpha=.4+.4*Math.sin(T*3+i);g.fillStyle='#d8ff6a';g.fillRect(Math.round(dx+Math.cos(a)*r),Math.round(FY-40+Math.sin(a*1.3)*r*.5-i*3),3,3);}g.globalAlpha=1;}
 }
 

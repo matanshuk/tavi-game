@@ -15,5 +15,5 @@ function loadLate(){if(lateStarted)return;lateStarted=true;coreReady.then(()=>lo
 function wht(n){return white[n]||(white[n]=toWhite(im[n]));}
 
 // ---------- settings ----------
-let opt={input:'auto',hints:true,tier:1,bpm:0,mute:false,onb:false};try{Object.assign(opt,JSON.parse(localStorage.getItem('tavi-ch1')||'{}'));}catch(e){}
+let opt={input:'auto',hints:true,tier:1,bpm:0,mute:false,onb:false,musicVol:.45};try{Object.assign(opt,JSON.parse(localStorage.getItem('tavi-ch1')||'{}'));}catch(e){}
 const saveOpt=()=>{try{localStorage.setItem('tavi-ch1',JSON.stringify(opt));}catch(e){}};

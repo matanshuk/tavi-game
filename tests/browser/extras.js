@@ -13,7 +13,7 @@ const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails.push(msg);};
 async function open(b,vp,init){
   const ctx=await b.newContext({viewport:vp||{width:960,height:540}});const p=await ctx.newPage();
   p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>{if(m.type()=='error')errs.push(m.text());});
-  await p.addInitScript(o=>localStorage.setItem('tavi-ch1',JSON.stringify(o)),init||{input:'keys',tier:1,onb:true});
+  await p.addInitScript(o=>localStorage.setItem('tavi-ch1',JSON.stringify(o)),init||{input:'keys',tier:1,onb:true,tips:{off:1}});
   await p.goto(URL);await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});
   return p;}
 (async()=>{

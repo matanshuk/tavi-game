@@ -108,6 +108,8 @@ PL=AS+'/pl'
 for wn in ['pop','blues','jazz','city','swamp','volcano','isles']:
     for L in ['sky','far','mid']: single('w_%s_%s'%(wn,L),'%s/worlds/%s/%s.png'%(PL,wn,L))
     for f in sorted(glob.glob('%s/worlds/%s/prop_*.png'%(PL,wn))): single('wp_%s_%s'%(wn,os.path.basename(f)[5:-4]),f)
+# B-1041: the crystal isles' own ground strip (piano keys between crystal rubble) and one bridge plank (cut into pieces in code)
+single('w_isles_ground',PL+'/worlds/isles/ground.png');single('w_isles_bridge',PL+'/worlds/isles/bridge.png')
 
 # remix worlds: mix skies, layers and props of pop/blues/jazz with a colour grade per world (no PixelLab)
 from PIL import ImageEnhance
@@ -150,6 +152,8 @@ UI={}
 for f in sorted(glob.glob(PL+'/ui_kit/*.png'))+sorted(glob.glob(PL+'/ui_kit2/*.png')):
     if 'preview' in f: continue
     b2=io.BytesIO();Image.open(f).convert('RGBA').save(b2,'PNG',optimize=True);UI[os.path.basename(f)[:-4]]='data:image/png;base64,'+base64.b64encode(b2.getvalue()).decode()
+for f in sorted(glob.glob(PL+'/map/*.png')):# B-1042: story map art (gates, cloud, ground and road tiles), in the core bundle so the map never shows missing art
+    b2=io.BytesIO();Image.open(f).convert('RGBA').save(b2,'PNG',optimize=True);UI['map_'+os.path.basename(f)[:-4]]='data:image/png;base64,'+base64.b64encode(b2.getvalue()).decode()
 for k,v in REMIX_UI.items():
     b2=io.BytesIO();v.save(b2,'PNG',optimize=True);UI[k]='data:image/png;base64,'+base64.b64encode(b2.getvalue()).decode()
 # Output: index.html (the page, tiny) plus three scripts next to it that the browser fetches in parallel and caches:
