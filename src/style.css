@@ -60,6 +60,11 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 #story .tip{position:absolute;right:12px;bottom:6px;font:8px var(--px);color:var(--gold);animation:bl 1s steps(2) infinite}
 #story .sk{position:absolute;top:10px;right:10px;z-index:2;border:3px solid var(--cream);background:rgba(20,10,24,.8);color:var(--cream);font:8px var(--px);padding:8px 10px;cursor:pointer}
 @keyframes bl{50%{opacity:0}}
+#mcHud{position:absolute;left:0;right:0;top:0;z-index:3;display:grid;gap:2px;padding:5px 10px;background:rgba(30,18,12,.84);border-bottom:2px solid #b07a3a;text-align:center;pointer-events:none}
+#mcHud[hidden]{display:none}
+#mcHud b{font:9px/1.4 var(--px);color:#ffc23d}
+#mcHud span{font:clamp(11px,2.6vw,15px)/1.3 var(--sk);color:#fff4dc}
+#mcHud i{font:normal clamp(10px,2.2vw,13px)/1.3 var(--sk);color:#9fd3ff;min-height:1.3em}
 #btns{position:absolute;bottom:8px;left:8px;display:flex;gap:6px;z-index:4}
 #btns button{min-height:34px;padding:0 10px;border:3px solid var(--ink);background:var(--cream);color:var(--ink);font:8px var(--px);cursor:pointer}
 #btns[hidden],#btns button[hidden]{display:none!important}

@@ -2,10 +2,10 @@
 // ---------- microphone (chroma) ----------
 const det={on:false,ready:false,cal:0,calN:0,chroma:new Float32Array(12),floor:new Float32Array(128),rmsFloor:0,rms:0,rmsAvg:0,onsetC:-9,gateC:-9,clk:0,eh:[],raw:new Float32Array(12),bass:-1,active:false,best:null,bestSim:0,sims:{}};
 let an=null,fft=null,td=null;const sem=new Float32Array(128),sb=new Float32Array(128),cc=new Float32Array(12);
-let micStream=null,strikeBar=-10;// strikeBar: a chord counts only if it was struck after this time (det.clk, seconds of listening) (B-43: every sign needs its own strike)
+let micStream=null,micSrc=null,strikeBar=-10;// strikeBar: a chord counts only if it was struck after this time (det.clk, seconds of listening) (B-43: every sign needs its own strike)
 const ONSET_JUMP=1.4;// a strike: the short-window level jumps this much above everything of the last .3 s (B-43). A chord must also be micCfg().snr times above the room's level (B-29, learned by the mic check)
-function stopMic(){if(!det.on)return;micLost=false;det.on=false;det.ready=false;det.active=false;det.best=null;det.bestSim=0;if(micStream)for(const t of micStream.getTracks())t.stop();micStream=null;an=null;setSession('playback');} // releases the microphone (the browser's recording indicator goes off)
-async function startMic(){ensureAudio();if(det.on&&micEnded())stopMic();if(det.on)return;if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');setSession('play-and-record');let st;try{st=micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}catch(e){setSession('playback');throw e;}const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;an.minDecibels=-120;an.maxDecibels=0;src.connect(an);fft=new Float32Array(an.frequencyBinCount);td=new Float32Array(an.fftSize);det.on=true;det.cal=1.2;det.calN=0;det.ready=false;for(const t of st.getTracks())t.onended=syncSnd;wakeAudio();}
+function stopMic(){if(!det.on)return;micLost=false;det.on=false;det.ready=false;det.active=false;det.best=null;det.bestSim=0;if(micStream)for(const t of micStream.getTracks())t.stop();micStream=null;an=null;micSrc=null;aiStop();setSession('playback');} // releases the microphone (the browser's recording indicator goes off)
+async function startMic(){ensureAudio();if(det.on&&micEnded())stopMic();if(det.on)return;if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');setSession('play-and-record');let st;try{st=micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}catch(e){setSession('playback');throw e;}const src=micSrc=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;an.minDecibels=-120;an.maxDecibels=0;src.connect(an);fft=new Float32Array(an.frequencyBinCount);td=new Float32Array(an.fftSize);det.on=true;det.cal=1.2;det.calN=0;det.ready=false;for(const t of st.getTracks())t.onended=syncSnd;if(aiOn())aiStart(src);wakeAudio();}
 const NOISE_FLAT=.6;// share of semitones that may be lit (0 to 1) before the sound counts as noise, not a chord
 // B-1021: a guitar in front of the mic (opt.play=='guitar', Settings next to the input choice). Piano mode (PNO) is exactly the detector above; it never reads GTR.
 // Guitar: strong overtones and doubled notes (an open C has two Cs and two Es), so the harmonic subtraction takes nothing from the octave; strings arrive 10-40 ms apart, so the chroma settles slower and a match
@@ -15,7 +15,7 @@ const GTR={sub:[[19,.1],[28,.8],[31,.4],[34,.6],[38,.4]],lowW:.5,rate:.4,settle:
 const PNO={sub:[[12,.4],[19,.35],[24,.15]],lowW:.5,rate:.55,settle:0,hold:0,penRival:false};
 const isGtr=()=>opt.play=='guitar',MD=()=>isGtr()?GTR:PNO,micKey=()=>isGtr()?'micG':'mic';// micG: the guitar's own mic check result, so the piano's is untouched
 function analyse(dt){
- if(!det.on)return;an.getFloatFrequencyData(fft);an.getFloatTimeDomainData(td);
+ if(!det.on)return;if(aiActive()){aiAnalyse(dt);return;}an.getFloatFrequencyData(fft);an.getFloatTimeDomainData(td);
  let ss=0;for(let i=td.length-4096;i<td.length;i++)ss+=td[i]*td[i];det.rms=Math.sqrt(ss/4096);
  const bin=ac.sampleRate/an.fftSize;
  for(let m=36;m<=96;m++){const f=440*2**((m-69)/12),lo=Math.max(1,Math.floor(f*.9715/bin)),hi=Math.ceil(f*1.0293/bin);let mx=0;for(let k=lo;k<=hi;k++){const v=fft[k];if(v>-200){const a=10**(v/20);if(a>mx)mx=a;}}sem[m]=mx;}
@@ -36,7 +36,10 @@ function analyse(dt){
  // guitar: for a moment after the sound drops under the gate, keep the chord (and its bass) that was just heard
  if(gate)det.gateC=det.clk;const held=!gate&&md.hold>0&&det.clk-det.gateC<md.hold,bp=bassPc();if(bp>=0||!held)det.bass=bp;
  if(!held)for(let k=0;k<12;k++)det.raw[k]+=((gate?cc[k]:0)-det.raw[k])*(gate?md.rate:.25);
- det.active=gate||held;const corr=cfg.corr;let n=0;for(let k=0;k<12;k++){det.chroma[k]=det.raw[k]*corr[k];n+=det.chroma[k]**2;}n=Math.sqrt(n);det.best=null;det.bestSim=0;
+ det.active=gate||held;const corr=cfg.corr;for(let k=0;k<12;k++)det.chroma[k]=det.raw[k]*corr[k];scoreChroma();
+}
+// the chord templates against det.chroma: det.sims, det.best and det.bestSim (the classic detector above and the AI one in 27-ai.js)
+function scoreChroma(){let n=0;for(let k=0;k<12;k++)n+=det.chroma[k]**2;n=Math.sqrt(n);det.best=null;det.bestSim=0;
  if(n>1e-4&&det.active){for(const nm in TPL){const t=TPL[nm];let d=0;for(let k=0;k<12;k++)d+=t[k]*det.chroma[k];d/=n;det.sims[nm]=d;const dd=d-(EXT_RE.test(nm)?.12:PEN.has(nm)?.04:0);if(dd>det.bestSim){det.bestSim=dd;det.best=nm;}}}else for(const nm in TPL)det.sims[nm]=0;
 }
 // lowest strong pitch (MIDI 36-66, from sb): its pitch class is the bass of the chord, or -1. The chroma has no octave, so this is how an inversion (C/E) is told from the root position.
@@ -52,7 +55,7 @@ function bassPcGuitar(){const bin=ac.sampleRate/an.fftSize,k0=Math.ceil(78/bin),
 const MIC_DEF={thr:.74,gate:.0004,mar:.025,snr:2.5},MIC_LIM={thr:[.68,.74],gate:[.0001,.02],mar:[.02,.03],snr:[1.5,2.5],corr:[.4,2.5]},MIC_ONE=Object.freeze(Array(12).fill(1));
 // while the mic check learns it listens with the most sensitive limits, so even a very quiet piano can be heard and measured
 const MC_CFG=Object.freeze({thr:MIC_DEF.thr,gate:MIC_LIM.gate[0],mar:MIC_DEF.mar,snr:MIC_LIM.snr[0],corr:MIC_ONE});
-function micCfg(m){if(!m&&mc.learning)return MC_CFG;m=m||opt[micKey()];if(!m)return {thr:MIC_DEF.thr,gate:MIC_DEF.gate,mar:MIC_DEF.mar,snr:MIC_DEF.snr,corr:MIC_ONE};const c=(v,l,d)=>typeof v=='number'&&isFinite(v)?Math.min(l[1],Math.max(l[0],v)):d;
+function micCfg(m){if(!m&&aiActive())return AI_CFG;if(!m&&mc.learning)return MC_CFG;m=m||opt[micKey()];if(!m)return {thr:MIC_DEF.thr,gate:MIC_DEF.gate,mar:MIC_DEF.mar,snr:MIC_DEF.snr,corr:MIC_ONE};const c=(v,l,d)=>typeof v=='number'&&isFinite(v)?Math.min(l[1],Math.max(l[0],v)):d;
  return {thr:c(m.thr,MIC_LIM.thr,MIC_DEF.thr),gate:c(m.gate,MIC_LIM.gate,MIC_DEF.gate),mar:c(m.mar,MIC_LIM.mar,MIC_DEF.mar),snr:c(m.snr,MIC_LIM.snr,MIC_DEF.snr),corr:Array.isArray(m.corr)&&m.corr.length==12?m.corr.map(v=>c(v,MIC_LIM.corr,1)):MIC_ONE};}
 const penOf=nm=>EXT_RE.test(nm)?.12:PEN.has(nm)?.04:0;// the HUD's penalty for a coloured chord name
 // what a smoothed chroma (12 values summing to 1) sounds like under a setting: the best chord, its similarity, the asked chord's similarity and its strongest rival (the HUD / micMatch rules)
@@ -76,7 +79,7 @@ function micFit(takes,quiet){const good=(takes||[]).filter(t=>t&&t.ok!==false&&A
  // snr: a chord only has to stand out of the room as much as this player's softest real chord does (never stricter than the default)
  const snr=quiet>0?cl(soft/quiet*.6,MIC_LIM.snr):MIC_DEF.snr;
  return {thr:Math.max(thr,Math.min(MIC_DEF.thr,st.riv+.04)),gate,mar,snr,corr:useCorr?cor:null};}
-function micMatch(c){if(!det.active||!det.ready||det.onsetC<=strikeBar)return false;const g=micCfg(),s=det.sims[c.key]||0;if(s<g.thr)return false;
+function micMatch(c){if(aiActive())return aiMatch(c);if(!det.active||!det.ready||det.onsetC<=strikeBar)return false;const g=micCfg(),s=det.sims[c.key]||0;if(s<g.thr)return false;
  if(isGtr()&&det.clk-det.onsetC<GTR.settle)return false;// guitar: let the strum finish first
  if(c.bass!=null)return det.bass==c.bass;
  // piano: a plain chord asked, a coloured one heard (Dsus4 for D) still counts. Guitar (penRival): every near chord is compared with the same small penalty the HUD name uses, so Dsus4 is not a D
@@ -90,27 +93,31 @@ const MC_STEPS_G=[['C','Strum an open C chord (x32010).'],['Am','Strum an open A
  ['C','Now C again, strum it softly.',1],['G','Now G, strum it softly.',1],['Am','Now A minor, strum it softly.',1],[null,'Stay quiet for 3 seconds.']];
 const mcSteps=()=>mc.steps||MC_STEPS;
 const MC_LISTEN=1500,MC_SKIP=350,MC_QUIET=3000,MC_OWN=.45,MC_RIV=.1,MC_TRIES=3,MC_TESTS=6;// listen window and the attack part skipped; a take counts if it looks like the asked chord (similarity at least MC_OWN and not more than MC_RIV below its closest rival chord), otherwise the player is asked again; tries per chord; plays in the free test
-const mc={learning:false,state:'idle',i:0,takes:[],quiet:0,cur:null,t0:0,iv:0,render:null,msg:'',tries:0,tests:[],armC:0,
- async start(){mc.steps=isGtr()?MC_STEPS_G:MC_STEPS;mc.learning=true;mc.ownMic=!det.on;mc.takes=[];mc.quiet=0;mc.i=0;mc.tests=[];mc.msg='';mc.state='calib';mc.cur=null;mc.render&&mc.render();
-  try{await startMic();}catch(e){mc.err=e;mc.state='error';mc.release();mc.render&&mc.render();return;}
+const mc={learning:false,state:'idle',i:0,takes:[],quiet:0,cur:null,t0:0,iv:0,render:null,box:null,msg:'',tries:0,tests:[],armC:0,
+ // B-1049: the mic check is a stage you play (micStage in 80-flow.js builds the run and starts the mic); start only asks for it. begin runs once the stage exists: signs wait for each chord, the steps below drive them.
+ start(){return micStage();},
+ begin(){mc.steps=isGtr()?MC_STEPS_G:MC_STEPS;mc.learning=true;mc.ownMic=false;mc.takes=[];mc.quiet=0;mc.i=0;mc.tests=[];mc.msg='';mc.state='calib';mc.cur=null;mc.tries=0;mc.render&&mc.render();
   clearInterval(mc.iv);mc.iv=setInterval(mc.tick,50);},
  next(){mc.i++;mc.cur=null;mc.tries=0;mc.msg='';mc.state='wait';mc.armC=det.clk;if(mc.i>=mcSteps().length){mc.fit();return;}if(!mcSteps()[mc.i][0]){mc.state='quiet';mc.t0=performance.now();mc.cur={rms:0};}mc.render&&mc.render();},
  tick(){const now=performance.now(),st=mcSteps()[mc.i];
+  if(G.paused||mc.state=='done'||mc.state=='idle'){if(G.paused&&mc.state=='listen'){mc.state='wait';mc.cur=null;mc.armC=det.clk;mc.render&&mc.render();}else if(G.paused&&mc.state=='quiet'){mc.t0=now;mc.cur={rms:0};}return;}// paused: a take in progress starts over
   if(mc.state=='calib'&&det.ready){mc.i=-1;mc.next();return;}
-  if((mc.state=='wait'||mc.state=='test')&&det.active&&det.onsetC>mc.armC){const w=mc.state=='wait';mc.state=w?'listen':'hear';mc.t0=now;mc.cur={ask:w?st[0]:'',soft:w&&!!st[2],rms:0,sum:Array(12).fill(0),n:0};}
-  if(mc.state=='listen'||mc.state=='hear'){const c=mc.cur;c.rms=Math.max(c.rms,det.rms);if(det.active&&now-mc.t0>MC_SKIP){for(let k=0;k<12;k++)c.sum[k]+=det.raw[k];c.n++;c.lv=(c.lv||0)+det.rms;}
-   if(now-mc.t0>MC_LISTEN)mc.state=='listen'?mc.take():mc.heard();}
+  if(mc.state=='wait'&&det.active&&det.onsetC>mc.armC){mc.state='listen';mc.t0=now;mc.cur={ask:st[0],soft:!!st[2],rms:0,sum:Array(12).fill(0),n:0};mc.render&&mc.render();}
+  if(mc.state=='listen'){const c=mc.cur;c.rms=Math.max(c.rms,det.rms);if(det.active&&now-mc.t0>MC_SKIP){for(let k=0;k<12;k++)c.sum[k]+=det.raw[k];c.n++;c.lv=(c.lv||0)+det.rms;}
+   if(now-mc.t0>MC_LISTEN)mc.take();}
   if(mc.state=='quiet'){const c=mc.cur;if(now-mc.t0>1000){c.sum=(c.sum||0)+det.rms;c.n=(c.n||0)+1;}if(now-mc.t0>MC_QUIET){mc.quiet=c.n?c.sum/c.n:c.rms;mc.next();}else c.rms=Math.max(c.rms,det.rms);}},// the room level: the average after the first second (a chord's last ring-out doesn't count)
  // a chord step ended: keep the take if the sound sat on the asked chord's notes, otherwise ask again
  take(){const c=mc.cur,raw=c.n>=4?c.sum.map(v=>v/c.n):null,h=raw&&micHear(raw,MIC_ONE,CH[c.ask].key);
-  if(raw&&h.own>=MC_OWN&&h.own>=h.riv-MC_RIV){mc.takes.push({ask:c.ask,soft:c.soft,raw:raw.map(v=>+v.toFixed(3)),rms:+c.rms.toFixed(4),heard:h.best||'',sim:+h.sim.toFixed(3),own:+h.own.toFixed(3),ok:true});mc.next();return;}
-  if(++mc.tries>=MC_TRIES){mc.takes.push({ask:c.ask,soft:c.soft,raw:raw?raw.map(v=>+v.toFixed(3)):null,rms:+c.rms.toFixed(4),heard:'',sim:0,own:0,ok:false});mc.next();return;}
+  if(raw&&h.own>=MC_OWN&&h.own>=h.riv-MC_RIV){mc.takes.push({ask:c.ask,soft:c.soft,raw:raw.map(v=>+v.toFixed(3)),rms:+c.rms.toFixed(4),heard:h.best||'',sim:+h.sim.toFixed(3),own:+h.own.toFixed(3),ok:true});micSign('ok');mc.next();return;}
+  if(++mc.tries>=MC_TRIES){mc.takes.push({ask:c.ask,soft:c.soft,raw:raw?raw.map(v=>+v.toFixed(3)):null,rms:+c.rms.toFixed(4),heard:'',sim:0,own:0,ok:false});micSign('skip');mc.next();return;}
   mc.msg=raw?'That did not sound like '+CH[c.ask].name+'. Try again.':'I did not hear that. Try again.';mc.state='wait';mc.armC=det.clk;mc.cur=null;mc.render&&mc.render();},
- fit(){const f=micFit(mc.takes,mc.quiet);opt[micKey()]={thr:+f.thr.toFixed(3),gate:+f.gate.toFixed(4),mar:+f.mar.toFixed(3),snr:+f.snr.toFixed(2),...(f.corr?{corr:f.corr.map(v=>+v.toFixed(3))}:{}),quiet:+mc.quiet.toFixed(4),floor:+det.rmsFloor.toFixed(4),takes:mc.takes};saveOpt();mc.learning=false;mc.tests=[];mc.state='test';mc.armC=det.clk;mc.render&&mc.render();},
- // the free test: each chord the player plays is judged with the default settings and with the learned ones
- heard(){const c=mc.cur,raw=c.n>=3?c.sum.map(v=>v/c.n):null;if(raw){const o=micHear(raw,MIC_ONE,''),g=micCfg(),n=micHear(raw,g.corr,''),w=(h,t,q)=>h.best&&h.sim>=t&&(c.lv/c.n)>=q?h.best:'';mc.tests.push({old:w(o,MIC_DEF.thr,MIC_DEF.gate),now:w(n,g.thr,g.gate)});}
-  mc.cur=null;mc.state=mc.tests.length>=MC_TESTS?'done':'test';mc.armC=det.clk;if(mc.state=='done')mc.finishTest();else mc.render&&mc.render();},
- finishTest(){if(opt[micKey()])opt[micKey()].free=mc.tests;saveOpt();mc.state='done';mc.release();mc.render&&mc.render();},
+ // Skip: this chord (or the quiet step) is left out; the settings are fitted from the chords that were heard
+ skip(){const st=mcSteps()[mc.i];if(!mc.learning||!st)return;
+  if(mc.state=='quiet'){mc.quiet=0;mc.next();return;}
+  if(mc.state!='wait'&&mc.state!='listen')return;
+  mc.takes.push({ask:st[0],soft:!!st[2],raw:null,rms:0,heard:'',sim:0,own:0,ok:false,skipped:true});micSign('skip');mc.next();},
+ // the fit is saved, the stage ends on its result panel (80-flow.js)
+ fit(){const f=micFit(mc.takes,mc.quiet);opt[micKey()]={thr:+f.thr.toFixed(3),gate:+f.gate.toFixed(4),mar:+f.mar.toFixed(3),snr:+f.snr.toFixed(2),...(f.corr?{corr:f.corr.map(v=>+v.toFixed(3))}:{}),quiet:+mc.quiet.toFixed(4),floor:+det.rmsFloor.toFixed(4),takes:mc.takes};saveOpt();mc.learning=false;mc.state='done';clearInterval(mc.iv);micStageEnd();},
  // numbers only, no audio: for sending to Bar and Matan (B-31)
  json(){const o=opt[micKey()]||{};return JSON.stringify({v:1,app:'tavi-mic',inst:isGtr()?'guitar':'piano',when:new Date().toISOString(),ua:(navigator.userAgent||'').slice(0,160),sr:ac?ac.sampleRate:0,cfg:o.thr?{thr:o.thr,gate:o.gate,mar:o.mar,snr:o.snr,corr:o.corr||null}:null,quiet:o.quiet||0,floor:o.floor||0,takes:(o.takes||[]).map(t=>({ask:t.ask,soft:!!t.soft,ok:t.ok!==false,rms:t.rms,heard:t.heard,sim:t.sim,own:t.own,raw:t.raw})),free:o.free||mc.tests||[]});},
  async copy(){const t=mc.json();let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){}

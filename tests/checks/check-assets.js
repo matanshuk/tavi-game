@@ -221,6 +221,7 @@ if (require.main === module) {
   };
   for (const f of allAssets()) {
     if (f.startsWith('assets/sal/')) continue;                      // piano samples: globbed whole
+    if (f.startsWith('assets/ai/')) { if (!py.includes(path.basename(f))) errs.push(f + ': in assets/ai/ but build.py never reads it'); continue; } // B-1048: the AI detector's library, wasm and model, read by name
     if (f.startsWith('assets/fonts/')) { if (!py.includes(path.basename(f, '.woff2'))) errs.push(f + ': in assets/fonts/ but build.py never copies it'); continue; }
     if (!/\.(png|json|webp|jpg)$/.test(f)) continue;
     if (B.used.has(f) || UNUSED_OK[f]) continue;

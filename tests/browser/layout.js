@@ -20,9 +20,9 @@ const SCREENS=[
   ['challenges (daily, speed)',()=>__m.openScr('chal')],
   ['progress, badges',()=>__m.openScr('progress')],
   ['settings',()=>__m.openScr('settings')],
-  ['settings (mic check asking)',()=>{__m.openScr('settings');__m.mc.i=2;__m.mc.cur={heard:'Cmaj7#11'};__m.mc.state='confirm';__m.mc.render();}],
-  ['settings (mic check step)',()=>{__m.openScr('settings');__m.mc.i=2;__m.mc.state='wait';__m.mc.render();}],
-  ['settings (mic check done)',()=>{__m.opt.mic={thr:.7,gate:.0123};__m.openScr('settings');__m.mc.state='done';__m.mc.render();}],
+  ['settings (mic check done)',()=>{__m.opt.mic={thr:.7,gate:.0123};__m.openScr('settings');}],
+  ['mic check stage (piano)',async()=>{{const c=new (window.__RawAudioContext||AudioContext)();navigator.mediaDevices.getUserMedia=async()=>c.createMediaStreamDestination().stream;}__m.opt.play='piano';await __m.begin({mode:'micstage',tier:1});__m.mc.i=2;__m.mc.state='wait';__m.mc.msg='That did not sound like F major. Try again.';__m.micHud();}],
+  ['mic check stage (guitar, long shape)',async()=>{{const c=new (window.__RawAudioContext||AudioContext)();navigator.mediaDevices.getUserMedia=async()=>c.createMediaStreamDestination().stream;}__m.opt.play='guitar';await __m.begin({mode:'micstage',tier:1});__m.mc.i=0;__m.mc.state='wait';__m.micHud();}],
   ['settings (master)',()=>{__m.prog.master=true;__m.openScr('settings');}],
   ['streak',()=>{__m.toMenu();__m.streakScreen();}],
   ['results',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});__m.G.score=12345;__m.G.stats={ok:30,miss:1};__m.endPanel('12,345');}],
@@ -177,7 +177,7 @@ function inspect(PAD,ART){
     await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true,tips:{off:1}}));localStorage.setItem('tavi-sk','1');});
     const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
     await p.goto(PAGEURL);await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(500);
-    for(const [nm,fn] of SCREENS){if(NOAUDIO&&(nm.startsWith('results')||nm.startsWith('settings over a run')))continue;
+    for(const [nm,fn] of SCREENS){if(NOAUDIO&&(nm.startsWith('results')||nm.startsWith('settings over a run')||nm.startsWith('mic check stage')))continue;
       try{await p.evaluate(fn);await p.waitForTimeout(250);
         for(const [sel,msg] of await p.evaluate('('+inspect.toString()+')('+PAD+','+ART+')'))bad.push([nm,w+'x'+h,sel,msg]);
         for(const [sel,msg] of await p.evaluate('('+titleExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);

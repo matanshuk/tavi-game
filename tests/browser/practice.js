@@ -110,6 +110,14 @@ const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails.push(msg);};
    ok(r.got.length>=3&&r.got.every(c=>r.want.includes(c)),tag+': D dorian run asks only D dorian chords ('+r.got.join(' ')+' of '+r.want.join(' ')+')');
    await p.context().close();}}
 
+  // Matan: never the same chord twice in a row, in any mode (a held chord could clear the next sign too)
+  {const p=await b.newPage();await p.goto('file://'+require('path').resolve(__dirname,'..','..','index.html'));await p.waitForFunction(()=>window.__m,null,{timeout:30000});
+   const r=await p.evaluate(()=>{const G=__m.G,src0=G.src,q0=G.queue;const out={};
+    const run=(name,src)=>{G.src=src;G.queue=[];G.lastCh=null;let prev=null,rep=0;for(let i=0;i<300;i++){const c=__m.nextChord();if(prev&&c.key==prev.key&&c.bass==prev.bass)rep++;prev=c;}out[name]=rep;};
+    run('random of two',()=>[['C','G'][Math.random()*2|0]]);run('progression with repeats',()=>['C','C','F','G','G','C']);run('one-chord drill',()=>['C']);
+    G.src=src0;G.queue=q0;return out;});
+   ok(r['random of two']==0&&r['progression with repeats']==0,'no chord comes twice in a row (random source and a progression with repeats): '+JSON.stringify(r));
+   ok(r['one-chord drill']>0,'a one-chord source still works (it can only repeat)');await p.close();}
   await b.close();
   if(errs.length)console.log('page errors:',errs);
   if(fails.length){console.log('PRACTICE PROBLEMS:');fails.forEach(f=>console.log('  '+f));process.exit(1);}
