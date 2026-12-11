@@ -127,6 +127,19 @@ async function open(b,{init,midi}={}){
    await p.evaluate(()=>{__m.opt.input='mic';__m.toMenu();__m.stopMic();__m.openScr('settings');});
    await p.click('#playRow [data-v="guitar"]');await p.click('#playRow [data-v="piano"]');ok(await p.evaluate(()=>!__m.isGtr()),'choosing Piano turns guitar detection off');
    await p.close();}
+  // ---- B-1048: "Detection: Classic / AI" next to the Playing row (mic and auto only); AI loads only when chosen ----
+  {const p=await open(b);
+   await p.evaluate(()=>{__m.opt.input='mic';__m.openScr('settings');});
+   const row=()=>p.evaluate(()=>{const r=document.querySelector('#detRow');return r?{hidden:r.hidden,vals:[...r.querySelectorAll('button')].map(x=>x.dataset.v).join(),on:[...r.querySelectorAll('button')].filter(x=>x.getAttribute('aria-pressed')=='true').map(x=>x.dataset.v).join()}:null;});
+   let r=await row();ok(r&&!r.hidden&&r.vals=='classic,ai'&&r.on=='classic','Mic input: "Detection" shows Classic / AI, Classic is the default');
+   ok(await p.evaluate(()=>!window.TAVI_AI&&__m.ai.st=='off'),'the AI detector is not loaded while Classic is chosen');
+   await p.click('#scrB [data-v="keys"]');r=await row();ok(r.hidden,'Keys input: the Detection row is hidden');
+   await p.click('#scrB [data-v="mic"]');r=await row();ok(!r.hidden,'back on Mic: the Detection row is shown');
+   await p.click('#detRow [data-v="ai"]');
+   ok(await p.evaluate(()=>__m.aiOn()&&JSON.parse(localStorage.getItem('tavi-ch1')).det=='ai'),'choosing AI saves it');
+   const box=await p.evaluate(()=>{const q=document.querySelector('#detRow').getBoundingClientRect(),s=document.querySelector('#scrB').getBoundingClientRect();return q.width>100&&q.left>=s.left-1&&q.right<=s.right+1;});ok(box,'the Detection row fits inside the Settings panel');
+   await p.click('#detRow [data-v="classic"]');ok(await p.evaluate(()=>!__m.aiOn()),'choosing Classic turns AI off');
+   await p.close();}
 
   // ---- B-1025: Settings cleanup ----
   {const p=await open(b,{init:{input:'keys',tier:1,onb:true,tips:{off:1}}});
