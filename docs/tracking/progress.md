@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-12 01:54 | art | New Progress icon on the home screen: PixelLab parchment scroll (option A of 3, Matan's pick), in assets/pl/ui_kit/card_progress.png | Matan | B-1056 · #19 |
 | 2026-12-11 23:41 | tests | `tests/browser/round8.js` (in `npm test`): stars 0/1/2/3 misses, hearts per stage and tier, the first sign missed in 10 modes and stages (flower and rock), home scene after quitting at 4 moments, mic grading with simulated model latency, no metronome helper, no meter label; `settings.js` checks the listening-speed line | Matan | PR TBD, B-1050..B-1068 |
 | 2026-12-11 23:41 | bug | B-1050: the boss graded mic hits with the classic detector's fixed latency, so on-beat hits with the model counted 'good' or 'off'; now `micAge()` (the strike's real age) is used, the judge has no extra .1 s hold and does not fail a sign while the model's answer for a strike is pending (`aiPending()`). Measured: on-beat hits grade PERFECT at model latencies 150-600 ms (the old formula: good/off from 350 ms) | Matan | PR TBD, B-1050 / B-1052 |
 | 2026-12-11 23:41 | feature | B-1052 leftover: Settings shows the model's listening speed ('Listening speed: N ms per check', no "AI" word) | Matan | PR TBD, B-1052 |
