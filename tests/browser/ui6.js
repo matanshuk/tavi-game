@@ -43,11 +43,11 @@ async function open(b,{w=960,h=640,init={input:'keys',tier:1,onb:true,tips:{off:
   {const p=await open(b,{w:375,h:700});
    const open1=async()=>{await p.evaluate(()=>{__m.openScr('story');});await p.waitForTimeout(500);await p.evaluate(()=>document.querySelectorAll('.jmap .nd')[0].click());await p.waitForTimeout(200);};
    await open1();
-   let r=await p.evaluate(()=>{const i=document.querySelector('.jinfo'),bs=[...i.querySelectorAll('.acts button')].map(x=>x.textContent);return {bs,first:i.children[1].className,txt:i.textContent,stars:i.querySelectorAll('.jstars .lv').length,bon:[...i.querySelectorAll('.bonus .chipb')].map(x=>x.textContent+':'+!!x.querySelector('img')),wb:document.querySelector('.jmap .wb').textContent};});
+   let r=await p.evaluate(()=>{const i=document.querySelector('.jinfo'),bs=[...i.querySelectorAll('.acts button')].map(x=>x.textContent);return {bs,first:i.children[1].className,txt:i.textContent,stars:i.querySelectorAll('.jstars .lv').length,bon:[...i.querySelectorAll('.bonus,.chipb')].length,wb:document.querySelector('.jmap .wb').textContent};});
    ok(r.bs.join()=='Play','fresh stage: only a big "Play" button, no "Skip story" ('+r.bs.join()+')');
    ok(!/Learn:|Boss:/.test(r.txt),'the Learn / Boss line is not on the chapter panel');
    ok(/Learn: /.test(r.wb)&&/Boss: /.test(r.wb),'the world banner carries the Learn and Boss lines ('+r.wb+')');
-   ok(r.stars==3&&r.bon.join()=='Clean:true,Fast:true,Boss:true','compact stars (3 levels) and bonuses as icons with short labels ('+r.bon.join()+')');
+   ok(r.stars==3&&r.bon==0,'compact stars (3 levels) and no bonus buttons (B-1057) ('+r.bon+')');
    await p.evaluate(()=>{document.querySelector('.jinfo .acts button').click();});await p.waitForFunction(()=>__m.G.state=='story'||__m.G.state=='play',null,{timeout:20000});
    ok(await p.evaluate(()=>!!__m.prog.told[1]),'starting the story is remembered');
    await p.evaluate(()=>{__m.toMenu();});await open1();
@@ -89,6 +89,47 @@ async function open(b,{w=960,h=640,init={input:'keys',tier:1,onb:true,tips:{off:
   {const p=await open(b,{w:375,h:700,prog:{ch:{1:{0:{stars:2}},2:{0:{stars:1}}},played:true}});   // an existing player (no gateSeen): no animation
    await p.evaluate(()=>{__m.openScr('story');});await p.waitForTimeout(300);
    ok(await p.evaluate(()=>!document.querySelector('.cloudsOld')&&/open/.test(document.querySelector('.gate[data-after="2"]').className)),'a player who already had gates open sees no animation');
+   await p.close();}
+
+  // ---- B-1069: tapping the map scenery plays a sound; tapping near butterflies sends them away; pins and gates still work ----
+  for(const [w,h] of [[320,640],[1280,720]]){
+   const p=await open(b,{w,h,prog:{ch:Object.fromEntries([1,2,3,4,5,6,7].map(n=>[n,{1:{stars:3}}])),played:true,gateSeen:7}});   // everything beaten: no clouds hide any instrument
+   await p.evaluate(()=>{__m.openScr('story');});await p.waitForTimeout(500);
+   await p.evaluate(()=>{const pn=document.querySelector('#scr .panel');pn.scrollTop=0;});
+   const kinds=await p.evaluate(()=>[...new Set([...document.querySelectorAll('.jmap .mtap')].map(x=>x.dataset.k))].sort().join());
+   ok(kinds=='cello,drum,guitar,rec3,trumpet',w+'px: the map has every instrument (drum, trumpet, guitar, violin, records): '+kinds);
+   for(const k of ['drum','trumpet','guitar','cello','rec3','bell']){
+    const sel=k=='bell'?'.jmap .bell':'.jmap .mtap[data-k="'+k+'"]';
+    const idx=await p.evaluate(s=>{const L=[...document.querySelectorAll(s)];for(let i=0;i<L.length;i++){L[i].scrollIntoView({block:'center'});const r=L[i].getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(e===L[i])return i;}return 0;},sel);
+    await p.waitForTimeout(80);
+    const q=await p.evaluate(([s,i])=>{const r=document.querySelectorAll(s)[i].getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,innerHeight];},[sel,idx]);
+    const top=await p.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e&&(e.closest('.mtap,.bell')?e.closest('.mtap,.bell').dataset.k:e.className);},q);
+    await p.evaluate(()=>{document.querySelector('.jmap').dataset.sound='';});
+    if(top==k){await p.mouse.click(q[0],q[1]);await p.waitForTimeout(60);}
+    ok(top==k&&await p.evaluate(()=>document.querySelector('.jmap').dataset.sound)==k,w+'px: tapping the '+k+' calls its sound (hit '+top+')');
+    await p.waitForTimeout(1400);}   // let the sound end so the next tap is not blocked
+   // no stacking: a second tap while a sound plays does nothing
+   const two=[];for(const k of ['drum','trumpet']){const sel='.jmap .mtap[data-k="'+k+'"]';
+    // two taps straight after each other (clicked from the page, so it does not matter where they are on screen)
+    two.push(await p.evaluate(s=>{const e=[...document.querySelectorAll(s)][0];e.click();return document.querySelector('.jmap').dataset.sound;},sel));}
+   ok(two[0]=='drum'&&two[1]=='',w+'px: a tap while a sound plays does not stack ('+two.join('|')+')');
+   // butterflies flee from a tap near them and come back
+   await p.evaluate(()=>{const b=document.querySelector('.jmap .bf');b.scrollIntoView({block:'center'});});await p.waitForTimeout(150);
+   const bf=await p.evaluate(()=>{const b=document.querySelector('.jmap .bf'),r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];});
+   await p.mouse.click(bf[0]+10,bf[1]+10);await p.waitForTimeout(300);
+   const fl=await p.evaluate(()=>document.querySelector('.jmap .bf').style.translate);
+   ok(fl&&!/^0(px)?( 0(px)?)?$/.test(fl),'a tap near a butterfly sends it away ('+fl+')');
+   await p.waitForTimeout(7500);
+   ok(await p.evaluate(()=>{return /^0(px)?( 0(px)?)?$/.test(document.querySelector('.jmap .bf').style.translate);}),'the butterfly drifts back later');
+   // pins and gates still take their taps
+   await p.evaluate(()=>{document.querySelector('.jmap .nd').scrollIntoView({block:'center'});});await p.waitForTimeout(100);
+   const pin=await p.evaluate(()=>{const r=document.querySelector('.jmap .nd').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];});
+   await p.mouse.click(pin[0],pin[1]);await p.waitForTimeout(150);
+   ok(await p.evaluate(()=>!document.querySelector('.jinfo').hidden),w+'px: a pin still opens its chapter panel');
+   await p.evaluate(()=>{document.querySelector('.jinfo').hidden=true;document.querySelector('.jmap .gate').scrollIntoView({block:'center'});});await p.waitForTimeout(100);
+   const gt=await p.evaluate(()=>{const r=document.querySelector('.jmap .gate').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];});
+   await p.mouse.click(gt[0],gt[1]);await p.waitForTimeout(150);
+   ok(await p.evaluate(()=>/gate/i.test(document.querySelector('.jinfo h3').textContent)),w+'px: a gate still answers a tap');
    await p.close();}
 
   await b.close();

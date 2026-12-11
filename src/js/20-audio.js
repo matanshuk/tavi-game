@@ -99,6 +99,29 @@ function noteOn(m,vel=.7){const pv=pianoVoice(m,vel);if(pv)return pv;const t=ac.
 function noteOff(v){if(!v)return;const t=ac.currentTime;try{v.e.gain.cancelScheduledValues(t);v.e.gain.setTargetAtTime(0,t,.07);v.os.forEach(o=>o.stop(t+.4));}catch(e){}}
 function tone(f,dt,d,vol,type='square',f2,out=bus){if(!ac)return;const t=ac.currentTime;const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t+dt);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dt+d);e.gain.setValueAtTime(0,t+dt);e.gain.linearRampToValueAtTime(vol,t+dt+.004);e.gain.exponentialRampToValueAtTime(.0001,t+dt+d);o.connect(e).connect(out);o.start(t+dt);o.stop(t+dt+d+.05);}
 function noise(dt,d,vol,hp=800,out=bus){if(!ac)return;const t=ac.currentTime,n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const e=ac.createGain();e.gain.value=vol;s.connect(f).connect(e).connect(out);s.start(t+dt);}
+// B-1069: tapping the story map scenery (drum, bell, trumpet, violin = the cello sprite, guitar, records): one very short, quiet sound in A minor, the map music's key.
+// It goes through the sfx bus, so volume and mute apply; a tap while one is still sounding does nothing (no stacking).
+let mapSndEnd=0;
+function mapVoice(f,dt,d,vol,type,o={}){if(!ac)return;const t=ac.currentTime+dt,osc=ac.createOscillator(),g=ac.createGain();let last=osc;osc.type=type;osc.frequency.value=f;
+ if(o.wob){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=o.wob[0];lg.gain.value=o.wob[1];l.connect(lg).connect(osc.detune);l.start(t);l.stop(t+d+.05);}// vibrato or record wobble, in cents
+ if(o.lp){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;osc.connect(fl);last=fl;}
+ const a=o.att||.005;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);if(o.hold)g.gain.setValueAtTime(vol,t+o.hold);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ last.connect(g).connect(bus);osc.start(t);osc.stop(t+d+.02);}
+function mapSound(kind){if(!ac||opt.mute||ac.currentTime<mapSndEnd)return false;const F=m=>440*2**((m-69)/12);let len=.8;
+ if(kind=='drum'){// a soft hand drum: a falling sine plus a dull thump of noise, a second, softer hit after it
+  for(const [dt,v] of [[0,.16],[.2,.1]]){mapVoice(F(50)*1.6,dt,.22,v,'sine');mapVoice(F(38),dt,.2,v*.8,'sine');
+   const t=ac.currentTime+dt,n=ac.sampleRate*.08|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);
+   const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=500;g.gain.value=v*.5;s.connect(fl).connect(g).connect(bus);s.start(t);}
+  len=.5;}
+ else if(kind=='bell'){[81,76,79].forEach((m,i)=>{for(const [mul,v] of [[1,.06],[2.76,.02],[5.4,.008]])mapVoice(F(m)*mul,i*.16,.9,v,'sine');});len=1.2;}
+ else if(kind=='trumpet'){[[69,0,.14],[72,.16,.14],[76,.32,.4]].forEach(([m,dt,d])=>mapVoice(F(m),dt,d,.07,'sawtooth',{lp:2200,att:.03,hold:d*.6}));len=.9;}
+ else if(kind=='cello'){[64,69,72].forEach((m,i)=>mapVoice(F(m),i*.28,.5,.07,'sawtooth',{lp:1500,att:.09,hold:.25,wob:[5.5,9]}));len=1;}
+ else if(kind=='guitar'){[45,52,57,60,64].forEach((m,i)=>{mapVoice(F(m),i*.03,.9,.08,'triangle',{lp:2200,att:.003});mapVoice(F(m)*2,i*.03,.35,.025,'sine');});len=1;}
+ else if(kind=='rec3'){// a short vinyl snippet: a warm, slightly wobbling little tune under a few crackles
+  [[69,0],[72,.15],[76,.3],[72,.45]].forEach(([m,dt])=>mapVoice(F(m),dt,.18,.06,'triangle',{lp:1300,wob:[.7,25]}));
+  for(let i=0;i<9;i++)noise(Math.random()*.6,.012,.02,3500);len=.7;}
+ else return false;
+ mapSndEnd=ac.currentTime+len;return true;}
 // sound effects stay high or short so they do not confuse the mic
 function sfx(k){if(!ac||inMicStage())return;// B-1049: the mic check stage is silent, the mic must not hear the game
  if(k=='ok'){tone(2093,0,.07,.035);tone(2637,.05,.07,.035);tone(3136,.1,.12,.035);}

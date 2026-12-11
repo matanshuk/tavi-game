@@ -15,5 +15,6 @@ function loadLate(){if(lateStarted)return;lateStarted=true;coreReady.then(()=>lo
 function wht(n){return white[n]||(white[n]=toWhite(im[n]));}
 
 // ---------- settings ----------
-let opt={input:'auto',hints:true,tier:1,bpm:0,mute:false,onb:false,musicVol:.45};try{Object.assign(opt,JSON.parse(localStorage.getItem('tavi-ch1')||'{}'));}catch(e){}
+let opt={input:'mic',hints:true,tier:1,bpm:0,mute:false,onb:false,musicVol:.45};try{Object.assign(opt,JSON.parse(localStorage.getItem('tavi-ch1')||'{}'));}catch(e){}
+if(opt.input=='auto')opt.input='mic';// B-1060: the Auto choice is gone; MIDI is picked by itself when a keyboard connects
 const saveOpt=()=>{try{localStorage.setItem('tavi-ch1',JSON.stringify(opt));}catch(e){}};

@@ -107,7 +107,16 @@ function mapStructure(state){
     gates.forEach((g,j)=>{const gr=r(g.querySelector('img'));if(hit(q,gr))bad('banner of world '+(i+1)+' crosses gate '+(j+1));});
     const f=mp.querySelector('.fin');if(f&&hit(q,r(f)))bad('banner of world '+(i+1)+' crosses the finish');
     pins.forEach((p,k)=>{if(hit(q,r(p)))bad('banner of world '+(i+1)+' covers pin '+(k+1));});});
-  gates.forEach((g,j)=>{const gr=r(g.querySelector('img'));pins.forEach((p,k)=>{if(hit(gr,r(p)))bad('gate '+(j+1)+' covers pin '+(k+1));});});
+  // B-1058: a gate's opening sits on the road where it crosses into the next world: its centre is level with the boundary (a bit above it) and the road runs through the opening
+  const roadX=y=>mp.clientWidth*(.5+.25*Math.sin(y*6.2832/260));// MAP.AMP and MAP.PER of 90-menus.js
+  gates.forEach((g,j)=>{const q=r(g),ox=M.left+mp.clientLeft,oy=M.top+mp.clientTop,cy=q.top+q.height/2-oy,cxp=q.left+q.width/2-ox,bound=24+380*(j+1),open=cy+27;
+    if(!(cy<bound&&cy>bound-40))bad('gate '+(j+1)+' centre is '+Math.round(bound-cy)+' px above the world boundary (wanted 1 to 40)');
+    if(Math.abs(open-bound)>20)bad('gate '+(j+1)+' opening is '+Math.round(open-bound)+' px from the boundary');
+    if(Math.abs(cxp-roadX(open))>8)bad('gate '+(j+1)+' is '+Math.round(cxp-roadX(open))+' px off the road (gate x '+Math.round(cxp)+', road x '+Math.round(roadX(open))+')');});
+  // B-1069: every planned instrument got a spot (none dropped on a narrow map)
+  if((mp._miss||[]).length)bad('instruments without a spot: '+mp._miss.join(', '));
+  if(mp.querySelectorAll('.mtap').length<20)bad('only '+mp.querySelectorAll('.mtap').length+' tappable instruments on the map');
+  gates.forEach((g,j)=>{const gi=r(g.querySelector('img')),gr={left:gi.left,right:gi.right,top:gi.top+4,bottom:gi.bottom};pins.forEach((p,k)=>{const pi=p.querySelector('img');if(pi&&hit(gr,r(pi)))bad('gate '+(j+1)+' covers pin '+(k+1));});});
   return out;}
 // runs in the page: returns a list of [selector, problem]
 function inspect(PAD,ART){
@@ -120,6 +129,9 @@ function inspect(PAD,ART){
   const seen=new Set(),add=(e,m)=>{const k=name(e)+m;if(!seen.has(k)){seen.add(k);out.push([name(e),m]);}};
   const ov=[...document.querySelectorAll('.ov')].filter(vis).slice(-1);// only the topmost overlay is what the player sees
   if(document.documentElement.scrollWidth>innerWidth+1||document.body.scrollWidth>innerWidth+1)out.push(['page','scrolls sideways ('+document.documentElement.scrollWidth+' > '+innerWidth+')']);
+  // B-1062: kit buttons (9-slice art) keep a natural size: never wider than 460 px or more than 7.5 times their height (seg rows and map pins are other things)
+  for(const e of document.querySelectorAll('button')){if(!vis(e)||e.closest('.seg,.seg3,.chips,.jmap,#btns,.mc,#kb'))continue;if(getComputedStyle(e).borderImageSource=='none')continue;
+    const q=e.getBoundingClientRect();if(q.width>460||q.width/q.height>7.5)out.push([name(e),'kit button is stretched ('+Math.round(q.width)+'x'+Math.round(q.height)+' px, max 460 wide and 7.5:1)']);}
   for(const o of ov){
     const all=[o,...o.querySelectorAll('*')].filter(e=>vis(e)&&!['CANVAS','IMG','INPUT','svg'].includes(e.tagName)||(e.tagName=='IMG'&&vis(e)));
     for(const e of all){

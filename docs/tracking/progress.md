@@ -11,6 +11,12 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-11 22:10 | feature | Story map: tapping the drum, bell, trumpet, violin, guitar or records plays a very short quiet sound in the map music's key (no stacking, volume and mute respected); tapping near the butterflies sends them flying, they drift back; instruments are placed before the trees with a scan fallback so none is dropped at 320/375/430 (MAPPLAN trimmed to at most 4 instruments a world); tests in ui6.js and layout.js | Matan | B-1069, PR TBD |
+| 2026-12-11 22:10 | feature | Input: Auto removed; default Mic; saved "auto" becomes "mic"; a MIDI keyboard connecting switches to MIDI by itself (unless the player picked an input in Settings) | Matan | B-1060, PR TBD |
+| 2026-12-11 22:10 | bug | Map gates sit on the road where it crosses into the next world, 14 px higher (opening centred on the road); layout.js measures gate x against the road | Matan | B-1058, PR TBD |
+| 2026-12-11 22:10 | bug | Kit buttons no longer stretch across panels (280 px, cards 400/360 px); layout.js rule: no kit button wider than 460 px or 7.5:1 | Matan | B-1062, PR TBD |
+| 2026-12-11 22:10 | art | No plain white blocks: result boxes, chord rows, selects, the DELETE field, warnings and the Reset button use the parchment / wood look | Matan | B-1055, PR TBD |
+| 2026-12-11 22:10 | feature | UI parts of B-1057 (bonus buttons gone from the map and Progress), B-1053 (no Detection row), B-1061 (no Copy my mic data button), B-1068 (one "sus" practice type with `pquals()` asking sus4 and sus2, check-data rule) | Matan | B-1057, B-1053, B-1061, B-1068, PR TBD |
 | 2026-12-11 20:26 | workflow | v0.7 live (deploy fast-forwarded to main after PR #18) | Matan | #18 |
 | 2026-12-11 20:25 | feature | No chord comes twice in a row anywhere in the game (nextChord drops a repeat; a one-chord drill may still repeat), so a held or ringing chord can never clear the next sign too; detect.js pauses the practice run during the B-43 checks (root cause of the B-46 flake: the run's own judge took the strike) | Matan | #18, B-46 |
 | 2026-12-11 20:25 | feature | AI chord detection next to the classic one: Settings > Detection (Classic / AI, beta). Spotify's Basic Pitch model with TensorFlow.js (wasm) in a Web Worker, fed by an AudioWorklet tap; tavi-ai.js (~2.7 MB) loads only when AI is chosen; judging checks the asked chord's notes like Simply Piano/Skoove do; `detect.js ai` runs the detection test in AI mode | Matan | #18, B-1048 |

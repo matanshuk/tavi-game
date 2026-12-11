@@ -161,6 +161,9 @@ function scaleChords(root,id,sev){const S=SCALES.find(x=>x.id==id)||SCALES[0];
   const sv=sev?SCALE_SEV[at(2)+','+at(4)+','+at(6)]:null;out.push(SP[(root+S.iv[i])%12]+(sv!=null?sv:tri));}
  return out;}
 const PQUAL={maj:'',min:'m',sev:'7',maj7:'maj7',m7:'m7',sus:'sus4',dim:'dim',aug:'aug'};
+// B-1068: the one "sus" practice type asks both sus4 and sus2; pquals(k) lists every chord suffix a practice type can ask (80-flow.js builds the random pool from it)
+const PQSUS={sus:['sus4','sus2']};
+function pquals(k){return PQSUS[k]||[PQUAL[k]];}
 const PQN={maj:'Major',min:'Minor',sev:'7',maj7:'maj7',m7:'m7',sus:'sus',dim:'dim',aug:'aug'};
 
 // level test chords: the first six are beginner triads, the rest 7ths, an inversion and a diminished chord
