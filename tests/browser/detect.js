@@ -1,6 +1,6 @@
 // Chord-detection test: plays real Salamander piano chords (the game's own samples) into the game's microphone
 // path (getUserMedia is stubbed with a WebAudio MediaStreamDestination) and checks what det/micMatch decide.
-// Usage: node tests/browser/detect.js        `ai` argument (or AI=1): the same cases with Settings > Detection = AI (B-1048, detectAI in npm test). Exit 1 if any expectation fails. Env: CHROME=<exe>, FLIP=1 (invert one expectation, to prove it can fail)
+// Usage: node tests/browser/detect.js        (the model is the only detector, B-1053). Exit 1 if any expectation fails. Env: CHROME=<exe>, FLIP=1 (invert one expectation, to prove it can fail)
 process.env.TAVI_TEST_TIMEOUT=process.env.TAVI_TEST_TIMEOUT||'420'; // this test runs the whole mic check twice with generated audio (about 3 minutes)
 require('./guard'); // hard timeout: a hang fails fast and says which step
 const path=require('path');
@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const N={C:0,Db:1,D:2,Eb:3,E:4,F:5,Gb:6,G:7,Ab:8,A:9,Bb:10,B:11};
 // voicings as MIDI notes (a hand-sized piano voicing, bass below the middle)
 const V={
- C:[48,55,60,64,67], G7:[43,55,59,62,65], 'C/E':[52,55,60,67], Csus4:[48,55,60,65,67], F:[41,53,57,60,65], Am:[45,57,60,64,69], Dm:[50,57,62,65,69]};
+ C:[48,55,60,64,67], Cmaj7:[48,55,60,64,71], C7:[48,55,58,64,67], Cm:[48,55,60,63,67], Csus2:[48,55,60,62,67], C6:[48,55,60,64,69], G7:[43,55,59,62,65], 'C/E':[52,55,60,67], Csus4:[48,55,60,65,67], F:[41,53,57,60,65], Am:[45,57,60,64,69], Dm:[50,57,62,65,69]};
 const VEL=.63; // what the game's own piano voice uses (0.7*0.9)
 // A case with `known` is a real detector problem found by this test: it is printed but does not fail the run (remove the flag once fixed).
 // expect: 'hit' = the asked chord is accepted; 'nohit' = it must not be accepted; 'none' = nothing shown (no best chord with similarity >= .74, the game's 'Hearing:' threshold)
@@ -20,6 +20,18 @@ const CASES=[
  {n:'Csus4',          play:'Csus4',ask:'Csus4',vel:VEL, expect:'hit'},
  {n:'F played, C asked',play:'F',  ask:'C',    vel:VEL, expect:'nohit'},
  {n:'Am played, C asked',play:'Am', ask:'C',   vel:VEL, expect:'nohit'},
+ {n:'Cmaj7 played, C asked',play:'Cmaj7',ask:'C',vel:VEL,expect:'nohit'},
+ {n:'C7 played, C asked',play:'C7',ask:'C',vel:VEL,expect:'nohit'},
+ {n:'C6 played, C asked',play:'C6',ask:'C',vel:VEL,expect:'nohit'},
+ {n:'Cm played, C asked',play:'Cm',ask:'C',vel:VEL,expect:'nohit'},
+ {n:'Csus2 played, C asked',play:'Csus2',ask:'C',vel:VEL,expect:'nohit'},
+ {n:'Csus4 played, C asked',play:'Csus4',ask:'C',vel:VEL,expect:'nohit'},
+ {n:'Csus2',play:'Csus2',ask:'Csus2',vel:VEL,expect:'hit'},
+ {n:'C played, Csus2 asked',play:'C',ask:'Csus2',vel:VEL,expect:'nohit'},
+ {n:'Csus4 played, Csus2 asked',play:'Csus4',ask:'Csus2',vel:VEL,expect:'nohit'},
+ {n:'C played, Csus4 asked',play:'C',ask:'Csus4',vel:VEL,expect:'nohit'},
+ {n:'C played, Cmaj7 asked',play:'C',ask:'Cmaj7',vel:VEL,expect:'nohit'},
+ {n:'C played, C7 asked',play:'C',ask:'C7',vel:VEL,expect:'nohit'},
  {n:'silence',        play:null,   ask:'C',    vel:0,   expect:'none'},
  {n:'room noise (seed 1)',play:'noise',ask:'C',vel:.02, expect:'none',seed:1},
  {n:'room noise (seed 2)',play:'noise',ask:'C',vel:.02, expect:'none',seed:2},
@@ -31,13 +43,13 @@ const SOFT=[.4,.25,.16,.1,.06,.04,.025,.015,.01]; // C at decreasing volume (sam
 // AI: the model answers 0.3-1.5 s late on a busy machine (CI). Before the next case, wait until it has heard the silence (no strike in its last second),
 // so a late answer about the last case is never judged as this one. This tests the judging, not the delay (measured in docs/qa/qa.md).
 const settle=p=>p.waitForFunction(()=>__m.ai.res&&!__m.ai.res.struck,null,{timeout:6000}).catch(()=>console.log('   (AI still busy after 6 s)'));
-const errs=[],AI=!!process.env.AI||process.argv.includes('ai');let softMiss=0;// AI: the model answers on its own clock, so a chord at -30 dB is now and then missed; up to 2 such misses are reported, not failed
+const errs=[],AI=true;let softMiss=0;// AI: the model answers on its own clock, so a chord at -30 dB is now and then missed; up to 2 such misses are reported, not failed
 // one browser page with the game listening to the stubbed mic; room = RMS of a continuous room noise heard by the mic (0 = digital silence)
 async function session(b,room){
  const p=await b.newPage({viewport:{width:1280,height:720}});
  p.on('pageerror',e=>errs.push(String(e)));
  await p.addInitScript(()=>{
-  localStorage.setItem('tavi-ch1',JSON.stringify({input:'mic',tier:1,onb:true,tips:{off:1},...(location.hash.includes('ai=1')?{det:'ai'}:{})}));
+  localStorage.setItem('tavi-ch1',JSON.stringify({input:'mic',tier:1,onb:true,tips:{off:1}}));
   const tc=new AudioContext(),dest=tc.createMediaStreamDestination();window.__tc=tc;window.__dest=dest;
   navigator.mediaDevices.getUserMedia=async()=>dest.stream;
   // a quiet room (B-29): continuous brown-ish noise (fan / street) at the RMS given by ?room= in the URL hash (default 0 = digital silence)
@@ -57,7 +69,7 @@ async function session(b,room){
    let rival=null;if(d.active)for(const o in d.sims)if(o!=c.key&&d.sims[o]>(d.sims[c.key]||0)+.025&&(!rival||d.sims[o]>d.sims[rival]))rival=o;
    return {flat:d.flat,rms:d.rms,ok,best:d.active?d.best:null,sim:d.active?d.bestSim:0,own:d.sims[c.key]||0,rival};};
  });
- await p.goto('file://'+path.resolve(__dirname,'..','..','index.html')+'#room='+room+(AI?'&ai=1':''));await p.waitForTimeout(2000);
+ await p.goto('file://'+path.resolve(__dirname,'..','..','index.html')+'#room='+room);await p.waitForTimeout(2000);
  await p.evaluate(()=>{__m.opt.input='mic';__m.begin({mode:'practice',world:'pop',src:'random',quals:['maj','min'],roots:'all',len:30,bpm:60});});
  // wait for mic calibration (1.2 s of silence) and for the piano samples to decode
  await p.waitForFunction(()=>__m.det.on&&__m.det.ready&&Object.keys(__m.PB).length>=15,null,{timeout:AI?40000:15000});
@@ -82,6 +94,15 @@ async function session(b,room){
  let fail=0;const rows=[];
  if(process.env.NOISE_SWEEP){const n=+process.env.NOISE_SWEEP,out=[];for(let s=1;s<=n;s++){const r=await run('noise','C',.02,s);out.push([s,r.heard,r.hit,r.best,r.flatMin.toFixed(2)]);}
   out.sort((a,c)=>c[1]-a[1]);console.log('worst seeds (seed, max sim of any chord, accepted):',out.slice(0,6).map(o=>o.join(',')).join(' | '));await b.close();return;}
+ // B-1052: strike-to-accept latency: ms from the moment the chord starts sounding in the mic until micMatch says yes (the game's judge adds its own .1 s stability on top). LAT_ONLY=1: only this, then exit.
+ {await p.evaluate(()=>{__m.G.paused=true;});const lat=[];
+  for(let i=0;i<(+process.env.LAT_N||10);i++){await p.evaluate(()=>__stop());await p.waitForTimeout(800);if(AI)await settle(p);await p.waitForTimeout(300);
+   lat.push(await p.evaluate(async([m,v])=>{const c=__m.CH.C,t0=performance.now();__play(m,v);while(performance.now()-t0<3000){if(__m.micMatch(c))return performance.now()-t0;await new Promise(r=>setTimeout(r,2));}return -1;},[V.C,VEL]));}
+  await p.evaluate(()=>__stop());const ok=lat.filter(x=>x>0).sort((a,c)=>a-c),ms=await p.evaluate(()=>__m.ai&&__m.ai.ms);
+  console.log('\nStrike-to-accept latency (C, ms): '+lat.map(x=>Math.round(x)).join(' ')+'  -> median '+Math.round(ok[Math.floor(ok.length/2)]||-1)+', worst '+Math.round(ok[ok.length-1]||-1)+', not accepted '+(lat.length-ok.length)+'; model '+(ms||0).toFixed(0)+' ms per run');
+  if(lat.length-ok.length)fail++;
+  if(process.env.LAT_ONLY){await b.close();process.exit(fail?1:0);}}
+ await p.evaluate(()=>{__m.G.paused=false;});
  for(const c of CASES){
   const r=await (async()=>{
    const midis=c.play&&c.play!='noise'?notes(c.play):c.play;
