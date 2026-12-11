@@ -2795,7 +2795,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Difficulty',TIERS[opt.tier].name]];// B-1023: only the streak and the difficulty
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.6 · 1334d2c';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.6 · 5256f87';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachScreen(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
@@ -2839,7 +2839,7 @@ const MAPF={// ground details per world (painted before the road, so the road si
  meadow:(c,r,aw,y0,y1,P)=>{for(let k=0;k<aw*(y1-y0)/60;k++){const x=2+r()*(aw-4)|0,y=y0+3+(r()*(y1-y0-6)|0);if(r()<.4){mapPx(c,P.g[1],[[x,y,1,2],[x-1,y+1],[x+1,y+1]]);}else{mapPx(c,'#fff4dc',[[x-1,y],[x+1,y],[x,y-1],[x,y+1]]);mapPx(c,['#e0563a','#ffd56b','#ff9fd0','#ffc23d'][r()*4|0],[[x,y]]);}}},
  forest:(c,r,aw,y0,y1,P)=>{for(let k=0;k<aw*(y1-y0)/110;k++){const x=2+r()*(aw-4)|0,y=y0+3+(r()*(y1-y0-6)|0);mapPx(c,r()<.2?P.g[2]:P.g[1],[[x,y,3,1],[x+1,y+1]]);}},// B-1045: only dark and light grass tufts, no red mushrooms (they read as confetti)
  peaks:(c,r,aw,y0,y1,P)=>{for(let k=0;k<aw*(y1-y0)/380;k++){const x=r()*aw,y=y0+4+r()*(y1-y0-8),rx=3+r()*5,ry=1+r()*2;mapEll(c,x,y,rx+1,ry+1,'#c9c4d8');mapEll(c,x,y,rx,ry,'#f4f4fa');}for(let k=0;k<aw*(y1-y0)/90;k++)mapPx(c,P.g[1],[[r()*aw|0,y0+(r()*(y1-y0)|0),2,1]]);},
- city:(c,r,aw,y0,y1,P)=>{c.fillStyle=P.g[1];for(let y=y0;y<y1;y+=6){c.fillRect(0,y,aw,1);for(let x=(((y-y0)/6|0)%2)*6;x<aw;x+=12)c.fillRect(x,y,1,6);}for(let k=0;k<aw*(y1-y0)/500;k++)mapEll(c,r()*aw,y0+4+r()*(y1-y0-8),3+r()*3,1,'#5a6aa0');},
+ city:(c,r,aw,y0,y1,P)=>{for(let k=0;k<aw*(y1-y0)/500;k++)mapEll(c,r()*aw,y0+4+r()*(y1-y0-8),3+r()*3,1,'#5a6aa0');},
  swamp:(c,r,aw,y0,y1,P)=>{for(let k=0;k<aw*(y1-y0)/260;k++){const x=r()*aw,y=y0+5+r()*(y1-y0-10),rx=5+r()*6,ry=2+r()*2;mapEll(c,x,y,rx+1,ry+1,'#2a3d26');mapEll(c,x,y,rx,ry,'#2f4f4a');mapPx(c,'#4f7a70',[[x-rx/2|0,y|0,3,1],[x+rx/3|0,(y|0)+1,2,1]]);}
   for(let k=0;k<aw*(y1-y0)/120;k++){const x=r()*aw|0,y=y0+4+(r()*(y1-y0-8)|0);mapPx(c,'#7a9a52',[[x,y,1,4],[x+2,y+1,1,3]]);mapPx(c,'#6b4a2a',[[x,y-1,1,1],[x+2,y,1,1]]);}},
  isles:(c,r,aw,y0,y1,P)=>{for(let k=0;k<aw*(y1-y0)/70;k++){const x=r()*aw|0,y=y0+(r()*(y1-y0)|0);mapPx(c,P.g[2],[[x,y,3,1],[x+3,y+1,2,1]]);}
