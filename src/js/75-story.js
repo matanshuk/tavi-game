@@ -79,19 +79,19 @@ const V_END=[['v6','Narrator','Static held his chord, and held it, and held it. 
 // the optional line on the first miss in the Static fight
 const V_MISS=[['v5','Static','HA! A wrong note! Everyone heard!'],['v5','Kid','So what? I keep playing.']];
 const ST={
- 1:{intro:S1,after:{0:nx=>story(S4,nx)},preboss:S5,end:END,meter:'COLOR',lose:'The meadow is waiting.',bossLose:'The metronome is still ticking wrong. Try the fight again.',healed:'The beat is back!',
+ 1:{intro:S1,after:{0:nx=>story(S4,nx)},preboss:S5,end:END,lose:'The meadow is waiting.',bossLose:'The metronome is still ticking wrong. Try the fight again.',healed:'The beat is back!',
   banner:[()=>['Stage 1 of 3',G.tutor?'Take your time: play the chord on the sign':'Play the chord on the sign'],['Stage 2 of 3','Noise Imps! Show them some harmony'],['Stage 3 of 3','Feel the beat: signs land on it']]},
- 2:{intro:F_INTRO,after:{0:nx=>story(F_CAGE,()=>startCage(()=>{G.party=['min'];story(F_JOIN,nx);}))},preboss:F_BOSS,end:F_END,meter:'MOONLIGHT',lose:'The forest is still dark.',bossLose:'The willow still only hears herself. Try again.',healed:'She can hear you!',
+ 2:{intro:F_INTRO,after:{0:nx=>story(F_CAGE,()=>startCage(()=>{G.party=['min'];story(F_JOIN,nx);}))},preboss:F_BOSS,end:F_END,lose:'The forest is still dark.',bossLose:'The willow still only hears herself. Try again.',healed:'She can hear you!',
   banner:[['Stage 1 of 3','Light the forest with minor chords'],['Stage 2 of 3','Mino is with you: minor chords call his rain wave'],['Stage 3 of 3','Minor and major together, on the beat']]},
- 3:{intro:P_INTRO,after:{0:nx=>story(P_BRIDGE,()=>{G.help.mag=true;nx();})},preboss:P_BOSS,end:P_END,meter:'CLEAR SKY',lose:'The fog is still thick.',bossLose:'The bell is still hanging in the fog. Try again.',healed:'The bell has landed!',
+ 3:{intro:P_INTRO,after:{0:nx=>story(P_BRIDGE,()=>{G.help.mag=true;nx();})},preboss:P_BOSS,end:P_END,lose:'The fog is still thick.',bossLose:'The bell is still hanging in the fog. Try again.',healed:'The bell has landed!',
   banner:[['Stage 1 of 3','A sus chord lifts the stones. Resolve it to land them'],['Stage 2 of 3','The magnets help: resolve the sus for a double hit'],['Stage 3 of 3','Sus and resolve, on the beat']]},
- 4:{intro:C_INTRO,after:{0:nx=>story(C_POLE,()=>startPole(()=>{G.help.sev=true;story(C_JOIN,()=>story(C_DARK,nx));}))},preboss:C_BOSS,end:C_END,meter:'NEON',lose:'The city is still waiting at the yellow light.',bossLose:'The jukebox is still stuck on the last chord. Try again.',healed:'The song is over!',
+ 4:{intro:C_INTRO,after:{0:nx=>story(C_POLE,()=>startPole(()=>{G.help.sev=true;story(C_JOIN,()=>story(C_DARK,nx));}))},preboss:C_BOSS,end:C_END,lose:'The city is still waiting at the yellow light.',bossLose:'The jukebox is still stuck on the last chord. Try again.',healed:'The song is over!',
   banner:[['Stage 1 of 3','Play the 7th, then send it home'],['Stage 2 of 3','Seve is with you: a 7th that goes home zaps twice'],['Stage 3 of 3','Sevenths and home, on the beat']]},
- 5:{intro:D_INTRO,after:{0:nx=>story(D_AFTER,nx)},preboss:D_BOSS,end:D_END,meter:'FIREFLIES',lose:'The swamp is still sliding.',bossLose:'The shadow is still standing. Try again.',healed:'Dimi has landed!',
+ 5:{intro:D_INTRO,after:{0:nx=>story(D_AFTER,nx)},preboss:D_BOSS,end:D_END,lose:'The swamp is still sliding.',bossLose:'The shadow is still standing. Try again.',healed:'Dimi has landed!',
   banner:[['Stage 1 of 3','A shaky chord: play it, then step up'],['Stage 2 of 3','The swamp shifts: never stop on a shaky chord'],['Stage 3 of 3','Step up and land, on the beat']]},
- 7:{intro:V_INTRO,after:{0:nx=>story(V_AFTER,()=>{G.metro=true;nx();})},preboss:V_BOSS,end:V_END,meter:'HARMONY',lose:'The volcano is still hissing.',bossLose:'Static is still frozen on his chord. Try again.',healed:'The song is finished!',
+ 7:{intro:V_INTRO,after:{0:nx=>story(V_AFTER,()=>{G.metro=true;nx();})},preboss:V_BOSS,end:V_END,lose:'The volcano is still hissing.',bossLose:'Static is still frozen on his chord. Try again.',healed:'The song is finished!',
   banner:[['Stage 1 of 3','The grey meadow and forest: major and minor'],['Stage 2 of 3','The grey peaks and city: sus and sevenths'],['Stage 3 of 3','The grey swamp and isles: shaky and growing chords']]},
- 6:{intro:I_INTRO,after:{0:nx=>story(I_MIRROR,()=>startMirror(()=>{G.party=[...G.party.filter(x=>x!='aug'),'aug'];story(I_JOIN,nx);}))},preboss:I_BOSS,end:I_END,meter:'SHINE',lose:'The islands are still drifting apart.',bossLose:'The Prism is still splitting every sound. Try again.',healed:'One clear voice!',
+ 6:{intro:I_INTRO,after:{0:nx=>story(I_MIRROR,()=>startMirror(()=>{G.party=[...G.party.filter(x=>x!='aug'),'aug'];story(I_JOIN,nx);}))},preboss:I_BOSS,end:I_END,lose:'The islands are still drifting apart.',bossLose:'The Prism is still splitting every sound. Try again.',healed:'One clear voice!',
   banner:[['Stage 1 of 3','An aug chord grows a bridge. The next chord lands it'],['Stage 2 of 3','Auggie is with you: aug chords call his spiral beam'],['Stage 3 of 3','Grow and land, on the beat']]},
 };
 const WHO={Narrator:'',Static:'Static',Kid:'The kid',Willow:'Echo Willow',Bell:'Giant Bell',Jukebox:'Stuck Jukebox',Shadow:'Dimi\'s Shadow',Prism:'Crystal Prism',Red:'Red magnet',Blue:'Blue magnet'};

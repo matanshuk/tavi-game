@@ -227,8 +227,8 @@ function mapScare(mp,e){if(matchMedia('(prefers-reduced-motion:reduce)').matches
  for(const b of mp.querySelectorAll('.bf')){const r=b.getBoundingClientRect(),dx=r.left+r.width/2-e.clientX,dy=r.top+r.height/2-e.clientY,d=Math.hypot(dx,dy);if(d>MAPBF_R)continue;
   const f=140/(d||1),ang=d?0:Math.random()*6.28;b.style.transition='translate .6s ease-out';b.style.translate=(d?Math.round(dx*f):Math.round(Math.cos(ang)*140))+'px '+(d?Math.round(dy*f):Math.round(Math.sin(ang)*140))+'px';
   clearTimeout(b._bt);b._bt=setTimeout(()=>{b.style.transition='translate 4s ease-in-out';b.style.translate='0 0';},2500);}}
-// B-1036: "Stop on each chord" for practice runs (worlds and Free practice): the world waits at every sign until it is played right; a Skip button lets one go
-const stopRow=()=>{const c=el('input',{type:'checkbox',id:'stopEach'});c.checked=!!opt.stopEach;c.onchange=()=>{opt.stopEach=c.checked;saveOpt();};return el('label',{class:'chk'},c,'Stop on each chord (wait until it is played, with a Skip button)');};
+// B-1036: "Stop on each chord" for practice runs (worlds and Free practice): the world waits at every sign until it is played right
+const stopRow=()=>{const c=el('input',{type:'checkbox',id:'stopEach'});c.checked=!!opt.stopEach;c.onchange=()=>{opt.stopEach=c.checked;saveOpt();};return el('label',{class:'chk'},c,'Stop on each chord (wait until it is played)');};
 SCR.practice=B=>{$('scrT').textContent='Practice';
  const secs=[],my=tdx(opt.tier);// B-1006: easier levels above the player's own worlds, harder ones below, each behind a normal-size button
  for(const lv of [0,1,2]){const tiles=el('div',{class:'tiles'}),mine=lv==my;
@@ -317,7 +317,9 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
    tx.textContent=custom?'Mic check done: your '+ins+' is tuned in.':'Mic check: a short stage where the game asks for a few chords and learns your '+ins+' and microphone (about 2 minutes).';
    row.append(btn(custom?'Run it again':'Start mic check',()=>mc.start(),'go'));if(custom)row.append(btn('Reset to default',()=>{mc.reset();draw();}));
    row.style.gridTemplateColumns=row.children.length>1?'':'1fr';};
-  mc.box=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);}
+  mc.box=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);
+  // B-1052 (6): how fast the game listens on this device, refreshed while Settings is open (never says how: no "AI")
+  const sp=el('p',{class:'note',id:'listenSpeed'});const upd=()=>{sp.textContent=aiSpeedText();if(sp.isConnected)setTimeout(upd,1500);};upd();B.append(sp);setTimeout(upd,1500);}
  B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'20 chords','about 3 min'],[40,'40 chords','about 6 min'],[80,'80 chords','about 12 min']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();}));
  const mu=el('input',{type:'checkbox'});mu.checked=opt.music!==false;mu.onchange=()=>{opt.music=mu.checked;saveOpt();};
  B.append(el('label',{class:'chk'},mu,'Backing music: bass and light drums (always off with the microphone)'));

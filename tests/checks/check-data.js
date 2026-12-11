@@ -153,7 +153,7 @@ for (const n of Object.keys(D.CHAPTERS)) {
       if (typeof l[1] !== 'string' || !(typeof l[2] === 'string' || typeof l[2] === 'function') || !l[2]) bad(W + '.' + k + '[' + i + ']', 'a line needs a speaker and text');
     });
   }
-  for (const k of ['meter', 'lose', 'bossLose', 'healed']) if (!S[k]) bad(W, 'missing ' + k);
+  for (const k of ['lose', 'bossLose', 'healed']) if (!S[k]) bad(W, 'missing ' + k);
   if (!Array.isArray(S.banner) || S.banner.length !== 3) bad(W + '.banner', 'expected 3 stage banners');
   if ((D.CHAPTERS[n].join || D.CHAPTERS[n].mirror || D.CHAPTERS[n].stageWorlds) && !(S.after && S.after[0])) bad(W + '.after', 'the join game (or the finale cameo) needs a story step after stage 1');
 }

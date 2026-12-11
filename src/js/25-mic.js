@@ -38,7 +38,8 @@ const mc={idle:MC_IDLE,learning:false,state:'idle',i:0,takes:[],quiet:0,cur:null
  tick(){const now=performance.now(),dt=Math.min(.1,(now-(mc.tt||now))/1000),st=mcSteps()[mc.i];mc.tt=now;
   if(G.paused||mc.state=='done'||mc.state=='idle'){if(G.paused&&(mc.state=='hold'||mc.state=='wait')){mc.state='wait';mc.hold=0;mc.sawAt=0;mc.armC=det.clk;mc.t0=now;mc.render&&mc.render();}else if(G.paused&&mc.state=='quiet'){mc.t0=now;mc.cur={rms:0};}return;}// paused: a take in progress starts over
   if(mc.state=='calib'){if(det.ready){mc.i=-1;mc.next();}else mc.render&&mc.render();return;}
-  if(mc.state=='wait'||mc.state=='hold'){const c=CH[st[0]],heard=det.ready&&det.onsetC>mc.armC&&!!ai.res&&ai.res.struck,fit=heard&&aiFits(c);mc.cur.rms=Math.max(mc.cur.rms,det.rms);if(heard&&!mc.sawAt)mc.sawAt=now;
+  if(mc.state=='wait'||mc.state=='hold'){if(!mc.cur||!st)return;// a step is being swapped (or the stage was left): nothing to judge yet
+   const c=CH[st[0]],heard=det.ready&&det.onsetC>mc.armC&&!!ai.res&&ai.res.struck,fit=heard&&aiFits(c);mc.cur.rms=Math.max(mc.cur.rms,det.rms);if(heard&&!mc.sawAt)mc.sawAt=now;
    if(mc.state=='wait'){if(fit){mc.state='hold';mc.hold=0;mc.lost=0;mc.render&&mc.render();}else if(mc.sawAt&&now-mc.sawAt>MC_LISTEN)mc.take(false);else if(now-mc.t0>mc.idle)mc.take(false);}
    else{if(fit){mc.lost=0;mc.hold=Math.min(1,mc.hold+dt/MC_HOLD);}else if((mc.lost+=dt)>MC_LOST){mc.state='wait';mc.hold=0;mc.render&&mc.render();}
     if(mc.hold>=1)mc.take(true);}

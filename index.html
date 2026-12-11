@@ -91,7 +91,6 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 #btns{position:absolute;bottom:8px;left:8px;display:flex;gap:6px;z-index:4}
 #btns button{min-height:34px;padding:0 10px;border:3px solid var(--ink);background:var(--cream);color:var(--ink);font:8px var(--px);cursor:pointer}
 #btns[hidden],#btns button[hidden]{display:none!important}
-#bSkip{font:8px var(--px)!important;padding:0 8px!important;white-space:nowrap}
 #kb{position:relative;height:var(--kbh,0px);background:#120a16;display:none;touch-action:none}
 #kb.on{display:block}
 .k{position:absolute;bottom:6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;justify-content:center;font:8px var(--px);padding-bottom:6px;cursor:pointer;border:2px solid #120a16}
@@ -762,7 +761,8 @@ const mc={idle:MC_IDLE,learning:false,state:'idle',i:0,takes:[],quiet:0,cur:null
  tick(){const now=performance.now(),dt=Math.min(.1,(now-(mc.tt||now))/1000),st=mcSteps()[mc.i];mc.tt=now;
   if(G.paused||mc.state=='done'||mc.state=='idle'){if(G.paused&&(mc.state=='hold'||mc.state=='wait')){mc.state='wait';mc.hold=0;mc.sawAt=0;mc.armC=det.clk;mc.t0=now;mc.render&&mc.render();}else if(G.paused&&mc.state=='quiet'){mc.t0=now;mc.cur={rms:0};}return;}// paused: a take in progress starts over
   if(mc.state=='calib'){if(det.ready){mc.i=-1;mc.next();}else mc.render&&mc.render();return;}
-  if(mc.state=='wait'||mc.state=='hold'){const c=CH[st[0]],heard=det.ready&&det.onsetC>mc.armC&&!!ai.res&&ai.res.struck,fit=heard&&aiFits(c);mc.cur.rms=Math.max(mc.cur.rms,det.rms);if(heard&&!mc.sawAt)mc.sawAt=now;
+  if(mc.state=='wait'||mc.state=='hold'){if(!mc.cur||!st)return;// a step is being swapped (or the stage was left): nothing to judge yet
+   const c=CH[st[0]],heard=det.ready&&det.onsetC>mc.armC&&!!ai.res&&ai.res.struck,fit=heard&&aiFits(c);mc.cur.rms=Math.max(mc.cur.rms,det.rms);if(heard&&!mc.sawAt)mc.sawAt=now;
    if(mc.state=='wait'){if(fit){mc.state='hold';mc.hold=0;mc.lost=0;mc.render&&mc.render();}else if(mc.sawAt&&now-mc.sawAt>MC_LISTEN)mc.take(false);else if(now-mc.t0>mc.idle)mc.take(false);}
    else{if(fit){mc.lost=0;mc.hold=Math.min(1,mc.hold+dt/MC_HOLD);}else if((mc.lost+=dt)>MC_LOST){mc.state='wait';mc.hold=0;mc.render&&mc.render();}
     if(mc.hold>=1)mc.take(true);}
@@ -972,7 +972,7 @@ kb.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const el=d
 const pup=e=>{if(!ptr.has(e.pointerId))return;release(ptr.get(e.pointerId));ptr.delete(e.pointerId);};kb.addEventListener('pointerup',pup);kb.addEventListener('pointercancel',pup);
 function showKb(on){kb.classList.toggle('on',on);syncKbH();requestAnimationFrame(resize);}
 $('bKb').onclick=()=>{if(!kbEls.size)buildKb();showKb(!kb.classList.contains('on'));};
-// 35-data.js (story/data): Game data: tiers, chapters, practice worlds, famous progressions, the level test, bonus challenges, the speed climb. PURE: definitions only, nothing runs at load (tests/checks/check-data.js loads this file on its own).
+// 35-data.js (story/data): Game data: tiers, chapters, practice worlds, famous progressions, the level test, the speed climb. PURE: definitions only, nothing runs at load (tests/checks/check-data.js loads this file on its own).
 // ---------- difficulty, chapters, worlds ----------
 // three tiers: same story and art, only the chords and the tempo change
 const TIERS=[{name:'Easy',desc:'Three-note chords, slow',bpm:70},{name:'Medium',desc:'More chords, a bit faster',bpm:80},{name:'Hard',desc:'All 12 keys, 7ths, fast, no hints',bpm:104},{name:'Master',desc:'Jazz chords (9, 6, add9) in every key, very fast',bpm:124}];
@@ -1026,7 +1026,7 @@ const CHAPTERS={
  3:{n:3,title:'The Sus Peaks',world:'peaks',boss:'bell',bossName:'THE GIANT BELL',fin:'C',gaps:true,
   learn:['Csus4 to C','sus2 and sus4','7sus4 and inversions'],
   pools:[
-   [[['Csus4','C','F','G'],['Gsus4','G','C','C'],['C','F','Csus4','C']],[['Csus4','C','Gsus4','G'],['F','Csus4','C','G']],[['Am','Gsus4','G','C'],['Csus4','C','Am','F'],['Gsus4','G','Csus4','C']]],
+   [[['Csus4','C','F','G'],['Gsus4','G','C','C'],['C','F','Csus4','C']],[['Csus4','C','Gsus4','G'],['F','Csus4','C','G']],[['Am','Gsus4','G','C'],['Csus4','C','Am','F'],['Gsus4','G','Csus2','C']]],
    [[['Csus4','C','Am','G'],['Gsus4','G','F','C']],[['Csus2','C','Dsus2','Dm'],['Asus2','Am','Gsus4','G']],[['Am','F','Gsus4','G'],['Dsus4','Dm','Csus2','C'],['Fsus2','F','Gsus4','G']]],
    [[['Gsus4','G','Am7','Fmaj7'],['Csus4','C/E','F','G']],[['G7sus4','G7','C','C/E'],['Dm7','G7sus4','G7','Cmaj7']],[['Fmaj7','Gsus4','G','C/E'],['Am7','Dsus4','D7','G'],['Csus4','C','G7sus4','G7']]]],
   seq:[['Csus4','C','Gsus4','G'],['Asus2','Am','Gsus4','G'],['Csus4','C/E','G7sus4','G7']],
@@ -1142,8 +1142,6 @@ const PQN={maj:'Major',min:'Minor',sev:'7',maj7:'maj7',m7:'m7',sus:'sus',dim:'di
 
 // level test chords: the first six are beginner triads, the rest 7ths, an inversion and a diminished chord
 const PLACE=['C','G','Am','F','Dm','E','G7','Cmaj7','Dm7','C/E','Bdim','A7'];
-// bonus challenges in every chapter, one star each
-const BONUS={clean:{name:'Clean run',desc:'12 chords, one heart',n:12,lives:1,tempo:1,pool:2,gb:[[4],[3],[3]]},fast:{name:'Up-tempo',desc:'16 chords, 20% faster, 3 hearts',n:16,lives:3,tempo:1.2,pool:1,gb:[[4],[3],[2]]},boss:{name:'Boss, one heart',desc:'Beat the boss without a single hit'}};
 // Speed climb: the chord pool gets harder every 12 chords; level 4 is Impossible (altered jazz chords in every key, inversions)
 const SPEED_LV=['triads','all keys + 7ths','jazz 7ths','extended chords','IMPOSSIBLE'];
 function speedPool(lv){const all=q=>[...Array(12).keys()].flatMap(r=>q.map(x=>SP[r]+x));
@@ -1232,7 +1230,7 @@ function streak(){const b=bstate();return b.st=='alive'||b.st=='frozen'?b.n:0;}
 const bStage=n=>n>=30?4:n>=7?3:n>=3?2:1;
 function logRun(){if(inputNow=='demo'||!G.runT0)return;const min=Math.max(.25,(performance.now()-G.runT0)/60000),cpm=Math.round(G.stats.ok/min);const r=dayRec();r.cpm=Math.max(r.cpm||0,cpm);prog.cpmBest=Math.max(prog.cpmBest||0,cpm);saveProg();return cpm;}
 prog.ch=prog.ch||{};prog.ch1=prog.ch1||{};if(prog.stars&&!prog.ch[1])prog.ch[1]={1:{stars:prog.stars,best:prog.best||0}};prog.daily=prog.daily||{};prog.lib=prog.lib||{};
-const G={ch:1,chap:null,tier:1,party:[],help:{sev:false,mag:false},world:'meadow',run:null,src:null,ev:null,music:'meadow',fin:'C',state:'menu',mode:'story',stage:0,obs:[],dist:0,score:0,combo:0,lives:5,color:0,colorT:0,queue:[],done:0,seen:{},paused:false,shake:0,sdx:0,flash:0,wflash:0,stop:0,slow:0,boss:null,stats:{ok:0,miss:0},banner:null,armed:null,last:null,last2:null,beat0:0,pulse:0,nextArr:0,spawned:0,gi:0,hold:false,wasHold:false,vNow:0,runPh:0,tutor:false,prevSp:null};
+const G={ch:1,chap:null,tier:1,party:[],help:{sev:false,mag:false},world:'meadow',run:null,src:null,ev:null,music:'meadow',fin:'C',state:'menu',mode:'story',stage:0,obs:[],dist:0,score:0,combo:0,lives:5,maxLives:5,color:0,colorT:0,queue:[],done:0,seen:{},paused:false,shake:0,sdx:0,flash:0,wflash:0,stop:0,slow:0,boss:null,stats:{ok:0,miss:0},banner:null,armed:null,last:null,last2:null,beat0:0,pulse:0,nextArr:0,spawned:0,gi:0,hold:false,wasHold:false,vNow:0,runPh:0,tutor:false,prevSp:null};
 const hero={y:0,jt:-1,jd:.62,jh:62,hurt:0,atk:0,kx:0,kt:-1,win:0};
 // the orchestra runs scattered behind him; helpers fly above and come down to whoever they help
 const PARTY=[{id:'min',q:'m',x:122,fy:FY-2,ph:.3,sc:.82,atk:0},{id:'dim',q:'dim',x:86,fy:FY+3,ph:.7,sc:.8,atk:0},{id:'aug',q:'aug',x:50,fy:FY-1,ph:.1,sc:.8,atk:0}];
@@ -1246,7 +1244,7 @@ const sameCh=(a,b)=>!!b&&a.key==b.key&&a.bass==b.bass;
 function nextChord(){for(let n=0;n<64;n++){if(!G.queue.length)G.queue=[...G.src()];if(!sameCh(CH[G.queue[0]],G.lastCh))break;if(n<63)G.queue.shift();}return G.lastCh=CH[G.queue.shift()];}
 const pick=a=>a[Math.random()*a.length|0];
 function startStage(i){
- Object.assign(G,{state:'play',stage:i,obs:[],done:0,lives:G.run.lives,combo:0,queue:[],lastCh:null,boss:null,paused:false,armed:null,last:null,last2:null,beat0:T,nextArr:0,gi:0,spawned:0,prevSp:null,pendGap:null,hold:false,wasHold:false,next:0,ev:null});
+ Object.assign(G,{state:'play',stage:i,obs:[],done:0,lives:G.run.lives,maxLives:G.run.lives,combo:0,queue:[],lastCh:null,boss:null,paused:false,armed:null,last:null,last2:null,beat0:T,nextArr:0,gi:0,spawned:0,prevSp:null,pendGap:null,hold:false,wasHold:false,next:0,ev:null});
  if(G.run.warp){G.grey=1;G.warpI=0;setBpm(G.run.bpm);setStageWorld(i,0);G.staticT=0;}
  if(G.mode=='story'||G.mode=='party')G.color=G.colorT=Math.max(G.color,i/3*.85);Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1,win:0});
  {const bn=G.run.banner?G.run.banner[i]:[G.run.title,G.mode=='speed'?'It gets faster every 4 chords':G.mode=='daily'?G.run.fam.name+' · 3 hearts':'Play the chord on each sign'];const b=bannerTip(i,typeof bn=='function'?bn():bn);G.banner={t:T,a:b[0],b:b[1]};}$('btns').hidden=false;syncPractice();
@@ -1349,7 +1347,7 @@ function fail(o,why){
  o.st='bad';o.t=T;G.combo=0;G.stats.miss++;G.last=null;stat(o.ch.name,false);buddyReact(false);hitFx('miss',o);
  if(G.help.mag||G.help.sev)loseTension();
  if(G.boss&&G.boss.kind=='static'&&!G.boss.missSaid){G.boss.missSaid=1;after(.55,()=>{if(G.state!='boss'||!G.boss||G.boss.dead||G.boss.fin)return;story(V_MISS,()=>{G.state='boss';$('btns').hidden=false;});});}
- if(o.type=='flower'){popText(G.world=='forest'||G.world=='city'||G.world=='swamp'||G.world=='isles'?'Still dark...':'Still grey...',o.x,FY-90,'#ddd');return;}
+ if(o.type=='flower')why=G.world=='forest'||G.world=='city'||G.world=='swamp'||G.world=='isles'?'Still dark...':'Still grey...';// B-1066: a missed flower costs a heart like every other sign (it used to return before the heart was taken)
  if(o.type=='plank'){const gp=o.gap;gp.st='fell';gp.t=T;after(.7,()=>{gp.st='built';gp.t=T;gp.grey=1;});}
  if(o.type=='imp')o.att=T;
  if(!G.run.free)G.lives--;hero.hurt=.7;hero.kx=o.type=='rock'?-26:-14;if(o.type=='rock')hero.kt=0;G.shake=7;G.sdx=-1;G.flash=1;G.stop=.06;sfx('hurt');
@@ -1370,7 +1368,7 @@ const tc=s=>s.toLowerCase().replace(/(^|\s)\w/g,c=>c.toUpperCase());
 const BT=[{hp:1,ph:2,def:3,refill:9,bpm:0,win:[.13,.24],key:0,fade:0,heal:0},{hp:1.5,ph:3,def:4,refill:2,bpm:8,win:[.13,.24],key:1,fade:0,heal:0},{hp:2,ph:4,def:4,refill:1,bpm:12,win:[.10,.20],key:2,fade:1,heal:.5}];
 function startBoss(){
  const C=G.chap,D=BOSS[C.boss],bt0=BT[tdx(G.tier||0)],bt=C.boss=='static'?{...bt0,ph:bt0.ph+1}:bt0;   // B-1016: Static has one phase more than the others (Easy 3, Medium 4, Hard 5), the last one is the storm
- Object.assign(G,{state:'boss',obs:[],lives:G.run.lives,combo:0,armed:null,queue:[],last:null,last2:null,paused:false,beat0:T,hold:false,ev:null});
+ Object.assign(G,{state:'boss',obs:[],lives:G.run.bossLives||G.run.lives,maxLives:G.run.bossLives||G.run.lives,combo:0,armed:null,queue:[],last:null,last2:null,paused:false,beat0:T,hold:false,ev:null});
  G.boss={bt,phase:0,seqK:0,bpm0:BPM,kind:C.boss,D,hp:Math.round(D.hp*bt.hp),max:Math.round(D.hp*bt.hp),beat0:T,anim:'b_idle',at:0,next:2.4,streak:0,open:false,seq:null,si:0,st:0,cnt:0,cn:0,x:VX1+140,dead:0,flash:0,act:null,fin:null,lift:0,ring:-9,call:-1};
  if(C.boss=='static'){Object.assign(G.boss,{mech:0,base:0,sw:1});G.world='volcano';G.grey=0;G.stage=0;G.staticT=T;}
  const sq=G.run.seq.join(' ');
@@ -1407,7 +1405,7 @@ function setStageWorld(i,j){G.world=G.chap.stageWorlds[Math.min(i,2)][j];G.stage
 function staticStorm(b){b.cheerT=T;G.colorT=Math.min(1,G.colorT+.15);G.wflash=.3;G.shake=14;sfx('fanfare');popText('Your friends cheer you on!',W/2,126,'#ffd56b');
  for(let i=0;i<6;i++)after(i*.15,()=>burst(150+i*70,FY-60-(i%2)*30,18,['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff','#fff']));}
 function bossHeal(b){if(!b.bt||!b.bt.heal)return;const floor=b.max*(1-b.phase/b.bt.ph);const nh=Math.min(floor,b.hp+b.bt.heal);if(nh>b.hp){b.hp=nh;popText('The boss heals!',b.x-40,FY-190,'#ff8f6b');}}
-function bossPhase(b,ph){b.phase=ph;b.crackT=T;const bt=b.bt;G.lives=Math.min(G.run.lives,G.lives+bt.refill);
+function bossPhase(b,ph){b.phase=ph;b.crackT=T;const bt=b.bt;G.lives=Math.min(G.maxLives,G.lives+bt.refill);
  if(bt.bpm){setBpm(BPM+bt.bpm);G.beat0=T;b.beat0=T;}
  let kmsg='';if(bt.key==1)b.seqK=[0,5,7,0][ph%4];else if(bt.key==2)b.seqK=1+Math.floor(Math.random()*11);if(bt.key){kmsg=' · key of '+CH[trans(G.run.seq[0],b.seqK)].name.replace(/m.*$/,'m').replace(/7|maj|sus.*$|aug|6/g,'');}
  if(b.kind=='shadow'){b.seqK=bt.key?(ph*3)%12:0;kmsg=bt.key?' · the shadow slides: signs shift 3 keys':' · the shadow slides';b.x=b.D.x+(ph%2?44:-44);b.freeze=0;}
@@ -1438,7 +1436,7 @@ function bossUpdate(dt){
   b.call=-1;
   if(b.kind=='prism'&&b.callI!=b.si&&b.si<b.seq.length&&prismEcho(b)){b.callI=b.si;playCall(b.seq[b.si]);}
   const c=b.seq[b.si];hint=new Set(c?c.pcs:[]);
-  if(c&&matchNow(c,b.si==0?b.st-.3:b.st)){const off=beatOff(b,inputNow=='mic'?.12:inputNow=='keys'?.03:0),ao=Math.abs(off);const W_=b.bt?b.bt.win:[.13,.24],r=ao<W_[0]?'perfect':ao<W_[1]?'good':'off';b.si++;b.st=T;demoPlay(c);hero.atk=.45;
+  if(c&&matchNow(c,b.si==0?b.st-.3:b.st)){const off=beatOff(b,inputNow=='mic'?micAge()+.04:inputNow=='keys'?.03:0),ao=Math.abs(off);const W_=b.bt?b.bt.win:[.13,.24],r=ao<W_[0]?'perfect':ao<W_[1]?'good':'off';b.si++;b.st=T;demoPlay(c);hero.atk=.45;
    if(b.kind=='bell'){if(/sus/.test(c.q))b.liftT=1;else{b.liftT=0;b.ring=T;sfx('bell');}}
    if(b.kind=='shadow'){const pv=b.si>=2?b.seq[b.si-2]:null;if(qc(c)=='dim'){b.freeze=T;popText('Frozen!',b.x-40,FY-200,'#9fd3ff');sfx('count');}else if(pv&&resolves(pv,c)){b.freeze=0;b.land=T;popText('Landed!',b.x-40,FY-200,'#7be08a');sfx('hearts');}}
    if(b.kind=='jukebox'){const pv=b.si>=2?b.seq[b.si-2]:null;if(c.q=='7')popText('Stuck on a 7...',b.x-40,FY-190,'#ff9fd0');else if(pv&&resolves(pv,c)){popText('Home!',b.x-40,FY-190,'#7be08a');sfx('hearts');}}
@@ -1489,13 +1487,12 @@ function theEnd(done){$('endO').hidden=false;sfx('fanfare');$('endGo').onclick=(
 function bStars(n,medal){const d=document.createElement('div');d.className='bstars';if(medal){const m=new Image();m.className='md';m.src=UIK[['','medal_bronze','medal_silver','medal_gold'][n]]||'';m.alt=['','Bronze','Silver','Gold'][n]+' medal';d.append(m);}for(let i=0;i<3;i++){const s=new Image();s.src=UIK[i<n?'star_big_full':'star_big_empty']||'';s.alt=i<n?'star':'no star';d.append(s);}d.setAttribute('aria-label',n+' of 3 stars');return d;}
 function plate(t){$('oPl').textContent='';}
 function masterCheck(st,box){if(st>=3&&G.tier==2&&!prog.master&&G.mode!='place'&&G.mode!='demo'){prog.master=true;saveProg();badge('master');const p=document.createElement('p');p.className='note';p.innerHTML='<b>Master level unlocked!</b> Jazz chords in every key, very fast. Turn it on in Settings.';box.append(p);}}
-function stars(){return G.stats.miss<=2?3:G.stats.miss<=6?2:1;}
+// B-1057: no mistakes = 3 stars, 1-2 mistakes = 2, 3 or more = 1
+function stars(){return G.stats.miss==0?3:G.stats.miss<=2?2:1;}
 function endPanel(s){G.state='menu';G.won=true;const st=stars(),C=G.chap;$('oX').innerHTML='';const cpm=logRun();
- if(G.lastCfg&&G.lastCfg.bonus=='boss'){prog.bonus=prog.bonus||{};prog.bonus[C.n+'boss']=1;saveProg();}
  if(G.mode=='story'){const pc=prog.ch[C.n]||(prog.ch[C.n]={});const r=pc[G.tier]||(pc[G.tier]={stars:0,best:0});r.stars=Math.max(r.stars,st);r.best=Math.max(r.best,G.score);prog.played=true;saveProg();}
  $('oT').textContent=G.mode=='party'?'Party test complete!':'Chapter '+C.n+' complete!';const o=$('oS');o.textContent='';const sp=bStars(st,true);plate('CLEAR!');
  o.append(sp,s+' points · '+G.stats.ok+' chords right · '+G.stats.miss+' missed · '+TIERS[G.tier].name+(cpm?' · '+cpm+' chords/min':''));
- if(G.lastCfg&&G.lastCfg.bonus=='boss')$('oT').textContent='Bonus star: Boss, one heart!';
  masterCheck(st,$('oX'));badgeRun(st);
  if(G.mode=='story'&&CHAPTERS[C.n+1]){const nb=document.createElement('button');nb.className='go';nb.textContent='Next: Chapter '+(C.n+1);nb.onclick=()=>{$('over').hidden=true;begin({mode:'story',ch:C.n+1,how:'story'});};$('oX').append(nb);}
  if(G.mode=='story'&&G.tier>0&&st==1){const p=document.createElement('p');p.className='note';p.textContent='That was a tough one. You can switch to '+TIERS[G.tier-1].name+' any time.';const eb=document.createElement('button');eb.className='ghost';eb.textContent='Switch to '+TIERS[G.tier-1].name;eb.onclick=()=>{opt.tier=G.tier-1;saveOpt();eb.textContent='Switched ✓';hubInfo();};$('oX').append(p,eb);}
@@ -1515,7 +1512,6 @@ function matchNow(c,since){
  if(r){hitSince=since;hitT=T;hitC=det.clk;}
  return r;
 }
-let stableT=0;
 function judge(dt){
  const f=front();hint=new Set();
  if(!f){G.armed=null;return;}
@@ -1523,11 +1519,11 @@ function judge(dt){
  const win=f.type=='note'||f.type=='swing'?250:STAGES[G.stage].v*2.1;
  // signs can be played as soon as they are on screen (not only when close); falling notes and swings keep their short window
  const early=f.type!='note'&&f.type!='swing'&&f.x<W-24;
- if((dist<win||early)&&G.armed!==f){G.armed=f;f.armT=T;f.win=Math.max(win,dist);stableT=0;}
+ if((dist<win||early)&&G.armed!==f){G.armed=f;f.armT=T;f.win=Math.max(win,dist);}
  if(G.armed===f){hint=new Set(f.ch.pcs);
   if(G.mode=='micstage')return;// B-1049: the mic check (mc in 25-mic.js) hears the chord, not the judge
-  if(matchNow(f.ch,f.armT)){stableT+=dt;if(stableT>=(inputNow=='mic'?.1:0)){success(f);if(G.boss)G.boss.streak++;}}else stableT=0;}
- if(f.st=='come'&&dist<(f.type=='note'?4:2)){const bk=G.boss&&G.boss.kind;fail(f,f.type=='imp'?'Imp attack!':f.type=='note'?(bk=='jukebox'?'Neon crash!':bk=='shadow'?'Shadow!':bk=='prism'?'Split note!':bk=='static'?'Static!':'Broken note!'):f.type=='swing'?(bk=='willow'?'Roots!':bk=='bell'?'Gust!':bk=='jukebox'?'Record!':bk=='shadow'?'Claws!':bk=='prism'?'Rainbow!':bk=='static'?'Glitch!':'Pendulum!'):f.sink?'It sank!':f.type=='rock'||f.type=='gap'?'Bonk!':f.type=='plank'?(G.world=='isles'?'It cracked!':'The stones fell!'):null);}
+  if(matchNow(f.ch,f.armT)){success(f);if(G.boss)G.boss.streak++;}}   // B-1050: no extra stability wait; the model's answer already covers the strike
+ if(f.st=='come'&&dist<(f.type=='note'?4:2)&&!(inputNow=='mic'&&aiPending())){const bk=G.boss&&G.boss.kind;fail(f,f.type=='imp'?'Imp attack!':f.type=='note'?(bk=='jukebox'?'Neon crash!':bk=='shadow'?'Shadow!':bk=='prism'?'Split note!':bk=='static'?'Static!':'Broken note!'):f.type=='swing'?(bk=='willow'?'Roots!':bk=='bell'?'Gust!':bk=='jukebox'?'Record!':bk=='shadow'?'Claws!':bk=='prism'?'Rainbow!':bk=='static'?'Glitch!':'Pendulum!'):f.sink?'It sank!':f.type=='rock'||f.type=='gap'?'Bonk!':f.type=='plank'?(G.world=='isles'?'It cracked!':'The stones fell!'):null);}
 }
 
 // ---------- music: a groove per world; with the mic only high ticks, so it never confuses detection ----------
@@ -1809,11 +1805,11 @@ function drawPL(c,w,D_){const P_=PLW[w];skyFill(c,im['w_'+w+'_sky']);
  const pr=plProps(w);if(pr.length){const sp=250,off=G.dist*.55;for(let i=Math.floor(VX0/sp)-1;i<Math.ceil(VX1/sp)+1;i++){const kk=Math.floor(off/sp)+i,n=pr[((kk*5)%pr.length+pr.length)%pr.length],m=META[n],s=Math.min(.85,150/m.fh),x=i*sp-(off%sp)+((kk*61)%70);const X=Math.round(x),Y=Math.round(GY+6-m.by*s),w2=Math.round(m.fw*s),h2=Math.round(m.fh*s);c.drawImage(im[n],X,Y,w2,h2);if(n=='wp_city_poster_board')cityPoster(c,X,Y,w2,h2);}}}
 // the blank poster in the city carries a line in the 3x5 pixel font
 function cityPoster(c,x,y,w,h){const sc=w>=44?3:2,l1='G7',l2='SOON',w1=pfW(l1,sc),w2=pfW(l2,2);pfText(c,l1,Math.round(x+w/2-w1/2),Math.round(y+h*.14),sc,'#8a2a1a');pfText(c,l2,Math.round(x+w/2-w2/2),Math.round(y+h*.14+sc*6+3),2,'#5a3a22');}
-// the city: dark with the power out, neon colours and glow as the meter fills
+// the city: dark with the power out, neon colours and glow as the world's colour returns
 function cityGrade(c,k){const dk=1-k;if(dk>.001){c.fillStyle='rgba(8,5,26,'+(.64*dk).toFixed(3)+')';c.fillRect(VX0,VY0,LW,LH);}
  if(k>.02){c.globalCompositeOperation='lighter';for(let x=Math.floor(VX0/48)*48;x<VX1;x+=48){c.globalAlpha=k*(.07+G.pulse*.14);c.fillStyle=['#ff4fa8','#4fe6ff','#ffd56b'][(((x/48|0)+Math.floor(T*2))%3+3)%3];c.fillRect(x+4,GY+6,40,6);}c.globalAlpha=1;c.globalCompositeOperation='source-over';}
  drawAmb(c,'city',k);}
-// the swamp: murky and dark with eyes blinking in the trees; fireflies light up as the meter fills
+// the swamp: murky and dark with eyes blinking in the trees; fireflies light up as the world's colour returns
 function swampGrade(c,k){const dk=1-k;if(dk>.001){c.fillStyle='rgba(10,5,28,'+(.6*dk).toFixed(3)+')';c.fillRect(VX0,VY0,LW,LH);}
  // low fog drifting over the mud, thinner as the swamp wakes up
  c.fillStyle='rgba(90,120,110,'+(.05+.1*dk).toFixed(3)+')';for(let j=0;j<3;j++){const y=GY-34+j*14,off=(G.dist*(.3+j*.1)+T*(8+j*5))%96;for(let x=VX0-96-off;x<VX1;x+=96)c.fillRect(Math.round(x),y,70,5);}
@@ -1823,7 +1819,7 @@ function swampGrade(c,k){const dk=1-k;if(dk>.001){c.fillStyle='rgba(10,5,28,'+(.
    let x=((i/26)*span+hs*60-G.dist*(.18+hs*.12))%span;if(x<0)x+=span;x+=VX0-40;const y=70+hs2*190+Math.sin(T*.9+i*1.7)*10,tw=.5+.5*Math.sin(T*2.4+i*2.3);
    c.globalAlpha=.16*tw+.05;pxDisc(c,Math.round(x),Math.round(y),6,'#b8ff6a');c.globalAlpha=.55+.4*tw;c.fillStyle='#e8ffa0';c.fillRect(Math.round(x)-1,Math.round(y)-1,3,3);}
   c.globalAlpha=1;c.globalCompositeOperation='source-over';}}
-// the crystal isles: a dim twilight; sparkles and soft light shafts grow as the SHINE meter fills
+// the crystal isles: a dim twilight; sparkles and soft light shafts grow as the world's colour returns
 function isleGrade(c,k){const dk=1-k;if(dk>.001){c.fillStyle='rgba(14,8,40,'+(.52*dk).toFixed(3)+')';c.fillRect(VX0,VY0,LW,LH);}
  c.globalCompositeOperation='lighter';
  if(k>.04)for(let i=0;i<3;i++){const x0=VX0+60+i*210+Math.sin(T*.3+i*2)*24;c.globalAlpha=.05*k;c.fillStyle=['#ffd6f6','#bff6ff','#fff3b0'][i];c.beginPath();c.moveTo(x0,-10);c.lineTo(x0+46,-10);c.lineTo(x0+150,GY);c.lineTo(x0+70,GY);c.closePath();c.fill();}
@@ -1838,12 +1834,12 @@ function staticNoise(c,amt,cell=3){const q=Math.floor(T*14),n=Math.round(amt*110
   c.globalAlpha=.25+.5*v;c.fillStyle=v>.6?'#e8eef4':v>.3?'#8d939c':'#2a2c34';c.fillRect(VX0+Math.round(a*LW/cell)*cell,VY0+Math.round(b*LH/cell)*cell,cell*(1+i%3),cell);}
  if(amt>.06&&Math.sin(q*1.7)>.55){c.globalAlpha=.16;c.fillStyle='#fff';c.fillRect(VX0,VY0+Math.round(((q*37)%97)/97*LH),LW,2);}
  c.globalAlpha=1;}
-// the grey copies of earlier lands in the finale: the whole land loses its colour, noise on top; both fade as the HARMONY meter fills (a splash of colour from a hit is drawn un-greyed, see draw)
+// the grey copies of earlier lands in the finale: the whole land loses its colour, noise on top; both fade as the world's colour returns (a splash of colour from a hit is drawn un-greyed, see draw)
 function staticGrey(c){const k=G.grey,gk=k*(1-.82*Math.min(1,G.color/.9)),bu=G.staticT&&T-G.staticT<.45?1-(T-G.staticT)/.45:0;
  c.globalCompositeOperation='saturation';c.globalAlpha=Math.min(1,gk+.12*bu);c.fillStyle='#808080';c.fillRect(VX0,VY0,LW,LH);
  c.globalCompositeOperation='source-over';c.globalAlpha=gk*.16;c.fillStyle='#9aa0aa';c.fillRect(VX0,VY0,LW,LH);c.globalAlpha=1;
  staticNoise(c,gk*.4+bu*.8,3);}
-// the volcano: dark, hissing, with lava glow coming back as the meter fills
+// the volcano: dark, hissing, with lava glow coming back as the world's colour returns
 function volcGrade(c,k){const dk=1-k;if(dk>.001){c.fillStyle='rgba(12,6,16,'+(.4*dk).toFixed(3)+')';c.fillRect(VX0,VY0,LW,LH);}
  staticNoise(c,.32*dk+.05,3);
  if(k>.02){c.globalCompositeOperation='lighter';c.globalAlpha=.1*k;c.fillStyle='#ff7a3a';c.fillRect(VX0,GY-50,LW,60);c.globalAlpha=1;c.globalCompositeOperation='source-over';}}
@@ -2132,7 +2128,6 @@ function drawStatic(b){
 function staticCover(c,x,y,w,hh,side,seed){if(Math.floor(T*4+seed*.013)%3==0)return;const cw=Math.round(w*.5),x0=Math.round(side==1?x+w-cw-4:x+4),y0=Math.round(y+hh*.16),ch=Math.round(hh*.66),q=Math.floor(T*14);c.fillStyle='#2f323a';c.fillRect(x0,y0,cw,ch);
  for(let i=0;i<14;i++){const a=Math.abs(Math.sin((i+1)*12.9+q*7.3+seed)*4375.8)%1,b=Math.abs(Math.sin((i+1)*3.9+q*1.1+seed)*2463.4)%1;c.fillStyle=i%3?'#aeb4be':'#f2f6fa';c.fillRect(x0+Math.round(a*(cw-4)),y0+Math.round(b*(ch-3)),4,3);}}
 // the Metronome ticks in the corner from stage 2 on: he keeps the beat steady
-function drawMetroHelp(){const m=META.b_idle;if(!m||!im.b_idle)return;spr('b_idle',Math.floor((((T-G.beat0)/(2*BEAT))%1+1)%1*m.n),30,128,.32);}
 // a boss from an earlier chapter, scaled down, for the cameo scene
 // B-1020: the six healed bosses as friends: Willow, Shadow, Jukebox and the Metronome stand on the ground line (FY) spaced apart, the Bell and the Prism float above them
 // each entry: [who, x, scale, floatY (centre of the floater, none = on the ground)]
@@ -2333,12 +2328,10 @@ function draw(){
   else if(p.streak){g.fillRect(x,y,2,2);g.fillRect(Math.round(x-p.vx*.02),Math.round(y-p.vy*.02),2,2);}
   else g.fillRect(x,y,p.sz||2,p.sz||2);}g.globalAlpha=1;
  drawFG(g);
- if(playing()||G.state=='dying'||G.state=='win'){if(!G.run.free)for(let i=0;i<G.run.lives;i++)g.drawImage(im[i<G.lives?'heart':'heart0'],W-24-i*18,8,16,16);
-  {const pf=UIIMG.progress_frame;if(pf&&pf.complete)g.drawImage(pf,W/2-96,8);else{g.fillStyle='#2b1a12';g.fillRect(W/2-82,10,164,10);}}const grd=g.createLinearGradient(W/2-80,0,W/2+80,0);['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff'].forEach((c,i)=>grd.addColorStop(i/4,c));g.fillStyle=grd;g.fillRect(W/2-80,12,Math.round(160*G.color),6);
+ if(playing()||G.state=='dying'||G.state=='win'){if(!G.run.free)for(let i=0;i<G.maxLives;i++)g.drawImage(im[i<G.lives?'heart':'heart0'],W-24-i*18,8,16,16);
   if(G.boss){const b=G.boss;g.fillStyle='#2b1a12';g.fillRect(W/2-62,26,124,9);g.fillStyle='#e8323c';g.fillRect(W/2-60,28,Math.round(120*b.hp/b.max),5);
    if(b.open){const m=META.sign,s=.6,w=Math.round(m.fw*s),hh=Math.round(m.fh*s);b.seq.forEach((c,i)=>{const x=W/2+(i-1.5)*56;if(b.kind=='prism'&&i==b.si&&T>=b.st-.3&&b.tri&&b.tri[i]){for(let k=0;k<3;k++){g.globalAlpha=k==b.tri[i].slot||b.tri[i].echo?1:.62;g.drawImage(im.sign,Math.round(x-w/2),54+k*(hh+2),w,hh);}g.globalAlpha=1;return;}const gs=stSwell(b,c);g.globalAlpha=i<b.si?.5:1;g.drawImage(im.sign,Math.round(x-w*gs/2)+stJit(b,i),56-(i==b.si&&T>=b.st-.3?2:0)-Math.round(hh*(gs-1)/2),Math.round(w*gs),Math.round(hh*gs));});g.globalAlpha=1;}}}
  if((G.boss&&!G.boss.dead&&!G.boss.fin&&G.state=='boss')||(G.state=='play'&&(G.stage==2||G.run.beatBar||G.metro)))drawBeat();
- if(G.metro&&playing())drawMetroHelp();
  g.setTransform(1,0,0,1,OX,OY);
  if(G.flash>0){g.fillStyle='rgba(232,50,60,'+G.flash*.22+')';g.fillRect(VX0,VY0,LW,LH);}
  if(G.wflash>0){g.fillStyle='rgba(255,250,235,'+Math.min(.45,G.wflash*2.4)+')';g.fillRect(VX0,VY0,LW,LH);}
@@ -2503,10 +2496,10 @@ function drawHud(){
  {const e=G.ev;if(e&&e.sx!=null&&G.state=='cage'){const cy=e.sy+e.sh*.56,sh=cageShow(e),nm=sh.nm,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,e.sx,Math.round(cy+sz/2),sz,sh.col,4);if(opt.hints&&nm!='?')txt(CH[nm].pcs.map(p=>LET[p]).join(' '),e.sx,e.sy+e.sh+11,8,'#fff4dc',3);txt(sh.lab,e.sx,e.sy-8,8,sh.col,3);}}
  if(playing()||G.state=='dying'||G.state=='win'){
   const ms=G.mode=='micstage';if(!ms){h.textAlign='left';txt(G.score.toLocaleString('en-US'),10,26,16,'#fff6c2',4);h.textAlign='center';}
-  const R_=G.run;if(!ms)txt(G.boss?G.chap.bossName:R_.free?(R_.len<1e6?'CHORD '+Math.min(G.done+1,R_.len)+' / '+R_.len:'ENDLESS')+'  ·  '+acc()+'%'+(R_.keyName?'  ·  KEY '+R_.keyName:''):R_.meter+' '+Math.round(G.color*100)+'%',W/2,G.boss?48:32,8,'#fff6c2',3);
+  const R_=G.run;if(!ms)txt(G.boss?G.chap.bossName:R_.free?(R_.len<1e6?'CHORD '+Math.min(G.done+1,R_.len)+' / '+R_.len:'ENDLESS')+'  ·  '+acc()+'%'+(R_.keyName?'  ·  KEY '+R_.keyName:''):'',W/2,G.boss?48:32,8,'#fff6c2',3);
   if((R_.free&&!ms)||G.mode=='speed'){h.textAlign='right';txt(BPM+' BPM',W-10,42,8,'#fff6c2',3);h.textAlign='center';}
   // B-1028: the combo sits on the hearts' line (hearts are 16 px tall, top 8): same size flame, text centred on the same line, ending just left of the hearts
-  if(G.combo>=3){const he=R_.free?W-8:W-24-(R_.lives-1)*18-8,I=UIIMG.combo_flame,z=16,s=G.combo>=3?'COMBO '+G.combo:'';h.font='8px '+PX;const tw=h.measureText(s).width;
+  if(G.combo>=3){const he=R_.free?W-8:W-24-(G.maxLives-1)*18-8,I=UIIMG.combo_flame,z=16,s=G.combo>=3?'COMBO '+G.combo:'';h.font='8px '+PX;const tw=h.measureText(s).width;
    h.textAlign='right';txt(s,he,20,8,G.combo>=10?'#ff9f4a':'#ffd56b',3);h.textAlign='center';
    if(I&&I.complete){h.imageSmoothingEnabled=false;h.drawImage(I,(Math.floor(T*12)%6)*32,0,32,32,Math.round(he-tw-z-3),8,z,z);}}
   if(G.hold&&!ms&&Math.floor(T*2)%2==0)txt('Play the chord on the sign',W/2,100,8,'#fff6c2',3);
@@ -2650,19 +2643,19 @@ const V_END=[['v6','Narrator','Static held his chord, and held it, and held it. 
 // the optional line on the first miss in the Static fight
 const V_MISS=[['v5','Static','HA! A wrong note! Everyone heard!'],['v5','Kid','So what? I keep playing.']];
 const ST={
- 1:{intro:S1,after:{0:nx=>story(S4,nx)},preboss:S5,end:END,meter:'COLOR',lose:'The meadow is waiting.',bossLose:'The metronome is still ticking wrong. Try the fight again.',healed:'The beat is back!',
+ 1:{intro:S1,after:{0:nx=>story(S4,nx)},preboss:S5,end:END,lose:'The meadow is waiting.',bossLose:'The metronome is still ticking wrong. Try the fight again.',healed:'The beat is back!',
   banner:[()=>['Stage 1 of 3',G.tutor?'Take your time: play the chord on the sign':'Play the chord on the sign'],['Stage 2 of 3','Noise Imps! Show them some harmony'],['Stage 3 of 3','Feel the beat: signs land on it']]},
- 2:{intro:F_INTRO,after:{0:nx=>story(F_CAGE,()=>startCage(()=>{G.party=['min'];story(F_JOIN,nx);}))},preboss:F_BOSS,end:F_END,meter:'MOONLIGHT',lose:'The forest is still dark.',bossLose:'The willow still only hears herself. Try again.',healed:'She can hear you!',
+ 2:{intro:F_INTRO,after:{0:nx=>story(F_CAGE,()=>startCage(()=>{G.party=['min'];story(F_JOIN,nx);}))},preboss:F_BOSS,end:F_END,lose:'The forest is still dark.',bossLose:'The willow still only hears herself. Try again.',healed:'She can hear you!',
   banner:[['Stage 1 of 3','Light the forest with minor chords'],['Stage 2 of 3','Mino is with you: minor chords call his rain wave'],['Stage 3 of 3','Minor and major together, on the beat']]},
- 3:{intro:P_INTRO,after:{0:nx=>story(P_BRIDGE,()=>{G.help.mag=true;nx();})},preboss:P_BOSS,end:P_END,meter:'CLEAR SKY',lose:'The fog is still thick.',bossLose:'The bell is still hanging in the fog. Try again.',healed:'The bell has landed!',
+ 3:{intro:P_INTRO,after:{0:nx=>story(P_BRIDGE,()=>{G.help.mag=true;nx();})},preboss:P_BOSS,end:P_END,lose:'The fog is still thick.',bossLose:'The bell is still hanging in the fog. Try again.',healed:'The bell has landed!',
   banner:[['Stage 1 of 3','A sus chord lifts the stones. Resolve it to land them'],['Stage 2 of 3','The magnets help: resolve the sus for a double hit'],['Stage 3 of 3','Sus and resolve, on the beat']]},
- 4:{intro:C_INTRO,after:{0:nx=>story(C_POLE,()=>startPole(()=>{G.help.sev=true;story(C_JOIN,()=>story(C_DARK,nx));}))},preboss:C_BOSS,end:C_END,meter:'NEON',lose:'The city is still waiting at the yellow light.',bossLose:'The jukebox is still stuck on the last chord. Try again.',healed:'The song is over!',
+ 4:{intro:C_INTRO,after:{0:nx=>story(C_POLE,()=>startPole(()=>{G.help.sev=true;story(C_JOIN,()=>story(C_DARK,nx));}))},preboss:C_BOSS,end:C_END,lose:'The city is still waiting at the yellow light.',bossLose:'The jukebox is still stuck on the last chord. Try again.',healed:'The song is over!',
   banner:[['Stage 1 of 3','Play the 7th, then send it home'],['Stage 2 of 3','Seve is with you: a 7th that goes home zaps twice'],['Stage 3 of 3','Sevenths and home, on the beat']]},
- 5:{intro:D_INTRO,after:{0:nx=>story(D_AFTER,nx)},preboss:D_BOSS,end:D_END,meter:'FIREFLIES',lose:'The swamp is still sliding.',bossLose:'The shadow is still standing. Try again.',healed:'Dimi has landed!',
+ 5:{intro:D_INTRO,after:{0:nx=>story(D_AFTER,nx)},preboss:D_BOSS,end:D_END,lose:'The swamp is still sliding.',bossLose:'The shadow is still standing. Try again.',healed:'Dimi has landed!',
   banner:[['Stage 1 of 3','A shaky chord: play it, then step up'],['Stage 2 of 3','The swamp shifts: never stop on a shaky chord'],['Stage 3 of 3','Step up and land, on the beat']]},
- 7:{intro:V_INTRO,after:{0:nx=>story(V_AFTER,()=>{G.metro=true;nx();})},preboss:V_BOSS,end:V_END,meter:'HARMONY',lose:'The volcano is still hissing.',bossLose:'Static is still frozen on his chord. Try again.',healed:'The song is finished!',
+ 7:{intro:V_INTRO,after:{0:nx=>story(V_AFTER,()=>{G.metro=true;nx();})},preboss:V_BOSS,end:V_END,lose:'The volcano is still hissing.',bossLose:'Static is still frozen on his chord. Try again.',healed:'The song is finished!',
   banner:[['Stage 1 of 3','The grey meadow and forest: major and minor'],['Stage 2 of 3','The grey peaks and city: sus and sevenths'],['Stage 3 of 3','The grey swamp and isles: shaky and growing chords']]},
- 6:{intro:I_INTRO,after:{0:nx=>story(I_MIRROR,()=>startMirror(()=>{G.party=[...G.party.filter(x=>x!='aug'),'aug'];story(I_JOIN,nx);}))},preboss:I_BOSS,end:I_END,meter:'SHINE',lose:'The islands are still drifting apart.',bossLose:'The Prism is still splitting every sound. Try again.',healed:'One clear voice!',
+ 6:{intro:I_INTRO,after:{0:nx=>story(I_MIRROR,()=>startMirror(()=>{G.party=[...G.party.filter(x=>x!='aug'),'aug'];story(I_JOIN,nx);}))},preboss:I_BOSS,end:I_END,lose:'The islands are still drifting apart.',bossLose:'The Prism is still splitting every sound. Try again.',healed:'One clear voice!',
   banner:[['Stage 1 of 3','An aug chord grows a bridge. The next chord lands it'],['Stage 2 of 3','Auggie is with you: aug chords call his spiral beam'],['Stage 3 of 3','Grow and land, on the beat']]},
 };
 const WHO={Narrator:'',Static:'Static',Kid:'The kid',Willow:'Echo Willow',Bell:'Giant Bell',Jukebox:'Stuck Jukebox',Shadow:'Dimi\'s Shadow',Prism:'Crystal Prism',Red:'Red magnet',Blue:'Blue magnet'};
@@ -2692,7 +2685,7 @@ function weighted(names){const w=names.map(n=>{const s=stats[n];return 1+(s&&s[0
 function invert(n,always){const c=CH[n];if(c.bass!=null||(!always&&Math.random()<.6))return n;return n+'/'+SP[c.pcs[1+(Math.random()*2|0)]];}
 function walk(pool,k=4,inv){const out=[];let last=G.lastPick;for(let i=0;i<k;i++){let n,tries=0;do{n=weighted(pool);}while(n==last&&pool.length>1&&++tries<8);out.push(inv?invert(n,inv==='all'):n);last=n;}G.lastPick=last;return out;}
 function freePool(c){if(c.src=='weak'){const w=weakList(8);if(w.length>=2)return w.map(n=>n.split('/')[0]);}
- if(c.src=='random'){const roots=opt.tier>=2?[...Array(12).keys()]:[0,2,4,5,7,9,11],q=c.quals.length?c.quals:['maj','min'];const out=[];for(const r of roots)for(const k of q)out.push(SP[r]+PQUAL[k]);return out;}
+ if(c.src=='random'){const roots=opt.tier>=2?[...Array(12).keys()]:[0,2,4,5,7,9,11],q=c.quals.length?c.quals:['maj','min'];const out=[];for(const r of roots)for(const k of q)for(const s of pquals(k))out.push(SP[r]+s);return out;}
  if(c.src=='scale')return scaleChords(c.skey||0,c.scale||'major',!!c.sev);
  return keyChords(c.key||0,!!c.minor,!!c.sev);}
 function makeRun(cfg){
@@ -2700,14 +2693,15 @@ function makeRun(cfg){
  if(cfg.mode=='story'||cfg.mode=='party'){
   const party=cfg.mode=='party',n=party?1:cfg.ch,C=CHAPTERS[n],S_=ST[n];
   const stages=[0,1,2].map(i=>({n:[8,10,12][i],v:[70,82,92][i],imp:party?[.2,.4,.45][i]:tier>=2?0:C.imp[i],flower:party?[.3,.25,.2][i]:C.flower[i],gb:party?[[4],[3],[3,3,2]][i]:gbFor(tier,i,n),P:party?PROGP:C.pools[tdx(tier)][Math.min(i,C.pools[tdx(tier)].length-1)]}));
-  return {chap:C,world:C.world,music:C.music||C.world,bpm:party?76:tierBpm(),stages,lives:cfg.lives||5,tier,
+  return {chap:C,world:C.world,music:C.music||C.world,bpm:party?76:tierBpm(),stages,lives:cfg.lives||(tier==0?5:3),bossLives:5,tier,   // B-1065: road stages 3 hearts (Easy 5), the boss 5
+  
    src:()=>pick(STAGES[Math.min(G.stage,2)].P).map(x=>party?x:tier>=3&&Math.random()<.6?upgrade(x):simplify(x,tier,n)),
    party:party?['min','dim','aug']:n>=3?partyFor(n):[],help:party?{sev:true,mag:true}:{sev:n>=5,mag:n>=4},
    bossParty:n==2?['min']:n==6?partyEnd(6):null,partyLate:n==6?partyEnd(6):null,bossHelp:n==3?{sev:false,mag:true}:n>=4?{sev:true,mag:true}:null,helpLate:n>=4?{sev:true,mag:true}:null,gaps:!!C.gaps&&!party,warp:n==7,
    seq:party?['C','F','G','C']:C.seq[tdx(tier)].map(x=>simplify(x,tier,n)),last:!party&&C.last?C.last[tdx(tier)].map(x=>simplify(x,tier,n)):null,fin:C.fin,
    banner:party?[0,1,2].map(i=>['Party test · '+(i+1)+' of 3','Each chord quality calls its own player']):S_.banner,
-   meter:S_.meter,lose:S_.lose,bossLose:S_.bossLose,healed:S_.healed,intro:S_.intro,after:party?{}:S_.after,preboss:S_.preboss,end:S_.end};}
- const base={chap:CHAPTERS[1],party:[],help:{sev:false,mag:false},lives:5,tier,meter:'COLOR',lose:'',healed:'',beatBar:true,single:true};
+   lose:S_.lose,bossLose:S_.bossLose,healed:S_.healed,intro:S_.intro,after:party?{}:S_.after,preboss:S_.preboss,end:S_.end};}
+ const base={chap:CHAPTERS[1],party:[],help:{sev:false,mag:false},lives:5,tier,lose:'',healed:'',beatBar:true,single:true};
  // running imps are hard to read when it is fast: none on Hard/Master or in Speed climb
  const st=(n,gb,imp=.3,fl=.2)=>[{n,v:80,imp:(tier>=2||cfg.mode=='speed')?0:imp,flower:fl,gb:[gb],P:null}];
  if(cfg.mode=='practice'){
@@ -2725,8 +2719,6 @@ function makeRun(cfg){
  // B-1049: the mic check as a stage: one sign per asked chord (MC_STEPS), the world waits at each, no score, no hearts; 25-mic.js (mc) judges what the mic hears
  if(cfg.mode=='micstage'){const ch=(isGtr()?MC_STEPS_G:MC_STEPS).filter(x=>x[0]),n=ch.length;return {...base,world:'meadow',music:'meadow',bpm:60,stages:st(n,2,0,.3),src:()=>ch.map(x=>x[0]),free:true,len:n,stop:true,title:'Mic check',banner:[['Mic check','Play each chord when its sign asks']],lives:99};}
  if(cfg.mode=='place')return {...base,world:'meadow',music:'meadow',bpm:66,stages:st(PLACE.length,4,.2,.3),src:()=>PLACE.slice(),free:true,len:PLACE.length,title:'Level test',tier:2};
- if(cfg.mode=='bonus'){const C=CHAPTERS[cfg.ch],B=BONUS[cfg.kind],P=C.pools[tdx(tier)][Math.min(B.pool,C.pools[tdx(tier)].length-1)];
-  return {...base,chap:C,world:C.world,music:C.music||C.world,party:partyEnd(cfg.ch),help:cfg.ch>=4?{sev:true,mag:true}:base.help,bpm:Math.round(tierBpm()*B.tempo),stages:st(B.n,B.gb[tdx(tier)],.35,.2),src:()=>pick(P).map(x=>simplify(x,tier,cfg.ch)),lives:B.lives,title:'Bonus: '+B.name,bonus:cfg.kind,ch:cfg.ch};}
  if(cfg.mode=='speed'){const sl=Math.min(tier,4);
   return {...base,tier:Math.min(tier,3),world:['pop','festival_midnight','ember_rooftops','storm_bayou','storm_bayou'][sl],music:['pop','pop','jazz','cine','cine'][sl],bpm:[60,72,84,96,112][sl],stages:st(1e9,2,.2,.1),src:()=>{const lv=Math.min(4,sl+Math.floor(G.stats.ok/12));if(lv!=G.spLv){if(G.spLv!=null){popText('Harder chords: '+SPEED_LV[lv]+'!',W/2,112,'#ff9f4a');}G.spLv=lv;}return walk(speedPool(lv),4,lv>=4);},lives:sl>=4?2:3,title:sl>=4?'Speed climb · Impossible':'Speed climb',speedLv:sl};}
 }
@@ -2766,8 +2758,8 @@ async function begin(cfg){
  if(beginBusy)return;beginBusy=true;
  ensureAudio();try{await ac.resume();}catch(e){}
  if(opt.input=='midi')initMidi();
- inputNow=cfg.mode=='micstage'?'mic':opt.input=='demo'?'demo':opt.input=='keys'?'keys':opt.input=='midi'?'midi':(opt.input=='auto'&&midiCount>0)?'midi':'mic';
- if(inputNow=='mic'){try{await startMic();}catch(err){if(opt.input=='auto'&&cfg.mode!='micstage'){inputNow='keys';}else{beginBusy=false;toMenu(micErrText(err));return;}}}
+ inputNow=cfg.mode=='micstage'?'mic':opt.input=='demo'?'demo':opt.input=='keys'?'keys':opt.input=='midi'?'midi':'mic';
+ if(inputNow=='mic'){try{await startMic();}catch(err){beginBusy=false;toMenu(micErrText(err));return;}}
  loadLate();
  // B-24: the late bundle (practice worlds, bosses) may still be loading: show the loading screen at once instead of leaving the tapped button looking dead
  if(!allLoaded){document.documentElement.classList.add('boot');try{await ready;}finally{document.documentElement.classList.remove('boot');}}
@@ -2829,9 +2821,6 @@ function runEnd(win){
   const p=document.createElement('p');p.className='note';p.textContent=tier==0?'We start with the basic chords, slowly. You will level up fast.':tier==1?'You know your triads. The story adds more chords and a faster beat.':'Strong! You get 7ths, inversions and a fast tempo.';
   opt.tier=tier;opt.onb=true;saveOpt();hubInfo();const gb=document.createElement('button');gb.className='go';gb.textContent='Start the story';gb.onclick=()=>{$('over').hidden=true;begin({mode:'story',ch:1,how:'story'});};
   x.append(p,gb);$('bRetry').textContent='Take the test again';G.retry='again';$('over').hidden=false;return;}
- if(G.mode=='bonus'){const id=R_.ch+R_.bonus;$('oT').textContent=win?'Bonus star: '+BONUS[R_.bonus].name+'!':'Not this time';if(win){prog.bonus=prog.bonus||{};prog.bonus[id]=1;saveProg();}
-  {const b=document.createElement('div');b.className='bstars';const i=new Image();i.src=UIK[win?'star_big_full':'star_big_empty']||'';b.append(i);o.append(b);}o.append('Chapter '+R_.ch+' · '+BONUS[R_.bonus].desc);x.append(res);
-  const mb=document.createElement('button');mb.className='ghost';mb.textContent='Back to story';mb.onclick=()=>{toMenu();openScr('story');};x.append(mb);$('bRetry').textContent='Try again';G.retry='again';$('over').hidden=false;return;}
  if(G.mode=='daily'){$('oT').textContent='Daily run #'+(R_.day-20793);const best=prog.daily[R_.day+'.'+G.tier]||0;prog.daily[R_.day+'.'+G.tier]=Math.max(best,G.stats.ok);saveProg();
   o.append(starEl(win?st:1),R_.fam.name+' · '+G.stats.ok+' of '+R_.stages[0].n+(win?'':' (out of hearts)'));
   const share='Tavi Daily #'+(R_.day-20793)+' · '+R_.fam.name+'\n'+G.trail.map(v=>v?'🟩':'🟥').join('')+'\n'+G.stats.ok+'/'+R_.stages[0].n+' · '+TIERS[G.tier].name;
@@ -2848,6 +2837,8 @@ $('bMenu').onclick=()=>toMenu();
 function toMenu(warn){setOver=null;document.documentElement.classList.remove('setOver');mc.leave();stopMic();// B-41: menus hold no microphone, so coming back from another app there never prompts
  $('cp').hidden=true;timers.length=0;G.state='menu';G.won=false;G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
  coachLeave();for(const id of ['over','scr','pz','story','endO'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
+ // B-1059: the home scene is always the same: the hero idles, nothing of the run is left over (effects, shake, the run buddy: only the home buddy shows)
+ Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1,win:0});Object.assign(G,{buddy:false,vNow:0,shake:0,sdx:0,flash:0,wflash:0,stop:0,slow:0,banner:null,combo:0});fx.length=parts.length=pops.length=shots.length=splats.length=hfx.length=0;
  G.world='meadow';G.music='meadow';G.grey=0;G.metro=0;G.party=[];G.help={sev:false,mag:false};G.color=G.colorT=.2;
  $('warn').hidden=!warn;if(warn)$('warn').textContent=warn;hubInfo();}
 
@@ -2948,7 +2939,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Difficulty',TIERS[opt.tier].name]];// B-1023: only the streak and the difficulty
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.7 · bdd562a';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.8 · 7cb4cff';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachScreen(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
@@ -3153,8 +3144,8 @@ function mapScare(mp,e){if(matchMedia('(prefers-reduced-motion:reduce)').matches
  for(const b of mp.querySelectorAll('.bf')){const r=b.getBoundingClientRect(),dx=r.left+r.width/2-e.clientX,dy=r.top+r.height/2-e.clientY,d=Math.hypot(dx,dy);if(d>MAPBF_R)continue;
   const f=140/(d||1),ang=d?0:Math.random()*6.28;b.style.transition='translate .6s ease-out';b.style.translate=(d?Math.round(dx*f):Math.round(Math.cos(ang)*140))+'px '+(d?Math.round(dy*f):Math.round(Math.sin(ang)*140))+'px';
   clearTimeout(b._bt);b._bt=setTimeout(()=>{b.style.transition='translate 4s ease-in-out';b.style.translate='0 0';},2500);}}
-// B-1036: "Stop on each chord" for practice runs (worlds and Free practice): the world waits at every sign until it is played right; a Skip button lets one go
-const stopRow=()=>{const c=el('input',{type:'checkbox',id:'stopEach'});c.checked=!!opt.stopEach;c.onchange=()=>{opt.stopEach=c.checked;saveOpt();};return el('label',{class:'chk'},c,'Stop on each chord (wait until it is played, with a Skip button)');};
+// B-1036: "Stop on each chord" for practice runs (worlds and Free practice): the world waits at every sign until it is played right
+const stopRow=()=>{const c=el('input',{type:'checkbox',id:'stopEach'});c.checked=!!opt.stopEach;c.onchange=()=>{opt.stopEach=c.checked;saveOpt();};return el('label',{class:'chk'},c,'Stop on each chord (wait until it is played)');};
 SCR.practice=B=>{$('scrT').textContent='Practice';
  const secs=[],my=tdx(opt.tier);// B-1006: easier levels above the player's own worlds, harder ones below, each behind a normal-size button
  for(const lv of [0,1,2]){const tiles=el('div',{class:'tiles'}),mine=lv==my;
@@ -3243,7 +3234,9 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
    tx.textContent=custom?'Mic check done: your '+ins+' is tuned in.':'Mic check: a short stage where the game asks for a few chords and learns your '+ins+' and microphone (about 2 minutes).';
    row.append(btn(custom?'Run it again':'Start mic check',()=>mc.start(),'go'));if(custom)row.append(btn('Reset to default',()=>{mc.reset();draw();}));
    row.style.gridTemplateColumns=row.children.length>1?'':'1fr';};
-  mc.box=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);}
+  mc.box=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);
+  // B-1052 (6): how fast the game listens on this device, refreshed while Settings is open (never says how: no "AI")
+  const sp=el('p',{class:'note',id:'listenSpeed'});const upd=()=>{sp.textContent=aiSpeedText();if(sp.isConnected)setTimeout(upd,1500);};upd();B.append(sp);setTimeout(upd,1500);}
  B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'20 chords','about 3 min'],[40,'40 chords','about 6 min'],[80,'80 chords','about 12 min']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();}));
  const mu=el('input',{type:'checkbox'});mu.checked=opt.music!==false;mu.onchange=()=>{opt.music=mu.checked;saveOpt();};
  B.append(el('label',{class:'chk'},mu,'Backing music: bass and light drums (always off with the microphone)'));
@@ -3279,11 +3272,11 @@ requestAnimationFrame(frame);
  const BOOT_TIMEOUT=8000;
  const fontsReady=Promise.all(['9px "Press Start 2P"','12px Silkscreen','bold 12px Silkscreen','600 20px "Pixelify Sans"','700 20px "Pixelify Sans"'].map(f=>document.fonts.load(f).catch(()=>{})));
  const uiDecoded=Promise.all([...Object.values(UIIMG),...document.querySelectorAll('img[data-ui]')].map(i=>i.decode?i.decode().catch(()=>{}):0));
- const shown=()=>{drawLogo();document.documentElement.classList.remove('boot');loadLate();if(opt.input=='mic'||opt.input=='auto')setTimeout(aiPreload,1200);};// drawLogo again: the emblem may not have been decoded at the first draw (blank logo on an iPhone)
+ const shown=()=>{drawLogo();document.documentElement.classList.remove('boot');loadLate();if(opt.input=='mic')setTimeout(aiPreload,1200);};// drawLogo again: the emblem may not have been decoded at the first draw (blank logo on an iPhone)
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachSay,isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachSay,isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>

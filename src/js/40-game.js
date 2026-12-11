@@ -52,7 +52,7 @@ function streak(){const b=bstate();return b.st=='alive'||b.st=='frozen'?b.n:0;}
 const bStage=n=>n>=30?4:n>=7?3:n>=3?2:1;
 function logRun(){if(inputNow=='demo'||!G.runT0)return;const min=Math.max(.25,(performance.now()-G.runT0)/60000),cpm=Math.round(G.stats.ok/min);const r=dayRec();r.cpm=Math.max(r.cpm||0,cpm);prog.cpmBest=Math.max(prog.cpmBest||0,cpm);saveProg();return cpm;}
 prog.ch=prog.ch||{};prog.ch1=prog.ch1||{};if(prog.stars&&!prog.ch[1])prog.ch[1]={1:{stars:prog.stars,best:prog.best||0}};prog.daily=prog.daily||{};prog.lib=prog.lib||{};
-const G={ch:1,chap:null,tier:1,party:[],help:{sev:false,mag:false},world:'meadow',run:null,src:null,ev:null,music:'meadow',fin:'C',state:'menu',mode:'story',stage:0,obs:[],dist:0,score:0,combo:0,lives:5,color:0,colorT:0,queue:[],done:0,seen:{},paused:false,shake:0,sdx:0,flash:0,wflash:0,stop:0,slow:0,boss:null,stats:{ok:0,miss:0},banner:null,armed:null,last:null,last2:null,beat0:0,pulse:0,nextArr:0,spawned:0,gi:0,hold:false,wasHold:false,vNow:0,runPh:0,tutor:false,prevSp:null};
+const G={ch:1,chap:null,tier:1,party:[],help:{sev:false,mag:false},world:'meadow',run:null,src:null,ev:null,music:'meadow',fin:'C',state:'menu',mode:'story',stage:0,obs:[],dist:0,score:0,combo:0,lives:5,maxLives:5,color:0,colorT:0,queue:[],done:0,seen:{},paused:false,shake:0,sdx:0,flash:0,wflash:0,stop:0,slow:0,boss:null,stats:{ok:0,miss:0},banner:null,armed:null,last:null,last2:null,beat0:0,pulse:0,nextArr:0,spawned:0,gi:0,hold:false,wasHold:false,vNow:0,runPh:0,tutor:false,prevSp:null};
 const hero={y:0,jt:-1,jd:.62,jh:62,hurt:0,atk:0,kx:0,kt:-1,win:0};
 // the orchestra runs scattered behind him; helpers fly above and come down to whoever they help
 const PARTY=[{id:'min',q:'m',x:122,fy:FY-2,ph:.3,sc:.82,atk:0},{id:'dim',q:'dim',x:86,fy:FY+3,ph:.7,sc:.8,atk:0},{id:'aug',q:'aug',x:50,fy:FY-1,ph:.1,sc:.8,atk:0}];
@@ -66,7 +66,7 @@ const sameCh=(a,b)=>!!b&&a.key==b.key&&a.bass==b.bass;
 function nextChord(){for(let n=0;n<64;n++){if(!G.queue.length)G.queue=[...G.src()];if(!sameCh(CH[G.queue[0]],G.lastCh))break;if(n<63)G.queue.shift();}return G.lastCh=CH[G.queue.shift()];}
 const pick=a=>a[Math.random()*a.length|0];
 function startStage(i){
- Object.assign(G,{state:'play',stage:i,obs:[],done:0,lives:G.run.lives,combo:0,queue:[],lastCh:null,boss:null,paused:false,armed:null,last:null,last2:null,beat0:T,nextArr:0,gi:0,spawned:0,prevSp:null,pendGap:null,hold:false,wasHold:false,next:0,ev:null});
+ Object.assign(G,{state:'play',stage:i,obs:[],done:0,lives:G.run.lives,maxLives:G.run.lives,combo:0,queue:[],lastCh:null,boss:null,paused:false,armed:null,last:null,last2:null,beat0:T,nextArr:0,gi:0,spawned:0,prevSp:null,pendGap:null,hold:false,wasHold:false,next:0,ev:null});
  if(G.run.warp){G.grey=1;G.warpI=0;setBpm(G.run.bpm);setStageWorld(i,0);G.staticT=0;}
  if(G.mode=='story'||G.mode=='party')G.color=G.colorT=Math.max(G.color,i/3*.85);Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1,win:0});
  {const bn=G.run.banner?G.run.banner[i]:[G.run.title,G.mode=='speed'?'It gets faster every 4 chords':G.mode=='daily'?G.run.fam.name+' · 3 hearts':'Play the chord on each sign'];const b=bannerTip(i,typeof bn=='function'?bn():bn);G.banner={t:T,a:b[0],b:b[1]};}$('btns').hidden=false;syncPractice();
@@ -169,7 +169,7 @@ function fail(o,why){
  o.st='bad';o.t=T;G.combo=0;G.stats.miss++;G.last=null;stat(o.ch.name,false);buddyReact(false);hitFx('miss',o);
  if(G.help.mag||G.help.sev)loseTension();
  if(G.boss&&G.boss.kind=='static'&&!G.boss.missSaid){G.boss.missSaid=1;after(.55,()=>{if(G.state!='boss'||!G.boss||G.boss.dead||G.boss.fin)return;story(V_MISS,()=>{G.state='boss';$('btns').hidden=false;});});}
- if(o.type=='flower'){popText(G.world=='forest'||G.world=='city'||G.world=='swamp'||G.world=='isles'?'Still dark...':'Still grey...',o.x,FY-90,'#ddd');return;}
+ if(o.type=='flower')why=G.world=='forest'||G.world=='city'||G.world=='swamp'||G.world=='isles'?'Still dark...':'Still grey...';// B-1066: a missed flower costs a heart like every other sign (it used to return before the heart was taken)
  if(o.type=='plank'){const gp=o.gap;gp.st='fell';gp.t=T;after(.7,()=>{gp.st='built';gp.t=T;gp.grey=1;});}
  if(o.type=='imp')o.att=T;
  if(!G.run.free)G.lives--;hero.hurt=.7;hero.kx=o.type=='rock'?-26:-14;if(o.type=='rock')hero.kt=0;G.shake=7;G.sdx=-1;G.flash=1;G.stop=.06;sfx('hurt');

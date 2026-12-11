@@ -9,7 +9,7 @@ A pixel-art piano chord adventure. Play real chords (MIDI keyboard, microphone o
 - **Story mode:** three chapters with a boss each (the Major Meadow, the Minor Forest, the Sus Peaks).
 - **Practice worlds:** Pop, Blues and Jazz, plus remixes, each with its own chord progressions and groove.
 - **Daily run** on a famous chord progression, and **Speed climb** that gets faster as you play.
-- **Progression library, level test, badges, streaks** and bonus challenges.
+- **Progression library, level test, badges and streaks**.
 - Four levels (Easy, Medium, Hard, Master), from three-note chords to jazz extensions in every key.
 - **Three ways to play:** a MIDI keyboard, a real piano through the microphone, or on-screen keys (a tap/click piano, plus a computer-keyboard mapping).
 

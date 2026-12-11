@@ -12,7 +12,6 @@ function matchNow(c,since){
  if(r){hitSince=since;hitT=T;hitC=det.clk;}
  return r;
 }
-let stableT=0;
 function judge(dt){
  const f=front();hint=new Set();
  if(!f){G.armed=null;return;}
@@ -20,11 +19,11 @@ function judge(dt){
  const win=f.type=='note'||f.type=='swing'?250:STAGES[G.stage].v*2.1;
  // signs can be played as soon as they are on screen (not only when close); falling notes and swings keep their short window
  const early=f.type!='note'&&f.type!='swing'&&f.x<W-24;
- if((dist<win||early)&&G.armed!==f){G.armed=f;f.armT=T;f.win=Math.max(win,dist);stableT=0;}
+ if((dist<win||early)&&G.armed!==f){G.armed=f;f.armT=T;f.win=Math.max(win,dist);}
  if(G.armed===f){hint=new Set(f.ch.pcs);
   if(G.mode=='micstage')return;// B-1049: the mic check (mc in 25-mic.js) hears the chord, not the judge
-  if(matchNow(f.ch,f.armT)){stableT+=dt;if(stableT>=(inputNow=='mic'?.1:0)){success(f);if(G.boss)G.boss.streak++;}}else stableT=0;}
- if(f.st=='come'&&dist<(f.type=='note'?4:2)){const bk=G.boss&&G.boss.kind;fail(f,f.type=='imp'?'Imp attack!':f.type=='note'?(bk=='jukebox'?'Neon crash!':bk=='shadow'?'Shadow!':bk=='prism'?'Split note!':bk=='static'?'Static!':'Broken note!'):f.type=='swing'?(bk=='willow'?'Roots!':bk=='bell'?'Gust!':bk=='jukebox'?'Record!':bk=='shadow'?'Claws!':bk=='prism'?'Rainbow!':bk=='static'?'Glitch!':'Pendulum!'):f.sink?'It sank!':f.type=='rock'||f.type=='gap'?'Bonk!':f.type=='plank'?(G.world=='isles'?'It cracked!':'The stones fell!'):null);}
+  if(matchNow(f.ch,f.armT)){success(f);if(G.boss)G.boss.streak++;}}   // B-1050: no extra stability wait; the model's answer already covers the strike
+ if(f.st=='come'&&dist<(f.type=='note'?4:2)&&!(inputNow=='mic'&&aiPending())){const bk=G.boss&&G.boss.kind;fail(f,f.type=='imp'?'Imp attack!':f.type=='note'?(bk=='jukebox'?'Neon crash!':bk=='shadow'?'Shadow!':bk=='prism'?'Split note!':bk=='static'?'Static!':'Broken note!'):f.type=='swing'?(bk=='willow'?'Roots!':bk=='bell'?'Gust!':bk=='jukebox'?'Record!':bk=='shadow'?'Claws!':bk=='prism'?'Rainbow!':bk=='static'?'Glitch!':'Pendulum!'):f.sink?'It sank!':f.type=='rock'||f.type=='gap'?'Bonk!':f.type=='plank'?(G.world=='isles'?'It cracked!':'The stones fell!'):null);}
 }
 
 // ---------- music: a groove per world; with the mic only high ticks, so it never confuses detection ----------

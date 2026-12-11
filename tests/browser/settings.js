@@ -132,6 +132,7 @@ async function open(b,{init,midi}={}){
    await p.evaluate(()=>{__m.opt.input='mic';__m.opt.mic={thr:.7,gate:.0123};__m.openScr('settings');});
    ok(await p.evaluate(()=>!document.querySelector('#detRow')&&!/\bAI\b|Classic/.test(document.getElementById('scrB').textContent)),'Settings has no Detection row and no "AI" / "Classic" text');
    ok(await p.evaluate(()=>!/Copy my mic data/.test(document.getElementById('scrB').textContent)),'Settings has no "Copy my mic data" button (mic check done)');
+   ok(await p.evaluate(()=>/^Listening/.test((document.getElementById('listenSpeed')||{}).textContent||'')),'Settings has a listening-speed line (B-1052), without the word AI');
    await p.close();}
   // ---- B-1060: no Auto input; Mic is the default; a saved "auto" becomes Mic; a MIDI keyboard connecting switches to MIDI by itself ----
   {const p=await open(b,{init:{input:'auto',tier:1,onb:true,tips:{off:1}}});

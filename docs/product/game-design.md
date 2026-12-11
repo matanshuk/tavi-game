@@ -1,6 +1,6 @@
 # Game design
 
-> **What it is:** how the game works today, in plain words, built from the game's data tables in `src/js/35-data.js` (`TIERS`, `CHAPTERS`, `PWORLDS`, `FAMOUS`, `BONUS`, `SPEED_LV`, `PLACE`) and `src/js/40-game.js` (`BADGES`). Why it exists and for whom: [vision.md](vision.md).
+> **What it is:** how the game works today, in plain words, built from the game's data tables in `src/js/35-data.js` (`TIERS`, `CHAPTERS`, `PWORLDS`, `FAMOUS`, `SPEED_LV`, `PLACE`) and `src/js/40-game.js` (`BADGES`). Why it exists and for whom: [vision.md](vision.md).
 > **Who updates it:** Claude.
 > **When:** in the same change as any change to the things below. When this file is wrong, the code wins; fix this file.
 > **Entry format:** one section per topic, tables for lists. Gaps go under "Open questions" at the bottom.
@@ -9,13 +9,12 @@
 
 | Mode | What it is |
 |---|---|
-| **Story** | Three chapters, each a few stages of chord signs ending in a boss fight. Each chapter has three stage-sets (what it teaches is in the table below) and **bonus challenges**. Stars (up to 3) are saved per chapter and level. **In the current build every stage and boss is open from the start** (no unlocking on the story map; it used to say so on the screen). **The story map is a world map:** one winding road through the 7 chapter worlds, each painted in its own look, with a gate after each boss (closed until that chapter's boss is beaten, open after), clouds over the worlds not reached yet (a tap on them says what hides there and offers "Visit anyway"), the hero marking where the player is (the map scrolls there on open), and small music decorations beside the road (notes carved on stones, instruments on the grass, records as stepping stones, bells swinging on trees, notes fluttering like butterflies, a cello stuck in the ground). |
+| **Story** | Three chapters, each a few stages of chord signs ending in a boss fight. Each chapter has three stage-sets (what it teaches is in the table below) and no side challenges. Stars (up to 3) are saved per chapter and level: no mistakes in the run = 3 stars, 1-2 mistakes = 2, 3 or more = 1. Hearts: the stages on the way give 3 hearts (Easy: 5), the boss fight gives 5; a missed sign always costs a heart, a flower too. **In the current build every stage and boss is open from the start** (no unlocking on the story map; it used to say so on the screen). **The story map is a world map:** one winding road through the 7 chapter worlds, each painted in its own look, with a gate after each boss (closed until that chapter's boss is beaten, open after), clouds over the worlds not reached yet (a tap on them says what hides there and offers "Visit anyway"), the hero marking where the player is (the map scrolls there on open), and small music decorations beside the road (notes carved on stones, instruments on the grass, records as stepping stones, bells swinging on trees, notes fluttering like butterflies, a cello stuck in the ground). |
 | **Practice worlds** | Free play in nine themed worlds with their own progressions and groove (table below). |
 | **Daily run** | One famous progression a day, 3 hearts. A daily goal (chords per day, default 40) feeds the streak. |
 | **Speed climb** | Chords from a pool that widens with the level (`triads`, `all keys + 7ths`, `jazz 7ths`, `extended chords`, `IMPOSSIBLE`); every 4 right chords the tempo goes up by 4 BPM. |
 | **Progression library** | The 12 famous progressions (below), playable one by one. |
 | **Level test** | 12 chords, from beginner triads to 7ths, an inversion and a diminished chord (`C G Am F Dm E G7 Cmaj7 Dm7 C/E Bdim A7`); places a new player. Can be retaken from Settings ("Ask my level again"). |
-| **Bonus challenges** | In every chapter, one star each: *Clean run* (12 chords, one heart), *Up-tempo* (16 chords, 20% faster, 3 hearts), *Boss, one heart* (beat the boss without a single hit). |
 
 ## Levels (tiers)
 

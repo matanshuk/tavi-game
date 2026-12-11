@@ -2,7 +2,7 @@
 // guitar (tests/browser/guitar.js: Karplus-Strong strings through a body filter, strummed down and up) plays into the game's microphone path
 // (getUserMedia stubbed with a MediaStreamDestination) and the test checks what micMatch decides, in guitar mode.
 // Usage: node tests/browser/detectGuitar.js        Exit 1 if any expectation fails. Env: CHROME=<exe>, VERBOSE=1 (print every case), FLIP=1 (invert one case, to prove the test can fail)
-// Every probe must also be a new strike (the strike has to come after the case began). An accept needs the chord held for >= 100 ms in a row, like the game's own stability rule (judge(): stableT >= .1 with the mic). A reject fails if the chord is accepted for even one probe.
+// Every probe must also be a new strike (the strike has to come after the case began). An accept needs the chord held for >= 100 ms in a row, like the game's own stability rule (the model answer with a 100 ms hold, as the game judges it). A reject fails if the chord is accepted for even one probe.
 process.env.TAVI_TEST_TIMEOUT=process.env.TAVI_TEST_TIMEOUT||'300';   // about 250 cases, a few seconds each, on parallel pages
 require('./guard');
 const path=require('path');
