@@ -32,8 +32,10 @@ function midiStatus(){
   for(const b of document.querySelectorAll('.midiBtn'))b.hidden=midiState=='ok'||midiState=='unsupported';
 }
 function bindMidi(acc){
-  midiCount=0;
+  const before=midiCount;midiCount=0;
   for(const i of acc.inputs.values()){midiCount++;i.onmidimessage=onMidi;}
+  // B-1060: a MIDI keyboard connecting switches the input from Mic to MIDI by itself (unless the player picked an input in Settings)
+  if(midiCount>before&&opt.input=='mic'&&!opt.inPick){opt.input='midi';saveOpt();inputChanged();}
   midiStatus();
 }
 function initMidi(){
@@ -52,7 +54,7 @@ function initMidiIfAllowed(){
     navigator.permissions.query({name:'midi'}).then(p=>{if(p.state=='granted')initMidi();}).catch(()=>{});
   }catch(e){} // some browsers throw on the name 'midi'
 }
-function onMidi(e){const [s,d1,d2]=e.data,c=s&0xf0;if(c==0x90&&d2>0){press(d1,'midi');if(opt.input=='auto'&&inputNow!='demo')inputNow='midi';}else if(c==0x80||(c==0x90&&d2==0))release(d1);else if(c==0xB0&&(d1==120||d1==123))releaseAll();}
+function onMidi(e){const [s,d1,d2]=e.data,c=s&0xf0;if(c==0x90&&d2>0){press(d1,'midi');}else if(c==0x80||(c==0x90&&d2==0))release(d1);else if(c==0xB0&&(d1==120||d1==123))releaseAll();}
 const kb=$('kb'),kbEls=new Map();let hint=new Set();
 const keyHtml=(m,white)=>white?'<b>'+LET[m%12]+'</b>':'';// B-1027: only the note name (no octave, no computer-keyboard letters; those keys still work)
 function buildKb(){kb.innerHTML='';kbEls.clear();const WK=[0,2,4,5,7,9,11],top=innerWidth<700?72:84,wh=[];for(let m=60;m<top;m++)if(WK.includes(m%12))wh.push(m);const ww=100/wh.length;

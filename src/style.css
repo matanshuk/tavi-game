@@ -221,8 +221,6 @@ input[type=range]::-moz-range-track{background:transparent}
 .list.lvls{grid-auto-rows:1fr}
 .item .acts button{min-height:36px}
 
-.bonus{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 6px 10px}.bonus .bl{font:8px var(--px);color:#7a3a1a}
-.chipb{min-height:30px;font:7px var(--px);border:2px solid #6b3f20;background:rgba(255,236,200,.5);color:#4a2410;cursor:pointer;padding:0 8px}.chipb.got{background:#ffd56b;color:#3a1e08}
 .pstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pstat div{background:rgba(122,74,38,.12);padding:8px 6px;display:grid;gap:2px}.pstat b{font:16px var(--px);color:#c2451f}.pstat small{font:10px var(--sk);color:#5a3418;overflow-wrap:anywhere}
 .pbar{position:relative;height:22px;background:#4a2a14;border:2px solid #2b1a12}.pbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffd56b,#e8a317)}.pbar span{position:relative;font:8px/18px var(--px);color:#fff4dc;text-shadow:1px 1px 0 #2b1a12}
 .pchart{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;height:90px;align-items:end}.pcol{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.pcol i{width:100%;background:#b07a3a;min-height:2px}.pcol.met i{background:#7bc86c}.pcol small{font:7px var(--px);color:#5a3418;margin-top:2px}
@@ -240,7 +238,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .seg button small,.seg3 button small,.card small{color:inherit}
 .hub{grid-template-columns:repeat(2,minmax(0,1fr))}
 /* phones: menus use the whole screen, bigger touch targets */
-@media (pointer:coarse){#btns button{min-width:52px;min-height:46px}#btns button img{width:30px;height:30px}.item .acts button{min-height:44px}.chipb{min-height:40px}}
+@media (pointer:coarse){#btns button{min-width:52px;min-height:46px}#btns button img{width:30px;height:30px}.item .acts button{min-height:44px}}
 @media (orientation:portrait){.ov{position:fixed;z-index:20}#btns{bottom:4px;left:4px;gap:4px}#btns button{min-width:34px!important;min-height:30px!important}#btns button img{width:18px!important;height:18px!important}}
 
 /* PixelLab kit 2 */
@@ -289,7 +287,7 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .jmap .gate{position:absolute;z-index:6;width:128px;height:80px;transform:translate(-50%,-50%);padding:0;border:0;background:none;cursor:pointer;image-rendering:pixelated}.jmap .gate img,.jmap .fin img{width:100%;height:100%;display:block;image-rendering:pixelated}
 .jmap .fin{position:absolute;z-index:2;width:48px;height:64px;transform:translate(-50%,-50%);pointer-events:none}
 .jmap .here{position:absolute;z-index:3;width:32px;height:32px;transform:translate(-50%,-100%);background:center/100% 100% no-repeat;image-rendering:pixelated;pointer-events:none;animation:hereBob .8s steps(2) infinite}
-.jmap .bell{position:absolute;z-index:2;width:20px;height:28px;background:center/100% 100% no-repeat;image-rendering:pixelated;transform-origin:50% 0;animation:bellSwing 2.2s ease-in-out infinite alternate;pointer-events:none}
+.jmap .bell{position:absolute;z-index:2;width:20px;height:28px;background:center/100% 100% no-repeat;image-rendering:pixelated;transform-origin:50% 0;animation:bellSwing 2.2s ease-in-out infinite alternate;pointer-events:auto;cursor:pointer}
 .jmap .bf{position:absolute;z-index:2;width:27px;height:27px;background:0 0/54px 27px no-repeat;image-rendering:pixelated;animation:bfFlap .5s steps(1) infinite,bfFly 9s ease-in-out infinite alternate;pointer-events:none;will-change:transform}
 .jmap .pf{position:absolute;z-index:5;left:0;width:128px;height:64px;background:center/100% 100% no-repeat;image-rendering:pixelated;opacity:.9;animation:cloudDrift 30s linear infinite alternate;pointer-events:none;will-change:transform}
 @keyframes bellSwing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
@@ -355,7 +353,6 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
 /* B-1031: chapter panel */
 .jinfo .acts.big{display:grid;grid-template-columns:1fr;justify-items:stretch;gap:6px}.jinfo .acts.big .go{min-height:52px}
 .jstars{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px 8px}.jstars .lv{display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}.jstars i{font:8px var(--px);font-style:normal;color:#5a3418}.jstars b{font:18px/1 var(--sk);font-weight:400;color:#c9820a;letter-spacing:2px}
-.jinfo .bonus{margin:0;gap:6px;flex-wrap:nowrap}.jinfo .bonus .bl{font-size:7px}.jinfo .bonus .chipb{display:inline-flex;align-items:center;justify-content:center;flex:1;min-width:0;gap:4px;min-height:32px;padding:0 4px;border:2px solid #6b3f20;border-image:none;background:rgba(255,236,200,.7);color:#4a2410;text-shadow:none;box-shadow:none}.jinfo .bonus .chipb.got{background:#ffd56b;color:#3a1e08}.bonus .chipb img{width:14px;height:14px;image-rendering:pixelated}
 .jmap .wb small{display:block;font:7px/1.4 var(--px);opacity:.85;margin-top:2px}
 /* B-1034: the gate opens and the clouds over its world fly away (once) */
 .jmap .cloudsOld{position:absolute;left:0;top:0;width:100%;z-index:5;pointer-events:none;translate:0 0;opacity:1}.jmap .cloudsOld .mcl{pointer-events:none}
@@ -366,3 +363,35 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
 @media (orientation:landscape) and (max-height:520px){#pz h1{font-size:16px!important;margin:0 0 4px}#pz .pzBtns{flex-direction:row;gap:8px;margin:4px 0 0}#pz .pzBtns button{width:auto;flex:1 1 0;min-width:0;height:40px;min-height:40px;font-size:8px;white-space:nowrap;padding:0 2px}#pz .panel{max-width:min(96vw,460px)}}/* B-1027: on a short screen the three buttons sit in one row so the panel stays clear of the button bar */
 #menu .card.hot b{align-self:center;grid-row:1/span 2;grid-column:2}/* B-1023: the Story card has no subtitle; its name sits in the middle next to the icon */
 @media (orientation:portrait){#menu .card:not(.hot){padding-bottom:14px}}/* B-1046: the label keeps a clear gap above the bottom bevel of the card art at 320 px */
+/* B-1055: no plain white blocks: boxes, rows, inputs and pickers use the parchment / wood look of the kit */
+.res{background:rgba(122,74,38,.12);border:0;outline:3px solid #6b3f20;outline-offset:-3px;padding:10px 12px;color:#3a1e08}
+.res b{color:#7a3a1a}
+.crow{background:rgba(122,74,38,.12);border:0;outline:2px solid #6b3f20;outline-offset:-2px;color:#3a1e08}
+.crow .vd{border-color:#6b3f20;color:#3a1e08}
+.pk{background:rgba(122,74,38,.18);border:0;outline:3px solid #6b3f20;outline-offset:-3px;color:#3a1e08}
+.pk[aria-pressed=true]{background:#e8a317}
+#rsWord{background:rgba(255,236,200,.55);border:0;outline:3px solid #6b3f20;outline-offset:-3px;color:#3a1e08}
+#rsWord::placeholder{color:#8a6a4a}
+.warn{background:rgba(192,57,43,.14);border:0;outline:3px solid #8a2a1a;outline-offset:-3px;color:#3a1e08}
+.ghost.danger{border:0;border-style:solid;border-width:7px;border-image:var(--ui-wn) 5 fill / 7px stretch;background:none;box-shadow:none;color:#fff;filter:hue-rotate(-35deg) saturate(1.7) brightness(.85)}
+.ghost.danger:hover{border-image-source:var(--ui-wh);background:none}.ghost.danger:active{border-image-source:var(--ui-wp)}
+.skd span{background:#4a2a14}
+.card{background:none}
+#coach{background:#fff4dc;border-color:#6b3f20}
+#coach .coachB button{background:rgba(122,74,38,.2);border-color:#6b3f20}
+#coach .coachB .go{background:var(--gold)}
+.badge{background:var(--gold)}
+.ckb i{background:#fff4dc}
+/* B-1062: kit buttons keep a natural size instead of stretching across the panel (the art is a small plank, 9-sliced) */
+#scrB>.go,#scrB>.ghost,#scrB .row>.go,#scrB .row>.ghost,#scrB .mcbox .go,.jinfo>.ghost,.jinfo .acts.big>.go,.jinfo .acts.big>.ghost,.jinfo .acts>.go,.jinfo .acts>.ghost{justify-self:center;width:min(280px,100%)}
+#scrB .row{justify-items:center}
+.card.lvl{justify-self:center;width:min(100%,400px)}
+.bigfree{justify-self:center;width:min(100%,360px)}
+.jinfo .acts.big{justify-items:center}
+
+/* B-1069: tap targets over the map's instruments (the sprites are on a canvas); below pins (3), clouds (4) and gates (6) so those keep their taps */
+.jmap .mtap{position:absolute;z-index:2;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.jmap .mtap:focus-visible{outline:3px solid var(--teal)}
+.panel>.go,.panel>.ghost{justify-self:center;width:min(280px,100%)}/* B-1062: any kit button directly in a panel */
+#menu .card.hot{justify-self:center;width:min(100%,440px)}/* B-1062: the Story card keeps its natural width on a wide landscape phone */
+#scrB>.ghost.lvTog{width:min(260px,100%)}
