@@ -733,9 +733,9 @@ const mc={idle:MC_IDLE,learning:false,state:'idle',i:0,takes:[],quiet:0,cur:null
 // B-1052: the worker spots a strike in the raw audio (energy jump) and runs the model about 55 ms later, so the answer to a strike comes after one run, not after the run that happened to be going; between strikes it
 // looks only every 400 ms. It answers with each key's activity (last ~60 ms, and the strongest since the strike's first onset) and the strike's time; aiAnalyse turns that into the chroma, bass and strike that micMatch reads.
 const aiOn=()=>true,aiActive=()=>ai.st!='err',aiSync=()=>{};// kept for the menus: there is no other detector and no setting any more
-const AI_LO=.2,AI_CL=.4,AI_EX=.4,AI_CLEAR=.7,AI_STRIKE=.45,AI_BASS=.7;// model activity (0-1): a chord note counts from AI_LO and is clear from AI_CL; a note outside the chord at AI_EX, or at AI_CLEAR of the weakest chord note, makes it a different chord (noise lights many keys a little); onsets closer than AI_STRIKE seconds are one strike
-// right after a strike (the answer has heard less than AI_EARLY_AGE seconds of it) the notes are still rising: weaker evidence for the chord, and a stricter look at everything else, so a different chord never passes (B-1052)
-const AI_EARLY_AGE=.22,AI_LO_E=.18,AI_CL_E=.22,AI_EX_E=.25,AI_CLEAR_E=.8,AI_FLOOR=.13;// AI_FLOOR: what the model shows for a key that does not sound (.13-.17); early on, the other notes are compared with the chord's weakest note above that floor
+const AI_LO=.25,AI_CL=.4,AI_EX=.4,AI_CLEAR=.7,AI_STRIKE=.45,AI_BASS=.7;// model activity (0-1): a chord note counts from AI_LO and is clear from AI_CL; a note outside the chord at AI_EX, or at AI_CLEAR of the weakest chord note, makes it a different chord (noise lights many keys a little); onsets closer than AI_STRIKE seconds are one strike
+// right after a strike (the answer has heard less than AI_EARLY_AGE seconds of it) the notes are still rising: weaker evidence for the chord, compared with what is above the model's floor; an answer that has heard less than AI_MIN_AGE of the strike never counts (a chord with one more note, Cmaj7 for C, still lacks it then: B-1052, never a different chord)
+const AI_MIN_AGE=.11,AI_EARLY_AGE=.24,AI_LO_E=.3,AI_CL_E=.45,AI_EX_E=.3,AI_CLEAR_E=.75,AI_FLOOR=.13;// AI_FLOOR: what the model shows for a key that does not sound (.13-.17); early on, the other notes are compared with the chord's weakest note above that floor
 // a guitar strum spreads its strings over 10-40 ms each: the chord is judged only after the strum (settle), from each key's strongest since the first string; the sound dies fast, so the notes are counted from lower activity
 const AI_G={lo:.22,cl:.3,ex:.5,clear:.65,settle:.3,last:.1,bass:.5,on:.5,exMin:.3};// exMin: a note outside the chord below this is overtone spill, whatever the chord's weakest note shows// on: the onset level that marks a strike (a soft strum scores lower than a struck piano chord, which is .75-.95)
 const ai={st:'off',w:null,tap:null,src:null,res:null,lastOn:-1e9,newOn:false,pc:new Float32Array(12),rms:0,ms:0,err:'',be:'',pendWall:0,strikeWall:0};
@@ -744,7 +744,7 @@ const wallNow=()=>performance.timeOrigin+performance.now();
 // the worker's own code (no names from the game: it is turned into text and runs next to TensorFlow.js)
 function aiWorker(){
  self.window=self;// TensorFlow.js's browser platform asks for window.setTimeout (the wasm backend never does, the WebGL one polls with it)
- const N=43844,HOP=256,FR=172,SR=22050,buf=new Float32Array(N),WAIT=.045,QUIET_MS=400,ACTIVE_MS=1800;
+ const N=43844,HOP=256,FR=172,SR=22050,buf=new Float32Array(N),WAIT=.12,QUIET_MS=400,ACTIVE_MS=1800;
  let model=null,onThr=.7,busy=false,fresh=0,total=0,sr=48000,carry=0,rms=0,pend=0,activeUntil=0,lastRun=0,lastWall=0,lastTrig=0,hist=[];
  const wall=()=>performance.timeOrigin+performance.now(),url=b=>URL.createObjectURL(new Blob([b],{type:'application/wasm'}));
  // resample to 22050 Hz: each output sample is the average of the input samples around it (a box filter keeps most aliasing out)
@@ -772,16 +772,16 @@ function aiWorker(){
  async function load(m){return tf.loadGraphModel(tf.io.fromMemory({modelTopology:m.topo,weightSpecs:m.specs,weightData:m.w}));}
  // a test sound for comparing backends: C, E and G with a few overtones, falling off
  function testSig(){const s=new Float32Array(N);for(let i=0;i<N;i++){const t=i/SR,e=Math.exp(-t*1.2);let v=0;for(const f of [261.63,329.63,392,523.25,659.25,784])v+=Math.sin(2*Math.PI*f*t)*(f<500?.12:.05);s[i]=v*e*(t>.4?1:0);}return s;}
- // B-1052: the GPU (WebGL) where there is a real one and it answers the same and faster; else the wasm run stays
+ // B-1052: the GPU (WebGL) where there is a real one and it answers the same and faster; else the wasm run stays. m.gl: 0 never, 1 normal (real GPUs only), 2 probe a software one too (tests), 3 use it whatever the time
  async function tryGl(m,ref,wms){
   if(!m.gl||typeof OffscreenCanvas=='undefined')return false;
   try{const g=new OffscreenCanvas(1,1).getContext('webgl2');if(!g)return false;const e=g.getExtension('WEBGL_debug_renderer_info'),rn=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';
-   if(/swiftshader|llvmpipe|software|basic render/i.test(rn)&&m.gl<1)return false;
+   if(/swiftshader|llvmpipe|software|basic render/i.test(rn)&&m.gl<2)return false;
    if(!await tf.setBackend('webgl')||tf.getBackend()!='webgl')throw new Error('no webgl backend');
    const gm=await load(m),sig=testSig();await exec(gm,sig);const ts=[];let a;for(let i=0;i<3;i++){const t0=performance.now();a=await exec(gm,sig);ts.push(performance.now()-t0);}ts.sort((x,y)=>x-y);
    let d=0;for(let i=0;i<ref.F.length;i++)d=Math.max(d,Math.abs(ref.F[i]-a.F[i]));
    postMessage({glinfo:{renderer:rn,ms:Math.round(ts[1]),wasm:Math.round(wms),diff:+d.toFixed(4)}});
-   if(d<.03&&(ts[1]<wms*.7||m.gl>1)){model=gm;return true;}
+   if(d<.03&&(ts[1]<wms*.7||m.gl>2)){model=gm;return true;}
    gm.dispose();}catch(e){postMessage({glinfo:{err:String(e).slice(0,160)}});}
   try{await tf.setBackend('wasm');model=await load(m);}catch(e){}return false;}
  self.onmessage=async e=>{const m=e.data;
@@ -840,9 +840,10 @@ function aiAnalyse(dt){det.clk+=dt;det.rms=ai.rms;det.flat=0;
  const g=isGtr(),lo=g?AI_G.lo:AI_LO,ex=g?AI_G.cl:AI_CL,n=ai.res.peak,p=ai.pc;p.fill(0);let bass=-1,mx=0;for(let k=0;k<88;k++){const v=n[k];if(v<lo)continue;const pc=(k+21)%12;if(v>p[pc])p[pc]=v;if(v>mx)mx=v;}
  const nw=g?n:ai.res.notes;let mw=0;for(let k=0;k<88;k++)if(nw[k]>mw)mw=nw[k];const bn=mw>=lo?nw:n,bm=mw>=lo?mw:mx,br=g?AI_G.bass:AI_BASS;
  for(let k=0;k<88&&bass<0;k++)if(bn[k]>=Math.max(lo,bm*br))bass=(k+21)%12;// the bass: the lowest key near the strongest, sounding now (right after an inversion's strike the model adds a faint root below it: C3 under C/E)
- det.active=mx>0;det.bass=bass;let nc=0;for(let k=0;k<12;k++){det.raw[k]=p[k];det.chroma[k]=p[k]>=ex?p[k]:0;if(det.chroma[k])nc++;}if(nc<2||!ai.res.struck)det.chroma.fill(0);scoreChroma();if(det.best&&!aiFits(CH[det.best]))det.best=null,det.bestSim=0;}// the chroma (clear notes only, two or more, after a strike) just names the chord on the HUD; aiFits judges
+ det.active=mx>0;det.bass=bass;let nc=0;for(let k=0;k<12;k++){det.raw[k]=p[k];det.chroma[k]=p[k]>=ex?p[k]:0;if(det.chroma[k])nc++;}if(nc<3||!ai.res.struck)det.chroma.fill(0);scoreChroma();if(det.best&&!aiFits(CH[det.best]))det.best=null,det.bestSim=0;}// the chroma (clear notes only, three or more, after a strike) just names the chord on the HUD; aiFits judges
 // the judge, like the apps that check the expected notes (B-1048): a new strike, every note of the asked chord sounding, no other note clearly sounding, and the asked bass lowest
 function aiFits(c){const r=ai.res,p=ai.pc,g=isGtr();if(!r)return false;
+ if(!g&&r.age<AI_MIN_AGE)return false;
  const early=!g&&r.age<AI_EARLY_AGE,LO=g?AI_G.lo:early?AI_LO_E:AI_LO,CL=g?AI_G.cl:early?AI_CL_E:AI_CL,EX=g?AI_G.ex:early?AI_EX_E:AI_EX,RT=g?AI_G.clear:early?AI_CLEAR_E:AI_CLEAR;
  if(g&&(r.age<AI_G.settle||r.since<AI_G.last))return false;// guitar: wait for the strum to finish
  let lo=1,ex=0,clear=0;for(let k=0;k<12;k++)if(c.pcs.includes(k)){lo=Math.min(lo,p[k]);if(p[k]>=CL)clear++;}else ex=Math.max(ex,p[k]);
@@ -2887,7 +2888,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Difficulty',TIERS[opt.tier].name]];// B-1023: only the streak and the difficulty
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.7 · 200922b';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.7 · ce33b6f';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachScreen(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));

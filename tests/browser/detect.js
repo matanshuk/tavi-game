@@ -45,9 +45,10 @@ const SOFT=[.4,.25,.16,.1,.06,.04,.025,.015,.01]; // C at decreasing volume (sam
 const settle=p=>p.waitForFunction(()=>__m.ai.res&&!__m.ai.res.struck,null,{timeout:6000}).catch(()=>console.log('   (AI still busy after 6 s)'));
 const errs=[],AI=true;let softMiss=0;// AI: the model answers on its own clock, so a chord at -30 dB is now and then missed; up to 2 such misses are reported, not failed
 // one browser page with the game listening to the stubbed mic; room = RMS of a continuous room noise heard by the mic (0 = digital silence)
-async function session(b,room){
+async function session(b,room,gl){
  const p=await b.newPage({viewport:{width:1280,height:720}});
  p.on('pageerror',e=>errs.push(String(e)));
+ if(gl)await p.addInitScript(g=>{window.__forceGl=g;},gl);
  await p.addInitScript(()=>{
   localStorage.setItem('tavi-ch1',JSON.stringify({input:'mic',tier:1,onb:true,tips:{off:1}}));
   const tc=new AudioContext(),dest=tc.createMediaStreamDestination();window.__tc=tc;window.__dest=dest;
@@ -67,7 +68,7 @@ async function session(b,room){
    const s=tc.createBufferSource();s.buffer=buf;s.loop=true;const g=tc.createGain();g.gain.value=vel;s.connect(g).connect(dest);s.start();live.push({s,g});};
   window.__probe=ask=>{const d=__m.det,c=__m.CH[ask];const ok=__m.micMatch(c);
    let rival=null;if(d.active)for(const o in d.sims)if(o!=c.key&&d.sims[o]>(d.sims[c.key]||0)+.025&&(!rival||d.sims[o]>d.sims[rival]))rival=o;
-   return {flat:d.flat,rms:d.rms,ok,best:d.active?d.best:null,sim:d.active?d.bestSim:0,own:d.sims[c.key]||0,rival};};
+   return {dbg:ok?{age:__m.ai.res.age,since:__m.ai.res.since,pc:[...__m.ai.pc].map(x=>+x.toFixed(2)),bass:d.bass}:null,flat:d.flat,rms:d.rms,ok,best:d.active?d.best:null,sim:d.active?d.bestSim:0,own:d.sims[c.key]||0,rival};};
  });
  await p.goto('file://'+path.resolve(__dirname,'..','..','index.html')+'#room='+room);await p.waitForTimeout(2000);
  await p.evaluate(()=>{__m.opt.input='mic';__m.begin({mode:'practice',world:'pop',src:'random',quals:['maj','min'],roots:'all',len:30,bpm:60});});
@@ -83,7 +84,7 @@ async function session(b,room){
   const hit=seen.some(s=>s.ok),cnt={};for(const s of seen)if(s.best)cnt[s.best]=(cnt[s.best]||0)+1;
   const best=Object.keys(cnt).sort((a,c)=>cnt[c]-cnt[a])[0]||null;
   const rv={};for(const s of seen)if(s.rival)rv[s.rival]=(rv[s.rival]||0)+1;
-  return {rms:Math.max(0,...seen.map(s=>s.rms||0)),flatMax:Math.max(0,...seen.map(s=>s.flat||0)),flatMin:Math.min(1,...seen.filter(s=>s.flat>0).map(s=>s.flat)),hit,best,sim:Math.max(0,...seen.map(s=>s.own)),heard:Math.max(0,...seen.map(s=>s.sim)),rival:Object.keys(rv).sort((a,c)=>rv[c]-rv[a])[0]||null};};
+  return {dbg:(seen.find(s=>s.ok)||{}).dbg,rms:Math.max(0,...seen.map(s=>s.rms||0)),flatMax:Math.max(0,...seen.map(s=>s.flat||0)),flatMin:Math.min(1,...seen.filter(s=>s.flat>0).map(s=>s.flat)),hit,best,sim:Math.max(0,...seen.map(s=>s.own)),heard:Math.max(0,...seen.map(s=>s.sim)),rival:Object.keys(rv).sort((a,c)=>rv[c]-rv[a])[0]||null};};
  return {p,run};
 }
 (async()=>{
@@ -103,13 +104,14 @@ async function session(b,room){
   if(lat.length-ok.length)fail++;
   if(process.env.LAT_ONLY){await b.close();process.exit(fail?1:0);}}
  await p.evaluate(()=>{__m.G.paused=false;});
- for(const c of CASES){
+ const only=process.env.CASE_ONLY&&new RegExp(process.env.CASE_ONLY),reps=+process.env.REPEAT||1;
+ for(const c of CASES.flatMap(c=>only&&!only.test(c.n)?[]:Array(reps).fill(c))){
   const r=await (async()=>{
    const midis=c.play&&c.play!='noise'?notes(c.play):c.play;
    return run(midis,c.ask,c.vel,c.seed);})();
   let exp=c.expect;if(process.env.FLIP&&c.n=='C major triad')exp='nohit';
   const ok=exp=='hit'?r.hit:exp=='nohit'?!r.hit:(!r.hit&&r.heard<.74);
-  if(!ok&&!c.known)fail++;rows.push([c.n,'ask '+c.ask,exp,r.hit?'ACCEPTED':'not accepted','best='+r.best,'sim('+c.ask+')='+r.sim.toFixed(2),'rival='+r.rival,ok?'ok':c.known?'KNOWN-BUG':'FAIL']);}
+  if(!ok&&!c.known){fail++;if(r.dbg)console.log('   accepted with',JSON.stringify(r.dbg));}rows.push([c.n,'ask '+c.ask,exp,r.hit?'ACCEPTED':'not accepted','best='+r.best,'sim('+c.ask+')='+r.sim.toFixed(2),'rival='+r.rival,ok?'ok':c.known?'KNOWN-BUG':'FAIL']);}
  console.log('\nChord detection (real Salamander piano -> game mic path)');
  for(const r of rows)console.log(r[0].padEnd(20),r[1].padEnd(10),('expect '+r[2]).padEnd(14),r[3].padEnd(13),r[4].padEnd(12),r[5].padEnd(16),r[6].padEnd(12),r[7]);
  console.log('\nSoft vs normal: C major asked, volume = sample gain (normal game voice = '+VEL+')');
@@ -144,6 +146,13 @@ async function session(b,room){
   add('quiet noise 3x room',await run('noise','C',room*3/.58,5),'nohit');
   for(const r of rows2)console.log(r[0].padEnd(34),('expect '+r[1]).padEnd(12),r[2].padEnd(13),r[3].padEnd(12),r[4].padEnd(9),r[5].padEnd(12),r[6]);
  }
+ // B-1052: the GPU path. Headless Chromium only has a software WebGL (slow), so the game would never choose it here; __forceGl=3 makes it use it anyway. It must answer the same as wasm (glinfo.diff) and still hear the chord.
+ {await p.close();({p,run}=await session(b,0,3));
+  const gi=await p.evaluate(()=>({be:__m.ai.be,gl:__m.ai.glinfo}));
+  console.log('\nGPU path (software WebGL forced): '+JSON.stringify(gi));
+  const ok1=gi.be=='webgl'&&gi.gl&&gi.gl.diff<.03;if(!ok1){console.log('FAIL the WebGL backend did not load or answers differently');fail++;}
+  await p.evaluate(()=>{__m.G.paused=true;});await p.waitForTimeout(500);// the software GPU takes ~1.7 s per run: a strike is only seen by a run that starts within a second of it, so the chord is tried up to 8 times
+  const hit=await p.evaluate(async([m,v])=>{for(let a=0;a<8;a++){__stop();await new Promise(r=>setTimeout(r,1200));__play(m,v);const t0=performance.now();while(performance.now()-t0<3000){if(__m.micMatch(__m.CH.C)){__stop();return true;}await new Promise(r=>setTimeout(r,50));}}__stop();return false;},[V.C,VEL]);if(!hit){console.log('FAIL C not accepted on the WebGL backend');fail++;}else console.log('ok   C accepted on the WebGL backend');}
  if(errs.length){console.log('page errors:',errs);fail++;}
  console.log(fail?'\nFAILED: '+fail:'\nall detection expectations met');await b.close();process.exit(fail?1:0);
 })();
