@@ -35,6 +35,8 @@ function makeRun(cfg){
  if(cfg.mode=='daily'){const d=dayNum(),F=FAMOUS[Math.floor(rng(d*7919)()*FAMOUS.length)];
   const ws=PWORLDS.filter(w=>w.lvl==tdx(tier)),dw=ws[d%ws.length],dk=tier>=2?Math.floor(rng(d*31+tier)()*12):0,dr=rng(d*97+tier);
   return {...base,world:dw.skin,music:dw.music,bpm:cfg.tier!=null&&!opt.bpm?TIERS[tier].bpm:tierBpm(),stages:st(20,[4,3,3,2][tier]),src:()=>F.p.map(x=>{let y=simplify(trans(x,dk),tier);if(tier>=3&&dr()<.7)y=upgrade(y);return y;}),lives:3,title:'Daily run',fam:F,day:d};}
+ // B-1049: the mic check as a stage: one sign per asked chord (MC_STEPS), the world waits at each, no score, no hearts; 25-mic.js (mc) judges what the mic hears
+ if(cfg.mode=='micstage'){const ch=(isGtr()?MC_STEPS_G:MC_STEPS).filter(x=>x[0]),n=ch.length;return {...base,world:'meadow',music:'meadow',bpm:60,stages:st(n,2,0,.3),src:()=>ch.map(x=>x[0]),free:true,len:n,stop:true,title:'Mic check',banner:[['Mic check','Play each chord when its sign asks']],lives:99};}
  if(cfg.mode=='place')return {...base,world:'meadow',music:'meadow',bpm:66,stages:st(PLACE.length,4,.2,.3),src:()=>PLACE.slice(),free:true,len:PLACE.length,title:'Level test',tier:2};
  if(cfg.mode=='bonus'){const C=CHAPTERS[cfg.ch],B=BONUS[cfg.kind],P=C.pools[tdx(tier)][Math.min(B.pool,C.pools[tdx(tier)].length-1)];
   return {...base,chap:C,world:C.world,music:C.music||C.world,party:partyEnd(cfg.ch),help:cfg.ch>=4?{sev:true,mag:true}:base.help,bpm:Math.round(tierBpm()*B.tempo),stages:st(B.n,B.gb[tdx(tier)],.35,.2),src:()=>pick(P).map(x=>simplify(x,tier,cfg.ch)),lives:B.lives,title:'Bonus: '+B.name,bonus:cfg.kind,ch:cfg.ch};}
@@ -44,9 +46,9 @@ function makeRun(cfg){
 
 // ---------- flow ----------
 // B-1036: practice runs only. The eye shows the current chord's notes on the on-screen keys; with "Stop on each chord" (opt.stopEach, set before the run starts) the world waits at each sign until it is played, and Skip lets a sign go without a hit or a miss.
-function syncPractice(){const pr=G.mode=='practice';$('bEye').hidden=!pr;$('bSkip').hidden=!(pr&&G.run&&G.run.stop);$('bEye').setAttribute('aria-pressed',String(!!G.eye));}
+function syncPractice(){const ms=G.mode=='micstage',pr=G.mode=='practice'||(ms&&!isGtr());$('bEye').hidden=!pr;$('bSkip').hidden=!((pr||ms)&&G.run&&G.run.stop);$('bSet').hidden=ms;$('bEye').setAttribute('aria-pressed',String(!!G.eye));}
 $('bEye').onclick=()=>{G.eye=!G.eye;if(G.eye&&!kb.classList.contains('on')){if(!kbEls.size)buildKb();showKb(true);}syncPractice();paintKb();};
-function skipSign(){const f=front();if(!f||G.state!='play'||!G.run.stop||G.paused)return;f.st='skip';f.t=T;hitTarget(f,f.ch,1);popText('Skipped',f.x,FY-96,'#ddd');}
+function skipSign(){if(G.mode=='micstage'){if(!G.paused)mc.skip();return;}const f=front();if(!f||G.state!='play'||!G.run.stop||G.paused)return;f.st='skip';f.t=T;hitTarget(f,f.ch,1);popText('Skipped',f.x,FY-96,'#ddd');}
 $('bSkip').onclick=skipSign;
 function pause(on){if(setOver)return;G.paused=on;$('pz').hidden=!(on&&playing());if(!on)releaseAll();}
 function togglePause(){pause(!G.paused);}
@@ -79,25 +81,51 @@ async function begin(cfg){
  if(beginBusy)return;beginBusy=true;
  ensureAudio();try{await ac.resume();}catch(e){}
  if(opt.input=='midi')initMidi();
- inputNow=opt.input=='demo'?'demo':opt.input=='keys'?'keys':opt.input=='midi'?'midi':(opt.input=='auto'&&midiCount>0)?'midi':'mic';
- if(inputNow=='mic'){try{await startMic();}catch(err){if(opt.input=='auto'){inputNow='keys';}else{beginBusy=false;toMenu(micErrText(err));return;}}}
+ inputNow=cfg.mode=='micstage'?'mic':opt.input=='demo'?'demo':opt.input=='keys'?'keys':opt.input=='midi'?'midi':(opt.input=='auto'&&midiCount>0)?'midi':'mic';
+ if(inputNow=='mic'){try{await startMic();}catch(err){if(opt.input=='auto'&&cfg.mode!='micstage'){inputNow='keys';}else{beginBusy=false;toMenu(micErrText(err));return;}}}
  loadLate();
  // B-24: the late bundle (practice worlds, bosses) may still be loading: show the loading screen at once instead of leaving the tapped button looking dead
  if(!allLoaded){document.documentElement.classList.add('boot');try{await ready;}finally{document.documentElement.classList.remove('boot');}}
  beginBusy=false;
  for(const id of ['menu','over','scr','pz'])$(id).hidden=true;$('bRetry').textContent='Try again';
- if(cfg.mode!='place')await streakScreen();
+ if(cfg.mode!='place'&&cfg.mode!='micstage')await streakScreen();
  G.lastCfg=cfg;const R_=makeRun(cfg);G.run=R_;setBpm(R_.bpm);G.runT0=performance.now();
  Object.assign(G,{eye:false,spLv:null,grey:0,metro:!!(R_.warp&&(cfg.how=='boss'||(cfg.stage||0)>=1)),warpI:0,stageHalf:-1,mode:cfg.mode,tier:R_.tier,score:0,stats:{ok:0,miss:0},seen:{},color:0,colorT:0,last:null,last2:null,ev:null,boss:null,obs:[],paused:false,trail:[],runMiss:{},rtSum:0,lastPick:null,
-  buddy:cfg.mode!='place'&&BUD.st!='none',world:R_.world,music:R_.music,party:[...R_.party],help:{...R_.help},chap:R_.chap,ch:R_.chap.n,fin:R_.fin||'C',src:R_.src});
+  buddy:cfg.mode!='place'&&cfg.mode!='micstage'&&BUD.st!='none',world:R_.world,music:R_.music,party:[...R_.party],help:{...R_.help},chap:R_.chap,ch:R_.chap.n,fin:R_.fin||'C',src:R_.src});
  STAGES=R_.stages;G.tutor=cfg.mode=='story'&&cfg.ch==1&&!prog.played;timers.length=0;splats.length=0;shots.length=0;parts.length=0;pops.length=0;
  for(const k of ['sev','mag']){const x=HELP[k];x.mode=k=='sev'?'home':'hug';x.x=x.hx;x.y=x.hy;}
  if(inputNow=='keys'){buildKb();showKb(true);}
+ if(cfg.mode=='micstage'){G.eye=!isGtr();if(G.eye){buildKb();showKb(true);}else showKb(false);mc.begin();}// B-1049: the eye lights the chord's notes on the keys (piano); guitar shows the shape text in the top bar
  if(cfg.how=='boss'){G.color=G.colorT=.85;if(R_.bossParty)G.party=[...R_.bossParty];if(R_.bossHelp)G.help={...R_.bossHelp};startBoss();}
  else if(cfg.how=='story'){if(cfg.mode=='story'){(prog.told=prog.told||{})[cfg.ch]=1;saveProg();}story(R_.intro,()=>startStage(0));}// B-1031: remembered so the map offers "Skip story" afterwards
  else{if(cfg.how!='story'&&(cfg.stage||0)>=1){if(R_.helpLate)G.help={...R_.helpLate};if(R_.partyLate)G.party=[...R_.partyLate];}startStage(cfg.stage||0);}
 }
+// ---------- B-1049: mic check stage ----------
+function micStage(){begin({mode:'micstage',tier:1});}
+const inMicStage=()=>G.mode=='micstage'&&playing();
+// the chord was heard (or left out): its sign breaks; no score, no hit counted
+function micSign(kind){if(G.mode!='micstage')return;const f=front();if(!f)return;f.st=kind=='ok'?'ok':'skip';f.t=T;hitTarget(f,f.ch,1);popText(kind=='ok'?'Heard it!':'Skipped',f.x,FY-96,kind=='ok'?'#7be08a':'#ddd');}
+// the bar on top of the stage: which chord, how to play it (the shape for a guitar), what the check heard
+function micHud(){const h=$('mcHud');if(!h)return;h.hidden=!(inMicStage()&&mc.learning);if(h.hidden)return;
+ const st=mc.state,S=mcSteps()[Math.max(0,mc.i)]||[],nC=mcSteps().filter(x=>x[0]).length;let a,b,c='';
+ if(st=='calib'){a='Mic check';b=aiActive()&&!det.ready?'Loading the AI detector...':'Getting ready. Please stay quiet for a moment...';}
+ else if(st=='quiet'){a='Last step';b=S[1];}
+ else{a='Chord '+(mc.i+1)+' of '+nC;b=S[1];c=st=='listen'?'Listening...':mc.msg||'Waiting for your chord';}
+ $('mcA').textContent=a;$('mcB').textContent=b;$('mcC').textContent=c;}
+mc.render=micHud;
+// the stage is over: the settings are fitted and saved; the mic is let go and the result panel opens
+function micStageEnd(){
+ G.state='menu';$('btns').hidden=true;showKb(false);releaseAll();$('mcHud').hidden=true;mc.release();stopMic();
+ const tk=mc.takes,heard=tk.filter(t=>t.ok),miss=tk.filter(t=>!t.ok).map(t=>t.ask),o=$('oS'),x=$('oX'),ins=isGtr()?'guitar':'piano';o.textContent='';x.innerHTML='';
+ $('oT').textContent='Mic check done';plate('DONE');
+ o.append(heard.length>=3?'Your '+ins+' is tuned in.':'Only '+heard.length+' chord'+(heard.length==1?'':'s')+' heard, so the settings stay close to the default.');
+ const res=document.createElement('div');res.className='res';
+ res.innerHTML='<b>Chords heard</b> '+heard.length+' of '+tk.length+(miss.length?'<br><b>Not heard</b><div class="weak">'+miss.map(n=>'<span>'+n+'</span>').join('')+'</div>':'')+'<br>'+(aiOn()?'AI detection listens with its own settings; this check is saved for Classic detection.':'Saved: the game now listens with these settings.');
+ const cb=document.createElement('button');cb.className='ghost';cb.textContent='Copy my mic data';cb.onclick=async()=>{await mc.copy();cb.textContent=mc.msg.startsWith('Copied')?'Copied ✓':'Could not copy';};
+ const sb=document.createElement('button');sb.className='ghost';sb.textContent='Back to Settings';sb.onclick=()=>{toMenu();openScr('settings');};
+ x.append(res,cb,sb);$('bRetry').textContent='Run it again';G.retry='again';$('over').hidden=false;}
 function stageDone(){
+ if(G.mode=='micstage')return;// the mic check ends when it has fitted its settings (micStageEnd), not when the last sign is gone
  sfx('stage');markHard(false);
  if(G.run.single){runEnd(true);return;}
  if(G.mode=='story'&&G.ch==1&&G.stage==0&&G.tutor){G.tutor=false;prog.played=true;saveProg();}

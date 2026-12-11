@@ -83,6 +83,11 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 #story .tip{position:absolute;right:12px;bottom:6px;font:8px var(--px);color:var(--gold);animation:bl 1s steps(2) infinite}
 #story .sk{position:absolute;top:10px;right:10px;z-index:2;border:3px solid var(--cream);background:rgba(20,10,24,.8);color:var(--cream);font:8px var(--px);padding:8px 10px;cursor:pointer}
 @keyframes bl{50%{opacity:0}}
+#mcHud{position:absolute;left:0;right:0;top:0;z-index:3;display:grid;gap:2px;padding:5px 10px;background:rgba(30,18,12,.84);border-bottom:2px solid #b07a3a;text-align:center;pointer-events:none}
+#mcHud[hidden]{display:none}
+#mcHud b{font:9px/1.4 var(--px);color:#ffc23d}
+#mcHud span{font:clamp(11px,2.6vw,15px)/1.3 var(--sk);color:#fff4dc}
+#mcHud i{font:normal clamp(10px,2.2vw,13px)/1.3 var(--sk);color:#9fd3ff;min-height:1.3em}
 #btns{position:absolute;bottom:8px;left:8px;display:flex;gap:6px;z-index:4}
 #btns button{min-height:34px;padding:0 10px;border:3px solid var(--ink);background:var(--cream);color:var(--ink);font:8px var(--px);cursor:pointer}
 #btns[hidden],#btns button[hidden]{display:none!important}
@@ -392,6 +397,7 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
  <div id="box">
   <canvas id="cw" width="640" height="360" aria-label="Tavi game"></canvas>
   <canvas id="ch"></canvas>
+  <div id="mcHud" hidden><b id="mcA"></b><span id="mcB"></span><i id="mcC"></i></div>
   <div id="btns" hidden><button id="bPause" aria-label="Pause" title="Pause"><img data-ui="icon_pause" alt=""></button><button id="bKb" aria-label="On-screen keys" title="Keys"><img data-ui="icon_keyboard" alt=""></button><button id="bMute" aria-label="Sound" title="Sound"><img data-ui="icon_sound_on" alt=""></button><button id="bEye" aria-label="Show the notes of this chord on the keys" aria-pressed="false" title="Show the notes" hidden><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path fill='%23fff4dc' d='M3 0h6v1h-6zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h1v1h-1zM5 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM4 3h4v1h-4zM11 3h1v1h-1zM0 4h1v1h-1zM4 4h4v1h-4zM11 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM11 5h1v1h-1zM1 6h2v1h-2zM9 6h2v1h-2zM3 7h6v1h-6z'/></svg>" alt=""></button><button id="bSkip" aria-label="Skip this chord" title="Skip this chord" hidden>Skip ›</button><button id="bSet" aria-label="Settings" title="Settings"><img data-ui="icon_gear" alt=""></button><button id="bMenuTop" aria-label="Main menu" title="Main menu"><img data-ui="icon_home" alt=""></button></div>
 
   <div id="coach" role="status" aria-live="polite" hidden><p id="coachT"></p><div class="coachB"><button class="ghost" id="coachSkip" type="button">Skip</button><button class="go" id="coachNext" type="button">Next ›</button></div></div>
@@ -615,7 +621,7 @@ function noteOff(v){if(!v)return;const t=ac.currentTime;try{v.e.gain.cancelSched
 function tone(f,dt,d,vol,type='square',f2,out=bus){if(!ac)return;const t=ac.currentTime;const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t+dt);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dt+d);e.gain.setValueAtTime(0,t+dt);e.gain.linearRampToValueAtTime(vol,t+dt+.004);e.gain.exponentialRampToValueAtTime(.0001,t+dt+d);o.connect(e).connect(out);o.start(t+dt);o.stop(t+dt+d+.05);}
 function noise(dt,d,vol,hp=800,out=bus){if(!ac)return;const t=ac.currentTime,n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const e=ac.createGain();e.gain.value=vol;s.connect(f).connect(e).connect(out);s.start(t+dt);}
 // sound effects stay high or short so they do not confuse the mic
-function sfx(k){if(!ac)return;
+function sfx(k){if(!ac||inMicStage())return;// B-1049: the mic check stage is silent, the mic must not hear the game
  if(k=='ok'){tone(2093,0,.07,.035);tone(2637,.05,.07,.035);tone(3136,.1,.12,.035);}
  else if(k=='jump'){tone(1500,0,.14,.03,'square',3000);}
  else if(k=='hurt'){tone(200,0,.22,.12,'sawtooth',70);noise(0,.12,.12,300);}
@@ -758,27 +764,31 @@ const MC_STEPS_G=[['C','Strum an open C chord (x32010).'],['Am','Strum an open A
  ['C','Now C again, strum it softly.',1],['G','Now G, strum it softly.',1],['Am','Now A minor, strum it softly.',1],[null,'Stay quiet for 3 seconds.']];
 const mcSteps=()=>mc.steps||MC_STEPS;
 const MC_LISTEN=1500,MC_SKIP=350,MC_QUIET=3000,MC_OWN=.45,MC_RIV=.1,MC_TRIES=3,MC_TESTS=6;// listen window and the attack part skipped; a take counts if it looks like the asked chord (similarity at least MC_OWN and not more than MC_RIV below its closest rival chord), otherwise the player is asked again; tries per chord; plays in the free test
-const mc={learning:false,state:'idle',i:0,takes:[],quiet:0,cur:null,t0:0,iv:0,render:null,msg:'',tries:0,tests:[],armC:0,
- async start(){mc.steps=isGtr()?MC_STEPS_G:MC_STEPS;mc.learning=true;mc.ownMic=!det.on;mc.takes=[];mc.quiet=0;mc.i=0;mc.tests=[];mc.msg='';mc.state='calib';mc.cur=null;mc.render&&mc.render();
-  try{await startMic();}catch(e){mc.err=e;mc.state='error';mc.release();mc.render&&mc.render();return;}
+const mc={learning:false,state:'idle',i:0,takes:[],quiet:0,cur:null,t0:0,iv:0,render:null,box:null,msg:'',tries:0,tests:[],armC:0,
+ // B-1049: the mic check is a stage you play (micStage in 80-flow.js builds the run and starts the mic); start only asks for it. begin runs once the stage exists: signs wait for each chord, the steps below drive them.
+ start(){return micStage();},
+ begin(){mc.steps=isGtr()?MC_STEPS_G:MC_STEPS;mc.learning=true;mc.ownMic=false;mc.takes=[];mc.quiet=0;mc.i=0;mc.tests=[];mc.msg='';mc.state='calib';mc.cur=null;mc.tries=0;mc.render&&mc.render();
   clearInterval(mc.iv);mc.iv=setInterval(mc.tick,50);},
  next(){mc.i++;mc.cur=null;mc.tries=0;mc.msg='';mc.state='wait';mc.armC=det.clk;if(mc.i>=mcSteps().length){mc.fit();return;}if(!mcSteps()[mc.i][0]){mc.state='quiet';mc.t0=performance.now();mc.cur={rms:0};}mc.render&&mc.render();},
  tick(){const now=performance.now(),st=mcSteps()[mc.i];
+  if(G.paused||mc.state=='done'||mc.state=='idle'){if(G.paused&&mc.state=='listen'){mc.state='wait';mc.cur=null;mc.armC=det.clk;mc.render&&mc.render();}else if(G.paused&&mc.state=='quiet'){mc.t0=now;mc.cur={rms:0};}return;}// paused: a take in progress starts over
   if(mc.state=='calib'&&det.ready){mc.i=-1;mc.next();return;}
-  if((mc.state=='wait'||mc.state=='test')&&det.active&&det.onsetC>mc.armC){const w=mc.state=='wait';mc.state=w?'listen':'hear';mc.t0=now;mc.cur={ask:w?st[0]:'',soft:w&&!!st[2],rms:0,sum:Array(12).fill(0),n:0};}
-  if(mc.state=='listen'||mc.state=='hear'){const c=mc.cur;c.rms=Math.max(c.rms,det.rms);if(det.active&&now-mc.t0>MC_SKIP){for(let k=0;k<12;k++)c.sum[k]+=det.raw[k];c.n++;c.lv=(c.lv||0)+det.rms;}
-   if(now-mc.t0>MC_LISTEN)mc.state=='listen'?mc.take():mc.heard();}
+  if(mc.state=='wait'&&det.active&&det.onsetC>mc.armC){mc.state='listen';mc.t0=now;mc.cur={ask:st[0],soft:!!st[2],rms:0,sum:Array(12).fill(0),n:0};mc.render&&mc.render();}
+  if(mc.state=='listen'){const c=mc.cur;c.rms=Math.max(c.rms,det.rms);if(det.active&&now-mc.t0>MC_SKIP){for(let k=0;k<12;k++)c.sum[k]+=det.raw[k];c.n++;c.lv=(c.lv||0)+det.rms;}
+   if(now-mc.t0>MC_LISTEN)mc.take();}
   if(mc.state=='quiet'){const c=mc.cur;if(now-mc.t0>1000){c.sum=(c.sum||0)+det.rms;c.n=(c.n||0)+1;}if(now-mc.t0>MC_QUIET){mc.quiet=c.n?c.sum/c.n:c.rms;mc.next();}else c.rms=Math.max(c.rms,det.rms);}},// the room level: the average after the first second (a chord's last ring-out doesn't count)
  // a chord step ended: keep the take if the sound sat on the asked chord's notes, otherwise ask again
  take(){const c=mc.cur,raw=c.n>=4?c.sum.map(v=>v/c.n):null,h=raw&&micHear(raw,MIC_ONE,CH[c.ask].key);
-  if(raw&&h.own>=MC_OWN&&h.own>=h.riv-MC_RIV){mc.takes.push({ask:c.ask,soft:c.soft,raw:raw.map(v=>+v.toFixed(3)),rms:+c.rms.toFixed(4),heard:h.best||'',sim:+h.sim.toFixed(3),own:+h.own.toFixed(3),ok:true});mc.next();return;}
-  if(++mc.tries>=MC_TRIES){mc.takes.push({ask:c.ask,soft:c.soft,raw:raw?raw.map(v=>+v.toFixed(3)):null,rms:+c.rms.toFixed(4),heard:'',sim:0,own:0,ok:false});mc.next();return;}
+  if(raw&&h.own>=MC_OWN&&h.own>=h.riv-MC_RIV){mc.takes.push({ask:c.ask,soft:c.soft,raw:raw.map(v=>+v.toFixed(3)),rms:+c.rms.toFixed(4),heard:h.best||'',sim:+h.sim.toFixed(3),own:+h.own.toFixed(3),ok:true});micSign('ok');mc.next();return;}
+  if(++mc.tries>=MC_TRIES){mc.takes.push({ask:c.ask,soft:c.soft,raw:raw?raw.map(v=>+v.toFixed(3)):null,rms:+c.rms.toFixed(4),heard:'',sim:0,own:0,ok:false});micSign('skip');mc.next();return;}
   mc.msg=raw?'That did not sound like '+CH[c.ask].name+'. Try again.':'I did not hear that. Try again.';mc.state='wait';mc.armC=det.clk;mc.cur=null;mc.render&&mc.render();},
- fit(){const f=micFit(mc.takes,mc.quiet);opt[micKey()]={thr:+f.thr.toFixed(3),gate:+f.gate.toFixed(4),mar:+f.mar.toFixed(3),snr:+f.snr.toFixed(2),...(f.corr?{corr:f.corr.map(v=>+v.toFixed(3))}:{}),quiet:+mc.quiet.toFixed(4),floor:+det.rmsFloor.toFixed(4),takes:mc.takes};saveOpt();mc.learning=false;mc.tests=[];mc.state='test';mc.armC=det.clk;mc.render&&mc.render();},
- // the free test: each chord the player plays is judged with the default settings and with the learned ones
- heard(){const c=mc.cur,raw=c.n>=3?c.sum.map(v=>v/c.n):null;if(raw){const o=micHear(raw,MIC_ONE,''),g=micCfg(),n=micHear(raw,g.corr,''),w=(h,t,q)=>h.best&&h.sim>=t&&(c.lv/c.n)>=q?h.best:'';mc.tests.push({old:w(o,MIC_DEF.thr,MIC_DEF.gate),now:w(n,g.thr,g.gate)});}
-  mc.cur=null;mc.state=mc.tests.length>=MC_TESTS?'done':'test';mc.armC=det.clk;if(mc.state=='done')mc.finishTest();else mc.render&&mc.render();},
- finishTest(){if(opt[micKey()])opt[micKey()].free=mc.tests;saveOpt();mc.state='done';mc.release();mc.render&&mc.render();},
+ // Skip: this chord (or the quiet step) is left out; the settings are fitted from the chords that were heard
+ skip(){const st=mcSteps()[mc.i];if(!mc.learning||!st)return;
+  if(mc.state=='quiet'){mc.quiet=0;mc.next();return;}
+  if(mc.state!='wait'&&mc.state!='listen')return;
+  mc.takes.push({ask:st[0],soft:!!st[2],raw:null,rms:0,heard:'',sim:0,own:0,ok:false,skipped:true});micSign('skip');mc.next();},
+ // the fit is saved, the stage ends on its result panel (80-flow.js)
+ fit(){const f=micFit(mc.takes,mc.quiet);opt[micKey()]={thr:+f.thr.toFixed(3),gate:+f.gate.toFixed(4),mar:+f.mar.toFixed(3),snr:+f.snr.toFixed(2),...(f.corr?{corr:f.corr.map(v=>+v.toFixed(3))}:{}),quiet:+mc.quiet.toFixed(4),floor:+det.rmsFloor.toFixed(4),takes:mc.takes};saveOpt();mc.learning=false;mc.state='done';clearInterval(mc.iv);micStageEnd();},
  // numbers only, no audio: for sending to Bar and Matan (B-31)
  json(){const o=opt[micKey()]||{};return JSON.stringify({v:1,app:'tavi-mic',inst:isGtr()?'guitar':'piano',when:new Date().toISOString(),ua:(navigator.userAgent||'').slice(0,160),sr:ac?ac.sampleRate:0,cfg:o.thr?{thr:o.thr,gate:o.gate,mar:o.mar,snr:o.snr,corr:o.corr||null}:null,quiet:o.quiet||0,floor:o.floor||0,takes:(o.takes||[]).map(t=>({ask:t.ask,soft:!!t.soft,ok:t.ok!==false,rms:t.rms,heard:t.heard,sim:t.sim,own:t.own,raw:t.raw})),free:o.free||mc.tests||[]});},
  async copy(){const t=mc.json();let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){}
@@ -1226,7 +1236,7 @@ function spawn(arr){
  if(type=='gap')gap.a=o;if(type=='plank')gap.b=o;
  if(G.prevSp&&resolves(G.prevSp.ch,c))o.rope=G.prevSp;
  G.prevSp=o;G.spawned++;
- G.obs.push(o);G.seen[c.name]=(G.seen[c.name]||0)+1;o.showNotes=G.seen[c.name]<=3||G.mode=='party'||G.tier==0||(G.runMiss&&G.runMiss[c.name]>=2);// B-1029: a chord missed twice in this run gets its notes under the sign again
+ G.obs.push(o);G.seen[c.name]=(G.seen[c.name]||0)+1;o.showNotes=G.mode=='micstage'||G.seen[c.name]<=3||G.mode=='party'||G.tier==0||(G.runMiss&&G.runMiss[c.name]>=2);// B-1029: a chord missed twice in this run gets its notes under the sign again
 }
 function front(){let f=null;for(const o of G.obs)if(o.st=='come'&&(!f||o.x<f.x))f=o;return f;}
 
@@ -1474,6 +1484,7 @@ function judge(dt){
  const early=f.type!='note'&&f.type!='swing'&&f.x<W-24;
  if((dist<win||early)&&G.armed!==f){G.armed=f;f.armT=T;f.win=Math.max(win,dist);stableT=0;}
  if(G.armed===f){hint=new Set(f.ch.pcs);
+  if(G.mode=='micstage')return;// B-1049: the mic check (mc in 25-mic.js) hears the chord, not the judge
   if(matchNow(f.ch,f.armT)){stableT+=dt;if(stableT>=(inputNow=='mic'?.1:0)){success(f);if(G.boss)G.boss.streak++;}}else stableT=0;}
  if(f.st=='come'&&dist<(f.type=='note'?4:2)){const bk=G.boss&&G.boss.kind;fail(f,f.type=='imp'?'Imp attack!':f.type=='note'?(bk=='jukebox'?'Neon crash!':bk=='shadow'?'Shadow!':bk=='prism'?'Split note!':bk=='static'?'Static!':'Broken note!'):f.type=='swing'?(bk=='willow'?'Roots!':bk=='bell'?'Gust!':bk=='jukebox'?'Record!':bk=='shadow'?'Claws!':bk=='prism'?'Rainbow!':bk=='static'?'Glitch!':'Pendulum!'):f.sink?'It sank!':f.type=='rock'||f.type=='gap'?'Bonk!':f.type=='plank'?(G.world=='isles'?'It cracked!':'The stones fell!'):null);}
 }
@@ -2450,14 +2461,14 @@ function drawHud(){
   if(e.ph=='ans'||(e.ph=='call'&&T>=e.t))txt(e.ph=='ans'?'Copy the real Auggie!':'Auggie plays...',e.x,FY-176,8,e.ph=='ans'?'#ffd56b':'#bfe6ff',3);}}
  {const e=G.ev;if(e&&e.sx!=null&&G.state=='cage'){const cy=e.sy+e.sh*.56,sh=cageShow(e),nm=sh.nm,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,e.sx,Math.round(cy+sz/2),sz,sh.col,4);if(opt.hints&&nm!='?')txt(CH[nm].pcs.map(p=>LET[p]).join(' '),e.sx,e.sy+e.sh+11,8,'#fff4dc',3);txt(sh.lab,e.sx,e.sy-8,8,sh.col,3);}}
  if(playing()||G.state=='dying'||G.state=='win'){
-  h.textAlign='left';txt(G.score.toLocaleString('en-US'),10,26,16,'#fff6c2',4);h.textAlign='center';
-  const R_=G.run;txt(G.boss?G.chap.bossName:R_.free?(R_.len<1e6?'CHORD '+Math.min(G.done+1,R_.len)+' / '+R_.len:'ENDLESS')+'  ·  '+acc()+'%'+(R_.keyName?'  ·  KEY '+R_.keyName:''):R_.meter+' '+Math.round(G.color*100)+'%',W/2,G.boss?48:32,8,'#fff6c2',3);
-  if(R_.free||G.mode=='speed'){h.textAlign='right';txt(BPM+' BPM',W-10,42,8,'#fff6c2',3);h.textAlign='center';}
+  const ms=G.mode=='micstage';if(!ms){h.textAlign='left';txt(G.score.toLocaleString('en-US'),10,26,16,'#fff6c2',4);h.textAlign='center';}
+  const R_=G.run;if(!ms)txt(G.boss?G.chap.bossName:R_.free?(R_.len<1e6?'CHORD '+Math.min(G.done+1,R_.len)+' / '+R_.len:'ENDLESS')+'  ·  '+acc()+'%'+(R_.keyName?'  ·  KEY '+R_.keyName:''):R_.meter+' '+Math.round(G.color*100)+'%',W/2,G.boss?48:32,8,'#fff6c2',3);
+  if((R_.free&&!ms)||G.mode=='speed'){h.textAlign='right';txt(BPM+' BPM',W-10,42,8,'#fff6c2',3);h.textAlign='center';}
   // B-1028: the combo sits on the hearts' line (hearts are 16 px tall, top 8): same size flame, text centred on the same line, ending just left of the hearts
   if(G.combo>=3){const he=R_.free?W-8:W-24-(R_.lives-1)*18-8,I=UIIMG.combo_flame,z=16,s=G.combo>=3?'COMBO '+G.combo:'';h.font='8px '+PX;const tw=h.measureText(s).width;
    h.textAlign='right';txt(s,he,20,8,G.combo>=10?'#ff9f4a':'#ffd56b',3);h.textAlign='center';
    if(I&&I.complete){h.imageSmoothingEnabled=false;h.drawImage(I,(Math.floor(T*12)%6)*32,0,32,32,Math.round(he-tw-z-3),8,z,z);}}
-  if(G.hold&&Math.floor(T*2)%2==0)txt('Play the chord on the sign',W/2,100,8,'#fff6c2',3);
+  if(G.hold&&!ms&&Math.floor(T*2)%2==0)txt('Play the chord on the sign',W/2,100,8,'#fff6c2',3);
   const b=G.boss;
   if(b&&b.open){const sh=Math.round(META.sign.fh*.6);b.seq.forEach((c,i)=>{const x=W/2+(i-1.5)*56;if(b.kind=='prism'&&i==b.si&&T>=b.st-.3&&b.tri&&b.tri[i]){const P=b.tri[i];for(let k=0;k<3;k++){const n2=P.echo&&k!=P.slot?'?':P.names[k],s2=n2.length<=3?16:n2.length<=5?12:8;h.globalAlpha=k==P.slot||P.echo?1:.75;txt(n2,x,54+k*(sh+2)+Math.round(sh*.56)+8,s2,'#fff4dc',4);h.globalAlpha=1;}return;}const y=56-(i==b.si&&T>=b.st-.3?2:0)+Math.round(sh*.56)+8,hid=b.fadeOn&&T>=b.st-.3&&i>=b.si,nm=hid?'?':c.name,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,x+stJit(b,i),y,sz,i<b.si?'#7be08a':i==b.call?'#9fd3ff':i==b.si&&T>=b.st-.3?'#ffd56b':'#fff4dc',4);if(b.nzs&&b.nzs[i]&&i>b.si&&!hid){const sw_=Math.round(META.sign.fw*.6);staticCover(h,x-sw_/2,56,sw_,sh,b.nzs[i],i*7);}});
    if(T<b.st-.3){const n=Math.floor((T-b.cnt)/BEAT)+1;if(bCall(b))txt(n>=1&&n<=4?'Listen...':b.kind=='willow'?'She is about to sing...':'He is about to conduct...',W/2,160,8,'#bfe6ff',3);else if(n>=1&&n<=4){const I=UIIMG.countdown_bg,p=1+Math.max(0,.15-((T-b.cnt)%BEAT))*1.2;h.imageSmoothingEnabled=false;h.save();h.translate(W/2,152);h.scale(p,p);if(I&&I.complete)h.drawImage(I,-48,-49,96,96);h.font='32px '+PX;h.textAlign='left';h.textBaseline='alphabetic';const ns=String(n),mm=h.measureText(ns),gx=(mm.actualBoundingBoxLeft-mm.actualBoundingBoxRight)/2,gy=(mm.actualBoundingBoxAscent-mm.actualBoundingBoxDescent)/2;h.fillStyle=n==4?'#c8402a':'#6b3a12';h.fillText(ns,Math.round(gx),Math.round(gy));h.textAlign='center';h.restore();}else txt('Get ready...',W/2,160,8,'#fff6c2',3);}
@@ -2669,6 +2680,8 @@ function makeRun(cfg){
  if(cfg.mode=='daily'){const d=dayNum(),F=FAMOUS[Math.floor(rng(d*7919)()*FAMOUS.length)];
   const ws=PWORLDS.filter(w=>w.lvl==tdx(tier)),dw=ws[d%ws.length],dk=tier>=2?Math.floor(rng(d*31+tier)()*12):0,dr=rng(d*97+tier);
   return {...base,world:dw.skin,music:dw.music,bpm:cfg.tier!=null&&!opt.bpm?TIERS[tier].bpm:tierBpm(),stages:st(20,[4,3,3,2][tier]),src:()=>F.p.map(x=>{let y=simplify(trans(x,dk),tier);if(tier>=3&&dr()<.7)y=upgrade(y);return y;}),lives:3,title:'Daily run',fam:F,day:d};}
+ // B-1049: the mic check as a stage: one sign per asked chord (MC_STEPS), the world waits at each, no score, no hearts; 25-mic.js (mc) judges what the mic hears
+ if(cfg.mode=='micstage'){const ch=(isGtr()?MC_STEPS_G:MC_STEPS).filter(x=>x[0]),n=ch.length;return {...base,world:'meadow',music:'meadow',bpm:60,stages:st(n,2,0,.3),src:()=>ch.map(x=>x[0]),free:true,len:n,stop:true,title:'Mic check',banner:[['Mic check','Play each chord when its sign asks']],lives:99};}
  if(cfg.mode=='place')return {...base,world:'meadow',music:'meadow',bpm:66,stages:st(PLACE.length,4,.2,.3),src:()=>PLACE.slice(),free:true,len:PLACE.length,title:'Level test',tier:2};
  if(cfg.mode=='bonus'){const C=CHAPTERS[cfg.ch],B=BONUS[cfg.kind],P=C.pools[tdx(tier)][Math.min(B.pool,C.pools[tdx(tier)].length-1)];
   return {...base,chap:C,world:C.world,music:C.music||C.world,party:partyEnd(cfg.ch),help:cfg.ch>=4?{sev:true,mag:true}:base.help,bpm:Math.round(tierBpm()*B.tempo),stages:st(B.n,B.gb[tdx(tier)],.35,.2),src:()=>pick(P).map(x=>simplify(x,tier,cfg.ch)),lives:B.lives,title:'Bonus: '+B.name,bonus:cfg.kind,ch:cfg.ch};}
@@ -2678,9 +2691,9 @@ function makeRun(cfg){
 
 // ---------- flow ----------
 // B-1036: practice runs only. The eye shows the current chord's notes on the on-screen keys; with "Stop on each chord" (opt.stopEach, set before the run starts) the world waits at each sign until it is played, and Skip lets a sign go without a hit or a miss.
-function syncPractice(){const pr=G.mode=='practice';$('bEye').hidden=!pr;$('bSkip').hidden=!(pr&&G.run&&G.run.stop);$('bEye').setAttribute('aria-pressed',String(!!G.eye));}
+function syncPractice(){const ms=G.mode=='micstage',pr=G.mode=='practice'||(ms&&!isGtr());$('bEye').hidden=!pr;$('bSkip').hidden=!((pr||ms)&&G.run&&G.run.stop);$('bSet').hidden=ms;$('bEye').setAttribute('aria-pressed',String(!!G.eye));}
 $('bEye').onclick=()=>{G.eye=!G.eye;if(G.eye&&!kb.classList.contains('on')){if(!kbEls.size)buildKb();showKb(true);}syncPractice();paintKb();};
-function skipSign(){const f=front();if(!f||G.state!='play'||!G.run.stop||G.paused)return;f.st='skip';f.t=T;hitTarget(f,f.ch,1);popText('Skipped',f.x,FY-96,'#ddd');}
+function skipSign(){if(G.mode=='micstage'){if(!G.paused)mc.skip();return;}const f=front();if(!f||G.state!='play'||!G.run.stop||G.paused)return;f.st='skip';f.t=T;hitTarget(f,f.ch,1);popText('Skipped',f.x,FY-96,'#ddd');}
 $('bSkip').onclick=skipSign;
 function pause(on){if(setOver)return;G.paused=on;$('pz').hidden=!(on&&playing());if(!on)releaseAll();}
 function togglePause(){pause(!G.paused);}
@@ -2713,25 +2726,51 @@ async function begin(cfg){
  if(beginBusy)return;beginBusy=true;
  ensureAudio();try{await ac.resume();}catch(e){}
  if(opt.input=='midi')initMidi();
- inputNow=opt.input=='demo'?'demo':opt.input=='keys'?'keys':opt.input=='midi'?'midi':(opt.input=='auto'&&midiCount>0)?'midi':'mic';
- if(inputNow=='mic'){try{await startMic();}catch(err){if(opt.input=='auto'){inputNow='keys';}else{beginBusy=false;toMenu(micErrText(err));return;}}}
+ inputNow=cfg.mode=='micstage'?'mic':opt.input=='demo'?'demo':opt.input=='keys'?'keys':opt.input=='midi'?'midi':(opt.input=='auto'&&midiCount>0)?'midi':'mic';
+ if(inputNow=='mic'){try{await startMic();}catch(err){if(opt.input=='auto'&&cfg.mode!='micstage'){inputNow='keys';}else{beginBusy=false;toMenu(micErrText(err));return;}}}
  loadLate();
  // B-24: the late bundle (practice worlds, bosses) may still be loading: show the loading screen at once instead of leaving the tapped button looking dead
  if(!allLoaded){document.documentElement.classList.add('boot');try{await ready;}finally{document.documentElement.classList.remove('boot');}}
  beginBusy=false;
  for(const id of ['menu','over','scr','pz'])$(id).hidden=true;$('bRetry').textContent='Try again';
- if(cfg.mode!='place')await streakScreen();
+ if(cfg.mode!='place'&&cfg.mode!='micstage')await streakScreen();
  G.lastCfg=cfg;const R_=makeRun(cfg);G.run=R_;setBpm(R_.bpm);G.runT0=performance.now();
  Object.assign(G,{eye:false,spLv:null,grey:0,metro:!!(R_.warp&&(cfg.how=='boss'||(cfg.stage||0)>=1)),warpI:0,stageHalf:-1,mode:cfg.mode,tier:R_.tier,score:0,stats:{ok:0,miss:0},seen:{},color:0,colorT:0,last:null,last2:null,ev:null,boss:null,obs:[],paused:false,trail:[],runMiss:{},rtSum:0,lastPick:null,
-  buddy:cfg.mode!='place'&&BUD.st!='none',world:R_.world,music:R_.music,party:[...R_.party],help:{...R_.help},chap:R_.chap,ch:R_.chap.n,fin:R_.fin||'C',src:R_.src});
+  buddy:cfg.mode!='place'&&cfg.mode!='micstage'&&BUD.st!='none',world:R_.world,music:R_.music,party:[...R_.party],help:{...R_.help},chap:R_.chap,ch:R_.chap.n,fin:R_.fin||'C',src:R_.src});
  STAGES=R_.stages;G.tutor=cfg.mode=='story'&&cfg.ch==1&&!prog.played;timers.length=0;splats.length=0;shots.length=0;parts.length=0;pops.length=0;
  for(const k of ['sev','mag']){const x=HELP[k];x.mode=k=='sev'?'home':'hug';x.x=x.hx;x.y=x.hy;}
  if(inputNow=='keys'){buildKb();showKb(true);}
+ if(cfg.mode=='micstage'){G.eye=!isGtr();if(G.eye){buildKb();showKb(true);}else showKb(false);mc.begin();}// B-1049: the eye lights the chord's notes on the keys (piano); guitar shows the shape text in the top bar
  if(cfg.how=='boss'){G.color=G.colorT=.85;if(R_.bossParty)G.party=[...R_.bossParty];if(R_.bossHelp)G.help={...R_.bossHelp};startBoss();}
  else if(cfg.how=='story'){if(cfg.mode=='story'){(prog.told=prog.told||{})[cfg.ch]=1;saveProg();}story(R_.intro,()=>startStage(0));}// B-1031: remembered so the map offers "Skip story" afterwards
  else{if(cfg.how!='story'&&(cfg.stage||0)>=1){if(R_.helpLate)G.help={...R_.helpLate};if(R_.partyLate)G.party=[...R_.partyLate];}startStage(cfg.stage||0);}
 }
+// ---------- B-1049: mic check stage ----------
+function micStage(){begin({mode:'micstage',tier:1});}
+const inMicStage=()=>G.mode=='micstage'&&playing();
+// the chord was heard (or left out): its sign breaks; no score, no hit counted
+function micSign(kind){if(G.mode!='micstage')return;const f=front();if(!f)return;f.st=kind=='ok'?'ok':'skip';f.t=T;hitTarget(f,f.ch,1);popText(kind=='ok'?'Heard it!':'Skipped',f.x,FY-96,kind=='ok'?'#7be08a':'#ddd');}
+// the bar on top of the stage: which chord, how to play it (the shape for a guitar), what the check heard
+function micHud(){const h=$('mcHud');if(!h)return;h.hidden=!(inMicStage()&&mc.learning);if(h.hidden)return;
+ const st=mc.state,S=mcSteps()[Math.max(0,mc.i)]||[],nC=mcSteps().filter(x=>x[0]).length;let a,b,c='';
+ if(st=='calib'){a='Mic check';b=aiActive()&&!det.ready?'Loading the AI detector...':'Getting ready. Please stay quiet for a moment...';}
+ else if(st=='quiet'){a='Last step';b=S[1];}
+ else{a='Chord '+(mc.i+1)+' of '+nC;b=S[1];c=st=='listen'?'Listening...':mc.msg||'Waiting for your chord';}
+ $('mcA').textContent=a;$('mcB').textContent=b;$('mcC').textContent=c;}
+mc.render=micHud;
+// the stage is over: the settings are fitted and saved; the mic is let go and the result panel opens
+function micStageEnd(){
+ G.state='menu';$('btns').hidden=true;showKb(false);releaseAll();$('mcHud').hidden=true;mc.release();stopMic();
+ const tk=mc.takes,heard=tk.filter(t=>t.ok),miss=tk.filter(t=>!t.ok).map(t=>t.ask),o=$('oS'),x=$('oX'),ins=isGtr()?'guitar':'piano';o.textContent='';x.innerHTML='';
+ $('oT').textContent='Mic check done';plate('DONE');
+ o.append(heard.length>=3?'Your '+ins+' is tuned in.':'Only '+heard.length+' chord'+(heard.length==1?'':'s')+' heard, so the settings stay close to the default.');
+ const res=document.createElement('div');res.className='res';
+ res.innerHTML='<b>Chords heard</b> '+heard.length+' of '+tk.length+(miss.length?'<br><b>Not heard</b><div class="weak">'+miss.map(n=>'<span>'+n+'</span>').join('')+'</div>':'')+'<br>'+(aiOn()?'AI detection listens with its own settings; this check is saved for Classic detection.':'Saved: the game now listens with these settings.');
+ const cb=document.createElement('button');cb.className='ghost';cb.textContent='Copy my mic data';cb.onclick=async()=>{await mc.copy();cb.textContent=mc.msg.startsWith('Copied')?'Copied ✓':'Could not copy';};
+ const sb=document.createElement('button');sb.className='ghost';sb.textContent='Back to Settings';sb.onclick=()=>{toMenu();openScr('settings');};
+ x.append(res,cb,sb);$('bRetry').textContent='Run it again';G.retry='again';$('over').hidden=false;}
 function stageDone(){
+ if(G.mode=='micstage')return;// the mic check ends when it has fitted its settings (micStageEnd), not when the last sign is gone
  sfx('stage');markHard(false);
  if(G.run.single){runEnd(true);return;}
  if(G.mode=='story'&&G.ch==1&&G.stage==0&&G.tutor){G.tutor=false;prog.played=true;saveProg();}
@@ -2868,7 +2907,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Difficulty',TIERS[opt.tier].name]];// B-1023: only the streak and the difficulty
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.6 · cc4d7de';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.6 · 8b94f77';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachScreen(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
@@ -3141,21 +3180,17 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
  B.append(el('div',{class:'lab'},'Story tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,tv),el('label',{class:'chk'},auto,'Auto: set by the difficulty'));syncT();
  B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto',NO_MIDI?'mic':'MIDI or mic'],['mic','Mic','real piano'],...(NO_MIDI?[]:[['midi','MIDI','piano']]),['keys','Keys','on screen'],['demo','Demo','just watch']],()=>NO_MIDI&&opt.input=='midi'?'auto':opt.input,v=>{opt.input=v;saveOpt();if(v=='midi')initMidi();for(const id of ['playRow','detRow']){const pr=$(id);if(pr)pr.hidden=!(v=='mic'||v=='auto');}},NO_MIDI?'seg seg4':'seg seg5'));
  // B-1021: with the mic, what is in front of it: a piano (default) or a guitar
- {const pw=el('div',{id:'playRow'},el('div',{class:'lab'},'Playing'),seg([['piano','Piano'],['guitar','Guitar']],()=>isGtr()?'guitar':'piano',v=>{if(mc.state!='idle')mc.cancel();opt.play=v;saveOpt();mc.render&&mc.render();},'seg seg4'));pw.hidden=!(opt.input=='mic'||opt.input=='auto');B.append(pw);}
+ {const pw=el('div',{id:'playRow'},el('div',{class:'lab'},'Playing'),seg([['piano','Piano'],['guitar','Guitar']],()=>isGtr()?'guitar':'piano',v=>{if(mc.state!='idle')mc.cancel();opt.play=v;saveOpt();mc.box&&mc.box();},'seg seg4'));pw.hidden=!(opt.input=='mic'||opt.input=='auto');B.append(pw);}
  // B-1048: which detector listens to the mic: the classic one (chroma) or the AI model (Basic Pitch, loaded when first used)
  {const dw=el('div',{id:'detRow'},el('div',{class:'lab'},'Detection'),seg([['classic','Classic'],['ai','AI','beta']],()=>aiOn()?'ai':'classic',v=>{opt.det=v;saveOpt();aiSync();},'seg seg4'));dw.hidden=!(opt.input=='mic'||opt.input=='auto');B.append(dw);}
  const mn=el('p',{class:'note midiNote'}),mb=el('button',{class:'ghost midiBtn',type:'button',on:{click:initMidi}},'Connect MIDI piano');B.append(mn,mb);midiStatus();
  if(!over) {const box=el('div',{class:'item mcbox'}),tx=el('p',{}),res=el('p',{class:'note'}),row=el('div',{class:'row'});box.append(tx,res,row);
-  const sync=()=>{row.innerHTML='';const st=mc.state,S=mcSteps()[mc.i],custom=!!opt[micKey()],ins=isGtr()?'guitar':'piano',nT=mc.tests.length,nOld=mc.tests.filter(t=>t.old).length,nNow=mc.tests.filter(t=>t.now).length,cp=btn('Copy my mic data',mc.copy);res.textContent=mc.msg;
-   if(st=='idle'){tx.textContent=custom?'Mic check done: your '+ins+' is tuned in.':'Mic check: the game asks for a few chords and learns your '+ins+' and microphone (about 2 minutes).';row.append(btn(custom?'Run it again':'Start mic check',mc.start,'go'));if(custom)row.append(btn('Reset to default',mc.reset),cp);}
-   else if(st=='calib')tx.textContent='Getting ready. Please stay quiet for a moment...';
-   else if(st=='error'){tx.textContent=micErrText(mc.err);row.append(btn('Back',mc.cancel));}
-   else if(st=='wait'){tx.textContent='Step '+(mc.i+1)+' of '+mcSteps().length+': '+S[1];row.append(btn('Cancel',mc.cancel));}
-   else if(st=='listen')tx.textContent='Listening...';
-   else if(st=='quiet')tx.textContent='Step '+(mc.i+1)+' of '+mcSteps().length+': '+S[1];
-   else if(st=='test'||st=='hear'){tx.textContent='Your '+ins+' is tuned in. Now play any chords you like (C, F, G, Am...).';res.textContent=nT?'Recognised: before '+nOld+' of '+nT+', now '+nNow+' of '+nT+'.':mc.msg;row.append(btn('Done',mc.finishTest,'go'));}
-   else if(st=='done'){tx.textContent='Done! Your '+ins+' is tuned in.';res.textContent=mc.msg||(nT?'Recognised: before '+nOld+' of '+nT+', now '+nNow+' of '+nT+'.':'');row.append(btn('OK',mc.cancel,'go'),cp,btn('Reset to default',mc.reset));}};
-  const draw=()=>{sync();row.style.gridTemplateColumns=row.children.length>1?'':'1fr';};mc.render=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);}
+  // B-1049: the mic check is a stage you play; this box starts it and keeps the result (Reset, Copy my mic data)
+  const draw=()=>{row.innerHTML='';const custom=!!opt[micKey()],ins=isGtr()?'guitar':'piano';res.textContent=mc.msg;
+   tx.textContent=custom?'Mic check done: your '+ins+' is tuned in.':'Mic check: a short stage where the game asks for a few chords and learns your '+ins+' and microphone (about 2 minutes).';
+   row.append(btn(custom?'Run it again':'Start mic check',()=>mc.start(),'go'));if(custom)row.append(btn('Reset to default',()=>{mc.reset();draw();}),btn('Copy my mic data',async()=>{await mc.copy();res.textContent=mc.msg;}));
+   row.style.gridTemplateColumns=row.children.length>1?'':'1fr';};
+  mc.box=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);}
  B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'20 chords','about 3 min'],[40,'40 chords','about 6 min'],[80,'80 chords','about 12 min']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();}));
  const mu=el('input',{type:'checkbox'});mu.checked=opt.music!==false;mu.onchange=()=>{opt.music=mu.checked;saveOpt();};
  B.append(el('label',{class:'chk'},mu,'Backing music: bass and light drums (always off with the microphone)'));
@@ -3195,7 +3230,7 @@ requestAnimationFrame(frame);
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={ai,aiOn,aiActive,scaleChords,chordVerdict,tipSeen,tipsAgain,skipSign,coachSay,isGtr,mcSteps,micKey,GTR,PNO,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micCfg,micErrText,micFit,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={micStage,micHud,ai,aiOn,aiActive,scaleChords,chordVerdict,tipSeen,tipsAgain,skipSign,coachSay,isGtr,mcSteps,micKey,GTR,PNO,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micCfg,micErrText,micFit,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>

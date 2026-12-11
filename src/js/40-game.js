@@ -94,7 +94,7 @@ function spawn(arr){
  if(type=='gap')gap.a=o;if(type=='plank')gap.b=o;
  if(G.prevSp&&resolves(G.prevSp.ch,c))o.rope=G.prevSp;
  G.prevSp=o;G.spawned++;
- G.obs.push(o);G.seen[c.name]=(G.seen[c.name]||0)+1;o.showNotes=G.seen[c.name]<=3||G.mode=='party'||G.tier==0||(G.runMiss&&G.runMiss[c.name]>=2);// B-1029: a chord missed twice in this run gets its notes under the sign again
+ G.obs.push(o);G.seen[c.name]=(G.seen[c.name]||0)+1;o.showNotes=G.mode=='micstage'||G.seen[c.name]<=3||G.mode=='party'||G.tier==0||(G.runMiss&&G.runMiss[c.name]>=2);// B-1029: a chord missed twice in this run gets its notes under the sign again
 }
 function front(){let f=null;for(const o of G.obs)if(o.st=='come'&&(!f||o.x<f.x))f=o;return f;}
 

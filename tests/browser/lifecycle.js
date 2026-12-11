@@ -41,9 +41,9 @@ const ios=require('./ios');
  await away();await away();s=await S();counts.push(s.prompts);
  chk(s.prompts==2&&!s.snd.show,'switching apps from a menu: no prompt, no button (prompts '+s.prompts+')');
  // 4. the mic check's own mic, then away after it ends
- await p.evaluate(()=>__m.mc.start());await p.waitForFunction(()=>__m.det.on,null,{timeout:8000});
+ await p.touchscreen.tap(1,1);await p.evaluate(()=>__m.micStage());await p.waitForFunction(()=>__m.det.on,null,{timeout:8000});
  s=await S();chk(s.prompts==3,'the mic check asked once (prompts '+s.prompts+')');
- await p.evaluate(()=>__m.mc.cancel());await away();s=await S();counts.push(s.prompts);
+ await p.evaluate(()=>__m.toMenu());await away();s=await S();counts.push(s.prompts);
  chk(s.prompts==3&&!s.micOn,'after the mic check ends, switching apps asks nothing (prompts '+s.prompts+')');
  // 5. a new run after all that works (the Play button is a tap: it also lets the suspended AudioContext resume)
  await p.touchscreen.tap(1,1);

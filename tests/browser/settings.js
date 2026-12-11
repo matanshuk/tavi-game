@@ -114,6 +114,7 @@ async function open(b,{init,midi}={}){
    await p.click('#playRow [data-v="guitar"]');
    ok(await p.evaluate(()=>__m.isGtr()&&JSON.parse(localStorage.getItem('tavi-ch1')).play=='guitar'),'choosing Guitar turns guitar detection on and saves it');
    ok(await p.evaluate(()=>/guitar/.test(document.querySelector('#scrB .mcbox').textContent)),'the mic check box talks about the guitar');
+   ok(await p.evaluate(()=>{const bs=[...document.querySelectorAll('#scrB .mcbox button')];return bs.length>=1&&/Start mic check|Run it again/.test(bs[0].textContent)&&bs[0].classList.contains('go')&&typeof __m.micStage=='function';}),'B-1049: the mic check box has a button that starts the stage (it is no longer a text list)');
    await p.reload();await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});
    ok(await p.evaluate(()=>__m.isGtr()),'guitar mode survives a reload');
    await p.evaluate(()=>__m.openScr('settings'));r=await row();ok(r.on=='guitar','the Playing row shows Guitar after the reload');
