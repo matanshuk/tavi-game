@@ -156,7 +156,7 @@ $('bRetry').onclick=()=>{$('over').hidden=true;if(G.retry=='again'){begin({...G.
 $('bMenu').onclick=()=>toMenu();
 function toMenu(warn){cloudRunEnd('quit');setOver=null;document.documentElement.classList.remove('setOver');mc.leave();stopMic();// B-41: menus hold no microphone, so coming back from another app there never prompts
  $('cp').hidden=true;timers.length=0;G.state='menu';G.won=false;G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
- coachLeave();for(const id of ['over','scr','pz','story','endO'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
+ coachLeave();for(const id of ['over','scr','pz','story','endO'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;tourStart();showKb(false);releaseAll();
  // B-1059: the home scene is always the same: the hero idles, nothing of the run is left over (effects, shake, the run buddy: only the home buddy shows)
  Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1,win:0});Object.assign(G,{buddy:false,vNow:0,shake:0,sdx:0,flash:0,wflash:0,stop:0,slow:0,banner:null,combo:0});fx.length=parts.length=pops.length=shots.length=splats.length=hfx.length=0;
  G.world='meadow';G.music='meadow';G.grey=0;G.metro=0;G.party=[];G.help={sev:false,mag:false};G.color=G.colorT=.2;

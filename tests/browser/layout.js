@@ -67,7 +67,7 @@ function mapExtras(){
   for(const w of document.querySelectorAll('.jmap .wb')){const q=r(w);if(q.left<M.left+4||q.right>M.right-4)out.push(['.jmap .wb','world banner "'+w.textContent+'" leaves the map']);if(w.scrollWidth>w.clientWidth+1)out.push(['.jmap .wb','world banner "'+w.textContent+'" is cut off']);}
   if(panel.scrollWidth>panel.clientWidth+1)out.push(['#scr .panel','scrolls sideways ('+panel.scrollWidth+' > '+panel.clientWidth+')']);
   if(!/^Difficulty: \w+$/.test(document.querySelector('#scrB>.note').textContent))out.push(['#scrB .note','info line should show only the difficulty: "'+document.querySelector('#scrB>.note').textContent+'"']);
-  const h=document.querySelector('.scrHint');if(panel.scrollHeight>panel.clientHeight+20&&(!h||h.hidden))out.push(['.scrHint','map scrolls but there is no scroll hint']);
+  const h=document.querySelector('.scrHint');if(panel.scrollHeight-panel.scrollTop>panel.clientHeight+60&&(!h||h.hidden))out.push(['.scrHint','there is more map below but no scroll hint']);
   return out;}
 // B-35: on every screen with a Menu/Back button the title sits in the middle of the card, level with the button, and never touches it.
 function titleExtras(){
