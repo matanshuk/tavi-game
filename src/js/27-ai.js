@@ -9,7 +9,7 @@ const AI_LO=.25,AI_CL=.4,AI_EX=.4,AI_CLEAR=.7,AI_STRIKE=.45,AI_BASS=.7;// model 
 const AI_MIN_AGE=.11,AI_EARLY_AGE=.24,AI_LO_E=.3,AI_CL_E=.45,AI_EX_E=.3,AI_CLEAR_E=.75,AI_FLOOR=.13;// AI_FLOOR: what the model shows for a key that does not sound (.13-.17); early on, the other notes are compared with the chord's weakest note above that floor
 // a guitar strum spreads its strings over 10-40 ms each: the chord is judged only after the strum (settle), from each key's strongest since the first string; the sound dies fast, so the notes are counted from lower activity
 const AI_G={lo:.22,cl:.3,ex:.5,clear:.65,settle:.3,last:.1,bass:.5,on:.5,exMin:.3};// exMin: a note outside the chord below this is overtone spill, whatever the chord's weakest note shows// on: the onset level that marks a strike (a soft strum scores lower than a struck piano chord, which is .75-.95)
-const ai={st:'off',w:null,tap:null,src:null,res:null,lastOn:-1e9,newOn:false,pc:new Float32Array(12),rms:0,ms:0,err:'',be:'',pendWall:0,strikeWall:0};
+const ai={st:'off',w:null,tap:null,src:null,res:null,lastOn:-1e9,newOn:false,pc:new Float32Array(12),pcl:new Float32Array(12),rms:0,ms:0,err:'',be:'',pendWall:0,strikeWall:0};
 let aiJs=null;const loadAiJs=()=>aiJs||(aiJs=loadScript(BUNDLES.ai));
 const wallNow=()=>performance.timeOrigin+performance.now();
 // the worker's own code (no names from the game: it is turned into text and runs next to TensorFlow.js)
@@ -108,7 +108,7 @@ function aiAnalyse(dt){det.clk+=dt;det.rms=ai.rms;det.flat=0;
  if(ai.st!='ready'||!ai.res){det.ready=false;det.active=false;det.best=null;det.bestSim=0;return;}
  if(ai.cfgG!==isGtr()&&ai.w){ai.cfgG=isGtr();ai.w.postMessage({cfg:{on:ai.cfgG?AI_G.on:.7}});}
  det.ready=true;if(ai.newOn){ai.newOn=false;det.onsetC=det.clk;}
- const g=isGtr(),lo=g?AI_G.lo:AI_LO,ex=g?AI_G.cl:AI_CL,n=ai.res.peak,p=ai.pc;p.fill(0);let bass=-1,mx=0;for(let k=0;k<88;k++){const v=n[k];if(v<lo)continue;const pc=(k+21)%12;if(v>p[pc])p[pc]=v;if(v>mx)mx=v;}
+ const g=isGtr(),lo=g?AI_G.lo:AI_LO,ex=g?AI_G.cl:AI_CL,n=ai.res.peak,p=ai.pc,pl=ai.pcl;p.fill(0);pl.fill(0);let bass=-1,mx=0;for(let k=0;k<88;k++){const v=n[k];if(v>=AI_CAL_MIN&&v>pl[(k+21)%12])pl[(k+21)%12]=v;if(v<lo)continue;const pc=(k+21)%12;if(v>p[pc])p[pc]=v;if(v>mx)mx=v;}
  const nw=g?n:ai.res.notes;let mw=0;for(let k=0;k<88;k++)if(nw[k]>mw)mw=nw[k];const bn=mw>=lo?nw:n,bm=mw>=lo?mw:mx,br=g?AI_G.bass:AI_BASS;
  for(let k=0;k<88&&bass<0;k++)if(bn[k]>=Math.max(lo,bm*br))bass=(k+21)%12;// the bass: the lowest key near the strongest, sounding now (right after an inversion's strike the model adds a faint root below it: C3 under C/E)
  det.active=mx>0;det.bass=bass;let nc=0;for(let k=0;k<12;k++){det.raw[k]=p[k];det.chroma[k]=p[k]>=ex?p[k]:0;if(det.chroma[k])nc++;}if(nc<3||!ai.res.struck)det.chroma.fill(0);scoreChroma();if(det.best&&!aiFits(CH[det.best]))det.best=null,det.bestSim=0;}// the chroma (clear notes only, three or more, after a strike) just names the chord on the HUD; aiFits judges
@@ -116,12 +116,22 @@ function aiAnalyse(dt){det.clk+=dt;det.rms=ai.rms;det.flat=0;
 // B-1070: the perfect 5th of a chord with a 3rd may be missing. Pianists often leave it out of 7th chords, and the model hides a soft 5th as an overtone
 // of the root (the 5th is the root's 3rd partial): a real Dm7 (D F A C) was missed because A stayed under AI_LO. Root, 3rd and 7th still decide the chord,
 // so no other chord gets in: a wrong 3rd or 7th sounds as an extra note, and a missing root or 3rd still fails. Not when the 5th is the asked bass.
+// B-1073: calibration from the mic check. The check records how strongly the model hears each note name of the chords it asks on this piano and mic
+// (opt.mic.lev / opt.micG.lev: per pitch class, the weakest level it reached while the asked chord sounded). A note this piano sounds weakly then needs
+// only AI_CAL_K of that level (never below AI_CAL_MIN, just above what the model shows for a silent key) to count as part of the chord. Only the chord's
+// own notes get the lower bar: extra notes are judged as before, against the weakest chord note actually heard, so a wrong chord still fails.
+const AI_CAL_MIN=.18,AI_CAL_K=.8,AI_EX_NO5=.3;
+function aiCal(){if(typeof mc!='undefined'&&mc.learning)return null;const r=opt[micKey()];return r&&Array.isArray(r.lev)&&r.lev.length==12?r.lev:null;}
 function aiOptFifth(c){const r=c.root,f=(r+7)%12,has=i=>c.pcs.includes((r+i)%12);return has(7)&&(has(3)||has(4))&&c.bass!=f?f:-1;}
 function aiFits(c){const r=ai.res,p=ai.pc,g=isGtr();if(!r)return false;
  if(!g&&r.age<AI_MIN_AGE)return false;
  const early=!g&&r.age<AI_EARLY_AGE,LO=g?AI_G.lo:early?AI_LO_E:AI_LO,CL=g?AI_G.cl:early?AI_CL_E:AI_CL,EX=g?AI_G.ex:early?AI_EX_E:AI_EX,RT=g?AI_G.clear:early?AI_CLEAR_E:AI_CLEAR;
  if(g&&(r.age<AI_G.settle||r.since<AI_G.last))return false;// guitar: wait for the strum to finish
- const f5=aiOptFifth(c);let lo=1,ex=0,clear=0;for(let k=0;k<12;k++)if(c.pcs.includes(k)){if(k!=f5)lo=Math.min(lo,p[k]);if(p[k]>=CL)clear++;}else ex=Math.max(ex,p[k]);
- const ref=f5>=0&&p[f5]>=LO?Math.min(lo,p[f5]):lo;// a 5th that does sound still sets the bar for extra notes (else Cmaj7 got in for C: B .40 under .7 of C/E once G was skipped)
- if(lo<LO||clear<2||ex>=EX||(g?ex>=AI_G.exMin&&ex>=ref*RT:early?ex-AI_FLOOR>=(ref-AI_FLOOR)*RT:ex>=ref*RT))return false;// at least two notes of the chord clearly sounding: noise lights keys only faintly
+ const f5=aiOptFifth(c),cal=aiCal(),pl=ai.pcl;let lo=1,ref=1,ex=0,clear=0,no5=false;
+ for(let k=0;k<12;k++){if(!c.pcs.includes(k)){ex=Math.max(ex,p[k]);continue;}
+  let v=p[k]>=LO?p[k]:0;if(!v&&cal&&cal[k]!=null){const lk=Math.max(AI_CAL_MIN,Math.min(LO,cal[k]*AI_CAL_K));if(pl[k]>=lk)v=pl[k];}// B-1073: this piano's weak note
+  if(k!=f5){if(!v)return false;lo=Math.min(lo,v);}else if(!v)no5=true;if(v)ref=Math.min(ref,v);if(p[k]>=CL)clear++;}
+ // ref: the weakest chord note actually heard (a sounding optional 5th included, else Cmaj7 got in for C: B .40 under .7 of C/E once G was skipped)
+ if(!g&&no5&&ex>=AI_EX_NO5)return false;// with the 5th not heard there is less to go on, so a stray note must be fainter (Cmaj7 got in for C with a weak G: B at .40)
+ if(clear<2||ex>=EX||(g?ex>=AI_G.exMin&&ex>=ref*RT:early?ex-AI_FLOOR>=(ref-AI_FLOOR)*RT:ex>=ref*RT))return false;// at least two notes of the chord clearly sounding: noise lights keys only faintly
  return c.bass==null||det.bass==c.bass;}

@@ -125,6 +125,16 @@ async function session(b,room,gl){
   if(!ok&&!c.known){fail++;if(r.dbg)console.log('   accepted with',JSON.stringify(r.dbg));}rows.push([c.n,'ask '+c.ask,exp,r.hit?'ACCEPTED':'not accepted','best='+r.best,'sim('+c.ask+')='+r.sim.toFixed(2),'rival='+r.rival,ok?'ok':c.known?'KNOWN-BUG':'FAIL']);}
  console.log('\nChord detection (real Salamander piano -> game mic path)');
  for(const r of rows)console.log(r[0].padEnd(20),r[1].padEnd(10),('expect '+r[2]).padEnd(14),r[3].padEnd(13),r[4].padEnd(12),r[5].padEnd(16),r[6].padEnd(12),r[7]);
+ // B-1073: calibration from the mic check. With a saved calibration that says this piano sounds every note weakly, a note heard below the normal
+ // bar counts, but wrong and near chords must still be refused (the bar only drops for the asked chord's own notes).
+ {const setCal=v=>p.evaluate(v=>{__m.opt.mic=v?{lev:Array(12).fill(v),takes:[],quiet:0}:undefined;if(!v)delete __m.opt.mic;},v);
+  const SOFTN=process.env.CAL_SOFT?+process.env.CAL_SOFT:.025;
+  const soft=[['C, soft E (B-1073)',[48,55,60,67],[[64],SOFTN],'C'],['Dm7, soft F (B-1073)',[38,50,57,60],[[53],SOFTN],'Dm7'],['G7, soft B (B-1073)',[43,55,62,65],[[59],SOFTN],'G7']];
+  const r0=[],r1=[];for(const [n,m,x,a] of soft){await setCal(0);r0.push((await run(m,a,VEL,0,x)).hit);await setCal(.22);r1.push((await run(m,a,VEL,0,x)).hit);}
+  console.log('\nCalibration (B-1073): soft chord note accepted without / with a calibration: '+soft.map((s,i)=>s[0]+' '+(r0[i]?'yes':'no')+'/'+(r1[i]?'yes':'no')).join(', '));
+  if(!r1.some(Boolean)){fail++;console.log('FAIL calibration lets no softly heard chord note count');}
+  for(const c of CASES.filter(c=>c.expect=='nohit')){const r=await run(notes(c.play),c.ask,c.vel,c.seed,c.extra);if(r.hit){fail++;console.log('FAIL with a calibration a wrong chord got in: '+c.n);}}
+  console.log('ok   with a calibration every wrong / near chord is still refused');await setCal(0);}
  console.log('\nSoft vs normal: C major asked, volume = sample gain (normal game voice = '+VEL+')');
  let thr=null;
  for(const v of [VEL,...SOFT]){const r=await run(V.C,'C',v);console.log('  vol '+String(v).padEnd(6),r.hit?'ACCEPTED':'not accepted','best='+r.best,'sim(C)='+r.sim.toFixed(2));if(r.hit)thr=v;else if(thr!=null&&v<thr)break;}

@@ -27,12 +27,15 @@ const MC_STEPS=[['C','Play C major (C, E, G).'],['Am','Play A minor (A, C, E).']
 // guitar: open shapes a beginner knows (fingering after the chord), strummed once each; the same chords the piano check uses where they have an open shape
 const MC_STEPS_G=[['C','Strum an open C chord (x32010).'],['Am','Strum an open A minor (x02210).'],['G','Strum an open G chord (320003).'],['Em','Strum an open E minor (022000).'],['D','Strum an open D chord (xx0232).'],['E','Strum an open E chord (022100).'],['A','Strum an open A chord (x02220).'],['Dm','Strum an open D minor (xx0231).'],
  ['C','Now C again, strum it softly.',1],['G','Now G, strum it softly.',1],['Am','Now A minor, strum it softly.',1],[null,'Stay quiet for 3 seconds.']];
+// B-1073: the calibration the mic check saves: per pitch class, the median (lower middle) of the strongest levels the model reached for that note while an asked chord
+// containing it sounded (null = the check never asked it). aiFits (27-ai.js) uses it to let this piano's weak notes count.
+function micLev(){const out=[];for(let k=0;k<12;k++){const a=mc.lev&&mc.lev[k];out.push(a&&a.length?+[...a].sort((x,y)=>x-y)[(a.length-1)>>1].toFixed(3):null);}return out;}
 const mcSteps=()=>mc.steps||MC_STEPS;
 const MC_HOLD=.45,MC_LOST=.3,MC_LISTEN=1500,MC_QUIET=3000,MC_IDLE=25000,MC_TRIES=3;// the chord must sound right for MC_HOLD seconds (the ring), may wobble for MC_LOST; a struck chord that never fits ends the try after MC_LISTEN ms, silence after MC_IDLE ms; tries per chord
 const mc={idle:MC_IDLE,learning:false,state:'idle',i:0,takes:[],quiet:0,cur:null,t0:0,tt:0,iv:0,render:null,msg:'',tries:0,armC:0,hold:0,lost:0,sawAt:0,
  // the mic check is a stage you play (micStage in 80-flow.js builds the run and starts the mic); start only asks for it. begin runs once the stage exists: signs wait for each chord, the steps below drive them.
  start(){return micStage();},
- begin(){mc.steps=isGtr()?MC_STEPS_G:MC_STEPS;mc.learning=true;mc.ownMic=false;mc.takes=[];mc.quiet=0;mc.i=0;mc.msg='';mc.state='calib';mc.cur=null;mc.tries=0;mc.hold=0;mc.render&&mc.render();
+ begin(){mc.steps=isGtr()?MC_STEPS_G:MC_STEPS;mc.learning=true;mc.ownMic=false;mc.takes=[];mc.lev=[];mc.quiet=0;mc.i=0;mc.msg='';mc.state='calib';mc.cur=null;mc.tries=0;mc.hold=0;mc.render&&mc.render();
   clearInterval(mc.iv);mc.tt=0;mc.iv=setInterval(mc.tick,30);},
  next(){mc.i++;mc.cur=null;mc.tries=0;mc.msg='';mc.state='wait';mc.armC=det.clk;mc.hold=0;mc.lost=0;mc.sawAt=0;mc.t0=performance.now();if(mc.i>=mcSteps().length){mc.fit();return;}const st=mcSteps()[mc.i];mc.cur={ask:st[0],soft:!!st[2],rms:0};if(!st[0]){mc.state='quiet';mc.cur={rms:0};}mc.render&&mc.render();},
  tick(){const now=performance.now(),dt=Math.min(.1,(now-(mc.tt||now))/1000),st=mcSteps()[mc.i];mc.tt=now;
@@ -40,18 +43,19 @@ const mc={idle:MC_IDLE,learning:false,state:'idle',i:0,takes:[],quiet:0,cur:null
   if(mc.state=='calib'){if(det.ready){mc.i=-1;mc.next();}else mc.render&&mc.render();return;}
   if(mc.state=='wait'||mc.state=='hold'){if(!mc.cur||!st)return;// a step is being swapped (or the stage was left): nothing to judge yet
    const c=CH[st[0]],heard=det.ready&&det.onsetC>mc.armC&&!!ai.res&&ai.res.struck,fit=heard&&aiFits(c);mc.cur.rms=Math.max(mc.cur.rms,det.rms);if(heard&&!mc.sawAt)mc.sawAt=now;
+   if(heard){const pk=mc.cur.pk||(mc.cur.pk=new Array(12).fill(0));for(const k of c.pcs)pk[k]=Math.max(pk[k],ai.pcl[k]);}// B-1073: how strongly this piano's notes are heard
    if(mc.state=='wait'){if(fit){mc.state='hold';mc.hold=0;mc.lost=0;mc.render&&mc.render();}else if(mc.sawAt&&now-mc.sawAt>MC_LISTEN)mc.take(false);else if(now-mc.t0>mc.idle)mc.take(false);}
    else{if(fit){mc.lost=0;mc.hold=Math.min(1,mc.hold+dt/MC_HOLD);}else if((mc.lost+=dt)>MC_LOST){mc.state='wait';mc.hold=0;mc.render&&mc.render();}
     if(mc.hold>=1)mc.take(true);}
    return;}
   if(mc.state=='quiet'){const c=mc.cur;if(now-mc.t0>1000){c.sum=(c.sum||0)+det.rms;c.n=(c.n||0)+1;}if(now-mc.t0>MC_QUIET){mc.quiet=c.n?c.sum/c.n:c.rms;mc.next();}else c.rms=Math.max(c.rms,det.rms);}},// the room level: the average after the first second (a chord's last ring-out doesn't count)
  // a chord step ended: heard (the ring was full) or not; not heard asks again, after MC_TRIES tries the chord is left out
- take(ok){const c=mc.cur,now=performance.now();
+ take(ok){const c=mc.cur,now=performance.now();if(c.pk){for(const k of CH[c.ask].pcs)if(c.pk[k]>0)(mc.lev[k]=mc.lev[k]||[]).push(c.pk[k]);c.pk=null;}
   if(ok){mc.takes.push({ask:c.ask,soft:c.soft,rms:+c.rms.toFixed(4),heard:det.best||c.ask,ok:true});micSign('ok');mc.next();return;}
   if(++mc.tries>=MC_TRIES){mc.takes.push({ask:c.ask,soft:c.soft,rms:+c.rms.toFixed(4),heard:'',ok:false});micSign('skip');mc.next();return;}
   mc.msg=mc.sawAt?'That did not sound like '+CH[c.ask].name+'. Try again.':'I did not hear that. Try again.';mc.state='wait';mc.armC=det.clk;mc.sawAt=0;mc.t0=now;mc.hold=0;mc.render&&mc.render();},
  // the result is saved (so Settings can offer "Run it again" and "Reset"), the stage ends on its result panel (80-flow.js)
- fit(){opt[micKey()]={quiet:+mc.quiet.toFixed(4),when:Date.now(),takes:mc.takes};saveOpt();mc.learning=false;mc.state='done';clearInterval(mc.iv);micStageEnd();},
+ fit(){opt[micKey()]={quiet:+mc.quiet.toFixed(4),when:Date.now(),takes:mc.takes,lev:micLev()};saveOpt();mc.learning=false;mc.state='done';clearInterval(mc.iv);micStageEnd();},
  // the check turns the mic off again when it ends, unless a run with the mic is going
  release(){mc.learning=false;clearInterval(mc.iv);if(mc.ownMic&&!(playing()&&inputNow=='mic'))stopMic();mc.ownMic=false;},
  leave(){if(mc.state!='idle')mc.cancel();},
