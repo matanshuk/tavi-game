@@ -92,6 +92,7 @@ const STEPS=[['C',1],['Am',1],['F',1],['G',1],['E',1],['Bb',1],['F#m',1],['Eb',1
  console.log('     piano steps took '+times.join(' ')+' ms each');
  chk(await p.evaluate(()=>!document.getElementById('over').hidden&&/Mic check done/.test(document.getElementById('oT').textContent)&&/Chords heard/.test(document.getElementById('oX').textContent)&&!__m.det.on),'the stage ends on its result panel and lets the mic go');
  const fin=await p.evaluate(()=>({o:JSON.parse(JSON.stringify(__m.opt.mic)),ls:JSON.parse(localStorage.getItem('tavi-ch1')).mic,txt:document.getElementById('over').innerText}));
+ chk(Array.isArray(fin.o.lev)&&fin.o.lev.length==12&&fin.o.lev.filter(v=>typeof v=='number'&&v>=.21&&v<=1).length>=10,'B-1073: the check saves a calibration: how strongly each note name was heard ('+JSON.stringify(fin.o.lev)+')');
  chk(fin.o.takes.length==STEPS.length&&fin.o.takes.every(t=>t.ok),'all '+STEPS.length+' asked chords (loud and soft) recorded as good takes: '+fin.o.takes.map(t=>t.ok?'+':'-').join(''));
  chk(fin.ls&&fin.ls.takes.length==STEPS.length,'saved in localStorage');
  chk(!/\bAI\b|Classic|Copy my mic data/.test(fin.txt),'the result panel has no "AI", "Classic" or data button');

@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-12 14:38 | feature | The mic check calibrates again: it saves how strongly the model hears each note name on this piano and mic (`opt.mic.lev`), and the judge then lets a note this piano sounds weakly count for the asked chord (down to .21, one note per chord at most, never for extra notes). detect.js: a soft 3rd missed without calibration is accepted with it; every wrong/near chord still refused with a calibration; micCheck.js checks it is saved | Matan | B-1073 |
 | 2026-12-12 12:25 | workflow | Live: deploy fast-forwarded to main after PR #20 (B-1070..B-1072), "v0.8 · e8d50ad" | Matan | #20 |
 | 2026-12-12 11:37 | bug | Chord detection: a chord's perfect 5th may be missing when root and 3rd are clear (Matan: Dm7 hard to get on a real piano; the model hides a soft 5th as an overtone of the root, and pianists often leave it out). Wrong chords still rejected; detect.js adds Dm7 / no-5th / soft-5th hits and Dm-vs-Dm7, D5, Cm, D7 near misses | Matan | B-1070 · #20 |
 | 2026-12-12 11:37 | feature | Key and scale pickers (Free practice) are drop-downs in the game's look: wood button and parchment list instead of the white system list | Matan | B-1071 · #20 |

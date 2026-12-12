@@ -36,7 +36,7 @@ A pixel-art piano chord adventure: a static page with no server (intro and play 
 | `src/js/10-chords.js` | Chord engine: names, types, `chord()`, transposing. **Pure** (checked by `check-data.js`) | detection |
 | `src/js/15-load.js` | Image loading, ready promises, `opt` (saved options) | audio/input |
 | `src/js/20-audio.js` | Web Audio, piano voices, sound effects, volume | audio/input |
-| `src/js/25-mic.js` | Starting and stopping the mic, `det`, the judge `micMatch`, the mic check stage (`mc`) | detection |
+| `src/js/25-mic.js` | Starting and stopping the mic, `det`, the judge `micMatch`, the mic check stage (`mc`), which also saves the calibration the detector uses (`opt.mic.lev`, B-1073) | detection |
 | `src/js/27-ai.js` | The chord detector (B-1048, B-1053): Basic Pitch in a Web Worker (wasm, or the GPU where it is faster), fills the `det` fields; preloaded when the game opens | detection |
 | `src/js/30-input.js` | Held keys, keyboard map, Web MIDI, on-screen keys | audio/input |
 | `src/js/35-data.js` | Tiers, chapters, practice worlds, famous progressions, level test, bonus, speed climb. **Pure** (checked by `check-data.js`) | story/data |
