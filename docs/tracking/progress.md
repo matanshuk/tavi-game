@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-12 22:30 | workflow | CI time limit 25 to 40 minutes: with the round 9 tests the suite passed everything up to the guitar test and was cut off at 25 | Matan | #22 |
 | 2026-12-12 21:05 | feature | Connected the game to the real Supabase project (schema applied, project URL and publishable key in `17-cloud.js`); the real project is used only over https (the live site), so tests and `file://` copies never send anything | Matan | #22, B-1074 |
 | 2026-12-12 20:36 | fix | Story map: "Scroll for more" goes away at the bottom (it stayed after the map scrolled itself down) | Matan | B-1090 |
 | 2026-12-12 20:36 | change | One tutorial: a 9-step tour of the home screen the first time, instead of coach marks on every screen and tips in the first run; Settings: Show the tutorial again | Matan | B-1091 |
