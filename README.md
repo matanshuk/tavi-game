@@ -24,6 +24,7 @@ Every doc file and its purpose. Rules for every doc (who updates it, dates only 
 | [README.md](README.md) | Introduces Tavi: what it is, where to play, features, and this map |
 | [CLAUDE.md](CLAUDE.md) | How we work and develop: repo map, build and test, branches and deploy, rounds, QA, agents, conventions |
 | [LICENSE](LICENSE) | The license for our code and original art |
+| [docs/privacy.md](docs/privacy.md) | What the game stores and sends (sign-in, anonymous play numbers), and how to delete it |
 | [docs/credits.md](docs/credits.md) | Credits for third-party assets, their licenses, and the rule for adding more |
 | [docs/product/vision.md](docs/product/vision.md) | Why Tavi exists: who it's for, goals, what makes it different, open questions |
 | [docs/product/game-design.md](docs/product/game-design.md) | How the game works: modes, chapters, levels, inputs, detection, streaks and badges, saved data |

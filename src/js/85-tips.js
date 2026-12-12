@@ -1,4 +1,4 @@
-// 85-tips.js (story/data): Tips and tutorial. B-1029: a tip only when it helps (first time a thing appears, or after the player lost in that chapter). B-1038: the first-play tutorial and the coach marks on the main screens. What was shown is remembered in opt.tips.
+// 85-tips.js (story/data): Tips and tutorial. B-1029: a tip only when it helps (first time a thing appears, or after the player lost in that chapter). B-1091: one tutorial, a tour of the home screen the first time (it replaced B-1038's coach marks and in-run tips). What was shown is remembered in opt.tips.
 // opt.tips = {id:1} for everything shown (opt.tips.off = everything counts as seen: the tests set it); opt.hard = {chapter:1} when the player lost a story run there (cleared when they win it).
 const tipSeen=id=>!!(opt.tips&&(opt.tips[id]||opt.tips.off));
 function tipMark(id){opt.tips=opt.tips||{};if(opt.tips[id])return;opt.tips[id]=1;saveOpt();}
@@ -21,26 +21,16 @@ function coachHide(){coachEl.hidden=true;coachClear();clearTimeout(coachTimer);}
 // show one line; opts: n/of (step counter), next (label of the Next button or null), onNext, onSkip, top (above the action instead of at the bottom), target (an element to point at)
 function coachSay(text,o={}){clearTimeout(coachTimer);coachClear();$('coachT').textContent=(o.of>1?o.n+'/'+o.of+'  ':'')+text;coachEl.classList.toggle('tut',!!o.top);
  const nx=$('coachNext'),sk=$('coachSkip');nx.hidden=!o.next;nx.textContent=o.next||'';nx.onclick=o.onNext||null;sk.textContent=o.skip||'Skip';sk.onclick=o.onSkip||coachHide;coachEl.hidden=false;
- if(o.target){o.target.classList.add('coachHi');const P=$('scr').querySelector('.panel');requestAnimationFrame(()=>{if(!o.target.isConnected)return;o.target.scrollIntoView({block:'center'});const r=o.target.getBoundingClientRect(),c=coachEl.getBoundingClientRect();if(r.bottom>c.top-8)P.scrollTop+=r.bottom-c.top+8;});}}
-// ---------- coach marks on the main screens, once each ----------
-let coachSeq=0;
-function coachScreen(k){const steps=COACH[k];coachHide();const seq=++coachSeq;if(!steps||tipSeen('coach.'+k)||(k=='settings'&&setOver))return;
- setTimeout(()=>{if(seq!==coachSeq||$('scr').hidden)return;const B=$('scrB'),list=steps.map(s=>({el:B.querySelector(s.sel),t:s.t})).filter(s=>s.el);if(!list.length){return;}
-  const done=()=>{tipMark('coach.'+k);coachHide();};let i=0;
-  const go=()=>{const s=list[i],last=i==list.length-1;coachSay(s.t,{n:i+1,of:list.length,next:last?'Got it':'Next ›',onNext:()=>{if(last)done();else{i++;go();}},onSkip:done,target:s.el});};go();},k=='story'?900:350);}
-// leaving the screen closes its marks; the ones not finished come back next visit
-function coachLeave(){coachSeq++;if(!tut)coachHide();}
-// ---------- the tutorial: first play of chapter 1, stage 1 ----------
-// 0 read the sign (Next, or 5 s), 1 play the chord (until the first one is right), 2 keep the beat (Got it, or 6 s), 3 finished. Skip ends it at once.
-let tut=null;
-function tutEnd(){tipMark('tutor');tut=null;coachHide();}
-function tutShow(){const i=tut.i;coachSay(TUTOR[i],{n:i+1,of:3,top:true,next:i==1?null:i==2?'Got it':'Next ›',onNext:()=>{tut.i=i+1;tut.t=performance.now();if(tut.i>2)tutEnd();else tutShow();},onSkip:tutEnd,skip:'Skip tips'});tut.t=performance.now();}
-setInterval(()=>{
- const want=G.mode=='story'&&G.ch==1&&G.stage==0&&G.state=='play'&&playing()&&!tipSeen('tutor');
- if(!tut){if(want&&!G.paused&&G.obs.some(o=>o.st=='come')){tut={i:0,t:0,ok:G.stats.ok};tutShow();}return;}
- if(!want){tut=null;coachHide();return;}// the run was left or restarted somewhere else
- const age=performance.now()-tut.t;
- if(tut.i==0&&age>5000){tut.i=1;tutShow();}
- else if(tut.i==1&&G.stats.ok>tut.ok){tut.i=2;tutShow();}
- else if(tut.i==2&&age>6000)tutEnd();
-},200);
+ if(o.target){o.target.classList.add('coachHi');const P=$('scr').hidden?null:$('scr').querySelector('.panel');requestAnimationFrame(()=>{if(!o.target.isConnected)return;o.target.scrollIntoView({block:'nearest'});let r=o.target.getBoundingClientRect(),c=coachEl.getBoundingClientRect();if(P&&r.bottom>c.top-8){P.scrollTop+=r.bottom-c.top+8;r=o.target.getBoundingClientRect();}
+  // still covered (the home screen does not scroll): the bubble moves to the top
+  if(r.bottom>c.top-4&&r.top<c.bottom+4)coachEl.classList.add('tut');});}}
+// ---------- B-1091: the tutorial: one tour of the home screen, the first time the menu shows after the level is chosen ----------
+// It counts as seen as soon as it starts (leaving the menu ends it); Settings > "Show the tutorial again" plays it again.
+let coachSeq=0,tour=null;
+function tourStart(force){coachHide();if(!force&&(tipSeen('tour')||!opt.onb))return;const seq=++coachSeq;
+ setTimeout(()=>{if(seq!==coachSeq||$('menu').hidden)return;tipMark('tour');tour={i:0};
+  const done=()=>{tour=null;coachHide();};
+  const go=()=>{if(!tour)return;const i=tour.i,s=TOUR[i],last=i==TOUR.length-1,tg=s.sel?$('menu').querySelector(s.sel):null;
+   coachSay(s.t,{n:i+1,of:TOUR.length,next:last?"Let's play":'Next \u203A',onNext:()=>{if(last)done();else{tour.i++;go();}},onSkip:done,target:tg});};go();},force?150:700);}
+// leaving the menu (a screen or a run) closes the tour
+function coachLeave(){coachSeq++;tour=null;coachHide();}

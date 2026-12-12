@@ -1,0 +1,96 @@
+// 17-cloud.js (cloud): Sign in with Google, progress saved to the account, anonymous play events and the admin check: a small fetch client for Supabase (no library). Nothing touches the network unless CLOUD.url is set (B-1074 to B-1077).
+// The publishable (anon) key is public by design: every table is guarded by row-level security (db/schema.sql). The service-role key never goes into this repo.
+// Admin emails are not in the page: the server decides (is_admin()). Settings (opt) stay on the device; only prog and stats are synced.
+const CLOUD=(typeof window!='undefined'&&window.__TAVI_CLOUD)||(typeof location!='undefined'&&location.protocol=='https:'?{url:'https://kfnejpizhjdjogmufccp.supabase.co',key:'sb_publishable_IHar1sztz1AxLbRO40JBeA_zibr8h0G'}:{url:'',key:''});// the real project only over https (the live site), so local copies and tests never write to it; tests set window.__TAVI_CLOUD to a mock before the page script runs
+const cloudOn=()=>!!(CLOUD.url&&CLOUD.key);
+const cloudSt={user:null,admin:false,sync:'',pulled:false,dirty:false,sig:''};// user {id,email,name}; sync: '' | 'busy' | 'ok' | 'offline'
+let cloudSess=null,cloudTokP=null,cloudEvT=0,cloudSyncT=0;const cloudQ=[];
+const cloudAdmin=()=>cloudOn()&&cloudSt.admin;// the admin tools (Visit anyway, Test: unlock Master, Test: the whole party, the listening speed) show only when this is true
+// ---------- merge (pure): the better of each value, so signing in on a second device never loses anything ----------
+function mergeBest(a,b){
+ if(a==null)return b;if(b==null)return a;
+ if(typeof a=='number'&&typeof b=='number')return Math.max(a,b);
+ if(typeof a=='boolean'&&typeof b=='boolean')return a||b;
+ if(typeof a=='object'&&typeof b=='object'&&!Array.isArray(a)&&!Array.isArray(b)){const o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))o[k]=mergeBest(a[k],b[k]);return o;}
+ return a;}
+// l, r = {prog, stats}. prog: max of every number (stars, best score, totals, per-day counts, speed BPM), union of every object (stages, days, roots, told, lib, daily), or for flags;
+// badges keep the earlier date. The streak is worked out from prog.days, so the union of the days gives the longest streak with its latest date.
+// stats[chord] = [right, wrong, reaction sum, recent results]: the record with more tries wins whole (it stays consistent and merging twice changes nothing).
+function mergeProgress(l,r){
+ const pa=(l&&l.prog)||{},pb=(r&&r.prog)||{},p=mergeBest(pa,pb),bg={};
+ for(const k of Object.keys({...pa.badges,...pb.badges})){const x=(pa.badges||{})[k],y=(pb.badges||{})[k];bg[k]=x&&y?Math.min(x,y):x||y;}
+ if(Object.keys(bg).length)p.badges=bg;
+ const sa=(l&&l.stats)||{},sb=(r&&r.stats)||{},s={},n=v=>Array.isArray(v)?(v[0]||0)+(v[1]||0):-1;
+ for(const k of new Set([...Object.keys(sa),...Object.keys(sb)]))s[k]=n(sb[k])>n(sa[k])?sb[k]:sa[k];
+ return {prog:p,stats:s};}
+// ---------- the Supabase client ----------
+async function cloudReq(method,path,o={}){
+ const h={apikey:CLOUD.key},bearer=o.tok||(/^eyJ/.test(CLOUD.key)?CLOUD.key:'');// a legacy anon key is a JWT and may travel as the bearer; a new publishable key goes in apikey only
+ if(bearer)h.Authorization='Bearer '+bearer;if(o.body!==undefined)h['Content-Type']='application/json';if(o.prefer)h.Prefer=o.prefer;
+ try{return await fetch(CLOUD.url+path,{method,headers:h,body:o.body===undefined?undefined:JSON.stringify(o.body),keepalive:!!o.keep});}catch(e){return null;}}
+function cloudStore(s){cloudSess=s;try{s?localStorage.setItem('tavi-auth',JSON.stringify(s)):localStorage.removeItem('tavi-auth');}catch(e){}}
+const cloudNow=()=>Math.floor(Date.now()/1000);
+// a valid access token (refreshed when it has a minute left); '' when signed out or offline with an expired one
+function cloudToken(){const s=cloudSess;if(!s)return Promise.resolve('');if(s.exp-cloudNow()>60)return Promise.resolve(s.at);
+ return cloudTokP||(cloudTokP=(async()=>{try{
+  const r=await cloudReq('POST','/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:s.rt}});
+  if(!r)return s.exp>cloudNow()?s.at:'';
+  if(r.ok){const j=await r.json();cloudStore({...s,at:j.access_token,rt:j.refresh_token||s.rt,exp:cloudNow()+(+j.expires_in||3600)});return cloudSess.at;}
+  if(r.status>=400&&r.status<500)cloudDrop();return '';}finally{cloudTokP=null;}})());}
+function cloudDrop(){cloudStore(null);cloudSt.user=null;cloudSt.admin=false;cloudSt.pulled=false;cloudSt.dirty=false;cloudSt.sync='';cloudChanged();}
+// the implicit flow brings the tokens back in the page's #hash: read them and wipe the address bar
+function cloudReadHash(){const h=location.hash;if(!/[#&](access_token|error_description)=/.test('#'+h.replace(/^#/,'')))return false;
+ const q=new URLSearchParams(h.replace(/^#/,''));try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+ const at=q.get('access_token');if(!at)return false;
+ cloudStore({at,rt:q.get('refresh_token')||'',exp:cloudNow()+(+q.get('expires_in')||3600),user:null});return true;}
+function cloudSignIn(){if(!cloudOn())return;const back=location.href.split('#')[0];location.href=CLOUD.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(back);}
+async function cloudSignOut(){const t=await cloudToken();if(t)cloudReq('POST','/auth/v1/logout',{tok:t});cloudDrop();}
+async function cloudWho(){const t=await cloudToken();if(!t)return;const r=await cloudReq('GET','/auth/v1/user',{tok:t});if(!r||!r.ok){if(r&&r.status==401)cloudDrop();return;}
+ const j=await r.json(),m=j.user_metadata||{};cloudSt.user={id:j.id,email:String(j.email||'').toLowerCase(),name:m.full_name||m.name||''};if(cloudSess){cloudSess.user=cloudSt.user;cloudStore(cloudSess);}}
+async function cloudAdminCheck(){cloudSt.admin=false;const t=await cloudToken();if(!t)return;const r=await cloudReq('POST','/rest/v1/rpc/is_admin',{tok:t,body:{}});cloudSt.admin=!!(r&&r.ok&&(await r.json())===true);}
+// signed in (or still signed in from before): who, whether admin, then the merge with the cloud copy
+async function cloudStart(){cloudSt.user=cloudSess&&cloudSess.user||null;cloudChanged();await cloudWho();if(!cloudSt.user)return;cloudChanged();await Promise.all([cloudAdminCheck(),cloudSync()]);cloudChanged();}
+// ---------- progress: pull, merge, apply, push ----------
+const cloudCopy=()=>({v:1,prog:JSON.parse(JSON.stringify(prog)),stats:JSON.parse(JSON.stringify(stats))});
+function cloudApply(m){for(const k of Object.keys(prog))delete prog[k];Object.assign(prog,JSON.parse(JSON.stringify(m.prog)));
+ prog.ch=prog.ch||{};prog.ch1=prog.ch1||{};prog.daily=prog.daily||{};prog.lib=prog.lib||{};
+ for(const k of Object.keys(stats))delete stats[k];Object.assign(stats,JSON.parse(JSON.stringify(m.stats)));
+ try{localStorage.setItem('tavi-ch1-prog',JSON.stringify(prog));localStorage.setItem('tavi-stats',JSON.stringify(stats));}catch(e){}hubInfo();}
+async function cloudSync(){clearTimeout(cloudSyncT);cloudSyncT=0;if(!cloudSt.user)return;const t=await cloudToken();if(!t){cloudSt.sync='offline';cloudChanged();return;}
+ cloudSt.sync='busy';cloudChanged();
+ const r=await cloudReq('GET','/rest/v1/progress?select=data&user_id=eq.'+encodeURIComponent(cloudSt.user.id),{tok:t});
+ if(!r||!r.ok){cloudSt.sync='offline';cloudSt.dirty=true;cloudChanged();return;}
+ const rows=await r.json(),rd=rows[0]&&rows[0].data;
+ if(rd&&rd.prog){const m=mergeProgress({prog,stats},rd);if(JSON.stringify(m.prog)!=JSON.stringify(prog)||JSON.stringify(m.stats)!=JSON.stringify(stats))cloudApply(m);}// merged and applied in one step, nothing the player did in between is lost
+ cloudSt.pulled=true;await cloudPush(t);}
+async function cloudPush(tok,keep){if(!cloudSt.pulled||!cloudSt.user)return;cloudSt.dirty=false;const t=tok||(cloudSess&&cloudSess.exp-cloudNow()>5?cloudSess.at:'');
+ if(!t){cloudSt.dirty=true;cloudSt.sync='offline';cloudChanged();return;}
+ const r=await cloudReq('POST','/rest/v1/progress?on_conflict=user_id',{tok:t,keep,prefer:'resolution=merge-duplicates,return=minimal',body:{user_id:cloudSt.user.id,data:cloudCopy(),updated_at:new Date().toISOString()}});
+ if(r&&r.ok)cloudSt.sync='ok';else{cloudSt.sync='offline';cloudSt.dirty=true;}cloudChanged();}
+// saveProg and saveStats call this: a push within 8 s of the first change (saves stay local first; offline it waits for the next try)
+function cloudDirty(){if(!cloudSt.pulled||!cloudSt.user)return;cloudSt.dirty=true;if(!cloudSyncT)cloudSyncT=setTimeout(cloudSync,8000);}
+// "Delete my cloud data": the account's progress and the play numbers sent from this device, then sign out (the local progress stays on the device)
+async function cloudDelete(){const t=await cloudToken();if(!t)return false;const r=await cloudReq('POST','/rest/v1/rpc/delete_my_data',{tok:t,body:{p_did:cloudDid()}});if(!r||!r.ok)return false;await cloudSignOut();return true;}
+// ---------- anonymous play events (B-1075): a random device id, no name or email, numbers only ----------
+function cloudDid(){let d='';try{d=localStorage.getItem('tavi-did')||'';if(!d){const a=new Uint8Array(8);crypto.getRandomValues(a);d=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('tavi-did',d);}}catch(e){d=d||'nostore';}return d;}
+function cloudEvent(kind,data){if(!cloudOn())return;cloudQ.push({did:cloudDid(),kind,data:data||{}});if(cloudQ.length>200)cloudQ.shift();if(cloudQ.length>=20)cloudFlush();else if(!cloudEvT)cloudEvT=setTimeout(cloudFlush,3000);}
+function cloudFlush(){clearTimeout(cloudEvT);cloudEvT=0;if(!cloudOn())return;while(cloudQ.length)cloudReq('POST','/rest/v1/events',{body:cloudQ.splice(0,25),prefer:'return=minimal',keep:true});}// dropped silently when offline
+// the run: what was played and how it went (G.runEv is set in begin(), closed once)
+function cloudRunStart(cfg){if(!cloudOn())return;G.runEv=null;if(inputNow=='demo'||cfg.mode=='micstage')return;
+ const boss=cfg.how=='boss',o={mode:cfg.mode,ch:cfg.ch||null,world:cfg.world||cfg.id||null,how:cfg.how||null,stage:boss?3:(cfg.stage||0),tier:G.tier,input:inputNow,play:inputNow=='mic'?(isGtr()?'guitar':'piano'):null,bpm:BPM};
+ G.runEv={o,t0:performance.now(),ch:{}};cloudEvent('run_start',o);}
+function cloudRunEnd(result,st){const e=G.runEv;if(!e)return;G.runEv=null;
+ const ch={};for(const k of Object.keys(e.ch).slice(0,40))ch[k]=e.ch[k];
+ cloudEvent('run_end',{...e.o,stage:G.boss||G.state=='boss'?3:G.stage,result,stars:st||0,ok:G.stats.ok,miss:G.stats.miss,secs:Math.round((performance.now()-e.t0)/1000),chords:ch});}
+function cloudStageClear(){const e=G.runEv;if(!e||G.mode!='story')return;cloudEvent('stage_clear',{mode:G.mode,ch:G.ch,stage:G.stage,tier:G.tier,input:inputNow});}
+function cloudChord(name,ok){const e=G.runEv;if(!e)return;const a=e.ch[name]||(e.ch[name]=[0,0]);a[0]++;if(ok)a[1]++;}
+// ---------- admin numbers (the admin_stats function checks is_admin() on the server) ----------
+async function cloudAdminStats(days){const t=await cloudToken();if(!t)return null;const r=await cloudReq('POST','/rest/v1/rpc/admin_stats',{tok:t,body:{days}});return r&&r.ok?await r.json():null;}
+// ---------- startup (called from 99-start.js) ----------
+function cloudInit(){if(!cloudOn())return;
+ try{cloudSess=JSON.parse(localStorage.getItem('tavi-auth')||'null');}catch(e){cloudSess=null;}
+ cloudReadHash();
+ cloudEvent('visit',{ver:TAVI_VERSION,tier:opt.tier,input:opt.input,play:opt.play||'piano'});
+ if(cloudSess)cloudStart();
+ addEventListener('online',()=>{if(cloudSt.dirty)cloudSync();});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!='hidden')return;cloudFlush();if(cloudSt.dirty)cloudPush(null,true);});}

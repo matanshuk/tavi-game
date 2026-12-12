@@ -140,6 +140,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media(max-width:380px){.crow{grid-template-columns:minmax(0,1fr) auto auto;}.crow .tr{grid-column:1/-1}}
 .weak{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .weak span{font:9px var(--px);border:2px solid var(--ink);padding:6px 8px;background:#ffe0d6}
+.weak span.got{background:#d9f2d0;display:inline-flex;align-items:center;gap:6px}.weak span.got::before{content:'\2713';color:#2f7a2a}
+.wkX{font:10px var(--px);line-height:1;border:2px solid var(--ink);background:#fff4dc;color:var(--ink);padding:2px 5px;cursor:pointer;min-width:22px;min-height:22px}
 #pz .panel{max-width:360px}
 
 /* ---------- pixel UI kit (PixelLab): wood, parchment and brass, drawn at 2x ---------- */
@@ -162,7 +164,7 @@ h1{color:#c2451f;text-shadow:3px 3px 0 #2b1a12}
 .card{border-width:10px;border-image:var(--ui-wn) 5 fill / 10px stretch;background:none;color:#fff4dc;min-height:0;padding:4px 6px;grid-template-columns:auto 1fr;text-align:left;align-items:center;gap:8px}
 .card:hover{border-image-source:var(--ui-wh)}.card:active{border-image-source:var(--ui-wp);transform:translateY(2px);box-shadow:none}
 .card b{color:#fff4dc;text-shadow:2px 2px 0 #2b1a12}.card small{color:#ffe7b8;opacity:.9}
-.card.hot{border-image-source:var(--ui-gn);grid-column:1/-1}.card.hot:hover{border-image-source:var(--ui-gh)}.card.hot:active{border-image-source:var(--ui-gp)}
+.card.hot{border-image-source:var(--ui-gn);grid-column:1/-1;grid-template-columns:auto auto;justify-content:center}.card.hot:hover{border-image-source:var(--ui-gh)}.card.hot:active{border-image-source:var(--ui-gp)}
 .card.hot b{color:#3a1e08;text-shadow:1px 1px 0 rgba(255,240,190,.7)}.card.hot small{color:#5a3010}
 .card img{width:48px;height:48px;image-rendering:pixelated;grid-row:span 2}
 .card.hot img{width:72px;height:72px}
@@ -210,7 +212,7 @@ input[type=range]::-moz-range-track{background:transparent}
 .card{grid-template-columns:1fr;justify-items:center;text-align:center;border-width:8px;border-image-width:8px}
 .card img{grid-row:auto;width:40px;height:40px}
 .card b{font-size:clamp(9px,1.6vw,12px)}
-.card.hot{grid-template-columns:auto 1fr;justify-items:start;text-align:left;padding:6px 10px}
+.card.hot{grid-template-columns:auto auto;justify-content:center;justify-items:start;text-align:left;padding:6px 10px}/* B-1078: icon and title centred together in the wide Story card */
 .card.hot img{grid-row:span 2;width:64px;height:64px}.card.hot b{font-size:clamp(13px,2.4vw,18px)}
 .card:not(.hot) small{display:none}
 /* level choice (welcome): title with the subtitle under it, same height, text left */
@@ -278,7 +280,9 @@ button small{display:block;font:10px/1.3 var(--sk);margin-top:3px}
 .jmap .mg,.jmap .mgd,.jmap .mcl{position:absolute;left:0;top:0;width:100%;image-rendering:pixelated;display:block}.jmap .mg{height:100%}.jmap .mgd{width:auto;z-index:1;pointer-events:none}
 .jmap .mcl{z-index:4;cursor:pointer}
 .jmap .nd{position:absolute;z-index:3;width:clamp(30px,7vw,48px);height:clamp(30px,7vw,48px);transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:pointer;image-rendering:pixelated}
-.jmap .nd img{width:100%;height:100%;image-rendering:pixelated;display:block;filter:drop-shadow(0 2px 0 rgba(20,10,24,.55))}.jmap .nd.bs img{width:84%;height:84%;margin:8%}
+.jmap .nd img{width:100%;height:100%;image-rendering:pixelated;display:block;filter:drop-shadow(2px 0 0 #2b1a12) drop-shadow(-2px 0 0 #2b1a12) drop-shadow(0 2px 0 #2b1a12) drop-shadow(0 -2px 0 #2b1a12) drop-shadow(0 3px 0 rgba(20,10,24,.55))}
+/* B-1084: a light plate with a dark rim behind each stage, and a dark pixel outline round the pin, so stages stand out from the grass */
+.jmap .nd:not([disabled]){background:radial-gradient(circle closest-side,rgba(255,244,214,.92) 0 80%,#2b1a12 81% 92%,transparent 93%)}.jmap .nd.bs img{width:84%;height:84%;margin:8%}
 .jmap .nd:hover img{transform:translateY(-2px)}.jmap .nd[disabled]{cursor:default;opacity:.85}
 .jmap .nd.cur::before{content:'';position:absolute;inset:-5px;border:3px solid #ffd56b;box-shadow:0 0 0 2px #2b1a12;animation:ringPulse 1s steps(2) infinite}
 .jmap .nd b{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font:7px/1.2 var(--px);color:#3a1e08;background:rgba(255,244,220,.94);border:2px solid #4a2410;padding:2px 4px}/* placeLabels() moves each label to the spot where the road and the pins don't touch it (B-19) */
@@ -411,3 +415,4 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
 .pkList [role=option]{min-height:32px;border:0;background:transparent;color:#3a1e08;font:9px var(--px);text-align:left;padding:0 8px;cursor:pointer}
 .pkList [role=option]:hover,.pkList [role=option]:focus{background:rgba(122,74,38,.22);outline:0}
 .pkList [role=option][aria-selected=true]{background:#e8a317;color:#2b1a12}
+.card[hidden]{display:none}

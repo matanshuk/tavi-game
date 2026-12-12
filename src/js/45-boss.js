@@ -3,7 +3,8 @@
 const BOSS={metro:{hp:6,x:530,cx:-6,cy:-70},willow:{hp:6,x:520,cx:0,cy:-92},bell:{hp:6,x:508,cx:0,cy:-90},jukebox:{hp:6,x:520,cx:0,cy:-88},shadow:{hp:6,x:490,cx:0,cy:-100},prism:{hp:6,x:500,cx:0,cy:-124},static:{hp:6,x:500,cx:0,cy:-122}};
 const tc=s=>s.toLowerCase().replace(/(^|\s)\w/g,c=>c.toUpperCase());
 // boss difficulty by tier (advisor r9): more HP and phases, faster each phase, key changes and memory signs on Hard
-const BT=[{hp:1,ph:2,def:3,refill:9,bpm:0,win:[.13,.24],key:0,fade:0,heal:0},{hp:1.5,ph:3,def:4,refill:2,bpm:8,win:[.13,.24],key:1,fade:0,heal:0},{hp:2,ph:4,def:4,refill:1,bpm:12,win:[.10,.20],key:2,fade:1,heal:.5}];
+const BT=[{hp:1,ph:2,def:3,refill:9,bpm:0,win:[.13,.24],key:0,fade:0,heal:0,gap:1.8},{hp:1.5,ph:3,def:4,refill:2,bpm:8,win:[.13,.24],key:1,fade:0,heal:0,gap:1.5},{hp:2,ph:4,def:4,refill:1,bpm:12,win:[.10,.20],key:2,fade:1,heal:.5,gap:1.2}];
+// gap (B-1087): the least time in seconds between two notes of one volley reaching the hero. The volley grows to 3-4 notes as the boss weakens; they used to fly 70 px apart (about .55 s), too fast to play with the mic, so in the last phase they could not be played in time
 function startBoss(){
  const C=G.chap,D=BOSS[C.boss],bt0=BT[tdx(G.tier||0)],bt=C.boss=='static'?{...bt0,ph:bt0.ph+1}:bt0;   // B-1016: Static has one phase more than the others (Easy 3, Medium 4, Hard 5), the last one is the storm
  Object.assign(G,{state:'boss',obs:[],lives:G.run.bossLives||G.run.lives,maxLives:G.run.bossLives||G.run.lives,combo:0,armed:null,queue:[],last:null,last2:null,paused:false,beat0:T,hold:false,ev:null});
@@ -57,6 +58,8 @@ function bossAnim(b,n){if(b.anim!=n){b.anim=n;b.at=T;}}
 const coreXY=b=>({x:b.x+b.D.cx,y:FY+b.D.cy});
 // the willow plays her phrase before you echo it (a soft chord and its echo)
 function playCall(c){if(!ac||inputNow=='mic')return;for(const pc of c.pcs){const m=57+((pc-9+12)%12);const v=noteOn(m,.45);setTimeout(()=>noteOff(v),380);setTimeout(()=>{const w=noteOn(m,.18);setTimeout(()=>noteOff(w),300);},260);}}
+// B-1087: send the notes of a volley that are due
+function bossPend(b){if(!b.pend)return;while(b.pend.length&&T>=b.pend[0].at)G.obs.push(b.pend.shift().mk());}
 function bossUpdate(dt){
  const b=G.boss;b.x+=(b.D.x-b.x)*Math.min(1,dt*2);b.flash=Math.max(0,b.flash-dt);
  b.lift+=((b.liftT||0)-b.lift)*Math.min(1,dt*8);
@@ -90,10 +93,13 @@ function bossUpdate(dt){
  if(b.act){const a=b.act;
   if(a.k=='warn'){bossAnim(b,'b_warn');if(T-b.at>.65){a.k=a.kind;b.at=T;bossAnim(b,a.kind=='swing'?'b_swing':'b_spit');
     if(a.kind=='swing'){const so={type:'swing',ch:nextChord(),x:b.x-80,v:130+lost*48+(b.phase||0)*14,st:'come',t:0};if(b.kind=='prism')so.pr=prismTrio(so.ch,b,0);if(b.kind=='static')so.nz=staticNz(b);G.obs.push(so);sfx('swish');}
-    else{const n=1+(lost>.3?1:0)+(lost>.6?1:0)+(b.phase>=3?1:0),y0=b.kind=='bell'?FY-120:b.kind=='jukebox'?24:b.kind=='shadow'?FY-130:b.kind=='prism'?FY-100:FY-150;for(let i=0;i<n;i++){const no={type:'note',ch:nextChord(),x:b.x-60-i*(b.kind=='prism'?96:70),y:y0,y0,vx:-(95+lost*36),st:'come',t:0,w:i};if(b.kind=='prism')no.pr=prismTrio(no.ch,b,i*.9);if(b.kind=='static')no.nz=staticNz(b);G.obs.push(no);}}}}
+    else{const n=1+(lost>.3?1:0)+(lost>.6?1:0)+(b.phase>=3?1:0),y0=b.kind=='bell'?FY-120:b.kind=='jukebox'?24:b.kind=='shadow'?FY-130:b.kind=='prism'?FY-100:FY-150,vx=-(95+lost*36),sp=b.kind=='prism'?96:70,gap=Math.max(sp/-vx,(b.bt&&b.bt.gap)||1.5);b.pend=[];
+     // B-1087: the notes of a volley leave the boss one after another, gap seconds apart, all from the same spot (spaced in place they would start next to the hero)
+     for(let i=0;i<n;i++)b.pend.push({at:T+i*gap,mk:()=>{const no={type:'note',ch:nextChord(),x:b.x-60,y:y0,y0,vx,st:'come',t:0,w:i};if(b.kind=='prism')no.pr=prismTrio(no.ch,b,i*.9);if(b.kind=='static')no.nz=staticNz(b);return no;}});bossPend(b);}}}
   else if(T-b.at>.7){b.act=null;bossAnim(b,'b_idle');}
   return;
  }
+ bossPend(b);if(b.pend&&b.pend.length)return;// B-1087: a volley still leaving the boss
  if(!G.obs.some(o=>o.st=='come')){b.next-=dt;bossAnim(b,'b_idle');
   if(b.bt&&!b.open){const ph=Math.min(b.bt.ph-1,Math.floor((1-b.hp/b.max)*b.bt.ph+1e-6));if(ph>b.phase){bossPhase(b,ph);return;}}
   if(b.next<=0){
@@ -127,7 +133,7 @@ function plate(t){$('oPl').textContent='';}
 function masterCheck(st,box){if(st>=3&&G.tier==2&&!prog.master&&G.mode!='place'&&G.mode!='demo'){prog.master=true;saveProg();badge('master');const p=document.createElement('p');p.className='note';p.innerHTML='<b>Master level unlocked!</b> Jazz chords in every key, very fast. Turn it on in Settings.';box.append(p);}}
 // B-1057: no mistakes = 3 stars, 1-2 mistakes = 2, 3 or more = 1
 function stars(){return G.stats.miss==0?3:G.stats.miss<=2?2:1;}
-function endPanel(s){G.state='menu';G.won=true;const st=stars(),C=G.chap;$('oX').innerHTML='';const cpm=logRun();
+function endPanel(s){G.state='menu';G.won=true;const st=stars(),C=G.chap;cloudRunEnd('win',st);$('oX').innerHTML='';const cpm=logRun();
  if(G.mode=='story'){const pc=prog.ch[C.n]||(prog.ch[C.n]={});const r=pc[G.tier]||(pc[G.tier]={stars:0,best:0});r.stars=Math.max(r.stars,st);r.best=Math.max(r.best,G.score);prog.played=true;saveProg();}
  $('oT').textContent=G.mode=='party'?'Party test complete!':'Chapter '+C.n+' complete!';const o=$('oS');o.textContent='';const sp=bStars(st,true);plate('CLEAR!');
  o.append(sp,s+' points · '+G.stats.ok+' chords right · '+G.stats.miss+' missed · '+TIERS[G.tier].name+(cpm?' · '+cpm+' chords/min':''));

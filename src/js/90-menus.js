@@ -23,7 +23,8 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
 const TAVI_VERSION='/*VERSION*/';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
-function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachScreen(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
+let scrKey='';
+function openScr(k){scrKey=k;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
 // ---------- story map (B-1011): a winding road through the 7 worlds, painted in code ----------
@@ -186,12 +187,12 @@ SCR.story=B=>{$('scrT').textContent='Story';
   info.style.top=Math.min(H-220,Math.max(0,parseFloat(b.style.top)+30))+'px';}
  // a tap on the clouds says what hides there (the stages stay playable: every land is open from the start)
  mp._cloud=e=>{const y=e.clientY-mp.getBoundingClientRect().top,w=Math.min(6,Math.max(r0+1,Math.floor((y-TOP)/SEC)));
-  say('Chapter '+(w+1)+' is hidden in the clouds','The clouds clear when you beat the boss of chapter '+(r0+1)+'. You can still visit early.',y-20,el('div',{class:'acts'},btn('Visit anyway',()=>begin({mode:'story',ch:w+1,how:'story'}),'go')));};
+  say('Chapter '+(w+1)+' is hidden in the clouds','The clouds clear when you beat the boss of chapter '+(r0+1)+'.'+(cloudAdmin()?' You can still visit early.':''),y-20,cloudAdmin()?el('div',{class:'acts'},btn('Visit anyway',()=>begin({mode:'story',ch:w+1,how:'story'}),'go')):null);};
  mp.append(info);
  mp.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mtap,.bell');if(t){ensureAudio();mp.dataset.sound=mapSound(t.dataset.k)?t.dataset.k:'';}mapScare(mp,e);});// B-1069; data-sound = what the last tap played ('' = nothing, a sound was still going)
  const party=el('div',{class:'item'},el('div',{},el('h3',{},'Test: the whole party'),el('p',{},'Minor, diminished and augmented players, the 7 and the sus magnets, all at once.')),el('div',{class:'acts'},btn('Play',()=>begin({mode:'party',how:'play'}))));
  const hint=el('div',{class:'scrHint'},'▼ Scroll for more ▼');
- B.append(el('p',{class:'note'},'Difficulty: '+TIERS[opt.tier].name),mp,party,hint);
+ B.append(el('p',{class:'note'},'Difficulty: '+TIERS[opt.tier].name),mp,...(cloudAdmin()?[party]:[]),hint);
  let bw=mp.clientWidth;mapBuild(mp,bw,{H,r0});
  if(gateAnim){// the clouds of the world that just opened, in their own layer on top, clipped to that world. B-1072: they part from the gate outward:
   // the left half drifts off to the left, the right half to the right, both rising and thinning, while a warm light spreads from the gate and gold
@@ -225,10 +226,12 @@ SCR.story=B=>{$('scrT').textContent='Story';
  placeLabels();requestAnimationFrame(()=>requestAnimationFrame(placeLabels));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeLabels);
  let rq=0;addEventListener('resize',function rs(){if(!mp.isConnected){removeEventListener('resize',rs);return;}cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(mp.clientWidth&&mp.clientWidth!=bw){bw=mp.clientWidth;mapBuild(mp,bw,{H,r0});}placeLabels();});});
  // the scroll hint goes away once the player has scrolled (or when nothing scrolls); on open the map scrolls to where the player is
- const pnl=$('scr').querySelector('.panel');let auto=true;pnl.onscroll=()=>{if(!auto&&pnl.scrollTop>30)hint.hidden=true;};
+ const pnl=$('scr').querySelector('.panel');let auto=true;
+ // B-1090: also gone at the bottom (it said "scroll for more" with nothing left below, e.g. after the map scrolled itself down to the player)
+ let top0=0;const hintUpd=()=>{if(auto)top0=pnl.scrollTop;if(pnl.scrollTop+pnl.clientHeight>=pnl.scrollHeight-40||(!auto&&Math.abs(pnl.scrollTop-top0)>30))hint.hidden=true;};pnl.onscroll=hintUpd;// top0: where the map scrolled itself; the player's own scroll away from it hides the hint
  // scroll now and again after two frames (Safari can hold back animation frames for a while)
  const toHere=()=>{const top=mp.getBoundingClientRect().top-pnl.getBoundingClientRect().top+pnl.scrollTop+curY;if(top>pnl.clientHeight-90)pnl.scrollTop=Math.round(top-pnl.clientHeight*.45);};
- toHere();requestAnimationFrame(()=>requestAnimationFrame(toHere));setTimeout(()=>{auto=false;},300);};
+ toHere();requestAnimationFrame(()=>requestAnimationFrame(()=>{toHere();hintUpd();}));setTimeout(()=>{top0=pnl.scrollTop;auto=false;hintUpd();},300);};
 // B-1069: a tap near the little note butterflies sends them flying away from it; later they drift back (CSS translate, apart from their own fluttering animation)
 function mapScare(mp,e){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  for(const b of mp.querySelectorAll('.bf')){const r=b.getBoundingClientRect(),dx=r.left+r.width/2-e.clientX,dy=r.top+r.height/2-e.clientY,d=Math.hypot(dx,dy);if(d>MAPBF_R)continue;
@@ -251,7 +254,7 @@ SCR.practice=B=>{$('scrT').textContent='Practice';
   tiles.append(T_);
   const shot=()=>{try{img.src=worldShot(w.skin,1,380,320,180).toDataURL();}catch(e){}};allLoaded?shot():ready.then(shot);}}
  const L=el('div',{class:'list'});
- const w=weakList(6);if(w.length)L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Your weak chords'),el('div',{class:'weak'},...w.map(n=>el('span',{},n)))),el('div',{class:'acts'},btn('Drill them',()=>begin({mode:'practice',world:'free',src:'weak',len:24})))));
+ const w=weakList(6);if(w.length){const anyM=w.some(wkMastered);L.append(el('div',{class:'item wkItem'},el('div',{},el('h3',{},'Your weak chords'),el('div',{class:'weak'},...w.map(n=>wkMastered(n)?el('span',{class:'got'},n,el('button',{type:'button',class:'wkX','aria-label':'Remove '+n+' from weak chords',title:'Right '+WK_CLEAR+' times in a row: remove it',on:{click:e=>{e.stopPropagation();wkRemove(n);openScr('practice');}}},'\u00D7')):el('span',{},n))),anyM?el('p',{class:'note'},'\u2713 = right '+WK_CLEAR+' times in a row. Tap \u00D7 to remove it; a new miss brings it back.'):null),el('div',{class:'acts'},btn('Drill them',()=>begin({mode:'practice',world:'free',src:'weak',len:24})))));}// B-1088: a mastered chord gets a remove button
  B.append(el('p',{class:'note'},'Your level: '+TIERS[opt.tier].name+'. Every world has its own level and chord style. Practice never ends in game over.'),stopRow(),el('h2',{class:'sech'},'Practice worlds'),...secs,L,el('button',{class:'go bigfree',on:{click:()=>openScr('free')}},'Free practice',el('small',{},'Pick a key or random chords, chord types, tempo and length')));};
 let FREE={src:'key',skey:0,scale:'major',key:0,minor:false,sev:false,quals:['maj','min'],bass:'root',len:16,bpm:0};
 try{Object.assign(FREE,JSON.parse(localStorage.getItem('tavi-free')||'{}'));}catch(e){}
@@ -312,8 +315,7 @@ SCR.progress=B=>{$('scrT').textContent='Progress';const D=prog.days||{},today=da
   B.append(el('div',{class:'lab'},'Your chords'),W);
   if(rows.length>CROWS){const more=btn('Show all '+rows.length+' chords',()=>{W.replaceChildren(...rows.map(row));more.remove();});B.append(more);}}
  else B.append(el('p',{class:'note'},'Play a few runs and your chord stats show up here.'));
- const L=el('div',{class:'list'});for(const n of Object.keys(CHAPTERS).map(Number)){const pc=prog.ch[n]||{};L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Chapter '+n+': '+CHAPTERS[n].title),el('p',{},[0,1,2].map(t_=>TIERS[t_].name+' '+starTxt(pc[t_]&&pc[t_].stars)).join('   ')))));}
- B.append(el('div',{class:'lab'},'Stars'),L);
+ // B-1082: no per-chapter stars list here (the story map shows them); badges and Daily stay
  const bg=prog.badges||{},BG=el('div',{class:'badges'});for(const [id,nm,ds] of BADGES)BG.append(el('div',{class:'bdg'+(bg[id]?' got':''),title:ds},el('img',{src:badgeIcon(id,!!bg[id]),alt:''}),el('b',{},nm),el('small',{},ds)));
  B.append(el('div',{class:'lab'},'Badges '+BADGES.filter(b_=>bg[b_[0]]).length+' / '+BADGES.length),BG);};
 SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010: over = opened on top of a run
@@ -321,7 +323,7 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
   el('div',{class:'row'},btn('Restart the run',restartRun,'go'),btn('Keep playing (undo)',()=>{[opt.tier,opt.bpm,opt.input]=setOver.snap;saveOpt();endSettingsOver();}))));}
  const tn=el('p',{class:'note tierNote'},tierText(opt.tier));
  B.append(el('div',{class:'lab'},'Difficulty'),seg(tiersOpen().map(i=>[i,TIERS[i].name]),()=>opt.tier,v=>{opt.tier=v;saveOpt();syncT();tn.textContent=tierText(v);},tiersOpen().length>3?'seg3 seg4':'seg3'),tn);
- if(!prog.master)B.append(el('p',{class:'note'},'🔒 Master: get 3 stars on any Hard run (story, Hard world or daily) to unlock it. '),btn('Test: unlock Master',()=>{prog.master=true;saveProg();badge('master');openScr('settings');}));
+ if(!prog.master)B.append(el('p',{class:'note'},'🔒 Master: get 3 stars on any Hard run (story, Hard world or daily) to unlock it. '),...(cloudAdmin()?[btn('Test: unlock Master',()=>{prog.master=true;saveProg();badge('master');openScr('settings');})]:[]));
  const hc=el('input',{type:'checkbox'});hc.checked=opt.hints;hc.onchange=()=>{opt.hints=hc.checked;saveOpt();};// B-1025: the hints sit next to the difficulty
  B.append(el('label',{class:'chk hintChk'},hc,'Show chord hints (notes under each sign, keys light up)'));
  const tv=el('span',{}),sl=tempoSlider(50,140),auto=el('input',{type:'checkbox'});
@@ -340,7 +342,7 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
    row.style.gridTemplateColumns=row.children.length>1?'':'1fr';};
   mc.box=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);
   // B-1052 (6): how fast the game listens on this device, refreshed while Settings is open (never says how: no "AI")
-  const sp=el('p',{class:'note',id:'listenSpeed'});const upd=()=>{sp.textContent=aiSpeedText();if(sp.isConnected)setTimeout(upd,1500);};upd();B.append(sp);setTimeout(upd,1500);}
+  if(cloudAdmin()){const sp=el('p',{class:'note',id:'listenSpeed'});const upd=()=>{sp.textContent=aiSpeedText();if(sp.isConnected)setTimeout(upd,1500);};upd();B.append(sp);setTimeout(upd,1500);}}
  B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'20 chords','about 3 min'],[40,'40 chords','about 6 min'],[80,'80 chords','about 12 min']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();}));
  const mu=el('input',{type:'checkbox'});mu.checked=opt.music!==false;mu.onchange=()=>{opt.music=mu.checked;saveOpt();};
  B.append(el('label',{class:'chk'},mu,'Backing music: bass and light drums (always off with the microphone)'));
@@ -348,16 +350,50 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
   const sync=()=>{tv.textContent=Math.round(sl.value)+'%';};sl.value=Math.round((opt[k]??1)*100);sync();
   sl.oninput=()=>{opt[k]=+sl.value/100;applyVol();sync();};sl.onchange=saveOpt;   // live while dragging, saved when let go
   B.append(el('div',{class:'lab'},name),el('div',{class:'sl'},el('span',{},'0'),sl,tv));}
+ if(!over&&cloudOn())B.append(...acctRows());
  if(over)B.append(el('p',{class:'note'},'The mic check, level test and reset are in Settings from the main menu.'));else{
  B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Find my level',()=>openScr('onb'))));
  // B-1038: the tutorial tips and the coach marks on each main screen show again
- {const tb=btn('Show the tips again',()=>{tipsAgain();tb.textContent='Tips will show again ✓';},'ghost');tb.id='tipsAgain';B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},tb));}// B-1026: one button: the welcome screen offers a quick pick or the level test
+ {const tb=btn('Show the tutorial again',()=>{tipsAgain();toMenu();tourStart(true);},'ghost');tb.id='tipsAgain';B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},tb));}// B-1026: one button: the welcome screen offers a quick pick or the level test
  {const ti=el('input',{type:'text',id:'rsWord',autocomplete:'off',autocapitalize:'characters',spellcheck:'false','aria-label':'Type DELETE to confirm',placeholder:'DELETE'}),yes=btn('Yes, delete everything',()=>{if(ti.value.trim().toUpperCase()!='DELETE')return;for(const k of ['tavi-ch1-prog','tavi-stats'])localStorage.removeItem(k);location.reload();},'ghost danger');yes.id='rsYes';yes.disabled=true;
   ti.oninput=()=>{yes.disabled=ti.value.trim().toUpperCase()!='DELETE';};// B-1025: the delete button works only after the word DELETE is typed
   B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Reset progress',()=>{const w=$('rsConf');if(w){w.hidden=false;ti.value='';yes.disabled=true;w.scrollIntoView({block:'nearest'});}},'ghost danger')),
   el('div',{class:'warn',id:'rsConf',hidden:''},el('p',{style:'margin:0 0 8px'},'Delete ALL your stars, records, streak and chord stats on this device? This cannot be undone. Type DELETE to confirm.'),ti,
    el('div',{class:'row'},btn('Cancel',()=>{$('rsConf').hidden=true;},'go'),yes)));}}
  B.append(el('p',{class:'note'},'Tavi '+TAVI_VERSION),el('p',{class:'note'},'Piano sound: Salamander Grand Piano by Alexander Holm (CC BY 3.0).'));};
+// ---------- account (B-1074, B-1077) and admin (B-1076) ----------
+const PRIVACY_URL='https://github.com/matanshuk/tavi-game/blob/main/docs/privacy.md';
+const syncText=()=>cloudSt.sync=='busy'?'Saving...':cloudSt.sync=='ok'?'Saved to your account':cloudSt.sync=='offline'?'Offline: your progress will be saved when you are connected':'';
+function acctRows(){const rows=[el('div',{class:'lab'},'Account')];
+ if(!cloudSt.user&&!cloudSess){rows.push(el('p',{class:'note'},'Optional. Sign in to keep your stars, badges and streak on every device you play on. The game works the same without it.'),el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Sign in with Google',cloudSignIn,'go')));}
+ else if(!cloudSt.user)rows.push(el('p',{class:'note'},'Signing in...'));
+ else{const cf=el('div',{class:'warn',id:'dlConf',hidden:''},el('p',{style:'margin:0 0 8px'},'Delete your saved progress from the cloud and the play numbers sent from this device, and sign out? Your progress on this device stays.'),
+   el('div',{class:'row'},btn('Cancel',()=>{cf.hidden=true;},'go'),btn('Yes, delete',async()=>{const ok=await cloudDelete();if(!ok)cf.querySelector('p').textContent='Could not reach the cloudSt. Try again when you are online.';},'ghost danger')));
+  rows.push(el('p',{class:'note'},'Signed in as '+(cloudSt.user.name||cloudSt.user.email)),el('p',{class:'note',id:'acctSync'},syncText()),
+   el('div',{class:'row'},btn('Sign out',()=>cloudSignOut()),btn('Delete my cloud data',()=>{cf.hidden=false;},'ghost danger')),cf);}
+ rows.push(el('p',{class:'note'},'Privacy: if you sign in, your progress is saved to your account. Everyone sends anonymous play numbers (a random device code, no name or email). The game never records or stores sound, and never asks for your contacts. ',el('a',{href:PRIVACY_URL,target:'_blank',rel:'noopener'},'Read more')));
+ return rows;}
+// the screens that show different things for a signed-in player or an admin are built again when that changes
+function cloudChanged(){const c=$('adminCard');if(c)c.hidden=!cloudAdmin();
+ const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin();const was=cloudSt.sig;cloudSt.sig=sig;
+ const s=$('acctSync');if(s)s.textContent=syncText();
+ if(sig!=was&&was!==''&&!$('scr').hidden&&!setOver&&(scrKey=='settings'||scrKey=='story')){const p=$('scr').querySelector('.panel'),y=p.scrollTop;openScr(scrKey);p.scrollTop=y;}}
+SCR.admin=B=>{$('scrT').textContent='Admin';
+ if(!cloudAdmin()){B.append(el('p',{class:'note'},'This screen is for the game admins.'));return;}
+ const box=el('div',{class:'adminBox',style:'display:grid;gap:10px'},el('p',{class:'note'},'Loading the numbers...'));B.append(box,el('p',{class:'note'},'The other admin tools show where they belong: Visit anyway on the story map, Test: the whole party under it, Test: unlock Master and the listening speed in Settings.'));
+ cloudAdminStats(14).then(s=>{if(!box.isConnected)return;box.replaceChildren(...adminView(s));});};
+function adminView(s){if(!s)return [el('p',{class:'note'},'Could not load the numbers. Check the connection and try again.')];
+ const out=[],n=v=>String(v||0),P=s.players||{},R=s.runs||{};
+ out.push(el('div',{class:'pstat'},el('div',{},el('b',{},n(P.total)),el('small',{},'players')),el('div',{},el('b',{},n(P.returning)),el('small',{},'came back')),el('div',{},el('b',{},n(R.finished)+' / '+n(R.started)),el('small',{},'runs finished / started'))));
+ const D=s.days||[],mx=Math.max(1,...D.map(x=>x.players||0));
+ const ch=el('div',{class:'pchart',style:'grid-template-columns:repeat('+Math.max(1,D.length)+',1fr)'});for(const x of D)ch.append(el('div',{class:'pcol',title:x.players+' players · '+x.runs+' runs'},el('i',{style:'height:'+Math.round((x.players||0)/mx*100)+'%'}),el('small',{},String(x.d||'').slice(8))));
+ out.push(el('div',{class:'lab'},'Players per day'),ch);
+ const rows=(s.dropoff||[]).map(x=>el('div',{class:'crow'},el('b',{},'Ch '+x.ch+' · '+(x.stage==3?'boss':'stage '+(x.stage+1))),el('span',{class:'vd'},n(x.clear||x.win)+' passed'),el('span',{class:'pc'},n(x.lose)+' lost · '+n(x.quit)+' left')));
+ out.push(el('div',{class:'lab'},'Where players stop'),rows.length?el('div',{class:'crows'},...rows):el('p',{class:'note'},'No story runs yet.'));
+ const cr=(s.chords||[]).map(x=>el('div',{class:'crow'},el('b',{},x.chord+' · '+x.input),el('span',{class:'vd'},n(x.hit)+' / '+n(x.asked)),el('span',{class:'pc'},Math.round((x.hit||0)/Math.max(1,x.asked||0)*100)+'%')));
+ out.push(el('div',{class:'lab'},'Chord hit rate by input'),cr.length?el('div',{class:'crows'},...cr):el('p',{class:'note'},'No chord numbers yet.'));
+ const M=s.mic||{};out.push(el('p',{class:'note'},'Mic checks: '+n(M.checks)+(M.checks?' · chords heard on average: '+Math.round((M.heard_avg||0)*10)/10:'')));
+ return out;}
 SCR.onb=B=>{$('scrT').textContent='Welcome!';let pick_=-1;
  B.append(el('p',{class:'sub'},'How comfortable are you with piano chords? This sets the chords and the tempo. You can change it any time in Settings.'));
  const L=el('div',{class:'list lvls'}),note=el('p',{class:'note tierNote',hidden:''}),go=el('button',{class:'go',hidden:'',on:{click:()=>{opt.tier=pick_;opt.onb=true;saveOpt();toMenu();openScr('story');}}},'Start the story'),cards=[];

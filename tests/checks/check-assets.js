@@ -194,6 +194,7 @@ function check(py, files) {
   const cut = n => n.replace(/@.*$/, '');
   for (const [n, line] of T.spr) {
     if (NOT_SPRITES.has(n) || RUNTIME_OK.includes(n)) continue;
+    if (/^sb_publishable_/.test(n)) continue; // the Supabase publishable key in 17-cloud.js looks like an sb_ sprite name
     if (!B.sprites.has(cut(n))) errs.push(line + ': sprite "' + n + '" is asked for but build.py never makes it (it would draw nothing)');
   }
   for (const [n, line] of T.ui) {

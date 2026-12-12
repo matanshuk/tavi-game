@@ -93,8 +93,7 @@ maghalves()
 w=A+'/5_world/'
 single('sky',w+'5a_sky_tileable.png');single('hills',w+'5b_mid_hills_tileable.png',(0,0,720,286))
 sys.path.insert(0,os.path.join(ROOT,'build'))
-from pianokeys import fixkeys
-_g=fixkeys(Image.open(F+'/1_ground/ground_strip.png'));_gb=io.BytesIO();_g.save(_gb,'PNG');_gb.seek(0);single('ground',_gb)
+single('ground',F+'/1_ground/ground_strip.png')# B-1080: redrawn from the original strip's own pixels with the black keys in groups of 2 and 3 (was fixkeys(), which left the old 2-2-2 key tops showing)
 for k,p in [('tree1','tree_1'),('tree2','tree_2'),('bush1','bush_1'),('bush2','bush_2')]: single(k,w+'props/'+p+'.png')
 for k in 'abcd': single('fl_'+k,glob.glob(F+'/2_flower_stages/flower_%s_*.png'%k)[0])
 single('gtree1',NW+'/gtree1.png');single('gtree2',NW+'/gtree2.png');single('grass',NW+'/grass.png');strip('b_healed',NW+'/healed_strip.png',8)
