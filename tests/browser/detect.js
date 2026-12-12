@@ -8,7 +8,9 @@ const { chromium } = require('playwright');
 const N={C:0,Db:1,D:2,Eb:3,E:4,F:5,Gb:6,G:7,Ab:8,A:9,Bb:10,B:11};
 // voicings as MIDI notes (a hand-sized piano voicing, bass below the middle)
 const V={
- C:[48,55,60,64,67], Cmaj7:[48,55,60,64,71], C7:[48,55,58,64,67], Cm:[48,55,60,63,67], Csus2:[48,55,60,62,67], C6:[48,55,60,64,69], G7:[43,55,59,62,65], 'C/E':[52,55,60,67], Csus4:[48,55,60,65,67], F:[41,53,57,60,65], Am:[45,57,60,64,69], Dm:[50,57,62,65,69]};
+ C:[48,55,60,64,67], Cmaj7:[48,55,60,64,71], C7:[48,55,58,64,67], Cm:[48,55,60,63,67], Csus2:[48,55,60,62,67], C6:[48,55,60,64,69], G7:[43,55,59,62,65], 'C/E':[52,55,60,67], Csus4:[48,55,60,65,67], F:[41,53,57,60,65], Am:[45,57,60,64,69], Dm:[50,57,62,65,69],
+ // B-1070: 7th chords with a missing or soft 5th (the model hides a soft 5th as an overtone of the root); real pianos often sound like this
+ 'Dm7 no5':[38,50,53,60], Dm7:[38,50,53,57,60], 'C no5':[36,48,52,60], D5:[38,50,57,62]};
 const VEL=.63; // what the game's own piano voice uses (0.7*0.9)
 // A case with `known` is a real detector problem found by this test: it is printed but does not fail the run (remove the flag once fixed).
 // expect: 'hit' = the asked chord is accepted; 'nohit' = it must not be accepted; 'none' = nothing shown (no best chord with similarity >= .74, the game's 'Hearing:' threshold)
@@ -32,6 +34,15 @@ const CASES=[
  {n:'C played, Csus4 asked',play:'C',ask:'Csus4',vel:VEL,expect:'nohit'},
  {n:'C played, Cmaj7 asked',play:'C',ask:'Cmaj7',vel:VEL,expect:'nohit'},
  {n:'C played, C7 asked',play:'C',ask:'C7',vel:VEL,expect:'nohit'},
+ {n:'Dm7 (B-1070)',play:'Dm7',ask:'Dm7',vel:VEL,expect:'hit'},
+ {n:'Dm7 without the 5th',play:'Dm7 no5',ask:'Dm7',vel:VEL,expect:'hit'},
+ {n:'Dm7, soft 5th',play:'Dm7 no5',extra:[[57],.1],ask:'Dm7',vel:VEL,expect:'hit'},
+ {n:'C without the 5th',play:'C no5',ask:'C',vel:VEL,expect:'hit'},
+ {n:'Dm played, Dm7 asked',play:'Dm',ask:'Dm7',vel:VEL,expect:'nohit'},
+ {n:'Dm7 played, Dm asked',play:'Dm7',ask:'Dm',vel:VEL,expect:'nohit'},
+ {n:'D5 (no 3rd), Dm asked',play:'D5',ask:'Dm',vel:VEL,expect:'nohit'},
+ {n:'C no 5th, Cm asked',play:'C no5',ask:'Cm',vel:VEL,expect:'nohit'},
+ {n:'Dm7 no 5th, D7 asked',play:'Dm7 no5',ask:'D7',vel:VEL,expect:'nohit'},
  {n:'silence',        play:null,   ask:'C',    vel:0,   expect:'none'},
  {n:'room noise (seed 1)',play:'noise',ask:'C',vel:.02, expect:'none',seed:1},
  {n:'room noise (seed 2)',play:'noise',ask:'C',vel:.02, expect:'none',seed:2},
@@ -75,9 +86,9 @@ async function session(b,room,gl){
  // wait for mic calibration (1.2 s of silence) and for the piano samples to decode
  await p.waitForFunction(()=>__m.det.on&&__m.det.ready&&Object.keys(__m.PB).length>=15,null,{timeout:AI?40000:15000});
  if(AI){const st=await p.evaluate(()=>({st:__m.ai.st,ms:__m.ai.ms,on:__m.aiActive()}));console.log('AI detector:',JSON.stringify(st));if(!st.on)throw new Error('AI detector not active: '+JSON.stringify(st));}
- const run=async(play,ask,vel,seed)=>{
+ const run=async(play,ask,vel,seed,extra)=>{
   await p.evaluate(()=>__stop());await p.waitForTimeout(AI?600:450);if(AI)await settle(p);// AI: the model answers 0.3-0.9 s late on a busy machine, so let the last case's answers pass first
-  if(play=='noise')await p.evaluate(([v,s])=>__noise(v,s),[vel,seed||1]);else if(play)await p.evaluate(([m,v])=>__play(m,v),[play,vel]);
+  if(play=='noise')await p.evaluate(([v,s])=>__noise(v,s),[vel,seed||1]);else if(play){await p.evaluate(([m,v])=>__play(m,v),[play,vel]);if(extra)await p.evaluate(([m,v])=>__play(m,v),extra);}
   const seen=[];const t0=Date.now();
   while(Date.now()-t0<(AI?1600:1100)){seen.push(await p.evaluate(a=>__probe(a),ask));await p.waitForTimeout(40);}
   await p.evaluate(()=>__stop());
@@ -108,7 +119,7 @@ async function session(b,room,gl){
  for(const c of CASES.flatMap(c=>only&&!only.test(c.n)?[]:Array(reps).fill(c))){
   const r=await (async()=>{
    const midis=c.play&&c.play!='noise'?notes(c.play):c.play;
-   return run(midis,c.ask,c.vel,c.seed);})();
+   return run(midis,c.ask,c.vel,c.seed,c.extra);})();
   let exp=c.expect;if(process.env.FLIP&&c.n=='C major triad')exp='nohit';
   const ok=exp=='hit'?r.hit:exp=='nohit'?!r.hit:(!r.hit&&r.heard<.74);
   if(!ok&&!c.known){fail++;if(r.dbg)console.log('   accepted with',JSON.stringify(r.dbg));}rows.push([c.n,'ask '+c.ask,exp,r.hit?'ACCEPTED':'not accepted','best='+r.best,'sim('+c.ask+')='+r.sim.toFixed(2),'rival='+r.rival,ok?'ok':c.known?'KNOWN-BUG':'FAIL']);}

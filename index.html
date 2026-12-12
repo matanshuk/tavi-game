@@ -378,9 +378,15 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
 .jmap .wb small{display:block;font:7px/1.4 var(--px);opacity:.85;margin-top:2px}
 /* B-1034: the gate opens and the clouds over its world fly away (once) */
 .jmap .cloudsOld{position:absolute;left:0;top:0;width:100%;z-index:5;pointer-events:none;translate:0 0;opacity:1}.jmap .cloudsOld .mcl{pointer-events:none}
-.jmap .cloudsOld.away{translate:130% -6%;opacity:0;transition:translate 2.6s cubic-bezier(.5,0,.9,.6),opacity 2.6s ease-in}
+.jmap .cloudsOld.away{opacity:0;transition:translate 2.8s cubic-bezier(.45,0,.25,1),scale 2.8s cubic-bezier(.45,0,.25,1),opacity 1.9s cubic-bezier(.5,0,.6,1) .25s}
+.jmap .cloudsOld.halfL.away{translate:-75% -5%;scale:1.08}.jmap .cloudsOld.halfR.away{translate:75% -5%;scale:1.08}
+/* B-1072: warm light from the opened gate and gold sparkles over the land as the clouds part */
+.jmap .mapGlow{position:absolute;z-index:5;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,226,140,.75),rgba(255,200,90,.35) 40%,rgba(255,200,90,0) 70%);animation:mapGlow 2.6s ease-out forwards}
+@keyframes mapGlow{0%{transform:scale(.3);opacity:0}20%{opacity:1}100%{transform:scale(14);opacity:0}}
+.jmap .mapSpark{position:absolute;z-index:6;width:4px;height:4px;background:#ffe27a;box-shadow:0 0 0 1px #c8871a;pointer-events:none;opacity:0;animation:mapSpark 1.6s steps(8) forwards}
+@keyframes mapSpark{0%{opacity:0;transform:translateY(0) scale(.5)}25%{opacity:1;transform:translateY(-8px) scale(1)}100%{opacity:0;transform:translateY(-34px) scale(.5)}}
 .jmap .gate.opening img{animation:gateOpen .9s steps(6) 1}@keyframes gateOpen{0%{transform:scale(1);filter:brightness(1)}40%{transform:scale(1.25);filter:brightness(1.8)}100%{transform:scale(1);filter:brightness(1)}}
-@media (prefers-reduced-motion:reduce){.jmap .gate.opening img{animation:none}}
+@media (prefers-reduced-motion:reduce){.jmap .gate.opening img{animation:none}.jmap .mapGlow,.jmap .mapSpark{display:none}}
 body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Settings) stays reachable above the pause panel */
 @media (orientation:landscape) and (max-height:520px){#pz h1{font-size:16px!important;margin:0 0 4px}#pz .pzBtns{flex-direction:row;gap:8px;margin:4px 0 0}#pz .pzBtns button{width:auto;flex:1 1 0;min-width:0;height:40px;min-height:40px;font-size:8px;white-space:nowrap;padding:0 2px}#pz .panel{max-width:min(96vw,460px)}}/* B-1027: on a short screen the three buttons sit in one row so the panel stays clear of the button bar */
 #menu .card.hot b{align-self:center;grid-row:1/span 2;grid-column:2}/* B-1023: the Story card has no subtitle; its name sits in the middle next to the icon */
@@ -417,6 +423,17 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
 .panel>.go,.panel>.ghost{justify-self:center;width:min(280px,100%)}/* B-1062: any kit button directly in a panel */
 #menu .card.hot{justify-self:center;width:min(100%,440px)}/* B-1062: the Story card keeps its natural width on a wide landscape phone */
 #scrB>.ghost.lvTog{width:min(260px,100%)}
+
+/* B-1071: the drop-downs in the game's own look: a wood button with an arrow, and a parchment list (no system white list) */
+.pkBox{position:relative;outline:0!important;background:none!important;padding:0}
+.pkBtn{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;border:0;outline:3px solid #6b3f20;outline-offset:-3px;background:rgba(122,74,38,.18);color:#3a1e08;font:9px var(--px);cursor:pointer;text-align:left}
+.pkBtn::after{content:'';width:0;height:0;border:5px solid transparent;border-top:6px solid #6b3f20;border-bottom:0;flex:none}
+.pkBtn[aria-expanded=true]{background:rgba(232,163,23,.35)}
+.pkList{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:40;max-height:220px;overflow-y:auto;background:#ead2a0;border:3px solid #6b3f20;box-shadow:0 4px 0 rgba(43,26,18,.45);padding:3px;display:flex;flex-direction:column;gap:2px}
+.pkList[hidden]{display:none}
+.pkList [role=option]{min-height:32px;border:0;background:transparent;color:#3a1e08;font:9px var(--px);text-align:left;padding:0 8px;cursor:pointer}
+.pkList [role=option]:hover,.pkList [role=option]:focus{background:rgba(122,74,38,.22);outline:0}
+.pkList [role=option][aria-selected=true]{background:#e8a317;color:#2b1a12}
 </style>
 </head>
 <body>
@@ -895,11 +912,15 @@ function aiAnalyse(dt){det.clk+=dt;det.rms=ai.rms;det.flat=0;
  for(let k=0;k<88&&bass<0;k++)if(bn[k]>=Math.max(lo,bm*br))bass=(k+21)%12;// the bass: the lowest key near the strongest, sounding now (right after an inversion's strike the model adds a faint root below it: C3 under C/E)
  det.active=mx>0;det.bass=bass;let nc=0;for(let k=0;k<12;k++){det.raw[k]=p[k];det.chroma[k]=p[k]>=ex?p[k]:0;if(det.chroma[k])nc++;}if(nc<3||!ai.res.struck)det.chroma.fill(0);scoreChroma();if(det.best&&!aiFits(CH[det.best]))det.best=null,det.bestSim=0;}// the chroma (clear notes only, three or more, after a strike) just names the chord on the HUD; aiFits judges
 // the judge, like the apps that check the expected notes (B-1048): a new strike, every note of the asked chord sounding, no other note clearly sounding, and the asked bass lowest
+// B-1070: the perfect 5th of a chord with a 3rd may be missing. Pianists often leave it out of 7th chords, and the model hides a soft 5th as an overtone
+// of the root (the 5th is the root's 3rd partial): a real Dm7 (D F A C) was missed because A stayed under AI_LO. Root, 3rd and 7th still decide the chord,
+// so no other chord gets in: a wrong 3rd or 7th sounds as an extra note, and a missing root or 3rd still fails. Not when the 5th is the asked bass.
+function aiOptFifth(c){const r=c.root,f=(r+7)%12,has=i=>c.pcs.includes((r+i)%12);return has(7)&&(has(3)||has(4))&&c.bass!=f?f:-1;}
 function aiFits(c){const r=ai.res,p=ai.pc,g=isGtr();if(!r)return false;
  if(!g&&r.age<AI_MIN_AGE)return false;
  const early=!g&&r.age<AI_EARLY_AGE,LO=g?AI_G.lo:early?AI_LO_E:AI_LO,CL=g?AI_G.cl:early?AI_CL_E:AI_CL,EX=g?AI_G.ex:early?AI_EX_E:AI_EX,RT=g?AI_G.clear:early?AI_CLEAR_E:AI_CLEAR;
  if(g&&(r.age<AI_G.settle||r.since<AI_G.last))return false;// guitar: wait for the strum to finish
- let lo=1,ex=0,clear=0;for(let k=0;k<12;k++)if(c.pcs.includes(k)){lo=Math.min(lo,p[k]);if(p[k]>=CL)clear++;}else ex=Math.max(ex,p[k]);
+ const f5=aiOptFifth(c);let lo=1,ex=0,clear=0;for(let k=0;k<12;k++)if(c.pcs.includes(k)){if(k!=f5)lo=Math.min(lo,p[k]);if(p[k]>=CL)clear++;}else ex=Math.max(ex,p[k]);
  if(lo<LO||clear<2||ex>=EX||(g?ex>=AI_G.exMin&&ex>=lo*RT:early?ex-AI_FLOOR>=(lo-AI_FLOOR)*RT:ex>=lo*RT))return false;// at least two notes of the chord clearly sounding: noise lights keys only faintly
  return c.bass==null||det.bass==c.bass;}
 // 30-input.js (audio/input): Input: held keys, the computer keyboard map, Web MIDI, and the on-screen piano keys.
@@ -2939,7 +2960,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Difficulty',TIERS[opt.tier].name]];// B-1023: only the streak and the difficulty
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.8 · 6ed4a42';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.8 · 56554c1';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachScreen(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
@@ -3110,12 +3131,19 @@ SCR.story=B=>{$('scrT').textContent='Story';
  const hint=el('div',{class:'scrHint'},'▼ Scroll for more ▼');
  B.append(el('p',{class:'note'},'Difficulty: '+TIERS[opt.tier].name),mp,party,hint);
  let bw=mp.clientWidth;mapBuild(mp,bw,{H,r0});
- if(gateAnim){// the clouds of the world that just opened, in their own layer on top, clipped to that world; they fly away after the gate opens
-  const tmp=el('div'),old=el('div',{class:'cloudsOld','aria-hidden':'true'}),ot=Bk(r0)-14,nt=Bk(r0+1)-14;mapBuild(tmp,bw,{H,r0:r0-1});tmp.querySelectorAll('.mcl,.pf').forEach(e=>old.append(e));
-  old.style.cssText='height:'+H+'px;clip-path:inset('+ot+'px 0 '+Math.max(0,H-nt)+'px 0)';mp.append(old);
+ if(gateAnim){// the clouds of the world that just opened, in their own layer on top, clipped to that world. B-1072: they part from the gate outward:
+  // the left half drifts off to the left, the right half to the right, both rising and thinning, while a warm light spreads from the gate and gold
+  // sparkles rise over the land that comes back (replaces one block sliding off to the right)
+  const ot=Bk(r0)-14,nt=Bk(r0+1)-14,mid=+(50+MAP.AMP*100*Math.sin(gateRoadY(Bk(r0))*6.2832/MAP.PER)).toFixed(1),gx=bw*mid/100,gy=Bk(r0)-MAP.GATEUP,halves=[];
+  for(const side of ['L','R']){const tmp=el('div'),h=el('div',{class:'cloudsOld half'+side,'aria-hidden':'true'});mapBuild(tmp,bw,{H,r0:r0-1});tmp.querySelectorAll('.mcl,.pf').forEach(e=>h.append(e));
+   const m=side=='L'?'linear-gradient(90deg,#000 calc('+mid+'% - 36px),transparent calc('+mid+'% + 36px))':'linear-gradient(90deg,transparent calc('+mid+'% - 36px),#000 calc('+mid+'% + 36px))';
+   h.style.cssText='height:'+H+'px;clip-path:inset('+ot+'px 0 '+Math.max(0,H-nt)+'px 0);-webkit-mask-image:'+m+';mask-image:'+m;/* soft seam at the gate, no straight cut */mp.append(h);halves.push(h);}
   setTimeout(()=>{if(!mp.isConnected)return;gateDone=true;const g=mp.querySelector('.gate[data-after="'+r0+'"]');
    if(g){g.className='gate open opening';g.setAttribute('aria-label','Gate after chapter '+r0+' (open)');g.querySelector('img').src=mapGate(true);}
-   old.classList.add('away');setTimeout(()=>old.remove(),3200);},900);}
+   const glow=el('i',{class:'mapGlow','aria-hidden':'true',style:'left:'+Math.round(gx)+'px;top:'+Math.round(gy)+'px'});mp.append(glow);
+   for(let k=0;k<18;k++){const x=gx+(Math.random()-.5)*bw*.9,y=gy+30+Math.random()*(nt-gy-40);mp.append(el('i',{class:'mapSpark','aria-hidden':'true',style:'left:'+Math.round(x)+'px;top:'+Math.round(y)+'px;animation-delay:'+(.3+Math.random()*1.4).toFixed(2)+'s'}));}
+   requestAnimationFrame(()=>halves.forEach(h=>h.classList.add('away')));
+   setTimeout(()=>{halves.forEach(h=>h.remove());glow.remove();mp.querySelectorAll('.mapSpark').forEach(e=>e.remove());},3600);},900);}
  // B-19: each label goes to the first spot (below, beside, above the pin) that stays on the map and clear of the road and the other pins
  const SPOTS=[{top:'100%',left:'50%',transform:'translateX(-50%)'},{top:'100%',left:'50%',transform:'translateX(-100%)'},{top:'100%',left:'50%',transform:'none'},
   {top:'50%',left:'100%',transform:'translate(5px,-50%)'},{top:'50%',left:'0',transform:'translate(calc(-100% - 5px),-50%)'},
@@ -3175,7 +3203,7 @@ SCR.free=B=>{$('scrT').textContent='Free practice';const save=()=>{try{localStor
  const qb=el('div',{class:'chips'});for(const k of Object.keys(PQUAL)){const b=el('button',{'aria-pressed':String(FREE.quals.includes(k))},PQN[k]);b.onclick=()=>{const i=FREE.quals.indexOf(k);if(i>=0){if(FREE.quals.length>1)FREE.quals.splice(i,1);}else FREE.quals.push(k);b.setAttribute('aria-pressed',String(FREE.quals.includes(k)));save();};qb.append(b);}
  rndBox.append(el('div',{class:'lab'},'Chord types'),qb,el('p',{class:'note'},'Easy and Medium use white-key roots, Hard and Master use all 12.'));
  // B-1037: one row, two small pickers (key, scale); off unless "A scale" is chosen
- {const pk=(id,lab,opts,get,set)=>{const s=el('select',{id,'aria-label':lab,class:'pk'});for(const [v,t] of opts){const o=el('option',{value:String(v)},t);if(String(v)==String(get()))o.selected=true;s.append(o);}s.onchange=()=>{set(s.value);save();};return s;};
+ {const pk=(id,lab,opts,get,set)=>pickBox(id,lab,opts,get,v=>{set(v);save();});
   scBox.append(el('div',{class:'lab'},'Key and scale'),el('div',{class:'pkRow'},pk('scKey','Key',[...Array(12).keys()].map(k=>[k,keyLabel(k)]),()=>FREE.skey,v=>FREE.skey=+v),pk('scScale','Scale',SCALES.map(x=>[x.id,x.name]),()=>FREE.scale,v=>FREE.scale=v)),
    el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'Use 7th chords (not for Blues: it asks I7, IV7, V7)'));}
  B.append(keyBox,scBox,rndBox);showSrc();
@@ -3190,6 +3218,20 @@ SCR.chal=B=>{$('scrT').textContent='Challenges';const lvl=f=>el('div',{class:'ac
  L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Speed climb'),el('p',{},'Faster every 4 chords, harder chords every 12. Impossible: altered jazz chords and inversions in every key, from 112 BPM, 2 hearts.'),el('p',{},'Best: '+[...tiersOpen(),4].map(t=>(t==4?'Impossible':TIERS[t].name)+' '+(prog['speed'+(t==4?'X':t)]?prog['speed'+(t==4?'X':t)]+' BPM':'–')).join(' · '))),(()=>{const a=lvl(t=>begin({mode:'speed',tier:t}));a.append(btn('IMPOSSIBLE',()=>begin({mode:'speed',tier:4}),'ghost imp'));return a;})()));
  B.append(L);};
 
+// B-1071: a drop-down in the game's own look (a native <select> opens the system's white list with a blue bar, which can't be styled on every
+// phone). A wood button shows the value; tapping it opens a parchment list under it; a tap outside, Escape or a choice closes it. .value / .dataset.value
+// hold the chosen value as a string, like a select.
+function pickBox(id,lab,opts,get,set){const cur=()=>String(get()),name=v=>{const o=opts.find(o=>String(o[0])==v);return o?o[1]:v;};
+ const box=el('div',{id,class:'pk pkBox'}),bt=el('button',{class:'pkBtn',type:'button','aria-haspopup':'listbox','aria-expanded':'false','aria-label':lab},el('span',{},name(cur()))),
+  ls=el('div',{class:'pkList',role:'listbox','aria-label':lab,hidden:''});
+ const close=()=>{ls.hidden=true;bt.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',out,true);},
+  out=e=>{if(!box.contains(e.target))close();},
+  pick=v=>{box.value=box.dataset.value=v;bt.firstChild.textContent=name(v);ls.querySelectorAll('[role=option]').forEach(o=>o.setAttribute('aria-selected',String(o.dataset.v==v)));close();set(v);bt.focus();};
+ for(const [v,t] of opts){const o=el('button',{type:'button',role:'option','data-v':String(v),'aria-selected':String(String(v)==cur()),on:{click:()=>pick(String(v))}},t);ls.append(o);}
+ bt.onclick=()=>{if(!ls.hidden)return close();ls.hidden=false;bt.setAttribute('aria-expanded','true');document.addEventListener('pointerdown',out,true);const s=ls.querySelector('[aria-selected=true]');if(s){s.scrollIntoView({block:'nearest'});s.focus();}};
+ box.onkeydown=e=>{if(e.key=='Escape'&&!ls.hidden){e.stopPropagation();close();bt.focus();}
+  else if((e.key=='ArrowDown'||e.key=='ArrowUp')&&!ls.hidden){e.preventDefault();const os=[...ls.children],i=os.indexOf(document.activeElement);os[Math.max(0,Math.min(os.length-1,i+(e.key=='ArrowDown'?1:-1)))].focus();}};
+ box.value=box.dataset.value=cur();box.append(bt,ls);return box;}
 SCR.progress=B=>{$('scrT').textContent='Progress';const D=prog.days||{},today=dayNum(),r=D[today]||{n:0,ok:0},sk=streak();
  const bar=(v,max,lab)=>el('div',{class:'pbar'},el('span',{},lab),el('div',{class:'fr'},el('i',{style:'width:'+(Math.min(1,v/max)*83.33).toFixed(2)+'%'})));
  B.append(el('div',{class:'pstat'},el('div',{},el('b',{},sk?('🔥 '+sk):'0'),el('small',{},'day streak')),el('div',{},el('b',{},String(prog.cpmBest||0)),el('small',{},'best per min')),

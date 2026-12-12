@@ -355,9 +355,15 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
 .jmap .wb small{display:block;font:7px/1.4 var(--px);opacity:.85;margin-top:2px}
 /* B-1034: the gate opens and the clouds over its world fly away (once) */
 .jmap .cloudsOld{position:absolute;left:0;top:0;width:100%;z-index:5;pointer-events:none;translate:0 0;opacity:1}.jmap .cloudsOld .mcl{pointer-events:none}
-.jmap .cloudsOld.away{translate:130% -6%;opacity:0;transition:translate 2.6s cubic-bezier(.5,0,.9,.6),opacity 2.6s ease-in}
+.jmap .cloudsOld.away{opacity:0;transition:translate 2.8s cubic-bezier(.45,0,.25,1),scale 2.8s cubic-bezier(.45,0,.25,1),opacity 1.9s cubic-bezier(.5,0,.6,1) .25s}
+.jmap .cloudsOld.halfL.away{translate:-75% -5%;scale:1.08}.jmap .cloudsOld.halfR.away{translate:75% -5%;scale:1.08}
+/* B-1072: warm light from the opened gate and gold sparkles over the land as the clouds part */
+.jmap .mapGlow{position:absolute;z-index:5;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,226,140,.75),rgba(255,200,90,.35) 40%,rgba(255,200,90,0) 70%);animation:mapGlow 2.6s ease-out forwards}
+@keyframes mapGlow{0%{transform:scale(.3);opacity:0}20%{opacity:1}100%{transform:scale(14);opacity:0}}
+.jmap .mapSpark{position:absolute;z-index:6;width:4px;height:4px;background:#ffe27a;box-shadow:0 0 0 1px #c8871a;pointer-events:none;opacity:0;animation:mapSpark 1.6s steps(8) forwards}
+@keyframes mapSpark{0%{opacity:0;transform:translateY(0) scale(.5)}25%{opacity:1;transform:translateY(-8px) scale(1)}100%{opacity:0;transform:translateY(-34px) scale(.5)}}
 .jmap .gate.opening img{animation:gateOpen .9s steps(6) 1}@keyframes gateOpen{0%{transform:scale(1);filter:brightness(1)}40%{transform:scale(1.25);filter:brightness(1.8)}100%{transform:scale(1);filter:brightness(1)}}
-@media (prefers-reduced-motion:reduce){.jmap .gate.opening img{animation:none}}
+@media (prefers-reduced-motion:reduce){.jmap .gate.opening img{animation:none}.jmap .mapGlow,.jmap .mapSpark{display:none}}
 body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Settings) stays reachable above the pause panel */
 @media (orientation:landscape) and (max-height:520px){#pz h1{font-size:16px!important;margin:0 0 4px}#pz .pzBtns{flex-direction:row;gap:8px;margin:4px 0 0}#pz .pzBtns button{width:auto;flex:1 1 0;min-width:0;height:40px;min-height:40px;font-size:8px;white-space:nowrap;padding:0 2px}#pz .panel{max-width:min(96vw,460px)}}/* B-1027: on a short screen the three buttons sit in one row so the panel stays clear of the button bar */
 #menu .card.hot b{align-self:center;grid-row:1/span 2;grid-column:2}/* B-1023: the Story card has no subtitle; its name sits in the middle next to the icon */
@@ -394,3 +400,14 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
 .panel>.go,.panel>.ghost{justify-self:center;width:min(280px,100%)}/* B-1062: any kit button directly in a panel */
 #menu .card.hot{justify-self:center;width:min(100%,440px)}/* B-1062: the Story card keeps its natural width on a wide landscape phone */
 #scrB>.ghost.lvTog{width:min(260px,100%)}
+
+/* B-1071: the drop-downs in the game's own look: a wood button with an arrow, and a parchment list (no system white list) */
+.pkBox{position:relative;outline:0!important;background:none!important;padding:0}
+.pkBtn{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;border:0;outline:3px solid #6b3f20;outline-offset:-3px;background:rgba(122,74,38,.18);color:#3a1e08;font:9px var(--px);cursor:pointer;text-align:left}
+.pkBtn::after{content:'';width:0;height:0;border:5px solid transparent;border-top:6px solid #6b3f20;border-bottom:0;flex:none}
+.pkBtn[aria-expanded=true]{background:rgba(232,163,23,.35)}
+.pkList{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:40;max-height:220px;overflow-y:auto;background:#ead2a0;border:3px solid #6b3f20;box-shadow:0 4px 0 rgba(43,26,18,.45);padding:3px;display:flex;flex-direction:column;gap:2px}
+.pkList[hidden]{display:none}
+.pkList [role=option]{min-height:32px;border:0;background:transparent;color:#3a1e08;font:9px var(--px);text-align:left;padding:0 8px;cursor:pointer}
+.pkList [role=option]:hover,.pkList [role=option]:focus{background:rgba(122,74,38,.22);outline:0}
+.pkList [role=option][aria-selected=true]{background:#e8a317;color:#2b1a12}

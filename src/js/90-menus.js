@@ -193,12 +193,19 @@ SCR.story=B=>{$('scrT').textContent='Story';
  const hint=el('div',{class:'scrHint'},'▼ Scroll for more ▼');
  B.append(el('p',{class:'note'},'Difficulty: '+TIERS[opt.tier].name),mp,party,hint);
  let bw=mp.clientWidth;mapBuild(mp,bw,{H,r0});
- if(gateAnim){// the clouds of the world that just opened, in their own layer on top, clipped to that world; they fly away after the gate opens
-  const tmp=el('div'),old=el('div',{class:'cloudsOld','aria-hidden':'true'}),ot=Bk(r0)-14,nt=Bk(r0+1)-14;mapBuild(tmp,bw,{H,r0:r0-1});tmp.querySelectorAll('.mcl,.pf').forEach(e=>old.append(e));
-  old.style.cssText='height:'+H+'px;clip-path:inset('+ot+'px 0 '+Math.max(0,H-nt)+'px 0)';mp.append(old);
+ if(gateAnim){// the clouds of the world that just opened, in their own layer on top, clipped to that world. B-1072: they part from the gate outward:
+  // the left half drifts off to the left, the right half to the right, both rising and thinning, while a warm light spreads from the gate and gold
+  // sparkles rise over the land that comes back (replaces one block sliding off to the right)
+  const ot=Bk(r0)-14,nt=Bk(r0+1)-14,mid=+(50+MAP.AMP*100*Math.sin(gateRoadY(Bk(r0))*6.2832/MAP.PER)).toFixed(1),gx=bw*mid/100,gy=Bk(r0)-MAP.GATEUP,halves=[];
+  for(const side of ['L','R']){const tmp=el('div'),h=el('div',{class:'cloudsOld half'+side,'aria-hidden':'true'});mapBuild(tmp,bw,{H,r0:r0-1});tmp.querySelectorAll('.mcl,.pf').forEach(e=>h.append(e));
+   const m=side=='L'?'linear-gradient(90deg,#000 calc('+mid+'% - 36px),transparent calc('+mid+'% + 36px))':'linear-gradient(90deg,transparent calc('+mid+'% - 36px),#000 calc('+mid+'% + 36px))';
+   h.style.cssText='height:'+H+'px;clip-path:inset('+ot+'px 0 '+Math.max(0,H-nt)+'px 0);-webkit-mask-image:'+m+';mask-image:'+m;/* soft seam at the gate, no straight cut */mp.append(h);halves.push(h);}
   setTimeout(()=>{if(!mp.isConnected)return;gateDone=true;const g=mp.querySelector('.gate[data-after="'+r0+'"]');
    if(g){g.className='gate open opening';g.setAttribute('aria-label','Gate after chapter '+r0+' (open)');g.querySelector('img').src=mapGate(true);}
-   old.classList.add('away');setTimeout(()=>old.remove(),3200);},900);}
+   const glow=el('i',{class:'mapGlow','aria-hidden':'true',style:'left:'+Math.round(gx)+'px;top:'+Math.round(gy)+'px'});mp.append(glow);
+   for(let k=0;k<18;k++){const x=gx+(Math.random()-.5)*bw*.9,y=gy+30+Math.random()*(nt-gy-40);mp.append(el('i',{class:'mapSpark','aria-hidden':'true',style:'left:'+Math.round(x)+'px;top:'+Math.round(y)+'px;animation-delay:'+(.3+Math.random()*1.4).toFixed(2)+'s'}));}
+   requestAnimationFrame(()=>halves.forEach(h=>h.classList.add('away')));
+   setTimeout(()=>{halves.forEach(h=>h.remove());glow.remove();mp.querySelectorAll('.mapSpark').forEach(e=>e.remove());},3600);},900);}
  // B-19: each label goes to the first spot (below, beside, above the pin) that stays on the map and clear of the road and the other pins
  const SPOTS=[{top:'100%',left:'50%',transform:'translateX(-50%)'},{top:'100%',left:'50%',transform:'translateX(-100%)'},{top:'100%',left:'50%',transform:'none'},
   {top:'50%',left:'100%',transform:'translate(5px,-50%)'},{top:'50%',left:'0',transform:'translate(calc(-100% - 5px),-50%)'},
@@ -258,7 +265,7 @@ SCR.free=B=>{$('scrT').textContent='Free practice';const save=()=>{try{localStor
  const qb=el('div',{class:'chips'});for(const k of Object.keys(PQUAL)){const b=el('button',{'aria-pressed':String(FREE.quals.includes(k))},PQN[k]);b.onclick=()=>{const i=FREE.quals.indexOf(k);if(i>=0){if(FREE.quals.length>1)FREE.quals.splice(i,1);}else FREE.quals.push(k);b.setAttribute('aria-pressed',String(FREE.quals.includes(k)));save();};qb.append(b);}
  rndBox.append(el('div',{class:'lab'},'Chord types'),qb,el('p',{class:'note'},'Easy and Medium use white-key roots, Hard and Master use all 12.'));
  // B-1037: one row, two small pickers (key, scale); off unless "A scale" is chosen
- {const pk=(id,lab,opts,get,set)=>{const s=el('select',{id,'aria-label':lab,class:'pk'});for(const [v,t] of opts){const o=el('option',{value:String(v)},t);if(String(v)==String(get()))o.selected=true;s.append(o);}s.onchange=()=>{set(s.value);save();};return s;};
+ {const pk=(id,lab,opts,get,set)=>pickBox(id,lab,opts,get,v=>{set(v);save();});
   scBox.append(el('div',{class:'lab'},'Key and scale'),el('div',{class:'pkRow'},pk('scKey','Key',[...Array(12).keys()].map(k=>[k,keyLabel(k)]),()=>FREE.skey,v=>FREE.skey=+v),pk('scScale','Scale',SCALES.map(x=>[x.id,x.name]),()=>FREE.scale,v=>FREE.scale=v)),
    el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'Use 7th chords (not for Blues: it asks I7, IV7, V7)'));}
  B.append(keyBox,scBox,rndBox);showSrc();
@@ -273,6 +280,20 @@ SCR.chal=B=>{$('scrT').textContent='Challenges';const lvl=f=>el('div',{class:'ac
  L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Speed climb'),el('p',{},'Faster every 4 chords, harder chords every 12. Impossible: altered jazz chords and inversions in every key, from 112 BPM, 2 hearts.'),el('p',{},'Best: '+[...tiersOpen(),4].map(t=>(t==4?'Impossible':TIERS[t].name)+' '+(prog['speed'+(t==4?'X':t)]?prog['speed'+(t==4?'X':t)]+' BPM':'–')).join(' · '))),(()=>{const a=lvl(t=>begin({mode:'speed',tier:t}));a.append(btn('IMPOSSIBLE',()=>begin({mode:'speed',tier:4}),'ghost imp'));return a;})()));
  B.append(L);};
 
+// B-1071: a drop-down in the game's own look (a native <select> opens the system's white list with a blue bar, which can't be styled on every
+// phone). A wood button shows the value; tapping it opens a parchment list under it; a tap outside, Escape or a choice closes it. .value / .dataset.value
+// hold the chosen value as a string, like a select.
+function pickBox(id,lab,opts,get,set){const cur=()=>String(get()),name=v=>{const o=opts.find(o=>String(o[0])==v);return o?o[1]:v;};
+ const box=el('div',{id,class:'pk pkBox'}),bt=el('button',{class:'pkBtn',type:'button','aria-haspopup':'listbox','aria-expanded':'false','aria-label':lab},el('span',{},name(cur()))),
+  ls=el('div',{class:'pkList',role:'listbox','aria-label':lab,hidden:''});
+ const close=()=>{ls.hidden=true;bt.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',out,true);},
+  out=e=>{if(!box.contains(e.target))close();},
+  pick=v=>{box.value=box.dataset.value=v;bt.firstChild.textContent=name(v);ls.querySelectorAll('[role=option]').forEach(o=>o.setAttribute('aria-selected',String(o.dataset.v==v)));close();set(v);bt.focus();};
+ for(const [v,t] of opts){const o=el('button',{type:'button',role:'option','data-v':String(v),'aria-selected':String(String(v)==cur()),on:{click:()=>pick(String(v))}},t);ls.append(o);}
+ bt.onclick=()=>{if(!ls.hidden)return close();ls.hidden=false;bt.setAttribute('aria-expanded','true');document.addEventListener('pointerdown',out,true);const s=ls.querySelector('[aria-selected=true]');if(s){s.scrollIntoView({block:'nearest'});s.focus();}};
+ box.onkeydown=e=>{if(e.key=='Escape'&&!ls.hidden){e.stopPropagation();close();bt.focus();}
+  else if((e.key=='ArrowDown'||e.key=='ArrowUp')&&!ls.hidden){e.preventDefault();const os=[...ls.children],i=os.indexOf(document.activeElement);os[Math.max(0,Math.min(os.length-1,i+(e.key=='ArrowDown'?1:-1)))].focus();}};
+ box.value=box.dataset.value=cur();box.append(bt,ls);return box;}
 SCR.progress=B=>{$('scrT').textContent='Progress';const D=prog.days||{},today=dayNum(),r=D[today]||{n:0,ok:0},sk=streak();
  const bar=(v,max,lab)=>el('div',{class:'pbar'},el('span',{},lab),el('div',{class:'fr'},el('i',{style:'width:'+(Math.min(1,v/max)*83.33).toFixed(2)+'%'})));
  B.append(el('div',{class:'pstat'},el('div',{},el('b',{},sk?('🔥 '+sk):'0'),el('small',{},'day streak')),el('div',{},el('b',{},String(prog.cpmBest||0)),el('small',{},'best per min')),
