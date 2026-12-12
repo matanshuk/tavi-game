@@ -122,5 +122,6 @@ function aiFits(c){const r=ai.res,p=ai.pc,g=isGtr();if(!r)return false;
  const early=!g&&r.age<AI_EARLY_AGE,LO=g?AI_G.lo:early?AI_LO_E:AI_LO,CL=g?AI_G.cl:early?AI_CL_E:AI_CL,EX=g?AI_G.ex:early?AI_EX_E:AI_EX,RT=g?AI_G.clear:early?AI_CLEAR_E:AI_CLEAR;
  if(g&&(r.age<AI_G.settle||r.since<AI_G.last))return false;// guitar: wait for the strum to finish
  const f5=aiOptFifth(c);let lo=1,ex=0,clear=0;for(let k=0;k<12;k++)if(c.pcs.includes(k)){if(k!=f5)lo=Math.min(lo,p[k]);if(p[k]>=CL)clear++;}else ex=Math.max(ex,p[k]);
- if(lo<LO||clear<2||ex>=EX||(g?ex>=AI_G.exMin&&ex>=lo*RT:early?ex-AI_FLOOR>=(lo-AI_FLOOR)*RT:ex>=lo*RT))return false;// at least two notes of the chord clearly sounding: noise lights keys only faintly
+ const ref=f5>=0&&p[f5]>=LO?Math.min(lo,p[f5]):lo;// a 5th that does sound still sets the bar for extra notes (else Cmaj7 got in for C: B .40 under .7 of C/E once G was skipped)
+ if(lo<LO||clear<2||ex>=EX||(g?ex>=AI_G.exMin&&ex>=ref*RT:early?ex-AI_FLOOR>=(ref-AI_FLOOR)*RT:ex>=ref*RT))return false;// at least two notes of the chord clearly sounding: noise lights keys only faintly
  return c.bass==null||det.bass==c.bass;}

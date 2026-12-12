@@ -921,7 +921,8 @@ function aiFits(c){const r=ai.res,p=ai.pc,g=isGtr();if(!r)return false;
  const early=!g&&r.age<AI_EARLY_AGE,LO=g?AI_G.lo:early?AI_LO_E:AI_LO,CL=g?AI_G.cl:early?AI_CL_E:AI_CL,EX=g?AI_G.ex:early?AI_EX_E:AI_EX,RT=g?AI_G.clear:early?AI_CLEAR_E:AI_CLEAR;
  if(g&&(r.age<AI_G.settle||r.since<AI_G.last))return false;// guitar: wait for the strum to finish
  const f5=aiOptFifth(c);let lo=1,ex=0,clear=0;for(let k=0;k<12;k++)if(c.pcs.includes(k)){if(k!=f5)lo=Math.min(lo,p[k]);if(p[k]>=CL)clear++;}else ex=Math.max(ex,p[k]);
- if(lo<LO||clear<2||ex>=EX||(g?ex>=AI_G.exMin&&ex>=lo*RT:early?ex-AI_FLOOR>=(lo-AI_FLOOR)*RT:ex>=lo*RT))return false;// at least two notes of the chord clearly sounding: noise lights keys only faintly
+ const ref=f5>=0&&p[f5]>=LO?Math.min(lo,p[f5]):lo;// a 5th that does sound still sets the bar for extra notes (else Cmaj7 got in for C: B .40 under .7 of C/E once G was skipped)
+ if(lo<LO||clear<2||ex>=EX||(g?ex>=AI_G.exMin&&ex>=ref*RT:early?ex-AI_FLOOR>=(ref-AI_FLOOR)*RT:ex>=ref*RT))return false;// at least two notes of the chord clearly sounding: noise lights keys only faintly
  return c.bass==null||det.bass==c.bass;}
 // 30-input.js (audio/input): Input: held keys, the computer keyboard map, Web MIDI, and the on-screen piano keys.
 // ---------- keys / MIDI ----------
@@ -2960,7 +2961,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Difficulty',TIERS[opt.tier].name]];// B-1023: only the streak and the difficulty
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.8 · 56554c1';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.8 · e8d50ad';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachScreen(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
