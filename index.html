@@ -571,10 +571,10 @@ function wht(n){return white[n]||(white[n]=toWhite(im[n]));}
 let opt={input:'mic',hints:true,tier:1,bpm:0,mute:false,onb:false,musicVol:.45};try{Object.assign(opt,JSON.parse(localStorage.getItem('tavi-ch1')||'{}'));}catch(e){}
 if(opt.input=='auto')opt.input='mic';// B-1060: the Auto choice is gone; MIDI is picked by itself when a keyboard connects
 const saveOpt=()=>{try{localStorage.setItem('tavi-ch1',JSON.stringify(opt));}catch(e){}};
-// 17-cloudSt.js (cloud): Sign in with Google, progress saved to the account, anonymous play events and the admin check: a small fetch client for Supabase (no library). Nothing touches the network unless CLOUD.url is set (B-1074 to B-1077).
+// 17-cloud.js (cloud): Sign in with Google, progress saved to the account, anonymous play events and the admin check: a small fetch client for Supabase (no library). Nothing touches the network unless CLOUD.url is set (B-1074 to B-1077).
 // The publishable (anon) key is public by design: every table is guarded by row-level security (db/schema.sql). The service-role key never goes into this repo.
 // Admin emails are not in the page: the server decides (is_admin()). Settings (opt) stay on the device; only prog and stats are synced.
-const CLOUD=Object.assign({url:'',key:''},(typeof window!='undefined'&&window.__TAVI_CLOUD)||{});// tests set window.__TAVI_CLOUD before the page script runs
+const CLOUD=(typeof window!='undefined'&&window.__TAVI_CLOUD)||(typeof location!='undefined'&&location.protocol=='https:'?{url:'https://kfnejpizhjdjogmufccp.supabase.co',key:'sb_publishable_IHar1sztz1AxLbRO40JBeA_zibr8h0G'}:{url:'',key:''});// the real project only over https (the live site), so local copies and tests never write to it; tests set window.__TAVI_CLOUD to a mock before the page script runs
 const cloudOn=()=>!!(CLOUD.url&&CLOUD.key);
 const cloudSt={user:null,admin:false,sync:'',pulled:false,dirty:false,sig:''};// user {id,email,name}; sync: '' | 'busy' | 'ok' | 'offline'
 let cloudSess=null,cloudTokP=null,cloudEvT=0,cloudSyncT=0;const cloudQ=[];
@@ -3080,7 +3080,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Difficulty',TIERS[opt.tier].name]];// B-1023: only the streak and the difficulty
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.9 · 85e7a06';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.9 · 09d7ec9';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='';
 function openScr(k){scrKey=k;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});

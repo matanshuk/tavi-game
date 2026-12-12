@@ -1,7 +1,7 @@
-// 17-cloudSt.js (cloud): Sign in with Google, progress saved to the account, anonymous play events and the admin check: a small fetch client for Supabase (no library). Nothing touches the network unless CLOUD.url is set (B-1074 to B-1077).
+// 17-cloud.js (cloud): Sign in with Google, progress saved to the account, anonymous play events and the admin check: a small fetch client for Supabase (no library). Nothing touches the network unless CLOUD.url is set (B-1074 to B-1077).
 // The publishable (anon) key is public by design: every table is guarded by row-level security (db/schema.sql). The service-role key never goes into this repo.
 // Admin emails are not in the page: the server decides (is_admin()). Settings (opt) stay on the device; only prog and stats are synced.
-const CLOUD=Object.assign({url:'',key:''},(typeof window!='undefined'&&window.__TAVI_CLOUD)||{});// tests set window.__TAVI_CLOUD before the page script runs
+const CLOUD=(typeof window!='undefined'&&window.__TAVI_CLOUD)||(typeof location!='undefined'&&location.protocol=='https:'?{url:'https://kfnejpizhjdjogmufccp.supabase.co',key:'sb_publishable_IHar1sztz1AxLbRO40JBeA_zibr8h0G'}:{url:'',key:''});// the real project only over https (the live site), so local copies and tests never write to it; tests set window.__TAVI_CLOUD to a mock before the page script runs
 const cloudOn=()=>!!(CLOUD.url&&CLOUD.key);
 const cloudSt={user:null,admin:false,sync:'',pulled:false,dirty:false,sig:''};// user {id,email,name}; sync: '' | 'busy' | 'ok' | 'offline'
 let cloudSess=null,cloudTokP=null,cloudEvT=0,cloudSyncT=0;const cloudQ=[];

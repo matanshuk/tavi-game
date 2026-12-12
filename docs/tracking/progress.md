@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-12 21:05 | feature | Connected the game to the real Supabase project (schema applied, project URL and publishable key in `17-cloud.js`); the real project is used only over https (the live site), so tests and `file://` copies never send anything | Matan | PR TBD, B-1074 |
 | 2026-12-12 20:36 | fix | Story map: "Scroll for more" goes away at the bottom (it stayed after the map scrolled itself down) | Matan | B-1090 |
 | 2026-12-12 20:36 | change | One tutorial: a 9-step tour of the home screen the first time, instead of coach marks on every screen and tips in the first run; Settings: Show the tutorial again | Matan | B-1091 |
 | 2026-12-12 20:21 | fix | Boss volleys: the notes leave the boss one after another, at least 1.8 / 1.5 / 1.2 s apart (Easy / Medium / Hard); before, in the last phase 3-4 notes came ~.55 s apart, too fast to play. All 7 bosses; bossGap.js | Matan | B-1087 |
