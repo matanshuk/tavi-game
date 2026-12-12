@@ -140,6 +140,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media(max-width:380px){.crow{grid-template-columns:minmax(0,1fr) auto auto;}.crow .tr{grid-column:1/-1}}
 .weak{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .weak span{font:9px var(--px);border:2px solid var(--ink);padding:6px 8px;background:#ffe0d6}
+.weak span.got{background:#d9f2d0;display:inline-flex;align-items:center;gap:6px}.weak span.got::before{content:'\2713';color:#2f7a2a}
+.wkX{font:10px var(--px);line-height:1;border:2px solid var(--ink);background:#fff4dc;color:var(--ink);padding:2px 5px;cursor:pointer;min-width:22px;min-height:22px}
 #pz .panel{max-width:360px}
 
 /* ---------- pixel UI kit (PixelLab): wood, parchment and brass, drawn at 2x ---------- */

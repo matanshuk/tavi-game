@@ -11,6 +11,9 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-12 20:21 | fix | Boss volleys: the notes leave the boss one after another, at least 1.8 / 1.5 / 1.2 s apart (Easy / Medium / Hard); before, in the last phase 3-4 notes came ~.55 s apart, too fast to play. All 7 bosses; bossGap.js | Matan | B-1087 |
+| 2026-12-12 20:21 | feature | Practice: a weak chord right 5 times in a row can be removed from the weak list (× button); a new miss brings it back; weak.js | Matan | B-1088 |
+| 2026-12-12 20:21 | docs | CLAUDE.md: mark a backlog item "in progress" (who, date) before starting it | Matan | B-1089 |
 | 2026-12-12 19:01 | fix | Story button on the home screen: icon and title centred together | Matan | B-1078 |
 | 2026-12-12 19:01 | fix | Ground piano strip redrawn from the original strip's own pixels (same rounded keys and motion) with black keys in groups of 2 and 3; the old 2-2-2 key tops no longer show behind; build/pianokeys.py removed | Matan | B-1080 |
 | 2026-12-12 19:01 | change | Progress screen: the per-chapter stars list is gone (the story map shows it); badges and Daily stay | Matan | B-1082 |

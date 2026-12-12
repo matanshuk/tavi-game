@@ -163,6 +163,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media(max-width:380px){.crow{grid-template-columns:minmax(0,1fr) auto auto;}.crow .tr{grid-column:1/-1}}
 .weak{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .weak span{font:9px var(--px);border:2px solid var(--ink);padding:6px 8px;background:#ffe0d6}
+.weak span.got{background:#d9f2d0;display:inline-flex;align-items:center;gap:6px}.weak span.got::before{content:'\2713';color:#2f7a2a}
+.wkX{font:10px var(--px);line-height:1;border:2px solid var(--ink);background:#fff4dc;color:var(--ink);padding:2px 5px;cursor:pointer;min-width:22px;min-height:22px}
 #pz .panel{max-width:360px}
 
 /* ---------- pixel UI kit (PixelLab): wood, parchment and brass, drawn at 2x ---------- */
@@ -1336,7 +1338,12 @@ function badgeChord(name,ok){if(!ok||G.mode=='demo'||(typeof inputNow!='undefine
 function badgeRun(st){if(inputNow=='demo')return;if(G.stats.miss==0&&G.stats.ok>=16)badge('clean');if(st>=3&&G.tier>=2)badge('hard');if(G.mode=='speed'){if(BPM>=120)badge('speed120');if(BPM>=150)badge('speed150');}
  if(G.mode=='story'&&G.chap&&G.chap.n==7)badge('ch7');const ok=[1,2,3,4,5,6,7].every(n=>{const pc=prog.ch[n]||{};return [0,1,2,3].some(t=>pc[t]&&pc[t].stars>=3);});if(ok)badge('allstars');}
 function stat(name,ok,rt){badgeChord(name,ok);if(G.trail)G.trail.push(ok?1:0);if(!ok&&G.runMiss)G.runMiss[name]=(G.runMiss[name]||0)+1;if(ok&&rt)G.rtSum=(G.rtSum||0)+rt;if(typeof inputNow!='undefined'&&inputNow=='demo')return;cloudChord(name,ok);const s=stats[name]||(stats[name]=[0,0,0]);if(ok){s[0]++;s[2]+=rt||0;}else s[1]++;s[3]=((s[3]||'')+(ok?1:0)).slice(-RECENT_MAX);saveStats();logDay(ok);}
-function weakList(n=6){return Object.entries(stats).filter(([k,s])=>s[0]+s[1]>=2&&s[1]>0).map(([k,s])=>[k,s[1]/(s[0]+s[1])]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);}
+// B-1088: a weak chord the player has mastered since can be taken off the list (prog.wkOff[chord] = its misses then); a new miss brings it back
+const WK_CLEAR=5;// right in a row (the latest tries) before a weak chord can be removed
+const wkMastered=k=>{const r=stats[k]&&stats[k][3]||'';return r.length>=WK_CLEAR&&!r.slice(-WK_CLEAR).includes('0');};
+function wkRemove(k){if(!stats[k])return;(prog.wkOff||(prog.wkOff={}))[k]=stats[k][1];saveProg();}
+const wkHidden=(k,s)=>!!(prog.wkOff&&prog.wkOff[k]!=null&&s[1]<=prog.wkOff[k]);
+function weakList(n=6){return Object.entries(stats).filter(([k,s])=>s[0]+s[1]>=2&&s[1]>0&&!wkHidden(k,s)).map(([k,s])=>[k,s[1]/(s[0]+s[1])]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);}
 // seeded random for the daily run: everyone gets the same one on the same day
 function rng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
 const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000);
@@ -1500,7 +1507,8 @@ function burst(x,y,n,cols){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=40+
 const BOSS={metro:{hp:6,x:530,cx:-6,cy:-70},willow:{hp:6,x:520,cx:0,cy:-92},bell:{hp:6,x:508,cx:0,cy:-90},jukebox:{hp:6,x:520,cx:0,cy:-88},shadow:{hp:6,x:490,cx:0,cy:-100},prism:{hp:6,x:500,cx:0,cy:-124},static:{hp:6,x:500,cx:0,cy:-122}};
 const tc=s=>s.toLowerCase().replace(/(^|\s)\w/g,c=>c.toUpperCase());
 // boss difficulty by tier (advisor r9): more HP and phases, faster each phase, key changes and memory signs on Hard
-const BT=[{hp:1,ph:2,def:3,refill:9,bpm:0,win:[.13,.24],key:0,fade:0,heal:0},{hp:1.5,ph:3,def:4,refill:2,bpm:8,win:[.13,.24],key:1,fade:0,heal:0},{hp:2,ph:4,def:4,refill:1,bpm:12,win:[.10,.20],key:2,fade:1,heal:.5}];
+const BT=[{hp:1,ph:2,def:3,refill:9,bpm:0,win:[.13,.24],key:0,fade:0,heal:0,gap:1.8},{hp:1.5,ph:3,def:4,refill:2,bpm:8,win:[.13,.24],key:1,fade:0,heal:0,gap:1.5},{hp:2,ph:4,def:4,refill:1,bpm:12,win:[.10,.20],key:2,fade:1,heal:.5,gap:1.2}];
+// gap (B-1087): the least time in seconds between two notes of one volley reaching the hero. The volley grows to 3-4 notes as the boss weakens; they used to fly 70 px apart (about .55 s), too fast to play with the mic, so in the last phase they could not be played in time
 function startBoss(){
  const C=G.chap,D=BOSS[C.boss],bt0=BT[tdx(G.tier||0)],bt=C.boss=='static'?{...bt0,ph:bt0.ph+1}:bt0;   // B-1016: Static has one phase more than the others (Easy 3, Medium 4, Hard 5), the last one is the storm
  Object.assign(G,{state:'boss',obs:[],lives:G.run.bossLives||G.run.lives,maxLives:G.run.bossLives||G.run.lives,combo:0,armed:null,queue:[],last:null,last2:null,paused:false,beat0:T,hold:false,ev:null});
@@ -1554,6 +1562,8 @@ function bossAnim(b,n){if(b.anim!=n){b.anim=n;b.at=T;}}
 const coreXY=b=>({x:b.x+b.D.cx,y:FY+b.D.cy});
 // the willow plays her phrase before you echo it (a soft chord and its echo)
 function playCall(c){if(!ac||inputNow=='mic')return;for(const pc of c.pcs){const m=57+((pc-9+12)%12);const v=noteOn(m,.45);setTimeout(()=>noteOff(v),380);setTimeout(()=>{const w=noteOn(m,.18);setTimeout(()=>noteOff(w),300);},260);}}
+// B-1087: send the notes of a volley that are due
+function bossPend(b){if(!b.pend)return;while(b.pend.length&&T>=b.pend[0].at)G.obs.push(b.pend.shift().mk());}
 function bossUpdate(dt){
  const b=G.boss;b.x+=(b.D.x-b.x)*Math.min(1,dt*2);b.flash=Math.max(0,b.flash-dt);
  b.lift+=((b.liftT||0)-b.lift)*Math.min(1,dt*8);
@@ -1587,10 +1597,13 @@ function bossUpdate(dt){
  if(b.act){const a=b.act;
   if(a.k=='warn'){bossAnim(b,'b_warn');if(T-b.at>.65){a.k=a.kind;b.at=T;bossAnim(b,a.kind=='swing'?'b_swing':'b_spit');
     if(a.kind=='swing'){const so={type:'swing',ch:nextChord(),x:b.x-80,v:130+lost*48+(b.phase||0)*14,st:'come',t:0};if(b.kind=='prism')so.pr=prismTrio(so.ch,b,0);if(b.kind=='static')so.nz=staticNz(b);G.obs.push(so);sfx('swish');}
-    else{const n=1+(lost>.3?1:0)+(lost>.6?1:0)+(b.phase>=3?1:0),y0=b.kind=='bell'?FY-120:b.kind=='jukebox'?24:b.kind=='shadow'?FY-130:b.kind=='prism'?FY-100:FY-150;for(let i=0;i<n;i++){const no={type:'note',ch:nextChord(),x:b.x-60-i*(b.kind=='prism'?96:70),y:y0,y0,vx:-(95+lost*36),st:'come',t:0,w:i};if(b.kind=='prism')no.pr=prismTrio(no.ch,b,i*.9);if(b.kind=='static')no.nz=staticNz(b);G.obs.push(no);}}}}
+    else{const n=1+(lost>.3?1:0)+(lost>.6?1:0)+(b.phase>=3?1:0),y0=b.kind=='bell'?FY-120:b.kind=='jukebox'?24:b.kind=='shadow'?FY-130:b.kind=='prism'?FY-100:FY-150,vx=-(95+lost*36),sp=b.kind=='prism'?96:70,gap=Math.max(sp/-vx,(b.bt&&b.bt.gap)||1.5);b.pend=[];
+     // B-1087: the notes of a volley leave the boss one after another, gap seconds apart, all from the same spot (spaced in place they would start next to the hero)
+     for(let i=0;i<n;i++)b.pend.push({at:T+i*gap,mk:()=>{const no={type:'note',ch:nextChord(),x:b.x-60,y:y0,y0,vx,st:'come',t:0,w:i};if(b.kind=='prism')no.pr=prismTrio(no.ch,b,i*.9);if(b.kind=='static')no.nz=staticNz(b);return no;}});bossPend(b);}}}
   else if(T-b.at>.7){b.act=null;bossAnim(b,'b_idle');}
   return;
  }
+ bossPend(b);if(b.pend&&b.pend.length)return;// B-1087: a volley still leaving the boss
  if(!G.obs.some(o=>o.st=='come')){b.next-=dt;bossAnim(b,'b_idle');
   if(b.bt&&!b.open){const ph=Math.min(b.bt.ph-1,Math.floor((1-b.hp/b.max)*b.bt.ph+1e-6));if(ph>b.phase){bossPhase(b,ph);return;}}
   if(b.next<=0){
@@ -3074,7 +3087,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Difficulty',TIERS[opt.tier].name]];// B-1023: only the streak and the difficulty
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.9 · 65898d6';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.9 · f23f0f4';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='';
 function openScr(k){scrKey=k;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachScreen(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
@@ -3304,7 +3317,7 @@ SCR.practice=B=>{$('scrT').textContent='Practice';
   tiles.append(T_);
   const shot=()=>{try{img.src=worldShot(w.skin,1,380,320,180).toDataURL();}catch(e){}};allLoaded?shot():ready.then(shot);}}
  const L=el('div',{class:'list'});
- const w=weakList(6);if(w.length)L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Your weak chords'),el('div',{class:'weak'},...w.map(n=>el('span',{},n)))),el('div',{class:'acts'},btn('Drill them',()=>begin({mode:'practice',world:'free',src:'weak',len:24})))));
+ const w=weakList(6);if(w.length){const anyM=w.some(wkMastered);L.append(el('div',{class:'item wkItem'},el('div',{},el('h3',{},'Your weak chords'),el('div',{class:'weak'},...w.map(n=>wkMastered(n)?el('span',{class:'got'},n,el('button',{type:'button',class:'wkX','aria-label':'Remove '+n+' from weak chords',title:'Right '+WK_CLEAR+' times in a row: remove it',on:{click:e=>{e.stopPropagation();wkRemove(n);openScr('practice');}}},'\u00D7')):el('span',{},n))),anyM?el('p',{class:'note'},'\u2713 = right '+WK_CLEAR+' times in a row. Tap \u00D7 to remove it; a new miss brings it back.'):null),el('div',{class:'acts'},btn('Drill them',()=>begin({mode:'practice',world:'free',src:'weak',len:24})))));}// B-1088: a mastered chord gets a remove button
  B.append(el('p',{class:'note'},'Your level: '+TIERS[opt.tier].name+'. Every world has its own level and chord style. Practice never ends in game over.'),stopRow(),el('h2',{class:'sech'},'Practice worlds'),...secs,L,el('button',{class:'go bigfree',on:{click:()=>openScr('free')}},'Free practice',el('small',{},'Pick a key or random chords, chord types, tempo and length')));};
 let FREE={src:'key',skey:0,scale:'major',key:0,minor:false,sev:false,quals:['maj','min'],bass:'root',len:16,bpm:0};
 try{Object.assign(FREE,JSON.parse(localStorage.getItem('tavi-free')||'{}'));}catch(e){}
@@ -3466,7 +3479,7 @@ requestAnimationFrame(frame);
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={cloudSt,cloudOn,mergeProgress,cloudSync,cloudStageClear,cloudEvent,nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachSay,isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={weakList,wkRemove,wkMastered,cloudSt,cloudOn,mergeProgress,cloudSync,cloudStageClear,cloudEvent,nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachSay,isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>
