@@ -31,7 +31,10 @@ const ALSO_HIT=[['C/E','C'],['D/F#','D']];
 const KNOWN=new Set([]);
 const MIN_ACCEPT=.95,MIN_REJECT=.9;   // overall rates the run must reach
 // ---- harness ----
-const NPAGES=+process.env.PAGES||4;   // pages (each its own AudioContext and mic) that play cases in parallel
+// pages (each its own AudioContext, mic and model worker) that play cases in parallel. One page per spare core at most: each page runs
+// the model (~200 ms a run on one core), so more pages than cores starve the workers and right chords are answered after the probe window
+// (CI on PR #19: 4 pages on a 4-core runner gave 86% with the right chord recognised but held 0 ms). A player's device runs one game.
+const NPAGES=+process.env.PAGES||Math.max(1,Math.min(4,require('os').cpus().length-1));
 (async()=>{
  const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{args:['--autoplay-policy=no-user-gesture-required']});
  const errs=[];
