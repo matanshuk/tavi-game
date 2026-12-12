@@ -1,6 +1,6 @@
 // 99-start.js (shared): Startup calls and the boot reveal; window.__m (used by the tests). Must stay the LAST file.
 
-initMidiIfAllowed();// B-1013: the Connect MIDI button lives only in Settings
+cloudInit();initMidiIfAllowed();// B-1013: the Connect MIDI button lives only in Settings
 midiStatus();resize();coreReady.then(()=>{G.color=.2;});hubInfo();
 if(!opt.onb)openScr('onb');
 requestAnimationFrame(frame);
@@ -13,4 +13,4 @@ requestAnimationFrame(frame);
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachSay,isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={cloudSt,cloudOn,mergeProgress,cloudSync,cloudStageClear,cloudEvent,nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachSay,isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};

@@ -325,6 +325,19 @@ if (uniq.length) {
     for (const s of D.COACH[k] || []) { if (!s.sel || !s.t) bad('COACH.' + k, 'a mark needs sel and t'); else if (s.t.length > D.COACH_MAX) bad('COACH.' + k, 'too long (' + s.t.length + '): ' + s.t); }
   }
 }
+{ // B-1074: the cloud merge (src/js/17-cloud.js) is pure: it loads on its own and keeps the better of each value, the same when merged twice
+  const C = vm.runInNewContext(fs.readFileSync(path.join(JS, '17-cloud.js'), 'utf8') + '\n({mergeProgress,mergeBest,cloudOn,CLOUD})', { window: {} });
+  const a = { prog: { ch: { 1: { 0: { stars: 2, best: 900 } } }, badges: { first: 5, c100: 9 }, days: { 10: { n: 40, ok: 30, cpm: 20 } }, roots: { 0: 1 }, master: false, tot: 120, speed1: 90 }, stats: { C: [5, 1, 3, '11011'], G: [1, 0, 1, '1'] } };
+  const b = { prog: { ch: { 1: { 0: { stars: 3, best: 500 }, 1: { stars: 1, best: 10 } }, 2: { 0: { stars: 1, best: 5 } } }, badges: { first: 2, jazz: 7 }, days: { 10: { n: 50, ok: 20, cpm: 10 }, 11: { n: 40, ok: 40, cpm: 30 } }, roots: { 7: 1 }, master: true, tot: 80, speed1: 100 }, stats: { C: [2, 2, 1, '0101'], D: [4, 4, 2, '1'] } };
+  const m = C.mergeProgress(a, b), p = m.prog;
+  if (p.ch[1][0].stars !== 3 || p.ch[1][0].best !== 900 || !p.ch[1][1] || !p.ch[2]) bad('mergeProgress', 'stars and best scores must be the max per stage, with every stage of both');
+  if (Object.keys(p.badges).sort().join() !== 'c100,first,jazz' || p.badges.first !== 2) bad('mergeProgress', 'badges: union, earlier date');
+  if (!p.days[10] || p.days[10].n !== 50 || !p.days[11] || Object.keys(p.roots).length !== 2) bad('mergeProgress', 'days and roots: union, the larger count');
+  if (p.master !== true || p.tot !== 120 || p.speed1 !== 100) bad('mergeProgress', 'flags or, numbers max');
+  if (m.stats.C[0] !== 5 || !m.stats.D || !m.stats.G) bad('mergeProgress', 'stats: the record with more tries wins, chords of both kept');
+  const m2 = C.mergeProgress(m, b); if (JSON.stringify(m2) !== JSON.stringify(C.mergeProgress(m, m)) || JSON.stringify(C.mergeProgress(m, m)) !== JSON.stringify(m)) bad('mergeProgress', 'merging again must change nothing');
+  if (JSON.stringify(C.mergeProgress({ prog: {}, stats: {} }, a).prog) !== JSON.stringify(a.prog)) bad('mergeProgress', 'merging into an empty save gives the other save');
+}
 const uniq2 = [...new Set(errs)];
 if (uniq2.length) { console.log(uniq2.length + ' problem(s) in the game data:\n- ' + uniq2.slice(0, 60).join('\n- ')); process.exit(1); }
 console.log('data ok: ' + Object.keys(D.CHAPTERS).length + ' chapters, ' + D.PWORLDS.length + ' practice worlds, ' + D.FAMOUS.length + ' famous progressions, speed levels, level test and practice keys');

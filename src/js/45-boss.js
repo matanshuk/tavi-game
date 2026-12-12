@@ -127,7 +127,7 @@ function plate(t){$('oPl').textContent='';}
 function masterCheck(st,box){if(st>=3&&G.tier==2&&!prog.master&&G.mode!='place'&&G.mode!='demo'){prog.master=true;saveProg();badge('master');const p=document.createElement('p');p.className='note';p.innerHTML='<b>Master level unlocked!</b> Jazz chords in every key, very fast. Turn it on in Settings.';box.append(p);}}
 // B-1057: no mistakes = 3 stars, 1-2 mistakes = 2, 3 or more = 1
 function stars(){return G.stats.miss==0?3:G.stats.miss<=2?2:1;}
-function endPanel(s){G.state='menu';G.won=true;const st=stars(),C=G.chap;$('oX').innerHTML='';const cpm=logRun();
+function endPanel(s){G.state='menu';G.won=true;const st=stars(),C=G.chap;cloudRunEnd('win',st);$('oX').innerHTML='';const cpm=logRun();
  if(G.mode=='story'){const pc=prog.ch[C.n]||(prog.ch[C.n]={});const r=pc[G.tier]||(pc[G.tier]={stars:0,best:0});r.stars=Math.max(r.stars,st);r.best=Math.max(r.best,G.score);prog.played=true;saveProg();}
  $('oT').textContent=G.mode=='party'?'Party test complete!':'Chapter '+C.n+' complete!';const o=$('oS');o.textContent='';const sp=bStars(st,true);plate('CLEAR!');
  o.append(sp,s+' points · '+G.stats.ok+' chords right · '+G.stats.miss+' missed · '+TIERS[G.tier].name+(cpm?' · '+cpm+' chords/min':''));

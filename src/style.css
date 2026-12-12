@@ -411,3 +411,4 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
 .pkList [role=option]{min-height:32px;border:0;background:transparent;color:#3a1e08;font:9px var(--px);text-align:left;padding:0 8px;cursor:pointer}
 .pkList [role=option]:hover,.pkList [role=option]:focus{background:rgba(122,74,38,.22);outline:0}
 .pkList [role=option][aria-selected=true]{background:#e8a317;color:#2b1a12}
+.card[hidden]{display:none}

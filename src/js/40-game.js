@@ -1,7 +1,7 @@
 // 40-game.js (gameplay): Game state: chord stats, badges, saved progress, the day log and streak, the run state G, the hero and party, signs and hits, success and fail.
 // chord stats for weak-chord practice (kept on this device)
 let stats={};try{stats=JSON.parse(localStorage.getItem('tavi-stats')||'{}');}catch(e){}
-const saveStats=()=>{try{localStorage.setItem('tavi-stats',JSON.stringify(stats));}catch(e){}};
+const saveStats=()=>{try{localStorage.setItem('tavi-stats',JSON.stringify(stats));}catch(e){}cloudDirty();};
 // ---------- badges ----------
 const BADGES=[['first','First chord','Play your first chord right'],['c100','100 chords','Play 100 chords right'],['c1000','1,000 chords','Play 1,000 chords right'],
  ['combo25','On fire','A combo of 25'],['combo50','Unstoppable','A combo of 50'],['clean','Clean run','Finish a run with no mistakes (16+ chords)'],
@@ -22,7 +22,7 @@ function badgeChord(name,ok){if(!ok||G.mode=='demo'||(typeof inputNow!='undefine
  badge('first');if(prog.tot>=100)badge('c100');if(prog.tot>=1000)badge('c1000');if(G.combo>=25)badge('combo25');if(G.combo>=50)badge('combo50');if(Object.keys(prog.roots).length>=12)badge('keys12');if(prog.jz>=25)badge('jazz');if(streak()>=3)badge('streak3');if(streak()>=7)badge('streak7');}
 function badgeRun(st){if(inputNow=='demo')return;if(G.stats.miss==0&&G.stats.ok>=16)badge('clean');if(st>=3&&G.tier>=2)badge('hard');if(G.mode=='speed'){if(BPM>=120)badge('speed120');if(BPM>=150)badge('speed150');}
  if(G.mode=='story'&&G.chap&&G.chap.n==7)badge('ch7');const ok=[1,2,3,4,5,6,7].every(n=>{const pc=prog.ch[n]||{};return [0,1,2,3].some(t=>pc[t]&&pc[t].stars>=3);});if(ok)badge('allstars');}
-function stat(name,ok,rt){badgeChord(name,ok);if(G.trail)G.trail.push(ok?1:0);if(!ok&&G.runMiss)G.runMiss[name]=(G.runMiss[name]||0)+1;if(ok&&rt)G.rtSum=(G.rtSum||0)+rt;if(typeof inputNow!='undefined'&&inputNow=='demo')return;const s=stats[name]||(stats[name]=[0,0,0]);if(ok){s[0]++;s[2]+=rt||0;}else s[1]++;s[3]=((s[3]||'')+(ok?1:0)).slice(-RECENT_MAX);saveStats();logDay(ok);}
+function stat(name,ok,rt){badgeChord(name,ok);if(G.trail)G.trail.push(ok?1:0);if(!ok&&G.runMiss)G.runMiss[name]=(G.runMiss[name]||0)+1;if(ok&&rt)G.rtSum=(G.rtSum||0)+rt;if(typeof inputNow!='undefined'&&inputNow=='demo')return;cloudChord(name,ok);const s=stats[name]||(stats[name]=[0,0,0]);if(ok){s[0]++;s[2]+=rt||0;}else s[1]++;s[3]=((s[3]||'')+(ok?1:0)).slice(-RECENT_MAX);saveStats();logDay(ok);}
 function weakList(n=6){return Object.entries(stats).filter(([k,s])=>s[0]+s[1]>=2&&s[1]>0).map(([k,s])=>[k,s[1]/(s[0]+s[1])]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);}
 // seeded random for the daily run: everyone gets the same one on the same day
 function rng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
@@ -40,7 +40,7 @@ function qBeat(t){return G.beat0+Math.ceil((t-G.beat0)/BEAT-1e-6)*BEAT;}
 // gb = gap between obstacles in beats; every obstacle reaches the kid on a beat
 let STAGES=[{n:8,v:70,imp:0,flower:.35,gb:[4]},{n:10,v:82,imp:.4,flower:.25,gb:[3]},{n:12,v:92,imp:.45,flower:.2,gb:[3,3,2]}];
 let prog={};try{prog=JSON.parse(localStorage.getItem('tavi-ch1-prog')||'{}');}catch(e){}
-const saveProg=()=>{try{localStorage.setItem('tavi-ch1-prog',JSON.stringify(prog));}catch(e){}};
+const saveProg=()=>{try{localStorage.setItem('tavi-ch1-prog',JSON.stringify(prog));}catch(e){}cloudDirty();};
 // ---------- daily log, goal and streak ----------
 function dayRec(d=dayNum()){prog.days=prog.days||{};return prog.days[d]||(prog.days[d]={n:0,ok:0,cpm:0});}
 function logDay(ok){const r=dayRec();r.n++;if(ok)r.ok++;const was=r.n-1<goal()&&r.n>=goal();saveProg();if(was&&typeof popText=='function'){popText('Daily goal reached!',W/2,96,'#7be08a');sfx('stage');buddyGoal();}}
@@ -176,7 +176,7 @@ function fail(o,why){
  popText(why||'Ouch!',TX+10,FY-110,'#ffb3a8');
  if(G.lives<=0&&!G.run.free){G.state='dying';after(.8,gameOver);}
 }
-function gameOver(){if(G.state!='dying')return;markHard(true);const wasBoss=!!G.boss;G.state='over';$('btns').hidden=true;showKb(false);
+function gameOver(){if(G.state!='dying')return;markHard(true);cloudRunEnd('lose');const wasBoss=!!G.boss;G.state='over';$('btns').hidden=true;showKb(false);
  if(G.mode=='daily'||G.mode=='speed'){runEnd(false);return;}
  $('oT').textContent='Out of hearts';plate('OOPS');$('oS').textContent=wasBoss?G.run.bossLose:G.run.lose+' Try stage '+(G.stage+1)+' again.';$('oX').innerHTML='';G.retry=wasBoss?'boss':G.stage;$('bRetry').textContent='Try again';$('over').hidden=false;}
 function popText(t,x,y,c){pops.push({t,x,y,c,life:1});}

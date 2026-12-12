@@ -434,6 +434,7 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
 .pkList [role=option]{min-height:32px;border:0;background:transparent;color:#3a1e08;font:9px var(--px);text-align:left;padding:0 8px;cursor:pointer}
 .pkList [role=option]:hover,.pkList [role=option]:focus{background:rgba(122,74,38,.22);outline:0}
 .pkList [role=option][aria-selected=true]{background:#e8a317;color:#2b1a12}
+.card[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -459,6 +460,7 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
      <button class="card" data-go="chal"><img data-ui="card_challenge" alt=""><b>Challenges</b><small>Daily run and more</small></button>
      <button class="card" data-go="progress"><img data-ui="card_progress" alt=""><b>Progress</b><small>Streak and stats</small></button>
      <button class="card" data-go="settings"><img data-ui="card_settings" alt=""><b>Settings</b><small>Level, tempo, input</small></button>
+     <button class="card" data-go="admin" id="adminCard" hidden><img data-ui="medal_gold" alt=""><b>Admin</b><small>Numbers and tools</small></button>
     </div>
     <p class="note" id="hubInfo"></p>
     <div class="warn" id="warn" hidden></div>
@@ -565,6 +567,102 @@ function wht(n){return white[n]||(white[n]=toWhite(im[n]));}
 let opt={input:'mic',hints:true,tier:1,bpm:0,mute:false,onb:false,musicVol:.45};try{Object.assign(opt,JSON.parse(localStorage.getItem('tavi-ch1')||'{}'));}catch(e){}
 if(opt.input=='auto')opt.input='mic';// B-1060: the Auto choice is gone; MIDI is picked by itself when a keyboard connects
 const saveOpt=()=>{try{localStorage.setItem('tavi-ch1',JSON.stringify(opt));}catch(e){}};
+// 17-cloudSt.js (cloud): Sign in with Google, progress saved to the account, anonymous play events and the admin check: a small fetch client for Supabase (no library). Nothing touches the network unless CLOUD.url is set (B-1074 to B-1077).
+// The publishable (anon) key is public by design: every table is guarded by row-level security (db/schema.sql). The service-role key never goes into this repo.
+// Admin emails are not in the page: the server decides (is_admin()). Settings (opt) stay on the device; only prog and stats are synced.
+const CLOUD=Object.assign({url:'',key:''},(typeof window!='undefined'&&window.__TAVI_CLOUD)||{});// tests set window.__TAVI_CLOUD before the page script runs
+const cloudOn=()=>!!(CLOUD.url&&CLOUD.key);
+const cloudSt={user:null,admin:false,sync:'',pulled:false,dirty:false,sig:''};// user {id,email,name}; sync: '' | 'busy' | 'ok' | 'offline'
+let cloudSess=null,cloudTokP=null,cloudEvT=0,cloudSyncT=0;const cloudQ=[];
+const cloudAdmin=()=>cloudOn()&&cloudSt.admin;// the admin tools (Visit anyway, Test: unlock Master, Test: the whole party, the listening speed) show only when this is true
+// ---------- merge (pure): the better of each value, so signing in on a second device never loses anything ----------
+function mergeBest(a,b){
+ if(a==null)return b;if(b==null)return a;
+ if(typeof a=='number'&&typeof b=='number')return Math.max(a,b);
+ if(typeof a=='boolean'&&typeof b=='boolean')return a||b;
+ if(typeof a=='object'&&typeof b=='object'&&!Array.isArray(a)&&!Array.isArray(b)){const o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))o[k]=mergeBest(a[k],b[k]);return o;}
+ return a;}
+// l, r = {prog, stats}. prog: max of every number (stars, best score, totals, per-day counts, speed BPM), union of every object (stages, days, roots, told, lib, daily), or for flags;
+// badges keep the earlier date. The streak is worked out from prog.days, so the union of the days gives the longest streak with its latest date.
+// stats[chord] = [right, wrong, reaction sum, recent results]: the record with more tries wins whole (it stays consistent and merging twice changes nothing).
+function mergeProgress(l,r){
+ const pa=(l&&l.prog)||{},pb=(r&&r.prog)||{},p=mergeBest(pa,pb),bg={};
+ for(const k of Object.keys({...pa.badges,...pb.badges})){const x=(pa.badges||{})[k],y=(pb.badges||{})[k];bg[k]=x&&y?Math.min(x,y):x||y;}
+ if(Object.keys(bg).length)p.badges=bg;
+ const sa=(l&&l.stats)||{},sb=(r&&r.stats)||{},s={},n=v=>Array.isArray(v)?(v[0]||0)+(v[1]||0):-1;
+ for(const k of new Set([...Object.keys(sa),...Object.keys(sb)]))s[k]=n(sb[k])>n(sa[k])?sb[k]:sa[k];
+ return {prog:p,stats:s};}
+// ---------- the Supabase client ----------
+async function cloudReq(method,path,o={}){
+ const h={apikey:CLOUD.key},bearer=o.tok||(/^eyJ/.test(CLOUD.key)?CLOUD.key:'');// a legacy anon key is a JWT and may travel as the bearer; a new publishable key goes in apikey only
+ if(bearer)h.Authorization='Bearer '+bearer;if(o.body!==undefined)h['Content-Type']='application/json';if(o.prefer)h.Prefer=o.prefer;
+ try{return await fetch(CLOUD.url+path,{method,headers:h,body:o.body===undefined?undefined:JSON.stringify(o.body),keepalive:!!o.keep});}catch(e){return null;}}
+function cloudStore(s){cloudSess=s;try{s?localStorage.setItem('tavi-auth',JSON.stringify(s)):localStorage.removeItem('tavi-auth');}catch(e){}}
+const cloudNow=()=>Math.floor(Date.now()/1000);
+// a valid access token (refreshed when it has a minute left); '' when signed out or offline with an expired one
+function cloudToken(){const s=cloudSess;if(!s)return Promise.resolve('');if(s.exp-cloudNow()>60)return Promise.resolve(s.at);
+ return cloudTokP||(cloudTokP=(async()=>{try{
+  const r=await cloudReq('POST','/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:s.rt}});
+  if(!r)return s.exp>cloudNow()?s.at:'';
+  if(r.ok){const j=await r.json();cloudStore({...s,at:j.access_token,rt:j.refresh_token||s.rt,exp:cloudNow()+(+j.expires_in||3600)});return cloudSess.at;}
+  if(r.status>=400&&r.status<500)cloudDrop();return '';}finally{cloudTokP=null;}})());}
+function cloudDrop(){cloudStore(null);cloudSt.user=null;cloudSt.admin=false;cloudSt.pulled=false;cloudSt.dirty=false;cloudSt.sync='';cloudChanged();}
+// the implicit flow brings the tokens back in the page's #hash: read them and wipe the address bar
+function cloudReadHash(){const h=location.hash;if(!/[#&](access_token|error_description)=/.test('#'+h.replace(/^#/,'')))return false;
+ const q=new URLSearchParams(h.replace(/^#/,''));try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+ const at=q.get('access_token');if(!at)return false;
+ cloudStore({at,rt:q.get('refresh_token')||'',exp:cloudNow()+(+q.get('expires_in')||3600),user:null});return true;}
+function cloudSignIn(){if(!cloudOn())return;const back=location.href.split('#')[0];location.href=CLOUD.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(back);}
+async function cloudSignOut(){const t=await cloudToken();if(t)cloudReq('POST','/auth/v1/logout',{tok:t});cloudDrop();}
+async function cloudWho(){const t=await cloudToken();if(!t)return;const r=await cloudReq('GET','/auth/v1/user',{tok:t});if(!r||!r.ok){if(r&&r.status==401)cloudDrop();return;}
+ const j=await r.json(),m=j.user_metadata||{};cloudSt.user={id:j.id,email:String(j.email||'').toLowerCase(),name:m.full_name||m.name||''};if(cloudSess){cloudSess.user=cloudSt.user;cloudStore(cloudSess);}}
+async function cloudAdminCheck(){cloudSt.admin=false;const t=await cloudToken();if(!t)return;const r=await cloudReq('POST','/rest/v1/rpc/is_admin',{tok:t,body:{}});cloudSt.admin=!!(r&&r.ok&&(await r.json())===true);}
+// signed in (or still signed in from before): who, whether admin, then the merge with the cloud copy
+async function cloudStart(){cloudSt.user=cloudSess&&cloudSess.user||null;cloudChanged();await cloudWho();if(!cloudSt.user)return;cloudChanged();await Promise.all([cloudAdminCheck(),cloudSync()]);cloudChanged();}
+// ---------- progress: pull, merge, apply, push ----------
+const cloudCopy=()=>({v:1,prog:JSON.parse(JSON.stringify(prog)),stats:JSON.parse(JSON.stringify(stats))});
+function cloudApply(m){for(const k of Object.keys(prog))delete prog[k];Object.assign(prog,JSON.parse(JSON.stringify(m.prog)));
+ prog.ch=prog.ch||{};prog.ch1=prog.ch1||{};prog.daily=prog.daily||{};prog.lib=prog.lib||{};
+ for(const k of Object.keys(stats))delete stats[k];Object.assign(stats,JSON.parse(JSON.stringify(m.stats)));
+ try{localStorage.setItem('tavi-ch1-prog',JSON.stringify(prog));localStorage.setItem('tavi-stats',JSON.stringify(stats));}catch(e){}hubInfo();}
+async function cloudSync(){clearTimeout(cloudSyncT);cloudSyncT=0;if(!cloudSt.user)return;const t=await cloudToken();if(!t){cloudSt.sync='offline';cloudChanged();return;}
+ cloudSt.sync='busy';cloudChanged();
+ const r=await cloudReq('GET','/rest/v1/progress?select=data&user_id=eq.'+encodeURIComponent(cloudSt.user.id),{tok:t});
+ if(!r||!r.ok){cloudSt.sync='offline';cloudSt.dirty=true;cloudChanged();return;}
+ const rows=await r.json(),rd=rows[0]&&rows[0].data;
+ if(rd&&rd.prog){const m=mergeProgress({prog,stats},rd);if(JSON.stringify(m.prog)!=JSON.stringify(prog)||JSON.stringify(m.stats)!=JSON.stringify(stats))cloudApply(m);}// merged and applied in one step, nothing the player did in between is lost
+ cloudSt.pulled=true;await cloudPush(t);}
+async function cloudPush(tok,keep){if(!cloudSt.pulled||!cloudSt.user)return;cloudSt.dirty=false;const t=tok||(cloudSess&&cloudSess.exp-cloudNow()>5?cloudSess.at:'');
+ if(!t){cloudSt.dirty=true;cloudSt.sync='offline';cloudChanged();return;}
+ const r=await cloudReq('POST','/rest/v1/progress?on_conflict=user_id',{tok:t,keep,prefer:'resolution=merge-duplicates,return=minimal',body:{user_id:cloudSt.user.id,data:cloudCopy(),updated_at:new Date().toISOString()}});
+ if(r&&r.ok)cloudSt.sync='ok';else{cloudSt.sync='offline';cloudSt.dirty=true;}cloudChanged();}
+// saveProg and saveStats call this: a push within 8 s of the first change (saves stay local first; offline it waits for the next try)
+function cloudDirty(){if(!cloudSt.pulled||!cloudSt.user)return;cloudSt.dirty=true;if(!cloudSyncT)cloudSyncT=setTimeout(cloudSync,8000);}
+// "Delete my cloud data": the account's progress and the play numbers sent from this device, then sign out (the local progress stays on the device)
+async function cloudDelete(){const t=await cloudToken();if(!t)return false;const r=await cloudReq('POST','/rest/v1/rpc/delete_my_data',{tok:t,body:{p_did:cloudDid()}});if(!r||!r.ok)return false;await cloudSignOut();return true;}
+// ---------- anonymous play events (B-1075): a random device id, no name or email, numbers only ----------
+function cloudDid(){let d='';try{d=localStorage.getItem('tavi-did')||'';if(!d){const a=new Uint8Array(8);crypto.getRandomValues(a);d=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('tavi-did',d);}}catch(e){d=d||'nostore';}return d;}
+function cloudEvent(kind,data){if(!cloudOn())return;cloudQ.push({did:cloudDid(),kind,data:data||{}});if(cloudQ.length>200)cloudQ.shift();if(cloudQ.length>=20)cloudFlush();else if(!cloudEvT)cloudEvT=setTimeout(cloudFlush,3000);}
+function cloudFlush(){clearTimeout(cloudEvT);cloudEvT=0;if(!cloudOn())return;while(cloudQ.length)cloudReq('POST','/rest/v1/events',{body:cloudQ.splice(0,25),prefer:'return=minimal',keep:true});}// dropped silently when offline
+// the run: what was played and how it went (G.runEv is set in begin(), closed once)
+function cloudRunStart(cfg){if(!cloudOn())return;G.runEv=null;if(inputNow=='demo'||cfg.mode=='micstage')return;
+ const boss=cfg.how=='boss',o={mode:cfg.mode,ch:cfg.ch||null,world:cfg.world||cfg.id||null,how:cfg.how||null,stage:boss?3:(cfg.stage||0),tier:G.tier,input:inputNow,play:inputNow=='mic'?(isGtr()?'guitar':'piano'):null,bpm:BPM};
+ G.runEv={o,t0:performance.now(),ch:{}};cloudEvent('run_start',o);}
+function cloudRunEnd(result,st){const e=G.runEv;if(!e)return;G.runEv=null;
+ const ch={};for(const k of Object.keys(e.ch).slice(0,40))ch[k]=e.ch[k];
+ cloudEvent('run_end',{...e.o,stage:G.boss||G.state=='boss'?3:G.stage,result,stars:st||0,ok:G.stats.ok,miss:G.stats.miss,secs:Math.round((performance.now()-e.t0)/1000),chords:ch});}
+function cloudStageClear(){const e=G.runEv;if(!e||G.mode!='story')return;cloudEvent('stage_clear',{mode:G.mode,ch:G.ch,stage:G.stage,tier:G.tier,input:inputNow});}
+function cloudChord(name,ok){const e=G.runEv;if(!e)return;const a=e.ch[name]||(e.ch[name]=[0,0]);a[0]++;if(ok)a[1]++;}
+// ---------- admin numbers (the admin_stats function checks is_admin() on the server) ----------
+async function cloudAdminStats(days){const t=await cloudToken();if(!t)return null;const r=await cloudReq('POST','/rest/v1/rpc/admin_stats',{tok:t,body:{days}});return r&&r.ok?await r.json():null;}
+// ---------- startup (called from 99-start.js) ----------
+function cloudInit(){if(!cloudOn())return;
+ try{cloudSess=JSON.parse(localStorage.getItem('tavi-auth')||'null');}catch(e){cloudSess=null;}
+ cloudReadHash();
+ cloudEvent('visit',{ver:TAVI_VERSION,tier:opt.tier,input:opt.input,play:opt.play||'piano'});
+ if(cloudSess)cloudStart();
+ addEventListener('online',()=>{if(cloudSt.dirty)cloudSync();});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!='hidden')return;cloudFlush();if(cloudSt.dirty)cloudPush(null,true);});}
 // 20-audio.js (audio/input): Web Audio: the audio context, piano samples, note and noise voices, sound effects, volume and mute.
 // ---------- audio ----------
 let ac=null,master=null,bus=null,musicBus=null;
@@ -1214,7 +1312,7 @@ const COACH={
 // 40-game.js (gameplay): Game state: chord stats, badges, saved progress, the day log and streak, the run state G, the hero and party, signs and hits, success and fail.
 // chord stats for weak-chord practice (kept on this device)
 let stats={};try{stats=JSON.parse(localStorage.getItem('tavi-stats')||'{}');}catch(e){}
-const saveStats=()=>{try{localStorage.setItem('tavi-stats',JSON.stringify(stats));}catch(e){}};
+const saveStats=()=>{try{localStorage.setItem('tavi-stats',JSON.stringify(stats));}catch(e){}cloudDirty();};
 // ---------- badges ----------
 const BADGES=[['first','First chord','Play your first chord right'],['c100','100 chords','Play 100 chords right'],['c1000','1,000 chords','Play 1,000 chords right'],
  ['combo25','On fire','A combo of 25'],['combo50','Unstoppable','A combo of 50'],['clean','Clean run','Finish a run with no mistakes (16+ chords)'],
@@ -1235,7 +1333,7 @@ function badgeChord(name,ok){if(!ok||G.mode=='demo'||(typeof inputNow!='undefine
  badge('first');if(prog.tot>=100)badge('c100');if(prog.tot>=1000)badge('c1000');if(G.combo>=25)badge('combo25');if(G.combo>=50)badge('combo50');if(Object.keys(prog.roots).length>=12)badge('keys12');if(prog.jz>=25)badge('jazz');if(streak()>=3)badge('streak3');if(streak()>=7)badge('streak7');}
 function badgeRun(st){if(inputNow=='demo')return;if(G.stats.miss==0&&G.stats.ok>=16)badge('clean');if(st>=3&&G.tier>=2)badge('hard');if(G.mode=='speed'){if(BPM>=120)badge('speed120');if(BPM>=150)badge('speed150');}
  if(G.mode=='story'&&G.chap&&G.chap.n==7)badge('ch7');const ok=[1,2,3,4,5,6,7].every(n=>{const pc=prog.ch[n]||{};return [0,1,2,3].some(t=>pc[t]&&pc[t].stars>=3);});if(ok)badge('allstars');}
-function stat(name,ok,rt){badgeChord(name,ok);if(G.trail)G.trail.push(ok?1:0);if(!ok&&G.runMiss)G.runMiss[name]=(G.runMiss[name]||0)+1;if(ok&&rt)G.rtSum=(G.rtSum||0)+rt;if(typeof inputNow!='undefined'&&inputNow=='demo')return;const s=stats[name]||(stats[name]=[0,0,0]);if(ok){s[0]++;s[2]+=rt||0;}else s[1]++;s[3]=((s[3]||'')+(ok?1:0)).slice(-RECENT_MAX);saveStats();logDay(ok);}
+function stat(name,ok,rt){badgeChord(name,ok);if(G.trail)G.trail.push(ok?1:0);if(!ok&&G.runMiss)G.runMiss[name]=(G.runMiss[name]||0)+1;if(ok&&rt)G.rtSum=(G.rtSum||0)+rt;if(typeof inputNow!='undefined'&&inputNow=='demo')return;cloudChord(name,ok);const s=stats[name]||(stats[name]=[0,0,0]);if(ok){s[0]++;s[2]+=rt||0;}else s[1]++;s[3]=((s[3]||'')+(ok?1:0)).slice(-RECENT_MAX);saveStats();logDay(ok);}
 function weakList(n=6){return Object.entries(stats).filter(([k,s])=>s[0]+s[1]>=2&&s[1]>0).map(([k,s])=>[k,s[1]/(s[0]+s[1])]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);}
 // seeded random for the daily run: everyone gets the same one on the same day
 function rng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
@@ -1253,7 +1351,7 @@ function qBeat(t){return G.beat0+Math.ceil((t-G.beat0)/BEAT-1e-6)*BEAT;}
 // gb = gap between obstacles in beats; every obstacle reaches the kid on a beat
 let STAGES=[{n:8,v:70,imp:0,flower:.35,gb:[4]},{n:10,v:82,imp:.4,flower:.25,gb:[3]},{n:12,v:92,imp:.45,flower:.2,gb:[3,3,2]}];
 let prog={};try{prog=JSON.parse(localStorage.getItem('tavi-ch1-prog')||'{}');}catch(e){}
-const saveProg=()=>{try{localStorage.setItem('tavi-ch1-prog',JSON.stringify(prog));}catch(e){}};
+const saveProg=()=>{try{localStorage.setItem('tavi-ch1-prog',JSON.stringify(prog));}catch(e){}cloudDirty();};
 // ---------- daily log, goal and streak ----------
 function dayRec(d=dayNum()){prog.days=prog.days||{};return prog.days[d]||(prog.days[d]={n:0,ok:0,cpm:0});}
 function logDay(ok){const r=dayRec();r.n++;if(ok)r.ok++;const was=r.n-1<goal()&&r.n>=goal();saveProg();if(was&&typeof popText=='function'){popText('Daily goal reached!',W/2,96,'#7be08a');sfx('stage');buddyGoal();}}
@@ -1389,7 +1487,7 @@ function fail(o,why){
  popText(why||'Ouch!',TX+10,FY-110,'#ffb3a8');
  if(G.lives<=0&&!G.run.free){G.state='dying';after(.8,gameOver);}
 }
-function gameOver(){if(G.state!='dying')return;markHard(true);const wasBoss=!!G.boss;G.state='over';$('btns').hidden=true;showKb(false);
+function gameOver(){if(G.state!='dying')return;markHard(true);cloudRunEnd('lose');const wasBoss=!!G.boss;G.state='over';$('btns').hidden=true;showKb(false);
  if(G.mode=='daily'||G.mode=='speed'){runEnd(false);return;}
  $('oT').textContent='Out of hearts';plate('OOPS');$('oS').textContent=wasBoss?G.run.bossLose:G.run.lose+' Try stage '+(G.stage+1)+' again.';$('oX').innerHTML='';G.retry=wasBoss?'boss':G.stage;$('bRetry').textContent='Try again';$('over').hidden=false;}
 function popText(t,x,y,c){pops.push({t,x,y,c,life:1});}
@@ -1524,7 +1622,7 @@ function plate(t){$('oPl').textContent='';}
 function masterCheck(st,box){if(st>=3&&G.tier==2&&!prog.master&&G.mode!='place'&&G.mode!='demo'){prog.master=true;saveProg();badge('master');const p=document.createElement('p');p.className='note';p.innerHTML='<b>Master level unlocked!</b> Jazz chords in every key, very fast. Turn it on in Settings.';box.append(p);}}
 // B-1057: no mistakes = 3 stars, 1-2 mistakes = 2, 3 or more = 1
 function stars(){return G.stats.miss==0?3:G.stats.miss<=2?2:1;}
-function endPanel(s){G.state='menu';G.won=true;const st=stars(),C=G.chap;$('oX').innerHTML='';const cpm=logRun();
+function endPanel(s){G.state='menu';G.won=true;const st=stars(),C=G.chap;cloudRunEnd('win',st);$('oX').innerHTML='';const cpm=logRun();
  if(G.mode=='story'){const pc=prog.ch[C.n]||(prog.ch[C.n]={});const r=pc[G.tier]||(pc[G.tier]={stars:0,best:0});r.stars=Math.max(r.stars,st);r.best=Math.max(r.best,G.score);prog.played=true;saveProg();}
  $('oT').textContent=G.mode=='party'?'Party test complete!':'Chapter '+C.n+' complete!';const o=$('oS');o.textContent='';const sp=bStars(st,true);plate('CLEAR!');
  o.append(sp,s+' points · '+G.stats.ok+' chords right · '+G.stats.miss+' missed · '+TIERS[G.tier].name+(cpm?' · '+cpm+' chords/min':''));
@@ -2798,13 +2896,13 @@ async function begin(cfg){
  loadLate();
  // B-24: the late bundle (practice worlds, bosses) may still be loading: show the loading screen at once instead of leaving the tapped button looking dead
  if(!allLoaded){document.documentElement.classList.add('boot');try{await ready;}finally{document.documentElement.classList.remove('boot');}}
- beginBusy=false;
+ beginBusy=false;cloudRunEnd('quit');// a run left by Restart or Again counts as quit
  for(const id of ['menu','over','scr','pz'])$(id).hidden=true;$('bRetry').textContent='Try again';
  if(cfg.mode!='place'&&cfg.mode!='micstage')await streakScreen();
  G.lastCfg=cfg;const R_=makeRun(cfg);G.run=R_;setBpm(R_.bpm);G.runT0=performance.now();
  Object.assign(G,{eye:false,spLv:null,grey:0,metro:!!(R_.warp&&(cfg.how=='boss'||(cfg.stage||0)>=1)),warpI:0,stageHalf:-1,mode:cfg.mode,tier:R_.tier,score:0,stats:{ok:0,miss:0},seen:{},color:0,colorT:0,last:null,last2:null,ev:null,boss:null,obs:[],paused:false,trail:[],runMiss:{},rtSum:0,lastPick:null,
   buddy:cfg.mode!='place'&&cfg.mode!='micstage'&&BUD.st!='none',world:R_.world,music:R_.music,party:[...R_.party],help:{...R_.help},chap:R_.chap,ch:R_.chap.n,fin:R_.fin||'C',src:R_.src});
- STAGES=R_.stages;G.tutor=cfg.mode=='story'&&cfg.ch==1&&!prog.played;timers.length=0;splats.length=0;shots.length=0;parts.length=0;pops.length=0;
+ cloudRunStart(cfg);STAGES=R_.stages;G.tutor=cfg.mode=='story'&&cfg.ch==1&&!prog.played;timers.length=0;splats.length=0;shots.length=0;parts.length=0;pops.length=0;
  for(const k of ['sev','mag']){const x=HELP[k];x.mode=k=='sev'?'home':'hug';x.x=x.hx;x.y=x.hy;}
  if(inputNow=='keys'){buildKb();showKb(true);}
  if(cfg.mode=='micstage'){G.eye=!isGtr();if(G.eye){buildKb();showKb(true);}else showKb(false);mc.begin();}// B-1049: the eye lights the chord's notes on the keys (piano); guitar shows the shape text in the top bar
@@ -2829,7 +2927,7 @@ mc.render=micHud;
 function micStageEnd(){
  G.state='menu';$('btns').hidden=true;showKb(false);releaseAll();$('mcHud').hidden=true;mc.release();stopMic();
  const tk=mc.takes,heard=tk.filter(t=>t.ok),miss=tk.filter(t=>!t.ok).map(t=>t.ask),o=$('oS'),x=$('oX'),ins=isGtr()?'guitar':'piano';o.textContent='';x.innerHTML='';
- $('oT').textContent='Mic check done';plate('DONE');
+ cloudEvent('mic_check',{heard:heard.length,total:tk.length,play:ins});$('oT').textContent='Mic check done';plate('DONE');
  o.append(heard.length>=3?'Your '+ins+' is heard well.':'Only '+heard.length+' chord'+(heard.length==1?'':'s')+' heard. Try again closer to the microphone, in a quieter room.');
  const res=document.createElement('div');res.className='res';
  res.innerHTML='<b>Chords heard</b> '+heard.length+' of '+tk.length+(miss.length?'<br><b>Not heard</b><div class="weak">'+miss.map(n=>'<span>'+n+'</span>').join('')+'</div>':'')+'<br>Your '+ins+' comes through.';
@@ -2837,7 +2935,7 @@ function micStageEnd(){
  x.append(res,sb);$('bRetry').textContent='Run it again';G.retry='again';$('over').hidden=false;}
 function stageDone(){
  if(G.mode=='micstage')return;// the mic check ends when it has fitted its settings (micStageEnd), not when the last sign is gone
- sfx('stage');markHard(false);
+ sfx('stage');markHard(false);cloudStageClear();
  if(G.run.single){runEnd(true);return;}
  if(G.mode=='story'&&G.ch==1&&G.stage==0&&G.tutor){G.tutor=false;prog.played=true;saveProg();}
  const k=G.stage,nx=()=>{if(k<2)startStage(k+1);else if(G.mode=='party')startBoss();else story(G.run.preboss,startBoss);};
@@ -2845,7 +2943,7 @@ function stageDone(){
 }
 function runEnd(win){
  G.state='menu';G.won=!!win;$('btns').hidden=true;showKb(false);releaseAll();
- const a=acc(),st=a>=95?3:a>=80?2:1,R_=G.run,o=$('oS'),x=$('oX');o.textContent='';x.innerHTML='';const cpm=logRun();
+ const a=acc(),st=a>=95?3:a>=80?2:1;cloudRunEnd(win?'win':'lose',st);const R_=G.run,o=$('oS'),x=$('oX');o.textContent='';x.innerHTML='';const cpm=logRun();
  const starEl=n=>bStars(n,true);plate(win?'CLEAR!':'RESULTS');
  const res=document.createElement('div');res.className='res';
  const weak=Object.entries(G.runMiss).sort((p,q)=>q[1]-p[1]).slice(0,6).map(e=>e[0]);
@@ -2869,7 +2967,7 @@ function runEnd(win){
  $('bRetry').textContent='Again';G.retry='again';$('over').hidden=false;}
 $('bRetry').onclick=()=>{$('over').hidden=true;if(G.retry=='again'){begin({...G.lastCfg,how:G.lastCfg.how=='story'?'story':G.lastCfg.how});return;}if(inputNow=='keys')showKb(true);if(G.retry=='boss'){G.colorT=G.color=.85;startBoss();}else startStage(G.retry);};
 $('bMenu').onclick=()=>toMenu();
-function toMenu(warn){setOver=null;document.documentElement.classList.remove('setOver');mc.leave();stopMic();// B-41: menus hold no microphone, so coming back from another app there never prompts
+function toMenu(warn){cloudRunEnd('quit');setOver=null;document.documentElement.classList.remove('setOver');mc.leave();stopMic();// B-41: menus hold no microphone, so coming back from another app there never prompts
  $('cp').hidden=true;timers.length=0;G.state='menu';G.won=false;G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
  coachLeave();for(const id of ['over','scr','pz','story','endO'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
  // B-1059: the home scene is always the same: the hero idles, nothing of the run is left over (effects, shake, the run buddy: only the home buddy shows)
@@ -2974,8 +3072,9 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Difficulty',TIERS[opt.tier].name]];// B-1023: only the streak and the difficulty
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.8 · caf65fc';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
-function openScr(k){if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachScreen(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
+const TAVI_VERSION='v0.9 · cdee794';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+let scrKey='';
+function openScr(k){scrKey=k;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachScreen(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
 // ---------- story map (B-1011): a winding road through the 7 worlds, painted in code ----------
@@ -3138,12 +3237,12 @@ SCR.story=B=>{$('scrT').textContent='Story';
   info.style.top=Math.min(H-220,Math.max(0,parseFloat(b.style.top)+30))+'px';}
  // a tap on the clouds says what hides there (the stages stay playable: every land is open from the start)
  mp._cloud=e=>{const y=e.clientY-mp.getBoundingClientRect().top,w=Math.min(6,Math.max(r0+1,Math.floor((y-TOP)/SEC)));
-  say('Chapter '+(w+1)+' is hidden in the clouds','The clouds clear when you beat the boss of chapter '+(r0+1)+'. You can still visit early.',y-20,el('div',{class:'acts'},btn('Visit anyway',()=>begin({mode:'story',ch:w+1,how:'story'}),'go')));};
+  say('Chapter '+(w+1)+' is hidden in the clouds','The clouds clear when you beat the boss of chapter '+(r0+1)+'.'+(cloudAdmin()?' You can still visit early.':''),y-20,cloudAdmin()?el('div',{class:'acts'},btn('Visit anyway',()=>begin({mode:'story',ch:w+1,how:'story'}),'go')):null);};
  mp.append(info);
  mp.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mtap,.bell');if(t){ensureAudio();mp.dataset.sound=mapSound(t.dataset.k)?t.dataset.k:'';}mapScare(mp,e);});// B-1069; data-sound = what the last tap played ('' = nothing, a sound was still going)
  const party=el('div',{class:'item'},el('div',{},el('h3',{},'Test: the whole party'),el('p',{},'Minor, diminished and augmented players, the 7 and the sus magnets, all at once.')),el('div',{class:'acts'},btn('Play',()=>begin({mode:'party',how:'play'}))));
  const hint=el('div',{class:'scrHint'},'▼ Scroll for more ▼');
- B.append(el('p',{class:'note'},'Difficulty: '+TIERS[opt.tier].name),mp,party,hint);
+ B.append(el('p',{class:'note'},'Difficulty: '+TIERS[opt.tier].name),mp,...(cloudAdmin()?[party]:[]),hint);
  let bw=mp.clientWidth;mapBuild(mp,bw,{H,r0});
  if(gateAnim){// the clouds of the world that just opened, in their own layer on top, clipped to that world. B-1072: they part from the gate outward:
   // the left half drifts off to the left, the right half to the right, both rising and thinning, while a warm light spreads from the gate and gold
@@ -3273,7 +3372,7 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
   el('div',{class:'row'},btn('Restart the run',restartRun,'go'),btn('Keep playing (undo)',()=>{[opt.tier,opt.bpm,opt.input]=setOver.snap;saveOpt();endSettingsOver();}))));}
  const tn=el('p',{class:'note tierNote'},tierText(opt.tier));
  B.append(el('div',{class:'lab'},'Difficulty'),seg(tiersOpen().map(i=>[i,TIERS[i].name]),()=>opt.tier,v=>{opt.tier=v;saveOpt();syncT();tn.textContent=tierText(v);},tiersOpen().length>3?'seg3 seg4':'seg3'),tn);
- if(!prog.master)B.append(el('p',{class:'note'},'🔒 Master: get 3 stars on any Hard run (story, Hard world or daily) to unlock it. '),btn('Test: unlock Master',()=>{prog.master=true;saveProg();badge('master');openScr('settings');}));
+ if(!prog.master)B.append(el('p',{class:'note'},'🔒 Master: get 3 stars on any Hard run (story, Hard world or daily) to unlock it. '),...(cloudAdmin()?[btn('Test: unlock Master',()=>{prog.master=true;saveProg();badge('master');openScr('settings');})]:[]));
  const hc=el('input',{type:'checkbox'});hc.checked=opt.hints;hc.onchange=()=>{opt.hints=hc.checked;saveOpt();};// B-1025: the hints sit next to the difficulty
  B.append(el('label',{class:'chk hintChk'},hc,'Show chord hints (notes under each sign, keys light up)'));
  const tv=el('span',{}),sl=tempoSlider(50,140),auto=el('input',{type:'checkbox'});
@@ -3292,7 +3391,7 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
    row.style.gridTemplateColumns=row.children.length>1?'':'1fr';};
   mc.box=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);
   // B-1052 (6): how fast the game listens on this device, refreshed while Settings is open (never says how: no "AI")
-  const sp=el('p',{class:'note',id:'listenSpeed'});const upd=()=>{sp.textContent=aiSpeedText();if(sp.isConnected)setTimeout(upd,1500);};upd();B.append(sp);setTimeout(upd,1500);}
+  if(cloudAdmin()){const sp=el('p',{class:'note',id:'listenSpeed'});const upd=()=>{sp.textContent=aiSpeedText();if(sp.isConnected)setTimeout(upd,1500);};upd();B.append(sp);setTimeout(upd,1500);}}
  B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'20 chords','about 3 min'],[40,'40 chords','about 6 min'],[80,'80 chords','about 12 min']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();}));
  const mu=el('input',{type:'checkbox'});mu.checked=opt.music!==false;mu.onchange=()=>{opt.music=mu.checked;saveOpt();};
  B.append(el('label',{class:'chk'},mu,'Backing music: bass and light drums (always off with the microphone)'));
@@ -3300,6 +3399,7 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
   const sync=()=>{tv.textContent=Math.round(sl.value)+'%';};sl.value=Math.round((opt[k]??1)*100);sync();
   sl.oninput=()=>{opt[k]=+sl.value/100;applyVol();sync();};sl.onchange=saveOpt;   // live while dragging, saved when let go
   B.append(el('div',{class:'lab'},name),el('div',{class:'sl'},el('span',{},'0'),sl,tv));}
+ if(!over&&cloudOn())B.append(...acctRows());
  if(over)B.append(el('p',{class:'note'},'The mic check, level test and reset are in Settings from the main menu.'));else{
  B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Find my level',()=>openScr('onb'))));
  // B-1038: the tutorial tips and the coach marks on each main screen show again
@@ -3310,6 +3410,39 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
   el('div',{class:'warn',id:'rsConf',hidden:''},el('p',{style:'margin:0 0 8px'},'Delete ALL your stars, records, streak and chord stats on this device? This cannot be undone. Type DELETE to confirm.'),ti,
    el('div',{class:'row'},btn('Cancel',()=>{$('rsConf').hidden=true;},'go'),yes)));}}
  B.append(el('p',{class:'note'},'Tavi '+TAVI_VERSION),el('p',{class:'note'},'Piano sound: Salamander Grand Piano by Alexander Holm (CC BY 3.0).'));};
+// ---------- account (B-1074, B-1077) and admin (B-1076) ----------
+const PRIVACY_URL='https://github.com/matanshuk/tavi-game/blob/main/docs/privacy.md';
+const syncText=()=>cloudSt.sync=='busy'?'Saving...':cloudSt.sync=='ok'?'Saved to your account':cloudSt.sync=='offline'?'Offline: your progress will be saved when you are connected':'';
+function acctRows(){const rows=[el('div',{class:'lab'},'Account')];
+ if(!cloudSt.user&&!cloudSess){rows.push(el('p',{class:'note'},'Optional. Sign in to keep your stars, badges and streak on every device you play on. The game works the same without it.'),el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Sign in with Google',cloudSignIn,'go')));}
+ else if(!cloudSt.user)rows.push(el('p',{class:'note'},'Signing in...'));
+ else{const cf=el('div',{class:'warn',id:'dlConf',hidden:''},el('p',{style:'margin:0 0 8px'},'Delete your saved progress from the cloud and the play numbers sent from this device, and sign out? Your progress on this device stays.'),
+   el('div',{class:'row'},btn('Cancel',()=>{cf.hidden=true;},'go'),btn('Yes, delete',async()=>{const ok=await cloudDelete();if(!ok)cf.querySelector('p').textContent='Could not reach the cloudSt. Try again when you are online.';},'ghost danger')));
+  rows.push(el('p',{class:'note'},'Signed in as '+(cloudSt.user.name||cloudSt.user.email)),el('p',{class:'note',id:'acctSync'},syncText()),
+   el('div',{class:'row'},btn('Sign out',()=>cloudSignOut()),btn('Delete my cloud data',()=>{cf.hidden=false;},'ghost danger')),cf);}
+ rows.push(el('p',{class:'note'},'Privacy: if you sign in, your progress is saved to your account. Everyone sends anonymous play numbers (a random device code, no name or email). The game never records or stores sound, and never asks for your contacts. ',el('a',{href:PRIVACY_URL,target:'_blank',rel:'noopener'},'Read more')));
+ return rows;}
+// the screens that show different things for a signed-in player or an admin are built again when that changes
+function cloudChanged(){const c=$('adminCard');if(c)c.hidden=!cloudAdmin();
+ const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin();const was=cloudSt.sig;cloudSt.sig=sig;
+ const s=$('acctSync');if(s)s.textContent=syncText();
+ if(sig!=was&&was!==''&&!$('scr').hidden&&!setOver&&(scrKey=='settings'||scrKey=='story')){const p=$('scr').querySelector('.panel'),y=p.scrollTop;openScr(scrKey);p.scrollTop=y;}}
+SCR.admin=B=>{$('scrT').textContent='Admin';
+ if(!cloudAdmin()){B.append(el('p',{class:'note'},'This screen is for the game admins.'));return;}
+ const box=el('div',{class:'adminBox',style:'display:grid;gap:10px'},el('p',{class:'note'},'Loading the numbers...'));B.append(box,el('p',{class:'note'},'The other admin tools show where they belong: Visit anyway on the story map, Test: the whole party under it, Test: unlock Master and the listening speed in Settings.'));
+ cloudAdminStats(14).then(s=>{if(!box.isConnected)return;box.replaceChildren(...adminView(s));});};
+function adminView(s){if(!s)return [el('p',{class:'note'},'Could not load the numbers. Check the connection and try again.')];
+ const out=[],n=v=>String(v||0),P=s.players||{},R=s.runs||{};
+ out.push(el('div',{class:'pstat'},el('div',{},el('b',{},n(P.total)),el('small',{},'players')),el('div',{},el('b',{},n(P.returning)),el('small',{},'came back')),el('div',{},el('b',{},n(R.finished)+' / '+n(R.started)),el('small',{},'runs finished / started'))));
+ const D=s.days||[],mx=Math.max(1,...D.map(x=>x.players||0));
+ const ch=el('div',{class:'pchart',style:'grid-template-columns:repeat('+Math.max(1,D.length)+',1fr)'});for(const x of D)ch.append(el('div',{class:'pcol',title:x.players+' players · '+x.runs+' runs'},el('i',{style:'height:'+Math.round((x.players||0)/mx*100)+'%'}),el('small',{},String(x.d||'').slice(8))));
+ out.push(el('div',{class:'lab'},'Players per day'),ch);
+ const rows=(s.dropoff||[]).map(x=>el('div',{class:'crow'},el('b',{},'Ch '+x.ch+' · '+(x.stage==3?'boss':'stage '+(x.stage+1))),el('span',{class:'vd'},n(x.clear||x.win)+' passed'),el('span',{class:'pc'},n(x.lose)+' lost · '+n(x.quit)+' left')));
+ out.push(el('div',{class:'lab'},'Where players stop'),rows.length?el('div',{class:'crows'},...rows):el('p',{class:'note'},'No story runs yet.'));
+ const cr=(s.chords||[]).map(x=>el('div',{class:'crow'},el('b',{},x.chord+' · '+x.input),el('span',{class:'vd'},n(x.hit)+' / '+n(x.asked)),el('span',{class:'pc'},Math.round((x.hit||0)/Math.max(1,x.asked||0)*100)+'%')));
+ out.push(el('div',{class:'lab'},'Chord hit rate by input'),cr.length?el('div',{class:'crows'},...cr):el('p',{class:'note'},'No chord numbers yet.'));
+ const M=s.mic||{};out.push(el('p',{class:'note'},'Mic checks: '+n(M.checks)+(M.checks?' · chords heard on average: '+Math.round((M.heard_avg||0)*10)/10:'')));
+ return out;}
 SCR.onb=B=>{$('scrT').textContent='Welcome!';let pick_=-1;
  B.append(el('p',{class:'sub'},'How comfortable are you with piano chords? This sets the chords and the tempo. You can change it any time in Settings.'));
  const L=el('div',{class:'list lvls'}),note=el('p',{class:'note tierNote',hidden:''}),go=el('button',{class:'go',hidden:'',on:{click:()=>{opt.tier=pick_;opt.onb=true;saveOpt();toMenu();openScr('story');}}},'Start the story'),cards=[];
@@ -3319,7 +3452,7 @@ SCR.onb=B=>{$('scrT').textContent='Welcome!';let pick_=-1;
  B.append(L,note,go,el('p',{class:'note'},'The test: play 12 chords at your own pace and we pick the level for you.'),el('p',{class:'note'},'Tip: a MIDI piano is the most accurate. The microphone works with a real piano in Chrome.'));};
 // 99-start.js (shared): Startup calls and the boot reveal; window.__m (used by the tests). Must stay the LAST file.
 
-initMidiIfAllowed();// B-1013: the Connect MIDI button lives only in Settings
+cloudInit();initMidiIfAllowed();// B-1013: the Connect MIDI button lives only in Settings
 midiStatus();resize();coreReady.then(()=>{G.color=.2;});hubInfo();
 if(!opt.onb)openScr('onb');
 requestAnimationFrame(frame);
@@ -3332,7 +3465,7 @@ requestAnimationFrame(frame);
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachSay,isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={cloudSt,cloudOn,mergeProgress,cloudSync,cloudStageClear,cloudEvent,nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachSay,isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>

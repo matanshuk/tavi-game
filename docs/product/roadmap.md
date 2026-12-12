@@ -8,17 +8,6 @@
 
 ## Not started
 
-### M-1 · Accounts: sign in with Google, progress saved in the cloud
-- **What and why:** players sign in with Google, and their progress (chapters and stars, streaks, badges, chord stats, settings) is saved to their account. Then it follows them between phone and computer, and isn't lost when the browser's storage is cleared. It's also the base for M-2.
-- **Depends on:** a server. Today Tavi has none: everything is in the player's browser (`localStorage`: `tavi-ch1`, `tavi-ch1-prog`, `tavi-stats`) and the site is a static page on GitHub Pages.
-- **Open questions:**
-  - Which backend? Supabase (auth + database, already used in Bar's math app) is the obvious candidate.
-  - Does the game still work without signing in? (Probably yes: play as a guest and sign in to save.)
-  - What happens to progress a player already has in their browser when they first sign in: upload it, merge it with the account, ask?
-  - Offline play: keep saving locally and sync later?
-  - Hosting: stay on GitHub Pages and call the backend from the page, or move to a host with a build step (related to [T-2](../tracking/tech-debt.md))?
-  - Privacy: what we store about players, a privacy note, and whether children play (age rules for accounts).
-- **Order:** first of the two.
 
 ### M-2 · Multiplayer
 - **What and why:** playing with or against other people, to make practice social and give a reason to come back.
@@ -54,6 +43,22 @@
   - Cost: developer accounts, store review, keeping web and app in step.
 - **Order:** not soon; after the game is stable.
 
+
+## In progress
+
+### M-1 · Accounts: sign in with Google, progress saved in the cloud
+- **What and why:** players sign in with Google, and their progress (chapters and stars, streaks, badges, chord stats, settings) is saved to their account. Then it follows them between phone and computer, and isn't lost when the browser's storage is cleared. It's also the base for M-2.
+- **Depends on:** a server. Today Tavi has none: everything is in the player's browser (`localStorage`: `tavi-ch1`, `tavi-ch1-prog`, `tavi-stats`) and the site is a static page on GitHub Pages.
+- **Open questions:**
+  - Which backend? Supabase (auth + database, already used in Bar's math app) is the obvious candidate.
+  - Does the game still work without signing in? (Probably yes: play as a guest and sign in to save.)
+  - What happens to progress a player already has in their browser when they first sign in: upload it, merge it with the account, ask?
+  - Offline play: keep saving locally and sync later?
+  - Hosting: stay on GitHub Pages and call the backend from the page, or move to a host with a build step (related to [T-2](../tracking/tech-debt.md))?
+  - Privacy: what we store about players, a privacy note, and whether children play (age rules for accounts).
+- **Order:** first of the two.
+- **Now in progress:** [B-1074](../tracking/done.md) (sign in, merge, background save) and [B-1077](../tracking/done.md) (privacy note, delete my cloud data). Settings (`opt`) are not synced, only progress and chord stats.
+
 ### M-5 · A central backend (like the math app)
 - **What and why:** Bar, 2026-12-08: Tavi has no server, so we can't see whether anyone plays, where players stop, or how detection does on their pianos. Bar's math app already uses **Supabase** (hosted Postgres with built-in sign-in, free tier) behind a static site. One such backend would serve several needs at once: usage numbers (visits, runs started and finished, where players drop off; anonymous), detection data (M-3), and later accounts and cloud progress (M-1).
 - **Depends on:** nothing; it's the base for M-1 and M-3.
@@ -62,10 +67,8 @@
   - What we count, with no personal data and children in mind; a short privacy note.
   - Who owns the account (Bar or Matan) and its keys (never committed, per CLAUDE.md).
 - **Order:** before M-1 and M-3; can start small (usage counts only).
+- **Now in progress:** [B-1075](../tracking/done.md) (play statistics), [B-1076](../tracking/done.md) (admin screen) and the database in `db/schema.sql`; the Supabase project itself and the keys in `src/js/17-cloud.js` come from Matan.
 
-## In progress
-
-(none)
 
 ## Done
 

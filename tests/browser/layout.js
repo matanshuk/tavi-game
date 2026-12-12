@@ -47,7 +47,7 @@ function menuExtras(){
   if(s&&Math.abs(cy-mid(im))>4)out.push(['.card.hot','Story texts are not centred next to the icon ('+Math.round(cy)+' vs '+Math.round(mid(im))+')']);
   if(s&&Math.abs(r(s).top-r(b).bottom)>8)out.push(['.card.hot','gap between "Story" and its subtitle is '+Math.round(r(s).top-r(b).bottom)+'px']);
   // B-1046: in portrait the label of a small card keeps a visible gap above the bottom bevel of the plank art (the art is thicker than the CSS border, so measure from the outer edge: at least 18 px)
-  if(innerHeight>innerWidth)for(const cd of document.querySelectorAll('#menu .card:not(.hot)')){const bb=cd.querySelector('b');if(bb&&r(cd).bottom-r(bb).bottom<18)out.push(['#menu .card','label "'+bb.textContent+'" is only '+Math.round(r(cd).bottom-r(bb).bottom)+' px above the card bottom (need 18)']);}
+  if(innerHeight>innerWidth)for(const cd of document.querySelectorAll('#menu .card:not(.hot):not([hidden])')){const bb=cd.querySelector('b');if(bb&&r(cd).bottom-r(bb).bottom<18)out.push(['#menu .card','label "'+bb.textContent+'" is only '+Math.round(r(cd).bottom-r(bb).bottom)+' px above the card bottom (need 18)']);}
   // B-1046: the Test build button in Settings is checked by the general text-fit rules (one line at 320)
   if(/browser will ask/i.test(document.getElementById('menu').textContent))out.push(['#menu','"Your browser will ask" line is still there']);
   if(document.querySelector('#menu .midiBtn,#menu .midiNote,#midiBtn'))out.push(['#menu','B-1013: the MIDI button must be only in Settings']);
