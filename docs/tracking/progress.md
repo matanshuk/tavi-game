@@ -11,6 +11,9 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-12 11:37 | bug | Chord detection: a chord's perfect 5th may be missing when root and 3rd are clear (Matan: Dm7 hard to get on a real piano; the model hides a soft 5th as an overtone of the root, and pianists often leave it out). Wrong chords still rejected; detect.js adds Dm7 / no-5th / soft-5th hits and Dm-vs-Dm7, D5, Cm, D7 near misses | Matan | B-1070 |
+| 2026-12-12 11:37 | feature | Key and scale pickers (Free practice) are drop-downs in the game's look: wood button and parchment list instead of the white system list | Matan | B-1071 |
+| 2026-12-12 11:37 | feature | Story map: the clouds over a newly opened world part from the gate (two halves with a soft seam drift left and right and thin out), with a warm light from the gate and gold sparkles; replaces one block sliding off | Matan | B-1072 |
 | 2026-12-12 10:29 | workflow | v0.8 live (deploy fast-forwarded to main after PR #19, round 8: B-1050..B-1062, B-1064..B-1069) | Matan | #19 |
 | 2026-12-12 02:18 | test | detectGuitar.js plays at most one page per spare core (was 4 pages): on a 4-core CI runner 4 model workers starved each other and right chords were answered after the probe window (86% on PR #19, recognised but held 0 ms); 3 pages here: 98.8% / 100% | Matan | #19 |
 | 2026-12-12 01:54 | art | New Progress icon on the home screen: PixelLab parchment scroll (option A of 3, Matan's pick), in assets/pl/ui_kit/card_progress.png | Matan | B-1056 · #19 |

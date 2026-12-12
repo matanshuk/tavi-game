@@ -76,6 +76,7 @@ async function open(b,{w=960,h=640,init={input:'keys',tier:1,onb:true,tips:{off:
   {const p=await open(b,{w:375,h:700,prog:{ch:{1:{0:{stars:2}}},played:true,gateSeen:0}});
    await p.evaluate(()=>{__m.openScr('story');});await p.waitForTimeout(300);
    let r=await p.evaluate(()=>({gate:document.querySelector('.gate[data-after="1"]').className,old:!!document.querySelector('.cloudsOld'),seen:__m.prog.gateSeen}));
+   ok(await p.evaluate(()=>document.querySelectorAll('.cloudsOld.halfL').length==1&&document.querySelectorAll('.cloudsOld.halfR').length==1),'B-1072: the clouds of the opened world are split in two halves that part from the gate');
    ok(/closed/.test(r.gate)&&r.old&&r.seen==1,'first map visit after the boss: gate still closed, old clouds on, remembered ('+r.gate+')');
    await p.waitForTimeout(1300);
    r=await p.evaluate(()=>({gate:document.querySelector('.gate[data-after="1"]').className,away:!!document.querySelector('.cloudsOld.away')}));

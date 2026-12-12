@@ -113,10 +113,15 @@ function aiAnalyse(dt){det.clk+=dt;det.rms=ai.rms;det.flat=0;
  for(let k=0;k<88&&bass<0;k++)if(bn[k]>=Math.max(lo,bm*br))bass=(k+21)%12;// the bass: the lowest key near the strongest, sounding now (right after an inversion's strike the model adds a faint root below it: C3 under C/E)
  det.active=mx>0;det.bass=bass;let nc=0;for(let k=0;k<12;k++){det.raw[k]=p[k];det.chroma[k]=p[k]>=ex?p[k]:0;if(det.chroma[k])nc++;}if(nc<3||!ai.res.struck)det.chroma.fill(0);scoreChroma();if(det.best&&!aiFits(CH[det.best]))det.best=null,det.bestSim=0;}// the chroma (clear notes only, three or more, after a strike) just names the chord on the HUD; aiFits judges
 // the judge, like the apps that check the expected notes (B-1048): a new strike, every note of the asked chord sounding, no other note clearly sounding, and the asked bass lowest
+// B-1070: the perfect 5th of a chord with a 3rd may be missing. Pianists often leave it out of 7th chords, and the model hides a soft 5th as an overtone
+// of the root (the 5th is the root's 3rd partial): a real Dm7 (D F A C) was missed because A stayed under AI_LO. Root, 3rd and 7th still decide the chord,
+// so no other chord gets in: a wrong 3rd or 7th sounds as an extra note, and a missing root or 3rd still fails. Not when the 5th is the asked bass.
+function aiOptFifth(c){const r=c.root,f=(r+7)%12,has=i=>c.pcs.includes((r+i)%12);return has(7)&&(has(3)||has(4))&&c.bass!=f?f:-1;}
 function aiFits(c){const r=ai.res,p=ai.pc,g=isGtr();if(!r)return false;
  if(!g&&r.age<AI_MIN_AGE)return false;
  const early=!g&&r.age<AI_EARLY_AGE,LO=g?AI_G.lo:early?AI_LO_E:AI_LO,CL=g?AI_G.cl:early?AI_CL_E:AI_CL,EX=g?AI_G.ex:early?AI_EX_E:AI_EX,RT=g?AI_G.clear:early?AI_CLEAR_E:AI_CLEAR;
  if(g&&(r.age<AI_G.settle||r.since<AI_G.last))return false;// guitar: wait for the strum to finish
- let lo=1,ex=0,clear=0;for(let k=0;k<12;k++)if(c.pcs.includes(k)){lo=Math.min(lo,p[k]);if(p[k]>=CL)clear++;}else ex=Math.max(ex,p[k]);
- if(lo<LO||clear<2||ex>=EX||(g?ex>=AI_G.exMin&&ex>=lo*RT:early?ex-AI_FLOOR>=(lo-AI_FLOOR)*RT:ex>=lo*RT))return false;// at least two notes of the chord clearly sounding: noise lights keys only faintly
+ const f5=aiOptFifth(c);let lo=1,ex=0,clear=0;for(let k=0;k<12;k++)if(c.pcs.includes(k)){if(k!=f5)lo=Math.min(lo,p[k]);if(p[k]>=CL)clear++;}else ex=Math.max(ex,p[k]);
+ const ref=f5>=0&&p[f5]>=LO?Math.min(lo,p[f5]):lo;// a 5th that does sound still sets the bar for extra notes (else Cmaj7 got in for C: B .40 under .7 of C/E once G was skipped)
+ if(lo<LO||clear<2||ex>=EX||(g?ex>=AI_G.exMin&&ex>=ref*RT:early?ex-AI_FLOOR>=(ref-AI_FLOOR)*RT:ex>=ref*RT))return false;// at least two notes of the chord clearly sounding: noise lights keys only faintly
  return c.bass==null||det.bass==c.bass;}
