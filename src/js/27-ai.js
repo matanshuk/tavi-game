@@ -120,18 +120,17 @@ function aiAnalyse(dt){det.clk+=dt;det.rms=ai.rms;det.flat=0;
 // (opt.mic.lev / opt.micG.lev: per pitch class, the weakest level it reached while the asked chord sounded). A note this piano sounds weakly then needs
 // only AI_CAL_K of that level (never below AI_CAL_MIN, just above what the model shows for a silent key) to count as part of the chord. Only the chord's
 // own notes get the lower bar: extra notes are judged as before, against the weakest chord note actually heard, so a wrong chord still fails.
-const AI_CAL_MIN=.18,AI_CAL_K=.8,AI_EX_NO5=.3;
+const AI_CAL_MIN=.21,AI_CAL_K=.8;// .21: clear of what the model shows for a key that does not sound (.13-.17, sometimes a little more as spill)
 function aiCal(){if(typeof mc!='undefined'&&mc.learning)return null;const r=opt[micKey()];return r&&Array.isArray(r.lev)&&r.lev.length==12?r.lev:null;}
 function aiOptFifth(c){const r=c.root,f=(r+7)%12,has=i=>c.pcs.includes((r+i)%12);return has(7)&&(has(3)||has(4))&&c.bass!=f?f:-1;}
 function aiFits(c){const r=ai.res,p=ai.pc,g=isGtr();if(!r)return false;
  if(!g&&r.age<AI_MIN_AGE)return false;
  const early=!g&&r.age<AI_EARLY_AGE,LO=g?AI_G.lo:early?AI_LO_E:AI_LO,CL=g?AI_G.cl:early?AI_CL_E:AI_CL,EX=g?AI_G.ex:early?AI_EX_E:AI_EX,RT=g?AI_G.clear:early?AI_CLEAR_E:AI_CLEAR;
  if(g&&(r.age<AI_G.settle||r.since<AI_G.last))return false;// guitar: wait for the strum to finish
- const f5=aiOptFifth(c),cal=aiCal(),pl=ai.pcl;let lo=1,ref=1,ex=0,clear=0,no5=false;
+ const f5=aiOptFifth(c),cal=aiCal(),pl=ai.pcl;let lo=1,ref=1,ex=0,clear=0,nc=0;
  for(let k=0;k<12;k++){if(!c.pcs.includes(k)){ex=Math.max(ex,p[k]);continue;}
-  let v=p[k]>=LO?p[k]:0;if(!v&&cal&&cal[k]!=null){const lk=Math.max(AI_CAL_MIN,Math.min(LO,cal[k]*AI_CAL_K));if(pl[k]>=lk)v=pl[k];}// B-1073: this piano's weak note
-  if(k!=f5){if(!v)return false;lo=Math.min(lo,v);}else if(!v)no5=true;if(v)ref=Math.min(ref,v);if(p[k]>=CL)clear++;}
+  let v=p[k]>=LO?p[k]:0;if(!v&&cal&&cal[k]!=null&&!nc){const lk=Math.max(AI_CAL_MIN,Math.min(LO,cal[k]*AI_CAL_K));if(pl[k]>=lk)v=pl[k],nc=1;}// B-1073: this piano's weak note (one per chord at most)
+  if(k!=f5){if(!v)return false;lo=Math.min(lo,v);}if(v)ref=Math.min(ref,v);if(p[k]>=CL)clear++;}
  // ref: the weakest chord note actually heard (a sounding optional 5th included, else Cmaj7 got in for C: B .40 under .7 of C/E once G was skipped)
- if(!g&&no5&&ex>=AI_EX_NO5)return false;// with the 5th not heard there is less to go on, so a stray note must be fainter (Cmaj7 got in for C with a weak G: B at .40)
  if(clear<2||ex>=EX||(g?ex>=AI_G.exMin&&ex>=ref*RT:early?ex-AI_FLOOR>=(ref-AI_FLOOR)*RT:ex>=ref*RT))return false;// at least two notes of the chord clearly sounding: noise lights keys only faintly
  return c.bass==null||det.bass==c.bass;}
