@@ -6,7 +6,7 @@ const tc=s=>s.toLowerCase().replace(/(^|\s)\w/g,c=>c.toUpperCase());
 const BT=[{hp:1,ph:2,def:3,refill:9,bpm:0,win:[.13,.24],key:0,fade:0,heal:0},{hp:1.5,ph:3,def:4,refill:2,bpm:8,win:[.13,.24],key:1,fade:0,heal:0},{hp:2,ph:4,def:4,refill:1,bpm:12,win:[.10,.20],key:2,fade:1,heal:.5}];
 function startBoss(){
  const C=G.chap,D=BOSS[C.boss],bt0=BT[tdx(G.tier||0)],bt=C.boss=='static'?{...bt0,ph:bt0.ph+1}:bt0;   // B-1016: Static has one phase more than the others (Easy 3, Medium 4, Hard 5), the last one is the storm
- Object.assign(G,{state:'boss',obs:[],lives:G.run.lives,combo:0,armed:null,queue:[],last:null,last2:null,paused:false,beat0:T,hold:false,ev:null});
+ Object.assign(G,{state:'boss',obs:[],lives:G.run.bossLives||G.run.lives,maxLives:G.run.bossLives||G.run.lives,combo:0,armed:null,queue:[],last:null,last2:null,paused:false,beat0:T,hold:false,ev:null});
  G.boss={bt,phase:0,seqK:0,bpm0:BPM,kind:C.boss,D,hp:Math.round(D.hp*bt.hp),max:Math.round(D.hp*bt.hp),beat0:T,anim:'b_idle',at:0,next:2.4,streak:0,open:false,seq:null,si:0,st:0,cnt:0,cn:0,x:VX1+140,dead:0,flash:0,act:null,fin:null,lift:0,ring:-9,call:-1};
  if(C.boss=='static'){Object.assign(G.boss,{mech:0,base:0,sw:1});G.world='volcano';G.grey=0;G.stage=0;G.staticT=T;}
  const sq=G.run.seq.join(' ');
@@ -43,7 +43,7 @@ function setStageWorld(i,j){G.world=G.chap.stageWorlds[Math.min(i,2)][j];G.stage
 function staticStorm(b){b.cheerT=T;G.colorT=Math.min(1,G.colorT+.15);G.wflash=.3;G.shake=14;sfx('fanfare');popText('Your friends cheer you on!',W/2,126,'#ffd56b');
  for(let i=0;i<6;i++)after(i*.15,()=>burst(150+i*70,FY-60-(i%2)*30,18,['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff','#fff']));}
 function bossHeal(b){if(!b.bt||!b.bt.heal)return;const floor=b.max*(1-b.phase/b.bt.ph);const nh=Math.min(floor,b.hp+b.bt.heal);if(nh>b.hp){b.hp=nh;popText('The boss heals!',b.x-40,FY-190,'#ff8f6b');}}
-function bossPhase(b,ph){b.phase=ph;b.crackT=T;const bt=b.bt;G.lives=Math.min(G.run.lives,G.lives+bt.refill);
+function bossPhase(b,ph){b.phase=ph;b.crackT=T;const bt=b.bt;G.lives=Math.min(G.maxLives,G.lives+bt.refill);
  if(bt.bpm){setBpm(BPM+bt.bpm);G.beat0=T;b.beat0=T;}
  let kmsg='';if(bt.key==1)b.seqK=[0,5,7,0][ph%4];else if(bt.key==2)b.seqK=1+Math.floor(Math.random()*11);if(bt.key){kmsg=' · key of '+CH[trans(G.run.seq[0],b.seqK)].name.replace(/m.*$/,'m').replace(/7|maj|sus.*$|aug|6/g,'');}
  if(b.kind=='shadow'){b.seqK=bt.key?(ph*3)%12:0;kmsg=bt.key?' · the shadow slides: signs shift 3 keys':' · the shadow slides';b.x=b.D.x+(ph%2?44:-44);b.freeze=0;}
@@ -74,7 +74,7 @@ function bossUpdate(dt){
   b.call=-1;
   if(b.kind=='prism'&&b.callI!=b.si&&b.si<b.seq.length&&prismEcho(b)){b.callI=b.si;playCall(b.seq[b.si]);}
   const c=b.seq[b.si];hint=new Set(c?c.pcs:[]);
-  if(c&&matchNow(c,b.si==0?b.st-.3:b.st)){const off=beatOff(b,inputNow=='mic'?.12:inputNow=='keys'?.03:0),ao=Math.abs(off);const W_=b.bt?b.bt.win:[.13,.24],r=ao<W_[0]?'perfect':ao<W_[1]?'good':'off';b.si++;b.st=T;demoPlay(c);hero.atk=.45;
+  if(c&&matchNow(c,b.si==0?b.st-.3:b.st)){const off=beatOff(b,inputNow=='mic'?micAge()+.04:inputNow=='keys'?.03:0),ao=Math.abs(off);const W_=b.bt?b.bt.win:[.13,.24],r=ao<W_[0]?'perfect':ao<W_[1]?'good':'off';b.si++;b.st=T;demoPlay(c);hero.atk=.45;
    if(b.kind=='bell'){if(/sus/.test(c.q))b.liftT=1;else{b.liftT=0;b.ring=T;sfx('bell');}}
    if(b.kind=='shadow'){const pv=b.si>=2?b.seq[b.si-2]:null;if(qc(c)=='dim'){b.freeze=T;popText('Frozen!',b.x-40,FY-200,'#9fd3ff');sfx('count');}else if(pv&&resolves(pv,c)){b.freeze=0;b.land=T;popText('Landed!',b.x-40,FY-200,'#7be08a');sfx('hearts');}}
    if(b.kind=='jukebox'){const pv=b.si>=2?b.seq[b.si-2]:null;if(c.q=='7')popText('Stuck on a 7...',b.x-40,FY-190,'#ff9fd0');else if(pv&&resolves(pv,c)){popText('Home!',b.x-40,FY-190,'#7be08a');sfx('hearts');}}
@@ -125,13 +125,12 @@ function theEnd(done){$('endO').hidden=false;sfx('fanfare');$('endGo').onclick=(
 function bStars(n,medal){const d=document.createElement('div');d.className='bstars';if(medal){const m=new Image();m.className='md';m.src=UIK[['','medal_bronze','medal_silver','medal_gold'][n]]||'';m.alt=['','Bronze','Silver','Gold'][n]+' medal';d.append(m);}for(let i=0;i<3;i++){const s=new Image();s.src=UIK[i<n?'star_big_full':'star_big_empty']||'';s.alt=i<n?'star':'no star';d.append(s);}d.setAttribute('aria-label',n+' of 3 stars');return d;}
 function plate(t){$('oPl').textContent='';}
 function masterCheck(st,box){if(st>=3&&G.tier==2&&!prog.master&&G.mode!='place'&&G.mode!='demo'){prog.master=true;saveProg();badge('master');const p=document.createElement('p');p.className='note';p.innerHTML='<b>Master level unlocked!</b> Jazz chords in every key, very fast. Turn it on in Settings.';box.append(p);}}
-function stars(){return G.stats.miss<=2?3:G.stats.miss<=6?2:1;}
+// B-1057: no mistakes = 3 stars, 1-2 mistakes = 2, 3 or more = 1
+function stars(){return G.stats.miss==0?3:G.stats.miss<=2?2:1;}
 function endPanel(s){G.state='menu';G.won=true;const st=stars(),C=G.chap;$('oX').innerHTML='';const cpm=logRun();
- if(G.lastCfg&&G.lastCfg.bonus=='boss'){prog.bonus=prog.bonus||{};prog.bonus[C.n+'boss']=1;saveProg();}
  if(G.mode=='story'){const pc=prog.ch[C.n]||(prog.ch[C.n]={});const r=pc[G.tier]||(pc[G.tier]={stars:0,best:0});r.stars=Math.max(r.stars,st);r.best=Math.max(r.best,G.score);prog.played=true;saveProg();}
  $('oT').textContent=G.mode=='party'?'Party test complete!':'Chapter '+C.n+' complete!';const o=$('oS');o.textContent='';const sp=bStars(st,true);plate('CLEAR!');
  o.append(sp,s+' points · '+G.stats.ok+' chords right · '+G.stats.miss+' missed · '+TIERS[G.tier].name+(cpm?' · '+cpm+' chords/min':''));
- if(G.lastCfg&&G.lastCfg.bonus=='boss')$('oT').textContent='Bonus star: Boss, one heart!';
  masterCheck(st,$('oX'));badgeRun(st);
  if(G.mode=='story'&&CHAPTERS[C.n+1]){const nb=document.createElement('button');nb.className='go';nb.textContent='Next: Chapter '+(C.n+1);nb.onclick=()=>{$('over').hidden=true;begin({mode:'story',ch:C.n+1,how:'story'});};$('oX').append(nb);}
  if(G.mode=='story'&&G.tier>0&&st==1){const p=document.createElement('p');p.className='note';p.textContent='That was a tough one. You can switch to '+TIERS[G.tier-1].name+' any time.';const eb=document.createElement('button');eb.className='ghost';eb.textContent='Switch to '+TIERS[G.tier-1].name;eb.onclick=()=>{opt.tier=G.tier-1;saveOpt();eb.textContent='Switched ✓';hubInfo();};$('oX').append(p,eb);}

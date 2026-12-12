@@ -36,7 +36,7 @@ function grab(name) {
 }
 
 const NAMES = ['GB', 'tdx', 'EASY_GB1', 'EASY_CLOSE', 'gbFor', 'maxRun', 'VERDICT_MIN', 'MASTERED_MIN', 'MASTERED_AT', 'SOLID_AT', 'SHAKY_AT', 'RECENT_MAX', 'VERDICTS', 'chordVerdict', 'chordTrend', 'SCALES', 'SCALE_TRI', 'SCALE_SEV', 'scaleChords', 'COACH_MAX', 'TUTOR', 'COACH', 'tipSeen', 'tipMark', 'tipOnce', 'tipSlide', 'LET', 'TYPES', 'RPC', 'pcOf', 'chord', 'SP', 'trans', 'UPG', 'simplify', 'CHAPTERS', 'PWORLDS', 'KEYED_LVL', 'keyLabel', 'FAMOUS',
-  'keyChords', 'PQUAL', 'CH', 'invert', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'I_INTRO', 'I_MIRROR', 'I_JOIN', 'I_BOSS', 'I_END', 'V_INTRO', 'V_AFTER', 'V_BOSS', 'V_END', 'V_MISS', 'ST', 'partyFor', 'partyEnd', 'qc', 'resolves', 'BT', 'STATIC_MECH'];
+  'keyChords', 'PQUAL', 'PQSUS', 'pquals', 'CH', 'invert', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'I_INTRO', 'I_MIRROR', 'I_JOIN', 'I_BOSS', 'I_END', 'V_INTRO', 'V_AFTER', 'V_BOSS', 'V_END', 'V_MISS', 'ST', 'partyFor', 'partyEnd', 'qc', 'resolves', 'BT', 'STATIC_MECH'];
 const code = NAMES.map(grab).join(';\n') + ';\n({' + NAMES.join(',') + '})';
 const D = vm.runInNewContext(code, { W: 640, H: 360, GY: 294, FY: 306, TX: 170, opt: { tips: { off: 1 } }, saveOpt() {} });
 
@@ -153,7 +153,7 @@ for (const n of Object.keys(D.CHAPTERS)) {
       if (typeof l[1] !== 'string' || !(typeof l[2] === 'string' || typeof l[2] === 'function') || !l[2]) bad(W + '.' + k + '[' + i + ']', 'a line needs a speaker and text');
     });
   }
-  for (const k of ['meter', 'lose', 'bossLose', 'healed']) if (!S[k]) bad(W, 'missing ' + k);
+  for (const k of ['lose', 'bossLose', 'healed']) if (!S[k]) bad(W, 'missing ' + k);
   if (!Array.isArray(S.banner) || S.banner.length !== 3) bad(W + '.banner', 'expected 3 stage banners');
   if ((D.CHAPTERS[n].join || D.CHAPTERS[n].mirror || D.CHAPTERS[n].stageWorlds) && !(S.after && S.after[0])) bad(W + '.after', 'the join game (or the finale cameo) needs a story step after stage 1');
 }
@@ -232,6 +232,9 @@ D.PLACE.forEach((c, i) => parses(c, 'PLACE[' + i + '] (level test)'));
 D.SPEED_LV.forEach((_, lv) => { const p = D.speedPool(lv); if (!p.length) bad('speedPool(' + lv + ')', 'empty'); p.forEach(c => parses(c, 'speedPool(' + lv + ')')); });
 for (let r = 0; r < 12; r++) for (const minor of [false, true]) for (const sev of [false, true]) D.keyChords(r, minor, sev).forEach(c => parses(c, 'keyChords(' + r + ',' + minor + ',' + sev + ')'));
 for (const [k, q] of Object.entries(D.PQUAL)) if (!(q in D.TYPES)) bad('PQUAL.' + k, 'quality "' + q + '" is not in TYPES');
+// B-1068: the one "sus" practice type asks both sus2 and sus4; every practice type's suffixes are chords the engine knows
+for (const k of Object.keys(D.PQUAL)) for (const q of D.pquals(k)) if (!(q in D.TYPES)) bad('pquals(' + k + ')', 'quality "' + q + '" is not in TYPES');
+if (!(D.pquals('sus').includes('sus2') && D.pquals('sus').includes('sus4'))) bad('pquals(sus)', 'the sus practice type must ask both sus2 and sus4');
 
 { // B-1017: the background music tracks: 4 tracks, every form section exists, every chord is in the music table, melodies fill their bars exactly, step patterns have one token per step
   const M = vm.runInNewContext(grab('MUSIC_Q') + ';\n' + grab('MUSIC_DATA') + ';\n({MUSIC_Q,MUSIC_DATA})', {});

@@ -108,7 +108,6 @@ async function open(b,{init,midi}={}){
    let r=await row();ok(r&&!r.hidden&&r.vals=='piano,guitar'&&r.on=='piano','Mic input: "Playing" shows Piano / Guitar, Piano is the default');
    await p.click('#scrB [data-v="keys"]');r=await row();ok(r.hidden,'Keys input: the Playing row is hidden');
    await p.click('#scrB [data-v="demo"]');r=await row();ok(r.hidden,'Demo input: the Playing row is hidden');
-   await p.click('#scrB [data-v="auto"]');r=await row();ok(!r.hidden,'Auto input: the Playing row is shown (Auto can end up on the mic)');
    await p.click('#scrB [data-v="mic"]');r=await row();ok(!r.hidden,'back on Mic: the Playing row is shown');
    const box=await p.evaluate(()=>{const q=document.querySelector('#playRow').getBoundingClientRect(),s=document.querySelector('#scrB').getBoundingClientRect();return q.width>100&&q.left>=s.left-1&&q.right<=s.right+1;});ok(box,'the Playing row fits inside the Settings panel');
    await p.click('#playRow [data-v="guitar"]');
@@ -128,30 +127,45 @@ async function open(b,{init,midi}={}){
    await p.evaluate(()=>{__m.opt.input='mic';__m.toMenu();__m.stopMic();__m.openScr('settings');});
    await p.click('#playRow [data-v="guitar"]');await p.click('#playRow [data-v="piano"]');ok(await p.evaluate(()=>!__m.isGtr()),'choosing Piano turns guitar detection off');
    await p.close();}
-  // ---- B-1048: "Detection: Classic / AI" next to the Playing row (mic and auto only); AI loads only when chosen ----
+  // ---- B-1053 (UI part): no Detection row and no "AI" word in Settings; B-1061 (UI part): no Copy my mic data button ----
   {const p=await open(b);
-   await p.evaluate(()=>{__m.opt.input='mic';__m.openScr('settings');});
-   const row=()=>p.evaluate(()=>{const r=document.querySelector('#detRow');return r?{hidden:r.hidden,vals:[...r.querySelectorAll('button')].map(x=>x.dataset.v).join(),on:[...r.querySelectorAll('button')].filter(x=>x.getAttribute('aria-pressed')=='true').map(x=>x.dataset.v).join()}:null;});
-   let r=await row();ok(r&&!r.hidden&&r.vals=='classic,ai'&&r.on=='classic','Mic input: "Detection" shows Classic / AI, Classic is the default');
-   ok(await p.evaluate(()=>!window.TAVI_AI&&__m.ai.st=='off'),'the AI detector is not loaded while Classic is chosen');
-   await p.click('#scrB [data-v="keys"]');r=await row();ok(r.hidden,'Keys input: the Detection row is hidden');
-   await p.click('#scrB [data-v="mic"]');r=await row();ok(!r.hidden,'back on Mic: the Detection row is shown');
-   await p.click('#detRow [data-v="ai"]');
-   ok(await p.evaluate(()=>__m.aiOn()&&JSON.parse(localStorage.getItem('tavi-ch1')).det=='ai'),'choosing AI saves it');
-   const box=await p.evaluate(()=>{const q=document.querySelector('#detRow').getBoundingClientRect(),s=document.querySelector('#scrB').getBoundingClientRect();return q.width>100&&q.left>=s.left-1&&q.right<=s.right+1;});ok(box,'the Detection row fits inside the Settings panel');
-   await p.click('#detRow [data-v="classic"]');ok(await p.evaluate(()=>!__m.aiOn()),'choosing Classic turns AI off');
+   await p.evaluate(()=>{__m.opt.input='mic';__m.opt.mic={thr:.7,gate:.0123};__m.openScr('settings');});
+   ok(await p.evaluate(()=>!document.querySelector('#detRow')&&!/\bAI\b|Classic/.test(document.getElementById('scrB').textContent)),'Settings has no Detection row and no "AI" / "Classic" text');
+   ok(await p.evaluate(()=>!/Copy my mic data/.test(document.getElementById('scrB').textContent)),'Settings has no "Copy my mic data" button (mic check done)');
+   ok(await p.evaluate(()=>/^Listening/.test((document.getElementById('listenSpeed')||{}).textContent||'')),'Settings has a listening-speed line (B-1052), without the word AI');
+   await p.close();}
+  // ---- B-1060: no Auto input; Mic is the default; a saved "auto" becomes Mic; a MIDI keyboard connecting switches to MIDI by itself ----
+  {const p=await open(b,{init:{input:'auto',tier:1,onb:true,tips:{off:1}}});
+   ok(await p.evaluate(()=>__m.opt.input=='mic'),'a saved "auto" input becomes "mic"');
+   await p.evaluate(()=>__m.openScr('settings'));
+   const vals=()=>p.evaluate(()=>[...document.querySelectorAll('#inSeg button')].map(x=>x.dataset.v).join());
+   ok((await vals())=='mic,midi,keys,demo','input choices are Mic, MIDI, Keys, Demo (no Auto): '+await vals());
+   ok(await p.evaluate(()=>document.querySelector('#inSeg [aria-pressed=true]').dataset.v=='mic'&&!document.querySelector('#playRow').hidden),'Mic is selected and the Playing row shows');
+   // a fake MIDI keyboard that connects after the page loaded
+   await p.evaluate(()=>{const acc={inputs:new Map(),onstatechange:null};navigator.requestMIDIAccess=()=>Promise.resolve(acc);window.__acc=acc;});
+   await p.evaluate(()=>initMidi());await p.waitForTimeout(150);
+   ok(await p.evaluate(()=>__m.opt.input=='mic'),'MIDI allowed but no keyboard connected: still Mic');
+   await p.evaluate(()=>{__acc.inputs.set('k1',{onmidimessage:null});__acc.onstatechange();});await p.waitForTimeout(150);
+   ok(await p.evaluate(()=>__m.opt.input=='midi'&&JSON.parse(localStorage.getItem('tavi-ch1')).input=='midi'),'a MIDI keyboard connecting switches the input to MIDI by itself and saves it');
+   ok(await p.evaluate(()=>document.querySelector('#inSeg [aria-pressed=true]').dataset.v=='midi'&&document.querySelector('#playRow').hidden),'Settings shows MIDI selected without a click');
+   await p.close();}
+  // a player who picked Keys is not switched
+  {const p=await open(b,{init:{input:'mic',tier:1,onb:true,tips:{off:1}}});
+   await p.evaluate(()=>__m.openScr('settings'));await p.click('#scrB [data-v="keys"]');
+   await p.evaluate(()=>{const acc={inputs:new Map([['k1',{onmidimessage:null}]]),onstatechange:null};navigator.requestMIDIAccess=()=>Promise.resolve(acc);initMidi();});await p.waitForTimeout(150);
+   ok(await p.evaluate(()=>__m.opt.input=='keys'),'a player who chose Keys in Settings stays on Keys when a MIDI keyboard connects');
    await p.close();}
 
   // ---- B-1025: Settings cleanup ----
   {const p=await open(b,{init:{input:'keys',tier:1,onb:true,tips:{off:1}}});
    const r=await p.evaluate(()=>{__m.openScr('settings');const B=document.getElementById('scrB'),t=B.textContent,labs=[...B.querySelectorAll('.lab')].map(x=>x.textContent),chk=[...B.querySelectorAll('label.chk')].map(x=>x.textContent);
      const iH=[...B.children].findIndex(e=>e.classList&&e.classList.contains('hintChk')),iT=[...B.children].findIndex(e=>e.classList&&e.classList.contains('tierNote')),iS=[...B.children].findIndex(e=>e.classList&&e.classList.contains('sl'));
-     return {midi:/Have a MIDI piano|Plug in or switch on/.test(t),labs,iH,iT,iS,vol:[...B.querySelectorAll('input[type=range]')].map(x=>x.getAttribute('aria-label')+'='+x.value),redBtn:getComputedStyle([...B.querySelectorAll('button')].find(x=>x.textContent=='Reset progress')).backgroundColor};});
+     return {midi:/Have a MIDI piano|Plug in or switch on/.test(t),labs,iH,iT,iS,vol:[...B.querySelectorAll('input[type=range]')].map(x=>x.getAttribute('aria-label')+'='+x.value),redBtn:getComputedStyle([...B.querySelectorAll('button')].find(x=>x.textContent=='Reset progress')).filter};});
    ok(!r.midi,'Settings has no "Have a MIDI piano" / "plug in" sentence');
    ok(r.iH>r.iT&&r.iH-r.iT<=3&&r.iH<r.iS,'"Show chord hints" sits right after the difficulty text, before the tempo');
    ok(r.labs.includes('Master volume')&&r.labs.includes('Music')&&!r.labs.includes('Volume')&&!r.labs.includes('Music volume'),'sliders are named "Master volume" and "Music" ('+r.labs.filter(x=>/olume|Music/.test(x)).join(', ')+')');
    ok(r.vol.some(x=>/Music=45$/.test(x)),'music volume starts at 45% for a new player ('+r.vol.join(', ')+')');
-   ok(/rgb\((1[6-9]\d|2\d\d), ?\d+, ?\d+\)/.test(r.redBtn)&&(()=>{const m=r.redBtn.match(/\d+/g).map(Number);return m[0]>m[1]*2&&m[0]>m[2]*2;})(),'"Reset progress" is red ('+r.redBtn+')');
+   ok(/hue-rotate/.test(r.redBtn),'"Reset progress" is reddened wood (B-1055: ' + r.redBtn + ')');
    await p.evaluate(()=>{localStorage.setItem('tavi-ch1-prog',JSON.stringify({played:true,marker:1}));});
    await p.click('#scrB button.danger');
    ok(await p.evaluate(()=>!document.getElementById('rsConf').hidden&&document.getElementById('rsYes').disabled),'Reset progress opens the confirmation with the delete button disabled');

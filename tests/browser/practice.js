@@ -65,7 +65,7 @@ const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails.push(msg);};
    await p.waitForTimeout(2600);
    const w1=await p.evaluate(()=>{const f=__m.front();return {n:f.ch.name,x:Math.round(f.x),st:f.st,miss:__m.G.stats.miss,hold:__m.G.hold};});
    ok(w1.n==f1.n&&Math.abs(w1.x-f1.x)<=2&&w1.st=='come'&&w1.miss==0&&w1.hold,tag+': Stop on each chord: the sign waits (x '+f1.x+' -> '+w1.x+', misses '+w1.miss+')');
-   ok(await p.evaluate(()=>!document.getElementById('bSkip').hidden&&!document.getElementById('bEye').hidden),tag+': Skip and the eye are shown');
+   ok(await p.evaluate(()=>!document.getElementById('bSkip')&&!document.getElementById('bEye').hidden),tag+': the eye is shown and there is no Skip button (B-1054)');
    await shot(p,'B-1036','waiting-'+tag+'.png');
    // the eye shows the chord's notes on the on-screen keys even with hints off
    const e0=await p.evaluate(()=>[...document.querySelectorAll('#kb .k.hint')].length);
@@ -78,17 +78,11 @@ const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails.push(msg);};
    // play it right: the world moves on
    const r1=await p.evaluate(async()=>{const f=__m.front(),pcs=f.ch.pcs,base=48+pcs[0];const notes=pcs.map(pc=>base+((pc-pcs[0]+12)%12));for(const m of notes)__m.press(m);const t0=performance.now();while(f.st=='come'&&performance.now()-t0<1500)await new Promise(r=>setTimeout(r,16));for(const m of notes)__m.release(m);return {st:f.st,ok:__m.G.stats.ok};});
    ok(r1.st=='ok'&&r1.ok==1,tag+': playing the chord right lets the run go on');
-   // skip: the next sign waits, Skip lets it go without a hit or a miss
-   await p.waitForFunction(()=>{const f=__m.front();return f&&__m.G.hold&&f.x<=300&&__m.G.armed===f;},null,{timeout:60000,polling:100});
-   const before=await p.evaluate(()=>({n:__m.front().ch.name,ok:__m.G.stats.ok,miss:__m.G.stats.miss,st:JSON.stringify(__m.stats)}));
-   await p.click('#bSkip');
-   const after=await p.evaluate(async()=>{await new Promise(r=>setTimeout(r,400));const f=__m.front();return {next:f?f.ch.name+'@'+Math.round(f.x):null,ok:__m.G.stats.ok,miss:__m.G.stats.miss,st:JSON.stringify(__m.stats),done:__m.G.done};});
-   ok(after.ok==before.ok&&after.miss==before.miss&&after.st==before.st&&after.done>=2,tag+': Skip lets "'+before.n+'" go: no hit, no miss, no stat change (done '+after.done+', next '+after.next+')');
    await p.evaluate(()=>{__m.opt.stopEach=false;});
    await p.evaluate(async()=>{await __m.begin({mode:'practice',world:'pop',len:24});});
-   ok(await p.evaluate(()=>document.getElementById('bSkip').hidden&&!document.getElementById('bEye').hidden&&!__m.G.run.stop),tag+': without the option there is no Skip button and the run does not wait');
+   ok(await p.evaluate(()=>!document.getElementById('bEye').hidden&&!__m.G.run.stop),tag+': without the option the run does not wait');
    await p.evaluate(async()=>{await __m.begin({mode:'story',ch:1,how:'play',stage:0});});
-   ok(await p.evaluate(()=>document.getElementById('bSkip').hidden&&document.getElementById('bEye').hidden),tag+': story runs have neither the eye nor Skip');
+   ok(await p.evaluate(()=>document.getElementById('bEye').hidden),tag+': story runs have no eye');
    // the setup rows
    await p.evaluate(()=>{__m.toMenu();__m.openScr('practice');});
    ok(await p.evaluate(()=>!!document.getElementById('stopEach')&&!document.getElementById('stopEach').checked),tag+': the Practice screen has the option, off by default');

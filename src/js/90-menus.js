@@ -15,6 +15,8 @@ drawLogo();
 function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const k in attrs){if(k=='on')for(const ev in attrs.on)e.addEventListener(ev,attrs.on[ev]);else if(k=='html')e.innerHTML=attrs.html;else e.setAttribute(k,attrs[k]);}for(const c of kids)if(c!=null)e.append(c);return e;}
 const btn=(txt,f,cls='ghost')=>el('button',{class:cls,on:{click:f}},txt);
 function seg(opts,val,set,cls='seg3'){const box=el('div',{class:cls});const sync=()=>{for(const b of box.children)b.setAttribute('aria-pressed',String(b.dataset.v==String(val())));};opts.forEach(([v,t,s])=>{const b=el('button',{'data-v':String(v)},t,s?el('small',{},s):null);b.onclick=()=>{set(v);sync();};box.append(b);});sync();return box;}
+// B-1060: the Settings input row follows opt.input (a MIDI keyboard connecting switches it by itself, 30-input.js)
+function inputChanged(){const b=$('inSeg');if(b)for(const x of b.children)x.setAttribute('aria-pressed',String(x.dataset.v==opt.input));const pr=$('playRow');if(pr)pr.hidden=opt.input!='mic';}
 function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('hubInfo');
  // each setting is one nowrap pair (label + value), so a line break can only fall between pairs (B-18)
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Difficulty',TIERS[opt.tier].name]];// B-1023: only the streak and the difficulty
@@ -26,7 +28,8 @@ document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAud
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
 // ---------- story map (B-1011): a winding road through the 7 worlds, painted in code ----------
 // Layout in CSS px: world i spans MAP.TOP+i*SEC .. +SEC; its banner sits just under the gate, then 4 pins (3 stages + boss); the gate to the next world is on the boundary.
-const MAP={PS:3,SEC:380,TOP:24,PIN0:140,PIN:56,BAN:44,AMP:.25,PER:260,PATHR:13,GATE:[128,80]};
+const MAP={PS:3,SEC:380,TOP:24,PIN0:140,PIN:56,BAN:44,AMP:.25,PER:260,PATHR:13,GATE:[128,80],GATEUP:14,GATEOPEN:27};// B-1058: a gate's box centre sits GATEUP px above the world boundary; its opening (where the road passes) is GATEOPEN px below the box centre, so the road crosses the boundary inside the opening (7 px under it)
+const gateRoadY=y=>y+MAP.GATEOPEN-MAP.GATEUP;// the y where the road runs through the gate opening, for the boundary y
 const mulb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 // g ground [base,dark,light] · p road [fill,edge,speck] (the small scenery is PixelLab art now, B-1042)
 const MAPW=[
@@ -42,15 +45,17 @@ const mapPx=(c,col,pts)=>{c.fillStyle=col;for(const [x,y,w=1,h=1] of pts)c.fillR
 const MAPI_DS=2,MAPI={
  nstone:{img:'note_stone',w:26,h:24},nstone2:{img:'clef_stone',w:24,h:28},drum:{img:'drum',w:29,h:22},trumpet:{img:'trumpet',w:30,h:15},guitar:{img:'guitar',w:28,h:29},cello:{img:'cello',w:23,h:45},rec3:{img:'records',w:46,h:25},rock:{img:'rock',w:24,h:20},
  round:{img:'tree_round',w:34,h:42,bell:[24,28]},pine:{img:'tree_pine',w:26,h:43,bell:[19,24]},dead:{img:'tree_dead',w:36,h:44,bell:[28,18]},crystal:{img:'crystal',w:33,h:39,bell:[25,24]},burnt:{img:'tree_burnt',w:29,h:43,bell:[22,20]},lamp:{img:'lamp',w:14,h:43,bell:[11,12]},bld:{img:'building',w:28,h:40}};
+const MAPSND=new Map([['drum','drum'],['trumpet','trumpet'],['guitar','guitar'],['cello','cello'],['rec3','rec3']]);// B-1069: scenery that plays a sound when tapped (the bell is a hanging bell, see .bell)
+const MAPBF_R=70;// B-1069: a tap this close (CSS px) to a butterfly sends it flying
 const mapImg=n=>{const I=UIIMG['map_'+n];return I&&I.complete&&I.naturalWidth?I:null;};
-const MAPPLAN=[// per world: what gets scattered beside the road (variety, so no two worlds look alike)
- [['round',4],['nstone',2],['drum',1],['trumpet',1],['guitar',1],['rec3',1],['cello',1]],
- [['pine',6],['nstone2',2],['guitar',1],['rec3',1],['cello',1],['drum',1]],
+const MAPPLAN=[// per world: what gets scattered beside the road (variety, so no two worlds look alike). B-1069: at most 4 instruments a world, each kind once, so a 320 px map can hold all of them
+ [['round',4],['nstone',2],['drum',1],['trumpet',1],['guitar',1],['rec3',1]],
+ [['pine',6],['nstone2',2],['guitar',1],['cello',1],['drum',1]],
  [['rock',4],['pine',3],['nstone',2],['nstone2',1],['trumpet',1],['drum',1],['rec3',1]],
- [['bld',3],['lamp',3],['nstone2',2],['trumpet',2],['rec3',1],['cello',1],['guitar',1]],
- [['dead',4],['nstone',2],['guitar',1],['rec3',2],['drum',1],['cello',1]],
- [['crystal',4],['nstone',2],['nstone2',1],['rec3',2],['drum',1],['trumpet',1],['cello',1]],
- [['burnt',3],['rock',3],['nstone',2],['nstone2',1],['trumpet',1],['drum',1],['rec3',1],['cello',1]]];
+ [['bld',3],['lamp',3],['nstone2',2],['trumpet',1],['cello',1],['guitar',1]],
+ [['dead',4],['nstone',2],['guitar',1],['rec3',1],['drum',1]],
+ [['crystal',4],['nstone',2],['nstone2',1],['rec3',1],['drum',1],['trumpet',1]],
+ [['burnt',3],['rock',3],['nstone',2],['nstone2',1],['trumpet',1],['rec3',1],['cello',1]]];
 
 function mapSprite(w,h,f,sc=1){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');f(x);return c.toDataURL();}
 const mapCloudURL=()=>UIK.map_cloud_A;// B-1042: PixelLab clouds, gates and ground/road tiles (assets/pl/map)
@@ -77,7 +82,7 @@ const MAPF={// ground details per world (painted before the road, so the road si
 // paints everything that depends on the map's width: ground, road, scenery, clouds and the little animated things
 function mapBuild(mp,W,S){
  const {PS,SEC,TOP,PIN0,PIN,PATHR,BAN}=MAP,H=S.H,aw=Math.ceil(W/PS),ah=Math.ceil(H/PS),B=i=>TOP+i*SEC,cx=y=>W*(.5+MAP.AMP*Math.sin(y*6.2832/MAP.PER)),rnd=mulb(1234+W);
- mp.querySelectorAll('.mg,.mgd,.mcl,.pf,.bell,.bf').forEach(e=>e.remove());
+ mp.querySelectorAll('.mg,.mgd,.mcl,.pf,.bell,.bf,.mtap').forEach(e=>e.remove());
  // the tiles come from the core bundle; if one is still decoding (the map opened in the first moments), draw once more when they are ready
  const late=Object.keys(UIK).filter(k=>k.startsWith('map_')&&!UIIMG[k].complete);if(late.length&&!mp._wait){mp._wait=1;Promise.all(late.map(k=>UIIMG[k].decode().catch(()=>0))).then(()=>{if(mp.isConnected)mapBuild(mp,W,S);});}
  const cv=el('canvas',{class:'mg',width:aw,height:ah}),c=cv.getContext('2d');
@@ -95,16 +100,23 @@ function mapBuild(mp,W,S){
   c.fillStyle=pat('road_'+P.id)||P.p[0];c.fillRect(l,ay,rr-l+1,1);
   if(w<S.r0&&ay%6==0)mapPx(c,'#ffd56b',[[Math.round((a+b)/2),ay]]);}
  // scenery beside the road, never on a pin, a banner or a gate
- const occ=[],add=(x,y,w,h)=>occ.push({x,y,w,h}),inRoad=(x,y,w,h)=>{for(let yy=y;yy<=y+h+5;yy+=6)if(x<cx(yy)+PATHR+6&&x+w>cx(yy)-PATHR-6)return true;return false;};
- for(let i=0;i<7;i++){add((W-196)/2,B(i)+BAN-2,196,78);if(i)add(cx(B(i))-66,B(i)-42,132,84);for(let k=0;k<4;k++){const ny=B(i)+PIN0+k*PIN;add(cx(ny)-30,ny-32,60,78);}}
+ const occ=[],add=(x,y,w,h)=>occ.push({x,y,w,h}),inRoad=(x,y,w,h,m=6)=>{for(let yy=y;yy<=y+h+5;yy+=6)if(x<cx(yy)+PATHR+m&&x+w>cx(yy)-PATHR-m)return true;return false;};
+ for(let i=0;i<7;i++){add((W-196)/2,B(i)+BAN-2,196,78);if(i)add(cx(gateRoadY(B(i)))-66,B(i)-MAP.GATEUP-42,132,84);for(let k=0;k<4;k++){const ny=B(i)+PIN0+k*PIN;add(cx(ny)-30,ny-32,60,78);}}
  add(cx(B(7))-50,B(7)-36,100,90);
- const ok=(x,y,w,h)=>x>=4&&x+w<=W-4&&!inRoad(x,y,w,h)&&!occ.some(o=>x<o.x+o.w+3&&x+w>o.x-3&&y<o.y+o.h+3&&y+h>o.y-3);
- const placed=[],bells=[];
+ const ok=(x,y,w,h,g=3,m=6)=>x>=4&&x+w<=W-4&&!inRoad(x,y,w,h,m)&&!occ.some(o=>x<o.x+o.w+g&&x+w>o.x-g&&y<o.y+o.h+g&&y+h>o.y-g);
+ const placed=[],bells=[],miss=[];// B-1069: the instruments are placed first in every world and get many more tries, so none is dropped on a narrow screen (miss lists any that still found no spot)
  for(let i=0;i<7;i++){const P=MAPW[i],ya=B(i)+36,yb=B(i+1)-30;let bl=2;
-  for(const [nm,cnt] of MAPPLAN[i])for(let n=0;n<cnt;n++){const it=MAPI[nm],w=it.w*MAPI_DS,h=it.h*MAPI_DS;
-   for(let t=0;t<90;t++){const y=ya+h+rnd()*(yb-ya-h),x=cx(y)+(rnd()<.5?-1:1)*(PATHR+8+rnd()*Math.max(10,W*.3))-w/2;
-    if(ok(x,y-h,w,h)){add(x,y-h,w,h);placed.push({it,x,y,w,h});if(it.bell&&bl>0&&rnd()<.75){bl--;bells.push([x+it.bell[0]*MAPI_DS,y-h+it.bell[1]*MAPI_DS]);}break;}}}}
+  const plan=[...MAPPLAN[i]].sort((a,b)=>(MAPSND.has(b[0])?1e4+MAPI[b[0]].w*MAPI[b[0]].h:0)-(MAPSND.has(a[0])?1e4+MAPI[a[0]].w*MAPI[a[0]].h:0));
+  for(const [nm,cnt] of plan)for(let n=0;n<cnt;n++){const it=MAPI[nm],w=it.w*MAPI_DS,h=it.h*MAPI_DS,tries=MAPSND.has(nm)?600:90;let got=false;
+   for(let t=0;t<tries&&!got;t++){const y=ya+h+rnd()*(yb-ya-h),x=cx(y)+(rnd()<.5?-1:1)*(PATHR+8+rnd()*Math.max(10,W*.3))-w/2;
+    if(ok(x,y-h,w,h)){add(x,y-h,w,h);placed.push({nm,it,x,y,w,h});got=true;if(it.bell&&bl>0&&rnd()<.75){bl--;bells.push([x+it.bell[0]*MAPI_DS,y-h+it.bell[1]*MAPI_DS]);}}}
+   // an instrument that found no spot by chance: scan the whole world for any free place (a little closer to the road and to its neighbours), so a narrow map still gets all of them
+   if(!got&&MAPSND.has(nm))for(let y=ya+h;y<=yb&&!got;y+=6)for(let x=4;x+w<=W-4&&!got;x+=6)if(ok(x,y-h,w,h,1,3)){add(x,y-h,w,h);placed.push({nm,it,x,y,w,h});got=true;}
+   if(!got&&MAPSND.has(nm))miss.push(nm+' (world '+(i+1)+')');}}
+ mp._miss=miss;
  mp._deco=placed.map(p=>({x:p.x,y:p.y-p.h,w:p.w,h:p.h}));// B-1046: where the scenery stands, so the stage labels stay off it
+ // B-1069: a tap target over each instrument (under the pins, gates and clouds, so those keep their taps)
+ for(const p of placed)if(MAPSND.has(p.nm))mp.append(el('button',{class:'mtap',type:'button','data-k':MAPSND.get(p.nm),'aria-label':MAPSND.get(p.nm)=='cello'?'violin':MAPSND.get(p.nm)=='rec3'?'records':MAPSND.get(p.nm),style:'left:'+Math.round(p.x)+'px;top:'+Math.round(p.y-p.h)+'px;width:'+p.w+'px;height:'+p.h+'px'}));
  mp.prepend(cv);
  // the scenery on its own canvas, one art pixel = MAPI_DS CSS px, drawn from the back (top) to the front, no smoothing
  const DS=MAPI_DS,dw=Math.ceil(W/DS),dh=Math.ceil(H/DS),dv=el('canvas',{class:'mgd',width:dw,height:dh,style:'width:'+dw*DS+'px;height:'+dh*DS+'px'}),dc=dv.getContext('2d');dc.imageSmoothingEnabled=false;
@@ -112,7 +124,7 @@ function mapBuild(mp,W,S){
  cv.after(dv);
  // the little animated things: swinging bells and notes that flutter like butterflies
  const bellU='url('+UIK.map_bell+')',bfU='url('+mapButterURL()+')';
- for(const [x,y] of bells)mp.append(el('i',{class:'bell',style:'left:'+Math.round(x-10)+'px;top:'+Math.round(y)+'px;background-image:'+bellU+';animation-delay:-'+(rnd()*2).toFixed(2)+'s;animation-duration:'+(1.8+rnd()*1.2).toFixed(1)+'s'}));
+ for(const [x,y] of bells)mp.append(el('i',{class:'bell','data-k':'bell','aria-label':'bell',style:'left:'+Math.round(x-10)+'px;top:'+Math.round(y)+'px;background-image:'+bellU+';animation-delay:-'+(rnd()*2).toFixed(2)+'s;animation-duration:'+(1.8+rnd()*1.2).toFixed(1)+'s'}));
  for(let i=0;i<7;i++)for(let n=0;n<(W<300?2:3);n++){const y=B(i)+44+rnd()*(SEC-100),x=6+rnd()*(W-60);
   mp.append(el('i',{class:'bf',style:'left:'+Math.round(x)+'px;top:'+Math.round(y)+'px;background-image:'+bfU+';animation-duration:.5s,'+(7+rnd()*6).toFixed(1)+'s;animation-delay:-'+(rnd()*5).toFixed(1)+'s,-'+(rnd()*8).toFixed(1)+'s'}));}
  // clouds over the worlds the player has not reached yet (from the closed gate down to the end)
@@ -130,7 +142,7 @@ function mapBuild(mp,W,S){
   g.globalAlpha=1;
   // every gate under the clouds stands on a clearing, so it sits on the land instead of floating in the white
   g.globalCompositeOperation='destination-out';
-  for(let j=S.r0+1;j<=6;j++){const gx=(W*(.5+MAP.AMP*Math.sin(B(j)*6.2832/MAP.PER)))/PS,gy=(B(j)-top)/PS;
+  for(let j=S.r0+1;j<=6;j++){const gx=cx(gateRoadY(B(j)))/PS,gy=(B(j)-MAP.GATEUP-top)/PS;
    g.globalAlpha=.4;mapEll(g,gx,gy,34,16,'#000');g.globalAlpha=1;mapEll(g,gx,gy,26,12,'#000');}
   g.globalCompositeOperation='source-over';
   cc.onclick=e=>mp._cloud&&mp._cloud(e);mp.append(cc);
@@ -150,7 +162,7 @@ SCR.story=B=>{$('scrT').textContent='Story';
  const mp=el('div',{class:'jmap long',style:'height:'+H+'px','data-reached':r0,'data-worlds':CHN.length}),info=el('div',{class:'jinfo',hidden:''});
  const say=(title,text,y,acts)=>{info.innerHTML='';info.hidden=false;info.append(el('h3',{},title),el('p',{},text));if(acts)info.append(acts);info.append(btn('Close',()=>{info.hidden=true;}));info.style.top=Math.min(H-200,Math.max(0,y))+'px';};
  CHN.forEach(([n,nm],i)=>mp.append(el('div',{class:'wb','data-world':n,style:'top:'+(Bk(i)+MAP.BAN)+'px'},n+' · '+nm,...(CHAPTERS[n]?[el('small',{},'Learn: '+CHAPTERS[n].learn[tdx(opt.tier)]),el('small',{},'Boss: '+tc(CHAPTERS[n].bossName))]:[]))));// B-1031: what the world teaches and its boss
- for(let i=0;i<6;i++){const open=gopen(i),n=i+1;mp.append(el('button',{class:'gate '+(open?'open':'closed'),'data-after':n,style:'left:'+px(Bk(i+1))+';top:'+Bk(i+1)+'px','aria-label':'Gate after chapter '+n+(open?' (open)':' (closed)'),
+ for(let i=0;i<6;i++){const open=gopen(i),n=i+1;mp.append(el('button',{class:'gate '+(open?'open':'closed'),'data-after':n,style:'left:'+px(gateRoadY(Bk(i+1)))+';top:'+(Bk(i+1)-MAP.GATEUP)+'px','aria-label':'Gate after chapter '+n+(open?' (open)':' (closed)'),
   on:{click:()=>say(gopen(i)?'The gate is open':'The gate is closed',gopen(i)?'The boss of chapter '+n+' is beaten. On to '+CHN[i+1][1]+'!':'Beat the boss of chapter '+n+' to open it.',Bk(i+1)+34)}},el('img',{src:mapGate(open),alt:''})));}
  mp.append(el('div',{class:'fin'+(bt[6]?' done':''),role:'img','aria-label':bt[6]?'The journey is done':'The end of the journey','style':'left:'+px(Bk(7))+';top:'+Bk(7)+'px'},el('img',{src:mapFinURL(!!bt[6]),alt:''})));
  const nodes=[];for(const [n,nm] of CHN){for(let k=0;k<4;k++)nodes.push({n,k,nm,y:Bk(n-1)+PIN0+k*PIN});}
@@ -162,22 +174,21 @@ SCR.story=B=>{$('scrT').textContent='Story';
  // B-1043: the hero stands beside the stage-1 pin (on the side with more room), not above it, so it never covers the world banner; at the finish it stands above the flag
  const hx=50+MAP.AMP*100*Math.sin(nodeY*6.2832/MAP.PER),hs=r0<7?'left:calc('+hx.toFixed(2)+'% '+(hx>50?'-':'+')+' 40px);top:'+(nodeY+10)+'px':'left:'+px(nodeY)+';top:'+curY+'px';
  mp.append(el('i',{class:'here','aria-hidden':'true',style:hs+';background-image:url('+mapHeroURL()+')'}));
- function showInfo(d,b){const C=CHAPTERS[d.n],pc=prog.ch[d.n]||{},bb=prog.bonus||{},told=!!(prog.told||{})[d.n]||[0,1,2,3].some(t=>pc[t]&&pc[t].stars);info.innerHTML='';info.hidden=false;
-  // B-1031: Play first and big; the stars compact (one nowrap pair per level, clear gaps); the bonuses as icons with short labels; the Learn and Boss line lives on the world banner
+ function showInfo(d,b){const C=CHAPTERS[d.n],pc=prog.ch[d.n]||{},told=!!(prog.told||{})[d.n]||[0,1,2,3].some(t=>pc[t]&&pc[t].stars);info.innerHTML='';info.hidden=false;
+  // B-1031: Play first and big; the stars compact (one nowrap pair per level, clear gaps); the Learn and Boss line lives on the world banner
   info.append(el('h3',{},'Chapter '+d.n+': '+C.title+(d.k==3?' · Boss':' · Stage '+(d.k+1))));
   const acts=el('div',{class:'acts big'});
   if(d.k==3)acts.append(btn('Fight the boss',()=>begin({mode:'story',ch:d.n,how:'boss'}),'go'));
   else if(d.k==0){acts.append(btn(told?'Play with story':'Play',()=>begin({mode:'story',ch:d.n,how:'story'}),'go'));if(told)acts.append(btn('Skip story',()=>begin({mode:'story',ch:d.n,how:'play'})));}// B-1031: "Skip story" only after the story was played once
   else acts.append(btn('Play stage '+(d.k+1),()=>begin({mode:'story',ch:d.n,how:'play',stage:d.k}),'go'));
   const tl=[0,1,2,3].filter(t=>t<3||prog.master),stars=el('div',{class:'jstars',style:'--n:'+tl.length});for(const t of tl)stars.append(el('span',{class:'lv'},el('i',{},TIERS[t].name),el('b',{},starTxt(pc[t]&&pc[t].stars))));
-  const BI={clean:'icon_star_full',fast:'icon_bolt',boss:'icon_heart_full'},BL={clean:'Clean',fast:'Fast',boss:'Boss'};
-  const bon=el('div',{class:'bonus'},el('span',{class:'bl'},'Bonus'));for(const k of ['clean','fast','boss']){const got=bb[d.n+k];bon.append(el('button',{class:'chipb'+(got?' got':''),type:'button','aria-label':BONUS[k].name+(got?' (done)':''),title:BONUS[k].name+': '+BONUS[k].desc,on:{click:()=>k=='boss'?begin({mode:'story',ch:d.n,how:'boss',lives:1,bonus:'boss'}):begin({mode:'bonus',ch:d.n,kind:k})}},el('img',{src:UIK[BI[k]]||'',alt:''}),BL[k]));}
-  info.append(acts,stars,bon,btn('Close',()=>{info.hidden=true;}));
+  info.append(acts,stars,btn('Close',()=>{info.hidden=true;}));
   info.style.top=Math.min(H-220,Math.max(0,parseFloat(b.style.top)+30))+'px';}
  // a tap on the clouds says what hides there (the stages stay playable: every land is open from the start)
  mp._cloud=e=>{const y=e.clientY-mp.getBoundingClientRect().top,w=Math.min(6,Math.max(r0+1,Math.floor((y-TOP)/SEC)));
   say('Chapter '+(w+1)+' is hidden in the clouds','The clouds clear when you beat the boss of chapter '+(r0+1)+'. You can still visit early.',y-20,el('div',{class:'acts'},btn('Visit anyway',()=>begin({mode:'story',ch:w+1,how:'story'}),'go')));};
  mp.append(info);
+ mp.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.mtap,.bell');if(t){ensureAudio();mp.dataset.sound=mapSound(t.dataset.k)?t.dataset.k:'';}mapScare(mp,e);});// B-1069; data-sound = what the last tap played ('' = nothing, a sound was still going)
  const party=el('div',{class:'item'},el('div',{},el('h3',{},'Test: the whole party'),el('p',{},'Minor, diminished and augmented players, the 7 and the sus magnets, all at once.')),el('div',{class:'acts'},btn('Play',()=>begin({mode:'party',how:'play'}))));
  const hint=el('div',{class:'scrHint'},'▼ Scroll for more ▼');
  B.append(el('p',{class:'note'},'Difficulty: '+TIERS[opt.tier].name),mp,party,hint);
@@ -211,8 +222,13 @@ SCR.story=B=>{$('scrT').textContent='Story';
  // scroll now and again after two frames (Safari can hold back animation frames for a while)
  const toHere=()=>{const top=mp.getBoundingClientRect().top-pnl.getBoundingClientRect().top+pnl.scrollTop+curY;if(top>pnl.clientHeight-90)pnl.scrollTop=Math.round(top-pnl.clientHeight*.45);};
  toHere();requestAnimationFrame(()=>requestAnimationFrame(toHere));setTimeout(()=>{auto=false;},300);};
-// B-1036: "Stop on each chord" for practice runs (worlds and Free practice): the world waits at every sign until it is played right; a Skip button lets one go
-const stopRow=()=>{const c=el('input',{type:'checkbox',id:'stopEach'});c.checked=!!opt.stopEach;c.onchange=()=>{opt.stopEach=c.checked;saveOpt();};return el('label',{class:'chk'},c,'Stop on each chord (wait until it is played, with a Skip button)');};
+// B-1069: a tap near the little note butterflies sends them flying away from it; later they drift back (CSS translate, apart from their own fluttering animation)
+function mapScare(mp,e){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ for(const b of mp.querySelectorAll('.bf')){const r=b.getBoundingClientRect(),dx=r.left+r.width/2-e.clientX,dy=r.top+r.height/2-e.clientY,d=Math.hypot(dx,dy);if(d>MAPBF_R)continue;
+  const f=140/(d||1),ang=d?0:Math.random()*6.28;b.style.transition='translate .6s ease-out';b.style.translate=(d?Math.round(dx*f):Math.round(Math.cos(ang)*140))+'px '+(d?Math.round(dy*f):Math.round(Math.sin(ang)*140))+'px';
+  clearTimeout(b._bt);b._bt=setTimeout(()=>{b.style.transition='translate 4s ease-in-out';b.style.translate='0 0';},2500);}}
+// B-1036: "Stop on each chord" for practice runs (worlds and Free practice): the world waits at every sign until it is played right
+const stopRow=()=>{const c=el('input',{type:'checkbox',id:'stopEach'});c.checked=!!opt.stopEach;c.onchange=()=>{opt.stopEach=c.checked;saveOpt();};return el('label',{class:'chk'},c,'Stop on each chord (wait until it is played)');};
 SCR.practice=B=>{$('scrT').textContent='Practice';
  const secs=[],my=tdx(opt.tier);// B-1006: easier levels above the player's own worlds, harder ones below, each behind a normal-size button
  for(const lv of [0,1,2]){const tiles=el('div',{class:'tiles'}),mine=lv==my;
@@ -275,7 +291,7 @@ SCR.progress=B=>{$('scrT').textContent='Progress';const D=prog.days||{},today=da
   B.append(el('div',{class:'lab'},'Your chords'),W);
   if(rows.length>CROWS){const more=btn('Show all '+rows.length+' chords',()=>{W.replaceChildren(...rows.map(row));more.remove();});B.append(more);}}
  else B.append(el('p',{class:'note'},'Play a few runs and your chord stats show up here.'));
- const L=el('div',{class:'list'});for(const n of Object.keys(CHAPTERS).map(Number)){const pc=prog.ch[n]||{},bb=prog.bonus||{};L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Chapter '+n+': '+CHAPTERS[n].title),el('p',{},[0,1,2].map(t_=>TIERS[t_].name+' '+starTxt(pc[t_]&&pc[t_].stars)).join('   ')+'   · bonus '+['clean','fast','boss'].filter(k=>bb[n+k]).length+'/3'))));}
+ const L=el('div',{class:'list'});for(const n of Object.keys(CHAPTERS).map(Number)){const pc=prog.ch[n]||{};L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Chapter '+n+': '+CHAPTERS[n].title),el('p',{},[0,1,2].map(t_=>TIERS[t_].name+' '+starTxt(pc[t_]&&pc[t_].stars)).join('   ')))));}
  B.append(el('div',{class:'lab'},'Stars'),L);
  const bg=prog.badges||{},BG=el('div',{class:'badges'});for(const [id,nm,ds] of BADGES)BG.append(el('div',{class:'bdg'+(bg[id]?' got':''),title:ds},el('img',{src:badgeIcon(id,!!bg[id]),alt:''}),el('b',{},nm),el('small',{},ds)));
  B.append(el('div',{class:'lab'},'Badges '+BADGES.filter(b_=>bg[b_[0]]).length+' / '+BADGES.length),BG);};
@@ -291,19 +307,19 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
  const syncT=()=>{auto.checked=!opt.bpm;sl.disabled=!opt.bpm;sl.value=opt.bpm||TIERS[opt.tier].bpm;tv.textContent=(opt.bpm||TIERS[opt.tier].bpm)+' BPM';};
  sl.oninput=()=>{opt.bpm=+sl.value;saveOpt();syncT();};auto.onchange=()=>{opt.bpm=auto.checked?0:TIERS[opt.tier].bpm;saveOpt();syncT();};
  B.append(el('div',{class:'lab'},'Story tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,tv),el('label',{class:'chk'},auto,'Auto: set by the difficulty'));syncT();
- B.append(el('div',{class:'lab'},'How do you play?'),seg([['auto','Auto',NO_MIDI?'mic':'MIDI or mic'],['mic','Mic','real piano'],...(NO_MIDI?[]:[['midi','MIDI','piano']]),['keys','Keys','on screen'],['demo','Demo','just watch']],()=>NO_MIDI&&opt.input=='midi'?'auto':opt.input,v=>{opt.input=v;saveOpt();if(v=='midi')initMidi();for(const id of ['playRow','detRow']){const pr=$(id);if(pr)pr.hidden=!(v=='mic'||v=='auto');}},NO_MIDI?'seg seg4':'seg seg5'));
+ {const is=seg([['mic','Mic','real piano'],...(NO_MIDI?[]:[['midi','MIDI','piano']]),['keys','Keys','on screen'],['demo','Demo','just watch']],()=>NO_MIDI&&opt.input=='midi'?'mic':opt.input,v=>{opt.input=v;opt.inPick=true;saveOpt();if(v=='midi')initMidi();inputChanged();},NO_MIDI?'seg3':'seg');is.id='inSeg';B.append(el('div',{class:'lab'},'How do you play?'),is);}
  // B-1021: with the mic, what is in front of it: a piano (default) or a guitar
- {const pw=el('div',{id:'playRow'},el('div',{class:'lab'},'Playing'),seg([['piano','Piano'],['guitar','Guitar']],()=>isGtr()?'guitar':'piano',v=>{if(mc.state!='idle')mc.cancel();opt.play=v;saveOpt();mc.box&&mc.box();},'seg seg4'));pw.hidden=!(opt.input=='mic'||opt.input=='auto');B.append(pw);}
- // B-1048: which detector listens to the mic: the classic one (chroma) or the AI model (Basic Pitch, loaded when first used)
- {const dw=el('div',{id:'detRow'},el('div',{class:'lab'},'Detection'),seg([['classic','Classic'],['ai','AI','beta']],()=>aiOn()?'ai':'classic',v=>{opt.det=v;saveOpt();aiSync();},'seg seg4'));dw.hidden=!(opt.input=='mic'||opt.input=='auto');B.append(dw);}
+ {const pw=el('div',{id:'playRow'},el('div',{class:'lab'},'Playing'),seg([['piano','Piano'],['guitar','Guitar']],()=>isGtr()?'guitar':'piano',v=>{if(mc.state!='idle')mc.cancel();opt.play=v;saveOpt();mc.box&&mc.box();},'seg seg4'));pw.hidden=opt.input!='mic';B.append(pw);}
  const mn=el('p',{class:'note midiNote'}),mb=el('button',{class:'ghost midiBtn',type:'button',on:{click:initMidi}},'Connect MIDI piano');B.append(mn,mb);midiStatus();
  if(!over) {const box=el('div',{class:'item mcbox'}),tx=el('p',{}),res=el('p',{class:'note'}),row=el('div',{class:'row'});box.append(tx,res,row);
-  // B-1049: the mic check is a stage you play; this box starts it and keeps the result (Reset, Copy my mic data)
+  // B-1049: the mic check is a stage you play; this box starts it and keeps the result (Reset)
   const draw=()=>{row.innerHTML='';const custom=!!opt[micKey()],ins=isGtr()?'guitar':'piano';res.textContent=mc.msg;
    tx.textContent=custom?'Mic check done: your '+ins+' is tuned in.':'Mic check: a short stage where the game asks for a few chords and learns your '+ins+' and microphone (about 2 minutes).';
-   row.append(btn(custom?'Run it again':'Start mic check',()=>mc.start(),'go'));if(custom)row.append(btn('Reset to default',()=>{mc.reset();draw();}),btn('Copy my mic data',async()=>{await mc.copy();res.textContent=mc.msg;}));
+   row.append(btn(custom?'Run it again':'Start mic check',()=>mc.start(),'go'));if(custom)row.append(btn('Reset to default',()=>{mc.reset();draw();}));
    row.style.gridTemplateColumns=row.children.length>1?'':'1fr';};
-  mc.box=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);}
+  mc.box=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);
+  // B-1052 (6): how fast the game listens on this device, refreshed while Settings is open (never says how: no "AI")
+  const sp=el('p',{class:'note',id:'listenSpeed'});const upd=()=>{sp.textContent=aiSpeedText();if(sp.isConnected)setTimeout(upd,1500);};upd();B.append(sp);setTimeout(upd,1500);}
  B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'20 chords','about 3 min'],[40,'40 chords','about 6 min'],[80,'80 chords','about 12 min']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();}));
  const mu=el('input',{type:'checkbox'});mu.checked=opt.music!==false;mu.onchange=()=>{opt.music=mu.checked;saveOpt();};
  B.append(el('label',{class:'chk'},mu,'Backing music: bass and light drums (always off with the microphone)'));

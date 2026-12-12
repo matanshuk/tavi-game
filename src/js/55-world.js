@@ -169,11 +169,11 @@ function drawPL(c,w,D_){const P_=PLW[w];skyFill(c,im['w_'+w+'_sky']);
  const pr=plProps(w);if(pr.length){const sp=250,off=G.dist*.55;for(let i=Math.floor(VX0/sp)-1;i<Math.ceil(VX1/sp)+1;i++){const kk=Math.floor(off/sp)+i,n=pr[((kk*5)%pr.length+pr.length)%pr.length],m=META[n],s=Math.min(.85,150/m.fh),x=i*sp-(off%sp)+((kk*61)%70);const X=Math.round(x),Y=Math.round(GY+6-m.by*s),w2=Math.round(m.fw*s),h2=Math.round(m.fh*s);c.drawImage(im[n],X,Y,w2,h2);if(n=='wp_city_poster_board')cityPoster(c,X,Y,w2,h2);}}}
 // the blank poster in the city carries a line in the 3x5 pixel font
 function cityPoster(c,x,y,w,h){const sc=w>=44?3:2,l1='G7',l2='SOON',w1=pfW(l1,sc),w2=pfW(l2,2);pfText(c,l1,Math.round(x+w/2-w1/2),Math.round(y+h*.14),sc,'#8a2a1a');pfText(c,l2,Math.round(x+w/2-w2/2),Math.round(y+h*.14+sc*6+3),2,'#5a3a22');}
-// the city: dark with the power out, neon colours and glow as the meter fills
+// the city: dark with the power out, neon colours and glow as the world's colour returns
 function cityGrade(c,k){const dk=1-k;if(dk>.001){c.fillStyle='rgba(8,5,26,'+(.64*dk).toFixed(3)+')';c.fillRect(VX0,VY0,LW,LH);}
  if(k>.02){c.globalCompositeOperation='lighter';for(let x=Math.floor(VX0/48)*48;x<VX1;x+=48){c.globalAlpha=k*(.07+G.pulse*.14);c.fillStyle=['#ff4fa8','#4fe6ff','#ffd56b'][(((x/48|0)+Math.floor(T*2))%3+3)%3];c.fillRect(x+4,GY+6,40,6);}c.globalAlpha=1;c.globalCompositeOperation='source-over';}
  drawAmb(c,'city',k);}
-// the swamp: murky and dark with eyes blinking in the trees; fireflies light up as the meter fills
+// the swamp: murky and dark with eyes blinking in the trees; fireflies light up as the world's colour returns
 function swampGrade(c,k){const dk=1-k;if(dk>.001){c.fillStyle='rgba(10,5,28,'+(.6*dk).toFixed(3)+')';c.fillRect(VX0,VY0,LW,LH);}
  // low fog drifting over the mud, thinner as the swamp wakes up
  c.fillStyle='rgba(90,120,110,'+(.05+.1*dk).toFixed(3)+')';for(let j=0;j<3;j++){const y=GY-34+j*14,off=(G.dist*(.3+j*.1)+T*(8+j*5))%96;for(let x=VX0-96-off;x<VX1;x+=96)c.fillRect(Math.round(x),y,70,5);}
@@ -183,7 +183,7 @@ function swampGrade(c,k){const dk=1-k;if(dk>.001){c.fillStyle='rgba(10,5,28,'+(.
    let x=((i/26)*span+hs*60-G.dist*(.18+hs*.12))%span;if(x<0)x+=span;x+=VX0-40;const y=70+hs2*190+Math.sin(T*.9+i*1.7)*10,tw=.5+.5*Math.sin(T*2.4+i*2.3);
    c.globalAlpha=.16*tw+.05;pxDisc(c,Math.round(x),Math.round(y),6,'#b8ff6a');c.globalAlpha=.55+.4*tw;c.fillStyle='#e8ffa0';c.fillRect(Math.round(x)-1,Math.round(y)-1,3,3);}
   c.globalAlpha=1;c.globalCompositeOperation='source-over';}}
-// the crystal isles: a dim twilight; sparkles and soft light shafts grow as the SHINE meter fills
+// the crystal isles: a dim twilight; sparkles and soft light shafts grow as the world's colour returns
 function isleGrade(c,k){const dk=1-k;if(dk>.001){c.fillStyle='rgba(14,8,40,'+(.52*dk).toFixed(3)+')';c.fillRect(VX0,VY0,LW,LH);}
  c.globalCompositeOperation='lighter';
  if(k>.04)for(let i=0;i<3;i++){const x0=VX0+60+i*210+Math.sin(T*.3+i*2)*24;c.globalAlpha=.05*k;c.fillStyle=['#ffd6f6','#bff6ff','#fff3b0'][i];c.beginPath();c.moveTo(x0,-10);c.lineTo(x0+46,-10);c.lineTo(x0+150,GY);c.lineTo(x0+70,GY);c.closePath();c.fill();}
@@ -198,12 +198,12 @@ function staticNoise(c,amt,cell=3){const q=Math.floor(T*14),n=Math.round(amt*110
   c.globalAlpha=.25+.5*v;c.fillStyle=v>.6?'#e8eef4':v>.3?'#8d939c':'#2a2c34';c.fillRect(VX0+Math.round(a*LW/cell)*cell,VY0+Math.round(b*LH/cell)*cell,cell*(1+i%3),cell);}
  if(amt>.06&&Math.sin(q*1.7)>.55){c.globalAlpha=.16;c.fillStyle='#fff';c.fillRect(VX0,VY0+Math.round(((q*37)%97)/97*LH),LW,2);}
  c.globalAlpha=1;}
-// the grey copies of earlier lands in the finale: the whole land loses its colour, noise on top; both fade as the HARMONY meter fills (a splash of colour from a hit is drawn un-greyed, see draw)
+// the grey copies of earlier lands in the finale: the whole land loses its colour, noise on top; both fade as the world's colour returns (a splash of colour from a hit is drawn un-greyed, see draw)
 function staticGrey(c){const k=G.grey,gk=k*(1-.82*Math.min(1,G.color/.9)),bu=G.staticT&&T-G.staticT<.45?1-(T-G.staticT)/.45:0;
  c.globalCompositeOperation='saturation';c.globalAlpha=Math.min(1,gk+.12*bu);c.fillStyle='#808080';c.fillRect(VX0,VY0,LW,LH);
  c.globalCompositeOperation='source-over';c.globalAlpha=gk*.16;c.fillStyle='#9aa0aa';c.fillRect(VX0,VY0,LW,LH);c.globalAlpha=1;
  staticNoise(c,gk*.4+bu*.8,3);}
-// the volcano: dark, hissing, with lava glow coming back as the meter fills
+// the volcano: dark, hissing, with lava glow coming back as the world's colour returns
 function volcGrade(c,k){const dk=1-k;if(dk>.001){c.fillStyle='rgba(12,6,16,'+(.4*dk).toFixed(3)+')';c.fillRect(VX0,VY0,LW,LH);}
  staticNoise(c,.32*dk+.05,3);
  if(k>.02){c.globalCompositeOperation='lighter';c.globalAlpha=.1*k;c.fillStyle='#ff7a3a';c.fillRect(VX0,GY-50,LW,60);c.globalAlpha=1;c.globalCompositeOperation='source-over';}}
@@ -492,7 +492,6 @@ function drawStatic(b){
 function staticCover(c,x,y,w,hh,side,seed){if(Math.floor(T*4+seed*.013)%3==0)return;const cw=Math.round(w*.5),x0=Math.round(side==1?x+w-cw-4:x+4),y0=Math.round(y+hh*.16),ch=Math.round(hh*.66),q=Math.floor(T*14);c.fillStyle='#2f323a';c.fillRect(x0,y0,cw,ch);
  for(let i=0;i<14;i++){const a=Math.abs(Math.sin((i+1)*12.9+q*7.3+seed)*4375.8)%1,b=Math.abs(Math.sin((i+1)*3.9+q*1.1+seed)*2463.4)%1;c.fillStyle=i%3?'#aeb4be':'#f2f6fa';c.fillRect(x0+Math.round(a*(cw-4)),y0+Math.round(b*(ch-3)),4,3);}}
 // the Metronome ticks in the corner from stage 2 on: he keeps the beat steady
-function drawMetroHelp(){const m=META.b_idle;if(!m||!im.b_idle)return;spr('b_idle',Math.floor((((T-G.beat0)/(2*BEAT))%1+1)%1*m.n),30,128,.32);}
 // a boss from an earlier chapter, scaled down, for the cameo scene
 // B-1020: the six healed bosses as friends: Willow, Shadow, Jukebox and the Metronome stand on the ground line (FY) spaced apart, the Bell and the Prism float above them
 // each entry: [who, x, scale, floatY (centre of the floater, none = on the ground)]

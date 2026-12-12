@@ -32,7 +32,7 @@ A neon city where nothing ever finishes: every traffic light is stuck on yellow.
 | Field | Value |
 |---|---|
 | world / boss / bossName | `city` / `jukebox` / THE STUCK JUKEBOX |
-| fin · meter | C · NEON |
+| fin | C |
 | learn (Easy / Medium / Hard) | G7 to C · G7 C7 D7, each going home · ii-V-I with m7 and maj7, inversions |
 | Stages 1 / 2 / 3 | V7 to I in C · adds C7 to F and D7 to G · mixed, on the beat |
 | Join game (Seve) | Seve plays a 7th, you answer with where it goes. Easy: G7 C, C7 F, D7 G. Medium: G7 C, D7 G, E7 Am. Hard: Dm7 G7 Cmaj7, Em7 A7 Dm7 |
@@ -108,7 +108,7 @@ A purple swamp where nothing stands still. A diminished chord is a shaky step th
 | Field | Value |
 |---|---|
 | world / boss / bossName | `swamp` / `shadow` / DIMI'S SHADOW |
-| fin · meter | C · FIREFLIES |
+| fin | C |
 | learn (Easy / Medium / Hard) | Bdim to C · dim chords that step up to the next chord · dim7 and m7b5, inversions |
 | Stages 1 / 2 / 3 | Bdim to C, G#dim to Am · adds C#dim to Dm, F#dim to G · mixed, on the beat |
 | Stage mechanic | A dim sign sinks slowly into the mud. Play it, then the chord a half step up, before it sinks |
@@ -183,7 +183,7 @@ Glass islands floating over the sea, every crystal humming a chord that never se
 | Field | Value |
 |---|---|
 | world / boss / bossName | `isles` / `prism` / THE CRYSTAL PRISM |
-| fin · meter | C · SHINE |
+| fin | C |
 | learn (Easy / Medium / Hard) | C, Caug, F · aug chords that grow into the next chord · aug in every key, C Caug C6 C7 F, E+ to Am |
 | Stages 1 / 2 / 3 | C Caug F, G Gaug C · adds Daug to G, Eaug to Am · mixed, on the beat |
 | Stage mechanic | An aug sign grows a crystal bridge over a gap. The next chord lands it; a wrong chord cracks it (like the sus bridges in chapter 3) |
@@ -255,7 +255,7 @@ The finale. Static's grey noise copies every land the kid healed, the healed bos
 | Field | Value |
 |---|---|
 | world / boss / bossName | `volcano` / `static` / STATIC |
-| fin · meter | C · HARMONY |
+| fin | C |
 | learn (Easy / Medium / Hard) | Everything you learned · Mixed progressions in three keys · Every chord type in every key |
 | Stages 1 / 2 / 3 | Grey meadow and forest: major and minor · Grey peaks and city: sus and 7ths · Grey swamp and isles: dim and aug |
 | Party | Everyone: Mino, Dimi, Auggie on the ground, Seve and the magnets in the air |

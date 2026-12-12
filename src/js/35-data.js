@@ -1,4 +1,4 @@
-// 35-data.js (story/data): Game data: tiers, chapters, practice worlds, famous progressions, the level test, bonus challenges, the speed climb. PURE: definitions only, nothing runs at load (tests/checks/check-data.js loads this file on its own).
+// 35-data.js (story/data): Game data: tiers, chapters, practice worlds, famous progressions, the level test, the speed climb. PURE: definitions only, nothing runs at load (tests/checks/check-data.js loads this file on its own).
 // ---------- difficulty, chapters, worlds ----------
 // three tiers: same story and art, only the chords and the tempo change
 const TIERS=[{name:'Easy',desc:'Three-note chords, slow',bpm:70},{name:'Medium',desc:'More chords, a bit faster',bpm:80},{name:'Hard',desc:'All 12 keys, 7ths, fast, no hints',bpm:104},{name:'Master',desc:'Jazz chords (9, 6, add9) in every key, very fast',bpm:124}];
@@ -52,7 +52,7 @@ const CHAPTERS={
  3:{n:3,title:'The Sus Peaks',world:'peaks',boss:'bell',bossName:'THE GIANT BELL',fin:'C',gaps:true,
   learn:['Csus4 to C','sus2 and sus4','7sus4 and inversions'],
   pools:[
-   [[['Csus4','C','F','G'],['Gsus4','G','C','C'],['C','F','Csus4','C']],[['Csus4','C','Gsus4','G'],['F','Csus4','C','G']],[['Am','Gsus4','G','C'],['Csus4','C','Am','F'],['Gsus4','G','Csus4','C']]],
+   [[['Csus4','C','F','G'],['Gsus4','G','C','C'],['C','F','Csus4','C']],[['Csus4','C','Gsus4','G'],['F','Csus4','C','G']],[['Am','Gsus4','G','C'],['Csus4','C','Am','F'],['Gsus4','G','Csus2','C']]],
    [[['Csus4','C','Am','G'],['Gsus4','G','F','C']],[['Csus2','C','Dsus2','Dm'],['Asus2','Am','Gsus4','G']],[['Am','F','Gsus4','G'],['Dsus4','Dm','Csus2','C'],['Fsus2','F','Gsus4','G']]],
    [[['Gsus4','G','Am7','Fmaj7'],['Csus4','C/E','F','G']],[['G7sus4','G7','C','C/E'],['Dm7','G7sus4','G7','Cmaj7']],[['Fmaj7','Gsus4','G','C/E'],['Am7','Dsus4','D7','G'],['Csus4','C','G7sus4','G7']]]],
   seq:[['Csus4','C','Gsus4','G'],['Asus2','Am','Gsus4','G'],['Csus4','C/E','G7sus4','G7']],
@@ -161,12 +161,13 @@ function scaleChords(root,id,sev){const S=SCALES.find(x=>x.id==id)||SCALES[0];
   const sv=sev?SCALE_SEV[at(2)+','+at(4)+','+at(6)]:null;out.push(SP[(root+S.iv[i])%12]+(sv!=null?sv:tri));}
  return out;}
 const PQUAL={maj:'',min:'m',sev:'7',maj7:'maj7',m7:'m7',sus:'sus4',dim:'dim',aug:'aug'};
+// B-1068: the one "sus" practice type asks both sus4 and sus2; pquals(k) lists every chord suffix a practice type can ask (80-flow.js builds the random pool from it)
+const PQSUS={sus:['sus4','sus2']};
+function pquals(k){return PQSUS[k]||[PQUAL[k]];}
 const PQN={maj:'Major',min:'Minor',sev:'7',maj7:'maj7',m7:'m7',sus:'sus',dim:'dim',aug:'aug'};
 
 // level test chords: the first six are beginner triads, the rest 7ths, an inversion and a diminished chord
 const PLACE=['C','G','Am','F','Dm','E','G7','Cmaj7','Dm7','C/E','Bdim','A7'];
-// bonus challenges in every chapter, one star each
-const BONUS={clean:{name:'Clean run',desc:'12 chords, one heart',n:12,lives:1,tempo:1,pool:2,gb:[[4],[3],[3]]},fast:{name:'Up-tempo',desc:'16 chords, 20% faster, 3 hearts',n:16,lives:3,tempo:1.2,pool:1,gb:[[4],[3],[2]]},boss:{name:'Boss, one heart',desc:'Beat the boss without a single hit'}};
 // Speed climb: the chord pool gets harder every 12 chords; level 4 is Impossible (altered jazz chords in every key, inversions)
 const SPEED_LV=['triads','all keys + 7ths','jazz 7ths','extended chords','IMPOSSIBLE'];
 function speedPool(lv){const all=q=>[...Array(12).keys()].flatMap(r=>q.map(x=>SP[r]+x));

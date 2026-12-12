@@ -1,14 +1,14 @@
 {
   "name": "tavi-game",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "scripts": {
     "build": "python build/build.py",
-    "check": "node tests/checks/check-src.js && node tests/checks/check-data.js && node tests/checks/check-assets.js && node tests/checks/check-micdata.js",
-    "test": "node tests/checks/check-src.js && node tests/checks/check-data.js && node tests/checks/check-assets.js && node tests/checks/check-micdata.js && node tests/browser/visual.js && node tests/browser/visual.js m && node tests/browser/detect.js && node tests/browser/detect.js ai && node tests/browser/layout.js && node tests/browser/storyfit.js && node tests/browser/play.js && node tests/browser/play.js held && node tests/browser/settings.js && node tests/browser/ui6.js && node tests/browser/practice.js && node tests/browser/phone.js && node tests/browser/lifecycle.js && node tests/browser/micCheck.js && node tests/browser/loadTap.js && node tests/browser/extras.js && node tests/browser/bosses.js && node tests/browser/detectGuitar.js && npm run test:webkit",
+    "check": "node tests/checks/check-src.js && node tests/checks/check-data.js && node tests/checks/check-assets.js",
+    "test": "node tests/checks/check-src.js && node tests/checks/check-data.js && node tests/checks/check-assets.js && node tests/browser/visual.js && node tests/browser/visual.js m && node tests/browser/detect.js && node tests/browser/layout.js && node tests/browser/storyfit.js && node tests/browser/play.js && node tests/browser/play.js held && node tests/browser/round8.js && node tests/browser/settings.js && node tests/browser/ui6.js && node tests/browser/practice.js && node tests/browser/phone.js && node tests/browser/lifecycle.js && node tests/browser/micCheck.js && node tests/browser/loadTap.js && node tests/browser/extras.js && node tests/browser/bosses.js && node tests/browser/detectGuitar.js && npm run test:webkit",
     "test:webkit": "node tests/browser/visual.js m webkit && node tests/browser/layout.js webkit && node tests/browser/phone.js webkit && node tests/browser/lifecycle.js webkit && node tests/browser/micCheck.js webkit",
     "deploy": "node scripts/deploy.js",
-    "test:detect": "node tests/browser/detect.js && node tests/browser/detect.js ai && node tests/browser/detectGuitar.js",
+    "test:detect": "node tests/browser/detect.js && node tests/browser/detectGuitar.js",
     "test:layout": "node tests/browser/layout.js",
     "test:play": "node tests/browser/play.js",
     "test:phone": "node tests/browser/phone.js",
