@@ -162,7 +162,7 @@ SCR.story=B=>{$('scrT').textContent='Story';
  const px=y=>(50+MAP.AMP*100*Math.sin(y*6.2832/MAP.PER)).toFixed(2)+'%';
  const mp=el('div',{class:'jmap long',style:'height:'+H+'px','data-reached':r0,'data-worlds':CHN.length}),info=el('div',{class:'jinfo',hidden:''});
  const say=(title,text,y,acts)=>{info.innerHTML='';info.hidden=false;info.append(el('h3',{},title),el('p',{},text));if(acts)info.append(acts);info.append(btn('Close',()=>{info.hidden=true;}));info.style.top=Math.min(H-200,Math.max(0,y))+'px';};
- CHN.forEach(([n,nm],i)=>mp.append(el('div',{class:'wb','data-world':n,style:'top:'+(Bk(i)+MAP.BAN)+'px'},n+' · '+nm,...(CHAPTERS[n]?[el('small',{},'Learn: '+CHAPTERS[n].learn[tdx(opt.tier)]),el('small',{},'Boss: '+tc(CHAPTERS[n].bossName))]:[]))));// B-1031: what the world teaches and its boss
+ CHN.forEach(([n,nm],i)=>mp.append(el('div',{class:'wb','data-world':n,style:'top:'+(Bk(i)+MAP.BAN)+'px'},n+' · '+nm,n>FREE_CHAPTERS?premTag():null,...(CHAPTERS[n]?[el('small',{},'Learn: '+CHAPTERS[n].learn[tdx(opt.tier)]),el('small',{},'Boss: '+tc(CHAPTERS[n].bossName))]:[]))));// B-1031: what the world teaches and its boss
  for(let i=0;i<6;i++){const open=gopen(i),n=i+1;mp.append(el('button',{class:'gate '+(open?'open':'closed'),'data-after':n,style:'left:'+px(gateRoadY(Bk(i+1)))+';top:'+(Bk(i+1)-MAP.GATEUP)+'px','aria-label':'Gate after chapter '+n+(open?' (open)':' (closed)'),
   on:{click:()=>say(gopen(i)?'The gate is open':'The gate is closed',gopen(i)?'The boss of chapter '+n+' is beaten. On to '+CHN[i+1][1]+'!':'Beat the boss of chapter '+n+' to open it.',Bk(i+1)+34)}},el('img',{src:mapGate(open),alt:''})));}
  mp.append(el('div',{class:'fin'+(bt[6]?' done':''),role:'img','aria-label':bt[6]?'The journey is done':'The end of the journey','style':'left:'+px(Bk(7))+';top:'+Bk(7)+'px'},el('img',{src:mapFinURL(!!bt[6]),alt:''})));
@@ -246,7 +246,7 @@ SCR.practice=B=>{$('scrT').textContent='Practice';
   else{const box=el('div',{class:'more',hidden:''},tiles),tg=btn('▸ Show '+TIERS[lv].name+' worlds',()=>{box.hidden=!box.hidden;tg.textContent=(box.hidden?'▸ Show ':'▾ Hide ')+TIERS[lv].name+' worlds';},'ghost lvTog');secs.push(tg,box);}
  for(const w of PWORLDS.filter(w=>w.lvl==lv)){const locked=opt.tier<w.lvl,img=el('img',{alt:w.name});w.rec=w.lvl;const wt=w.lvl>=2&&opt.tier>=3?3:w.lvl;
   const play=()=>begin({mode:'practice',world:w.id,len:24});
-  const tb=el('div',{class:'tb'},el('b',{},w.name),el('small',{},w.desc),el('span',{class:'lv'},TIERS[wt].name+' · '+TIERS[wt].bpm+' BPM · e.g. '+harden(pick(w.progs).slice(0,4),wt).join(' ')));
+  const tb=el('div',{class:'tb'},el('b',{},w.name,premTag()),el('small',{},w.desc),el('span',{class:'lv'},TIERS[wt].name+' · '+TIERS[wt].bpm+' BPM · e.g. '+harden(pick(w.progs).slice(0,4),wt).join(' ')));
   const T_=el('div',{class:'tile'+(locked?' lock':''),role:'button',tabindex:'0'},img,tb);
   if(locked){T_.append(el('div',{class:'lk'},'🔒 '+TIERS[w.rec].name+' level'));
    T_.onclick=()=>{if(T_.querySelector('.any'))return;tb.append(el('small',{},w.lvl>=2?'Hard: every key, jazz chords, fast, no hints. You can still try it.':'This world uses 7th chords. You can still try it.'),btn('Play anyway',e=>{e.stopPropagation();play();},'go any'));};}
@@ -279,8 +279,8 @@ SCR.free=B=>{$('scrT').textContent='Free practice';const save=()=>{try{localStor
   stopRow(),btn('Start practice',()=>begin({mode:'practice',world:'free',...FREE,bpm:FREE.bpm||tierBpm()}),'go'));};
 SCR.chal=B=>{$('scrT').textContent='Challenges';const lvl=f=>el('div',{class:'acts'},...tiersOpen().map(t=>btn(TIERS[t].name,()=>f(t),t==opt.tier?'go':'ghost')));const d=dayNum(),F=FAMOUS[Math.floor(rng(d*7919)()*FAMOUS.length)];
  const L=el('div',{class:'list'});
- L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Daily run #'+(d-20793)),el('p',{},'Today: '+F.name+' ('+F.p.slice(0,8).map(x=>simplify(x,opt.tier)).join(' ')+'). 20 chords, 3 hearts, same for everyone today.'),el('p',{},tiersOpen().map(t=>TIERS[t].name+' '+(prog.daily[d+'.'+t]!=null?prog.daily[d+'.'+t]+'/20':'–')).join(' · '))),lvl(t=>begin({mode:'daily',tier:t}))));
- L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Speed climb'),el('p',{},'Faster every 4 chords, harder chords every 12. Impossible: altered jazz chords and inversions in every key, from 112 BPM, 2 hearts.'),el('p',{},'Best: '+[...tiersOpen(),4].map(t=>(t==4?'Impossible':TIERS[t].name)+' '+(prog['speed'+(t==4?'X':t)]?prog['speed'+(t==4?'X':t)]+' BPM':'–')).join(' · '))),(()=>{const a=lvl(t=>begin({mode:'speed',tier:t}));a.append(btn('IMPOSSIBLE',()=>begin({mode:'speed',tier:4}),'ghost imp'));return a;})()));
+ L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Daily run #'+(d-20793),premTag()),el('p',{},'Today: '+F.name+' ('+F.p.slice(0,8).map(x=>simplify(x,opt.tier)).join(' ')+'). 20 chords, 3 hearts, same for everyone today.'),el('p',{},tiersOpen().map(t=>TIERS[t].name+' '+(prog.daily[d+'.'+t]!=null?prog.daily[d+'.'+t]+'/20':'–')).join(' · '))),lvl(t=>begin({mode:'daily',tier:t}))));
+ L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Speed climb',premTag()),el('p',{},'Faster every 4 chords, harder chords every 12. Impossible: altered jazz chords and inversions in every key, from 112 BPM, 2 hearts.'),el('p',{},'Best: '+[...tiersOpen(),4].map(t=>(t==4?'Impossible':TIERS[t].name)+' '+(prog['speed'+(t==4?'X':t)]?prog['speed'+(t==4?'X':t)]+' BPM':'–')).join(' · '))),(()=>{const a=lvl(t=>begin({mode:'speed',tier:t}));a.append(btn('IMPOSSIBLE',()=>begin({mode:'speed',tier:4}),'ghost imp'));return a;})()));
  B.append(L);};
 
 // B-1071: a drop-down in the game's own look (a native <select> opens the system's white list with a blue bar, which can't be styled on every
@@ -370,14 +370,30 @@ function acctRows(){const rows=[el('div',{class:'lab'},'Account')];
  else{const cf=el('div',{class:'warn',id:'dlConf',hidden:''},el('p',{style:'margin:0 0 8px'},'Delete your saved progress from the cloud and the play numbers sent from this device, and sign out? Your progress on this device stays.'),
    el('div',{class:'row'},btn('Cancel',()=>{cf.hidden=true;},'go'),btn('Yes, delete',async()=>{const ok=await cloudDelete();if(!ok)cf.querySelector('p').textContent='Could not reach the cloudSt. Try again when you are online.';},'ghost danger')));
   rows.push(el('p',{class:'note'},'Signed in as '+(cloudSt.user.name||cloudSt.user.email)),el('p',{class:'note',id:'acctSync'},syncText()),
-   el('div',{class:'row'},btn('Sign out',()=>cloudSignOut()),btn('Delete my cloud data',()=>{cf.hidden=false;},'ghost danger')),cf);}
+   el('div',{class:'row'},btn('Sign out',()=>cloudSignOut()),btn('Delete my cloud data',()=>{cf.hidden=false;},'ghost danger')),cf);
+  if(payOn())rows.push(...premRows());}
  rows.push(el('p',{class:'note'},'Privacy: if you sign in, your progress is saved to your account. Everyone sends anonymous play numbers (a random device code, no name or email). The game never records or stores sound, and never asks for your contacts. ',el('a',{href:PRIVACY_URL,target:'_blank',rel:'noopener'},'Read more')));
  return rows;}
+// ---------- Premium (B-1093) ----------
+const TERMS_URL='https://github.com/matanshuk/tavi-game/blob/main/docs/legal/terms.md',REFUNDS_URL='https://github.com/matanshuk/tavi-game/blob/main/docs/legal/refunds.md';
+const premTag=()=>premium()?null:el('span',{class:'premTag'},'PREMIUM');// a small gold tag on what needs Premium
+function premPlanText(){if(!premSt.on)return 'Free';if(premSt.plan=='admin')return 'Premium (admin)';if(premSt.plan=='lifetime')return 'Premium, lifetime';
+ const d=premSt.exp?new Date(premSt.exp).toLocaleDateString():'';return 'Premium, monthly'+(d?(premSt.status=='canceled'?' · ends '+d:' · renews '+d):'');}
+function premRows(){return [el('p',{class:'note'},'Plan: '+premPlanText()),el('p',{class:'note',id:'premMsg'},premSt.msg),
+ el('div',{class:'row'},premSt.on?el('a',{class:'ghost btnLink',href:'https://paddle.net',target:'_blank',rel:'noopener'},'Manage subscription'):btn('Get Premium',()=>openScr('premium'),'go'),btn('Restore purchases',premRestore))];}
+SCR.premium=B=>{$('scrT').textContent='Tavi Premium';
+ if(premium()){B.append(el('p',{class:'note'},payOn()?'Premium is active. Every world, chapter and challenge is open. Thank you!':'Everything is open.'),btn('Play the story',()=>openScr('story'),'go'));return;}
+ const L=el('ul',{class:'premList'},...['Story chapters 4 to 7 and their bosses','All 9 practice worlds','The daily run and Speed Climb','New things as they come: leaderboard, skins'].map(t=>el('li',{},t)));
+ B.append(el('p',{class:'note'},'Chapters 1 to 3, Free practice and every way to play (mic, MIDI, keys, guitar) stay free. Premium opens the rest:'),L);
+ if(!cloudSt.user){B.append(el('p',{class:'note'},'Premium belongs to your account, so it works on every device. Sign in first:'),btn('Sign in with Google',cloudSignIn,'go'));}
+ else B.append(el('div',{class:'premBuy'},btn(el('span',{},'Monthly',el('small',{},PAY.label.monthly)),()=>payBuy('monthly'),'ghost'),btn(el('span',{},'Lifetime',el('small',{},PAY.label.lifetime)),()=>payBuy('lifetime'),'go')));
+ B.append(el('p',{class:'note',id:'premMsg'},premSt.msg),el('p',{class:'note'},'Under 18? Ask a parent before buying. Monthly can be cancelled any time. Payments are handled by Paddle. ',el('a',{href:TERMS_URL,target:'_blank',rel:'noopener'},'Terms'),' · ',el('a',{href:REFUNDS_URL,target:'_blank',rel:'noopener'},'Refunds')),
+  ...(cloudSt.user?[btn('Restore purchases',premRestore)]:[]));};
 // the screens that show different things for a signed-in player or an admin are built again when that changes
 function cloudChanged(){const c=$('adminCard');if(c)c.hidden=!cloudAdmin();
- const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin();const was=cloudSt.sig;cloudSt.sig=sig;
+ const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin()+'|'+premium();const pm=$('premMsg');if(pm)pm.textContent=premSt.msg;const was=cloudSt.sig;cloudSt.sig=sig;
  const s=$('acctSync');if(s)s.textContent=syncText();
- if(sig!=was&&was!==''&&!$('scr').hidden&&!setOver&&(scrKey=='settings'||scrKey=='story')){const p=$('scr').querySelector('.panel'),y=p.scrollTop;openScr(scrKey);p.scrollTop=y;}}
+ if(sig!=was&&was!==''&&!$('scr').hidden&&!setOver&&(scrKey=='settings'||scrKey=='story'||scrKey=='premium'||scrKey=='practice'||scrKey=='chal')){const p=$('scr').querySelector('.panel'),y=p.scrollTop;openScr(scrKey);p.scrollTop=y;}}
 SCR.admin=B=>{$('scrT').textContent='Admin';
  if(!cloudAdmin()){B.append(el('p',{class:'note'},'This screen is for the game admins.'));return;}
  const box=el('div',{class:'adminBox',style:'display:grid;gap:10px'},el('p',{class:'note'},'Loading the numbers...'));B.append(box,el('p',{class:'note'},'The other admin tools show where they belong: Visit anyway on the story map, Test: the whole party under it, Test: unlock Master and the listening speed in Settings.'));

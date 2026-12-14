@@ -3,9 +3,12 @@
 > **What it is:** ideas and fixes waiting for the next round. We don't start on them right away; when a round starts, the chosen items are done together (see [CLAUDE.md](../../CLAUDE.md), Backlog and rounds). Tech debt is in [tech-debt.md](tech-debt.md).
 > **Who updates it:** Claude adds items when something is noticed; Bar and Matan prioritise.
 > **When:** whenever an idea or fix comes up; a finished item moves to [done.md](done.md).
-> **Entry format:** `B-n · title` · found by or reported by · why · how · done when (and how to check) · size (small / medium / large) · who, date. Numbers are never reused. **Next number: Bar B-47, Matan B-1092** (see CLAUDE.md, Working together). Every item stands on its own, without the chat it came from. Material for an item goes in `docs/qa/items/B-n/` and is linked from the item.
+> **Entry format:** `B-n · title` · found by or reported by · why · how · done when (and how to check) · size (small / medium / large) · who, date. Numbers are never reused. **Next number: Bar B-47, Matan B-1097** (see CLAUDE.md, Working together). Every item stands on its own, without the chat it came from. Material for an item goes in `docs/qa/items/B-n/` and is linked from the item.
 
 ## Open
+- [ ] **B-1094 · Terms of service, refund policy, privacy for payments** · Matan, 2026-12-14: Paddle asks for them before it approves a live account. · **How:** `docs/legal/terms.md` and `docs/legal/refunds.md` (Paddle is the reseller; 14-day refund on the first purchase; subscriptions cancel any time and run to the end of the period; a parent or guardian buys for a child), `docs/privacy.md` gains a payments section (card and billing data are held by Paddle, we keep only the plan and its dates). Linked from the Premium screen and Settings. Business name and contact are filled in by Matan. · **Done when:** Matan has approved the texts and they are linked in the game. · **Size:** small · Matan, 2026-12-14 · **Status:** drafts in PR #23 (live), name and email filled in; waits for Matan to approve the texts
+
+- [ ] **B-1095 · Premium numbers in the admin screen** · Matan, 2026-12-14 · **How:** `admin_stats` adds Premium players (monthly / lifetime), new this period, cancellations and refunds, from `entitlements`. · **Done when:** cloud.js mock covers the new numbers. · **Size:** small · Matan, 2026-12-14
 
 
 

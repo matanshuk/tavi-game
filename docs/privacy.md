@@ -16,6 +16,10 @@ Your progress, chord stats, settings and the streak are saved in your browser (`
 - **Sound.** The microphone is analysed on your device to hear the chords. No audio, recordings or microphone data are sent or saved, only the numbers above.
 - Contacts, location, photos or anything else on your device.
 
+## Payments (Tavi Premium)
+
+Premium is sold by our reseller Paddle.com. Your card and billing details go to Paddle and are kept by them under [Paddle's privacy notice](https://www.paddle.com/legal/privacy); we never see your card number. We keep only what we need to unlock the game for your account: that you have Premium, which plan (monthly or lifetime), its dates and status, and Paddle's order and subscription ids. Delete my cloud data does not cancel a subscription: cancel it first in Settings > Account > Manage subscription.
+
 ## Deleting your data
 
 - Settings > Account > **Delete my cloud data** deletes your saved progress from the cloud and the play numbers sent from this device, and signs you out. The progress on your device stays; "Reset progress" in Settings clears that.

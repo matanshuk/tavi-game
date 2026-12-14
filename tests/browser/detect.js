@@ -54,7 +54,7 @@ const SOFT=[.4,.25,.16,.1,.06,.04,.025,.015,.01]; // C at decreasing volume (sam
 // AI: the model answers 0.3-1.5 s late on a busy machine (CI). Before the next case, wait until it has heard the silence (no strike in its last second),
 // so a late answer about the last case is never judged as this one. This tests the judging, not the delay (measured in docs/qa/qa.md).
 const settle=p=>p.waitForFunction(()=>__m.ai.res&&!__m.ai.res.struck,null,{timeout:6000}).catch(()=>console.log('   (AI still busy after 6 s)'));
-const errs=[],AI=true;let softMiss=0;// AI: the model answers on its own clock, so a chord at -30 dB is now and then missed; up to 2 such misses are reported, not failed
+const errs=[],AI=true,retried=[],MAX_RETRIED=2;let softMiss=0;// AI: the model answers on its own clock, so a chord at -30 dB is now and then missed; up to 2 such misses are reported, not failed
 // one browser page with the game listening to the stubbed mic; room = RMS of a continuous room noise heard by the mic (0 = digital silence)
 async function session(b,room,gl){
  const p=await b.newPage({viewport:{width:1280,height:720}});
@@ -117,12 +117,17 @@ async function session(b,room,gl){
  await p.evaluate(()=>{__m.G.paused=false;});
  const only=process.env.CASE_ONLY&&new RegExp(process.env.CASE_ONLY),reps=+process.env.REPEAT||1;
  for(const c of CASES.flatMap(c=>only&&!only.test(c.n)?[]:Array(reps).fill(c))){
-  const r=await (async()=>{
-   const midis=c.play&&c.play!='noise'?notes(c.play):c.play;
-   return run(midis,c.ask,c.vel,c.seed,c.extra);})();
+  const once=()=>{const midis=c.play&&c.play!='noise'?notes(c.play):c.play;return run(midis,c.ask,c.vel,c.seed,c.extra);};
   let exp=c.expect;if(process.env.FLIP&&c.n=='C major triad')exp='nohit';
-  const ok=exp=='hit'?r.hit:exp=='nohit'?!r.hit:(!r.hit&&r.heard<.74);
+  const judge=r=>exp=='hit'?r.hit:exp=='nohit'?!r.hit:(!r.hit&&r.heard<.74);
+  let r=await once(),ok=judge(r);
+  // PR #23: on a busy CI runner the model now and then answers one case from a half-processed window (C7 heard as C before the 7th, C/E missed),
+  // a different case each run and never the same one twice. A case that fails is played once more: it fails only if it fails both times, and more
+  // than MAX_RETRIED cases passing only on the second try fails the run, so a real regression (the same case every time, or many cases) still fails.
+  if(!ok&&!c.known){const r2=await once();if(judge(r2)){retried.push(c.n);console.log('   '+c.n+': failed once, passed when played again');r=r2;ok=true;}}
   if(!ok&&!c.known){fail++;if(r.dbg)console.log('   accepted with',JSON.stringify(r.dbg));}rows.push([c.n,'ask '+c.ask,exp,r.hit?'ACCEPTED':'not accepted','best='+r.best,'sim('+c.ask+')='+r.sim.toFixed(2),'rival='+r.rival,ok?'ok':c.known?'KNOWN-BUG':'FAIL']);}
+ if(retried.length)console.log('\nPassed only when played again: '+retried.length+' ('+retried.join(', ')+')');
+ if(retried.length>MAX_RETRIED){fail++;console.log('FAIL more than '+MAX_RETRIED+' cases needed a second try');}
  console.log('\nChord detection (real Salamander piano -> game mic path)');
  for(const r of rows)console.log(r[0].padEnd(20),r[1].padEnd(10),('expect '+r[2]).padEnd(14),r[3].padEnd(13),r[4].padEnd(12),r[5].padEnd(16),r[6].padEnd(12),r[7]);
  // B-1073: calibration from the mic check. With a saved calibration that says this piano sounds every note weakly, a note heard below the normal
