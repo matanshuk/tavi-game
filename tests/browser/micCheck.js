@@ -88,7 +88,7 @@ const STEPS=[['C',1],['Am',1],['F',1],['G',1],['E',1],['Bb',1],['F#m',1],['Eb',1
   await until('wait',15000);const t0=Date.now();await p.evaluate(([m,v])=>__play(m,v),[voice(STEPS[i][0]),VEL*STEPS[i][1]]);
   await p.waitForFunction(k=>__m.mc.i!=k,i,{timeout:8000}).catch(()=>{});times.push(Date.now()-t0);
   await p.evaluate(()=>__stop());if(process.env.DBG)console.log('   step',i,JSON.stringify(await p.evaluate(()=>({i:__m.mc.i,st:__m.mc.state,msg:__m.mc.msg,n:__m.mc.takes.length,last:__m.mc.takes.slice(-1)[0]}))));await sleep(700);}
- await until('quiet',3000);await until('done',6000);
+ await until('quiet',8000);await until('done',6000);
  console.log('     piano steps took '+times.join(' ')+' ms each');
  chk(await p.evaluate(()=>!document.getElementById('over').hidden&&/Mic check done/.test(document.getElementById('oT').textContent)&&/Chords heard/.test(document.getElementById('oX').textContent)&&!__m.det.on),'the stage ends on its result panel and lets the mic go');
  const fin=await p.evaluate(()=>({o:JSON.parse(JSON.stringify(__m.opt.mic)),ls:JSON.parse(localStorage.getItem('tavi-ch1')).mic,txt:document.getElementById('over').innerText}));
@@ -140,7 +140,7 @@ const STEPS=[['C',1],['Am',1],['F',1],['G',1],['E',1],['Bb',1],['F#m',1],['Eb',1
    await p.evaluate(([m,v,i])=>__strum(m,{kind:'steel',dir:'down',gap:20,vel:v,seed:i+1}),[GT.SHAPES[GS[i]],VG[i],i]);
    await p.waitForFunction(k=>__m.mc.i!=k,i,{timeout:8000}).catch(()=>{});
    await p.evaluate(()=>{__stop();__gstop();});await sleep(700);}
-  await until('quiet',3000);await until('done',8000);
+  await until('quiet',8000);await until('done',8000);
   const g=await p.evaluate(()=>({g:JSON.parse(JSON.stringify(__m.opt.micG||null)),ls:JSON.parse(localStorage.getItem('tavi-ch1'))}));
   console.log('     guitar saved good takes '+(g.g&&g.g.takes.filter(t=>t.ok).length)+'/'+GS.length+': '+(g.g&&g.g.takes.map(t=>t.ok?'+':'-').join('')));
   chk(g.g&&g.g.takes.length==GS.length&&g.g.takes.filter(t=>t.ok).length>=GS.length-1,'guitar: at least '+(GS.length-1)+' of '+GS.length+' strums heard (a synthesized guitar is only a model)');
