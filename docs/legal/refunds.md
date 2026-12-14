@@ -9,6 +9,6 @@ Purchases of Tavi Premium are processed by our reseller **Paddle.com**, who hand
 - **Something doesn't work:** if Premium doesn't unlock or the game doesn't work on your device, write to us first; if we can't fix it, we refund.
 - **Bought by a child without permission:** a parent or guardian can ask for a refund; write to us with the order number.
 
-**How to ask:** reply to the receipt email from Paddle, or go to [paddle.net](https://paddle.net), or write to [contact email] with your order number.
+**How to ask:** reply to the receipt email from Paddle, or go to [paddle.net](https://paddle.net), or write to tavigameofficial@gmail.com with your order number.
 
 A refund ends Premium on that account.
