@@ -13,7 +13,7 @@ const URL = 'file://' + path.resolve(__dirname, '..', '..', 'index.html');
 const fails = [], errs = [];
 const ok = (c, msg) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails.push(msg); };
 const OPT = { input: 'keys', tier: 1, onb: true, tips: { off: 1 } };
-const PAY = { env: 'sandbox', token: 'test_token', price: { monthly: 'pri_month', lifetime: 'pri_life' }, label: { monthly: '$4.99 a month', lifetime: '$19.99 once, forever' } };
+const PAY = { mode: 'live', env: 'sandbox', token: 'test_token', price: { monthly: 'pri_month', lifetime: 'pri_life' }, label: { monthly: '$4.99 a month', lifetime: '$19.99 once, forever' } };
 // a fake Paddle.js: records Checkout.open and lets the test fire checkout.completed
 const FAKE_PADDLE = `window.Paddle={_cb:null,opened:[],Environment:{set(e){Paddle.env=e;}},Initialize(o){Paddle.token=o.token;Paddle._cb=o.eventCallback;},Checkout:{open(o){Paddle.opened.push(o);},close(){Paddle.closed=true;}}};`;
 async function open(b, o, { pay = true, vw = 960, vh = 640 } = {}) {
@@ -44,6 +44,22 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     await p.evaluate(() => __m.openScr('story')); await p.waitForTimeout(300);
     ok(!/PREMIUM/.test(await txt(p)), 'no PAY config: no PREMIUM tags on the map');
     await S.ctx.close();
+  }
+
+  // ---- the real config (mode 'test'): nothing locked unless this browser opened ?paytest=1 ----
+  {
+    const ctx = await b.newContext({ viewport: { width: 960, height: 640 } }); await mock.install(ctx, { session: true });
+    const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e)));
+    await p.addInitScript(opt => { if (!localStorage.getItem('tavi-ch1')) localStorage.setItem('tavi-ch1', JSON.stringify(opt)); }, OPT);
+    await p.goto(URL); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
+    ok(await p.evaluate(() => __m.PAY.mode == 'test' && !__m.payOn() && __m.premium()), 'real config, no ?paytest: payments off, nothing locked');
+    await p.goto(URL + '?paytest=1'); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
+    ok(await p.evaluate(() => __m.payOn()), 'real config, ?paytest=1: payments on in this browser');
+    await p.goto(URL); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
+    ok(await p.evaluate(() => __m.payOn()), '?paytest is remembered');
+    await p.goto(URL + '?paytest=0'); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
+    ok(await p.evaluate(() => !__m.payOn()), '?paytest=0 turns it off');
+    await ctx.close();
   }
 
   // ---- guest with payment config ----

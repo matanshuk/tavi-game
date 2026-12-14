@@ -95,12 +95,16 @@ function cloudInit(){if(!cloudOn())return;
  addEventListener('online',()=>{if(cloudSt.dirty)cloudSync();});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!='hidden')return;cloudFlush();if(cloudSt.dirty)cloudPush(null,true);});}
 // ---------- Premium (B-1093): what is paid, the player's state, the Paddle checkout ----------
-// Prices are set in Paddle; the labels here only have to match them. Until PAY.token and the price ids are filled in, nothing is locked (the game is unchanged).
+// Prices are set in Paddle; the labels here only have to match them. Nothing is locked unless PAY is complete and on (mode below).
 // The client-side token is public by design (like the Supabase publishable key). The webhook secret and the API key never come here.
-const PAY=(typeof window!='undefined'&&window.__TAVI_PAY)||{env:'sandbox',token:'',price:{monthly:'',lifetime:''},label:{monthly:'$4.99 a month',lifetime:'$19.99 once, forever'}};
+// mode 'test': payments are on only in a browser that opened the game with ?paytest=1 (?paytest=0 turns it off), so the sandbox can be tried on the live site
+// while every other player sees the game unchanged. 'live' = on for everyone (only with a live Paddle account and env 'production').
+const PAY=(typeof window!='undefined'&&window.__TAVI_PAY)||{mode:'test',env:'sandbox',token:'test_2b658d0e8b260884833026cdc69',
+ price:{monthly:'pri_01m9v3c33gtjh4wqwtkkkmb00h',lifetime:'pri_01m9v3cj7gc3cqksfjr6fkpvmj'},label:{monthly:'$4.99 a month',lifetime:'$19.99 once, forever'}};
+const payTest=(()=>{try{const q=new URLSearchParams(location.search).get('paytest');if(q=='1')localStorage.setItem('tavi-paytest','1');else if(q=='0')localStorage.removeItem('tavi-paytest');return localStorage.getItem('tavi-paytest')=='1';}catch(e){return false;}})();
 const PADDLE_JS='https://cdn.paddle.com/paddle/v2/paddle.js';
 const premSt={on:false,plan:'',status:'',exp:null,checked:false,msg:''};
-const payOn=()=>cloudOn()&&!!PAY.token&&!!PAY.price.monthly&&!!PAY.price.lifetime;
+const payOn=()=>cloudOn()&&!!PAY.token&&!!PAY.price.monthly&&!!PAY.price.lifetime&&(PAY.mode=='live'||payTest);
 const premium=()=>!payOn()||premSt.on;
 const FREE_CHAPTERS=3;// story chapters 1-3 are free
 // what needs Premium: story chapters 4-7, the practice worlds (Free practice and the weak-chord drill stay free), the daily run, Speed Climb
