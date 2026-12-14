@@ -3,7 +3,7 @@
 > **What it is:** big directions that aren't ready to work on: they still need decisions, or something else has to exist first. **Nothing here is worked on directly.**
 > **Who updates it:** Claude, when a big idea comes up; Bar and Matan decide.
 > **When:** a new idea bigger than one round, or that still needs decisions, comes here (a concrete fix or feature goes to the [backlog](../tracking/backlog.md)); when a milestone starts or ends.
-> **Entry format:** `M-n · title` with: what and why · depends on · open questions · order ("not before …"), not dates. Numbers are never reused. **Next number: Bar M-6, Matan M-1002.**
+> **Entry format:** `M-n · title` with: what and why · depends on · open questions · order ("not before …"), not dates. Numbers are never reused. **Next number: Bar M-6, Matan M-1003.**
 > **Starting a milestone:** answer its open questions, break it into backlog items (B-n) and do them in rounds; link the items here; each piece gets its row in [progress.md](../tracking/progress.md) when it lands. **When it's done:** mark it ✅ with the date and the items or PRs, and keep it here.
 
 ## Not started
@@ -33,6 +33,17 @@
   - Where to store it and what it costs.
   - How we use it: a script that suggests defaults per device type and flags chords that are often confused.
 - **Order:** after B-30; independent of M-1 and M-2.
+
+### M-1002 · Skin shop, game coins and reward boxes
+- **What and why:** Matan, 2026-12-15: players buy game coins with real money and spend them on skins; coins are also earned by playing; reward boxes (which also hold streak freezes, replacing the dropped B-1103) are earned in the game, like Brawl Stars' Starr Drops and pass. More income on top of Premium.
+- **Decided so far:** skins cost a fixed coin price, never random; boxes are earned by playing or come with Premium and are never sold for money (paid random boxes are banned in Belgium for all ages, need published odds in the app stores, and were behind the FTC's 2025 settlement with HoYoverse; the audience includes children). Premium works like a pass: more boxes and rewards.
+- **Depends on:** real players first (Matan and Claude agreed: build after a few hundred active players); B-1093 Premium; art for many skins (PixelLab); M-1001 XP, decided together.
+- **Open questions:**
+  - Coin packs and prices: show the real-money value next to coin prices and sell packs that match skin prices (no forced leftovers), as EU consumer authorities ask for virtual currencies.
+  - The wallet lives on the server (Supabase), bought through Paddle one-time products; refunds of coins already spent.
+  - How many coins playing earns, what a box can hold, which skins first (hero, party, piano).
+  - Parent controls or limits for young players.
+- **Order:** not before the game has a few hundred active players.
 
 ### M-4 · Tavi as an app (App Store / Google Play)
 - **What and why:** Bar, 2026-12-08: eventually ship Tavi as an installable app, not only a web page. Among other things it solves rotation: an app can lock the screen to landscape during a stage and portrait in menus, which a website can't do on an iPhone (B-32 only reduces how often players must turn the phone).
