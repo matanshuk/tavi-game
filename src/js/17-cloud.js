@@ -37,7 +37,7 @@ function cloudToken(){const s=cloudSess;if(!s)return Promise.resolve('');if(s.ex
   if(!r)return s.exp>cloudNow()?s.at:'';
   if(r.ok){const j=await r.json();cloudStore({...s,at:j.access_token,rt:j.refresh_token||s.rt,exp:cloudNow()+(+j.expires_in||3600)});return cloudSess.at;}
   if(r.status>=400&&r.status<500)cloudDrop();return '';}finally{cloudTokP=null;}})());}
-function cloudDrop(){cloudStore(null);cloudSt.user=null;cloudSt.admin=false;cloudSt.pulled=false;cloudSt.dirty=false;cloudSt.sync='';cloudChanged();}
+function cloudDrop(){premSt.on=false;premSt.plan='';premSt.checked=false;cloudStore(null);cloudSt.user=null;cloudSt.admin=false;cloudSt.pulled=false;cloudSt.dirty=false;cloudSt.sync='';cloudChanged();}
 // the implicit flow brings the tokens back in the page's #hash: read them and wipe the address bar
 function cloudReadHash(){const h=location.hash;if(!/[#&](access_token|error_description)=/.test('#'+h.replace(/^#/,'')))return false;
  const q=new URLSearchParams(h.replace(/^#/,''));try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
@@ -49,7 +49,7 @@ async function cloudWho(){const t=await cloudToken();if(!t)return;const r=await 
  const j=await r.json(),m=j.user_metadata||{};cloudSt.user={id:j.id,email:String(j.email||'').toLowerCase(),name:m.full_name||m.name||''};if(cloudSess){cloudSess.user=cloudSt.user;cloudStore(cloudSess);}}
 async function cloudAdminCheck(){cloudSt.admin=false;const t=await cloudToken();if(!t)return;const r=await cloudReq('POST','/rest/v1/rpc/is_admin',{tok:t,body:{}});cloudSt.admin=!!(r&&r.ok&&(await r.json())===true);}
 // signed in (or still signed in from before): who, whether admin, then the merge with the cloud copy
-async function cloudStart(){cloudSt.user=cloudSess&&cloudSess.user||null;cloudChanged();await cloudWho();if(!cloudSt.user)return;cloudChanged();await Promise.all([cloudAdminCheck(),cloudSync()]);cloudChanged();}
+async function cloudStart(){cloudSt.user=cloudSess&&cloudSess.user||null;cloudChanged();await cloudWho();if(!cloudSt.user)return;cloudChanged();await Promise.all([cloudAdminCheck(),cloudSync(),premCheck()]);cloudChanged();}
 // ---------- progress: pull, merge, apply, push ----------
 const cloudCopy=()=>({v:1,prog:JSON.parse(JSON.stringify(prog)),stats:JSON.parse(JSON.stringify(stats))});
 function cloudApply(m){for(const k of Object.keys(prog))delete prog[k];Object.assign(prog,JSON.parse(JSON.stringify(m.prog)));
@@ -94,3 +94,34 @@ function cloudInit(){if(!cloudOn())return;
  if(cloudSess)cloudStart();
  addEventListener('online',()=>{if(cloudSt.dirty)cloudSync();});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!='hidden')return;cloudFlush();if(cloudSt.dirty)cloudPush(null,true);});}
+// ---------- Premium (B-1093): what is paid, the player's state, the Paddle checkout ----------
+// Prices are set in Paddle; the labels here only have to match them. Until PAY.token and the price ids are filled in, nothing is locked (the game is unchanged).
+// The client-side token is public by design (like the Supabase publishable key). The webhook secret and the API key never come here.
+const PAY=(typeof window!='undefined'&&window.__TAVI_PAY)||{env:'sandbox',token:'',price:{monthly:'',lifetime:''},label:{monthly:'$4.99 a month',lifetime:'$19.99 once, forever'}};
+const PADDLE_JS='https://cdn.paddle.com/paddle/v2/paddle.js';
+const premSt={on:false,plan:'',status:'',exp:null,checked:false,msg:''};
+const payOn=()=>cloudOn()&&!!PAY.token&&!!PAY.price.monthly&&!!PAY.price.lifetime;
+const premium=()=>!payOn()||premSt.on;
+const FREE_CHAPTERS=3;// story chapters 1-3 are free
+// what needs Premium: story chapters 4-7, the practice worlds (Free practice and the weak-chord drill stay free), the daily run, Speed Climb
+function needsPremium(cfg){if(!cfg)return false;const m=cfg.mode;
+ return (m=='story'&&cfg.ch>FREE_CHAPTERS)||(m=='practice'&&!!cfg.world&&cfg.world!='free')||m=='daily'||m=='speed';}
+async function premCheck(){const t=await cloudToken();if(!t){premSt.on=false;return;}
+ const r=await cloudReq('POST','/rest/v1/rpc/my_premium',{tok:t,body:{}});if(!r||!r.ok)return;// offline: keep what we knew
+ let j={};try{j=await r.json()||{};}catch(e){}
+ premSt.on=!!j.premium;premSt.plan=j.plan||'';premSt.status=j.status||'';premSt.exp=j.expires_at||null;premSt.checked=true;}
+let paddleP=null;
+function payLoad(){return paddleP||(paddleP=new Promise((res,rej)=>{if(window.Paddle)return res(window.Paddle);
+  const s=document.createElement('script');s.src=PADDLE_JS;s.onload=()=>window.Paddle?res(window.Paddle):rej(new Error('paddle'));s.onerror=()=>rej(new Error('paddle'));document.head.append(s);})
+ .then(P=>{if(PAY.env=='sandbox')P.Environment.set('sandbox');P.Initialize({token:PAY.token,eventCallback:payEvent});return P;})
+ .catch(e=>{paddleP=null;throw e;}));}
+async function payBuy(plan){if(!payOn()||!PAY.price[plan])return;if(!cloudSt.user){cloudSignIn();return;}
+ let P;try{P=await payLoad();}catch(e){premSt.msg='Could not open the checkout. Check your connection and try again.';cloudChanged();return;}
+ P.Checkout.open({items:[{priceId:PAY.price[plan],quantity:1}],...(cloudSt.user.email?{customer:{email:cloudSt.user.email}}:{}),customData:{user_id:cloudSt.user.id}});}
+function payEvent(e){if(e&&e.name=='checkout.completed')premWait();}
+// Paddle tells our server (webhook) a moment after the payment: ask a few times, then unlock without a reload
+async function premWait(){premSt.msg='Payment received, unlocking...';cloudChanged();
+ for(let i=0;i<15;i++){await premCheck();if(premSt.on){premSt.msg='';try{window.Paddle&&window.Paddle.Checkout.close();}catch(e){}cloudChanged();if(scrKey=='premium')openScr('premium');return;}await new Promise(r=>setTimeout(r,2000));}
+ premSt.msg='Payment received. Premium can take a minute: tap Restore purchases in Settings.';cloudChanged();}
+async function premRestore(){premSt.msg='Checking...';cloudChanged();await premCheck();premSt.msg=premSt.on?'Premium is active.':'No Premium found on this account.';cloudChanged();}
+

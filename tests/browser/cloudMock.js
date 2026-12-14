@@ -1,7 +1,7 @@
 // A fake Supabase for the tests (the container and CI have no network to it): install(ctx, opts) points the page at https://tavi-test.supabase.co,
 // answers every endpoint the game uses (auth, PostgREST tables, rpc) and records what the game sent.
 //   opts: user {id,email,name} · admin bool · session bool (start already signed in) · remote (the progress row the server holds: {v,prog,stats} or null)
-//         stats (what admin_stats returns) · down (true: every request fails, like being offline)
+//         premium (what my_premium returns, default {premium:false}) · stats (what admin_stats returns) · down (true: every request fails, like being offline)
 // Returns the state: {reqs:[{method,path,body,auth}], events:[], progress (last pushed data), cfg, setOpts}
 const CFG = { url: 'https://tavi-test.supabase.co', key: 'sb_publishable_test' };
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,apikey,content-type,prefer,x-client-info', 'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS' };
@@ -24,6 +24,7 @@ async function install(ctx, o = {}) {
     if (u.pathname === '/rest/v1/events' && m === 'POST') { S.events.push(...(Array.isArray(body) ? body : [body])); return route.fulfill({ status: 201, headers: CORS }); }
     if (u.pathname === '/rest/v1/rpc/is_admin') return json(route, !!S.o.admin);
     if (u.pathname === '/rest/v1/rpc/admin_stats') return S.o.admin ? json(route, S.o.stats || {}) : json(route, { message: 'not allowed' }, 403);
+    if (u.pathname === '/rest/v1/rpc/my_premium') return json(route, S.o.premium || { premium: false });
     if (u.pathname === '/rest/v1/rpc/delete_my_data') { S.deleted = true; S.o.remote = null; return route.fulfill({ status: 204, headers: CORS }); }
     return json(route, { message: 'unmocked ' + p }, 404);
   });

@@ -416,3 +416,11 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
 .pkList [role=option]:hover,.pkList [role=option]:focus{background:rgba(122,74,38,.22);outline:0}
 .pkList [role=option][aria-selected=true]{background:#e8a317;color:#2b1a12}
 .card[hidden]{display:none}
+/* B-1093 Premium */
+.premTag{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:3px;background:#ffc23d;color:#2b1a12;font-size:.62em;letter-spacing:.04em;vertical-align:middle;white-space:nowrap;line-height:1.4}
+.premList{margin:6px 0 12px;padding-left:22px;line-height:1.5}
+.premBuy{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.premBuy button span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.premBuy button small{font-size:.72em;opacity:.9}
+@media (max-width:360px){.premBuy{grid-template-columns:1fr}}
+a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}

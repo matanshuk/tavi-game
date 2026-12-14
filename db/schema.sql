@@ -110,3 +110,40 @@ revoke execute on function public.delete_my_data(text) from public, anon;
 grant execute on function public.is_admin() to authenticated;
 grant execute on function public.admin_stats(int) to authenticated;
 grant execute on function public.delete_my_data(text) to authenticated;
+
+-- ---------- Premium (B-1092) ----------
+-- One row per Paddle purchase: id = the subscription id (monthly) or the transaction id (lifetime).
+-- Only the paddle-webhook Edge Function writes here (service role); a player reads only their own rows.
+create table if not exists public.entitlements (
+  id text primary key,
+  user_id uuid not null references auth.users on delete cascade,
+  product text not null default 'premium',
+  plan text not null check (plan in ('monthly', 'lifetime')),
+  status text not null,            -- active | trialing | past_due | paused | canceled | revoked
+  expires_at timestamptz,          -- monthly: end of the paid period; lifetime: null
+  paddle_customer text,
+  paddle_txn text,
+  updated_at timestamptz default now()
+);
+create index if not exists entitlements_user_idx on public.entitlements (user_id);
+alter table public.entitlements enable row level security;
+drop policy if exists entitlements_select on public.entitlements;
+create policy entitlements_select on public.entitlements for select to authenticated using (user_id = auth.uid());
+revoke all on public.entitlements from anon, authenticated;
+grant select on public.entitlements to authenticated;
+
+-- The player's Premium state. Admins count as Premium (testing).
+-- Premium while: a lifetime purchase is active, a subscription is active / trialing / past due (Paddle retries the card), or a canceled one is still inside its paid period.
+create or replace function public.my_premium() returns jsonb
+language sql security definer stable set search_path = public as $$
+  select case when public.is_admin() then jsonb_build_object('premium', true, 'plan', 'admin')
+  else coalesce((
+    select jsonb_build_object('premium', true, 'plan', e.plan, 'status', e.status, 'expires_at', e.expires_at)
+    from public.entitlements e
+    where e.user_id = auth.uid() and e.product = 'premium' and e.status <> 'revoked'
+      and (e.status in ('active', 'trialing', 'past_due') or e.expires_at > now())
+    order by (e.plan = 'lifetime') desc, e.expires_at desc nulls first limit 1),
+    jsonb_build_object('premium', false)) end;
+$$;
+revoke execute on function public.my_premium() from public, anon;
+grant execute on function public.my_premium() to authenticated;

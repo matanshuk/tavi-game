@@ -75,7 +75,9 @@ const syncMute=()=>{const i=$('bMute').querySelector('img');if(i)i.src=UIK[opt.m
 cw.addEventListener('pointerdown',()=>{if(G.paused&&$('cp').hidden)pause(false);});
 let beginBusy=false;// B-24: a second tap while the first Play is still starting is ignored
 async function begin(cfg){
- if(beginBusy)return;beginBusy=true;
+ if(beginBusy)return;
+ if(needsPremium(cfg)&&!premium()){for(const id of ['over','pz'])$(id).hidden=true;openScr('premium');return;}// B-1093
+ beginBusy=true;
  ensureAudio();try{await ac.resume();}catch(e){}
  if(opt.input=='midi')initMidi();
  inputNow=cfg.mode=='micstage'?'mic':opt.input=='demo'?'demo':opt.input=='keys'?'keys':opt.input=='midi'?'midi':'mic';

@@ -1,0 +1,35 @@
+// check-paddle (B-1092): the paddle-webhook logic: signatures and how each Paddle event changes Premium. No network.
+import { verify, route, hmacHex } from '../../db/functions/paddle-webhook/logic.mjs';
+let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } };
+const S = 'pdl_ntfset_test_secret', U = '3f2b6c1e-8a4d-4c2e-9b1a-0d5e7f9a1b2c', now = 1797300000;
+const sign = async (raw, ts = now, sec = S) => `ts=${ts};h1=${await hmacHex(sec, ts + ':' + raw)}`;
+const raw = JSON.stringify({ event_type: 'transaction.completed', data: { id: 'txn_1', customer_id: 'ctm_1', custom_data: { user_id: U } } });
+ok(await verify(await sign(raw), raw, S, now), 'good signature accepted');
+ok(!(await verify(await sign(raw), raw + ' ', S, now)), 'changed body refused');
+ok(!(await verify(await sign(raw, now, 'other'), raw, S, now)), 'wrong secret refused');
+ok(!(await verify(await sign(raw, now - 3600), raw, S, now)), 'old signature refused');
+ok(!(await verify('', raw, S, now)) && !(await verify('garbage', raw, S, now)), 'missing / malformed header refused');
+ok(await verify(`ts=${now};h1=deadbeef;h1=${await hmacHex(S, now + ':' + raw)}`, raw, S, now), 'second h1 (secret rotation) accepted');
+
+let a = route(JSON.parse(raw));
+ok(a.op === 'upsert' && a.row.plan === 'lifetime' && a.row.user_id === U && a.row.status === 'active' && a.row.expires_at === null, 'lifetime purchase');
+a = route({ event_type: 'transaction.completed', data: { id: 'txn_2', subscription_id: 'sub_1', custom_data: { user_id: U } } });
+ok(a.op === 'ignore', 'subscription payment left to subscription events');
+a = route({ event_type: 'transaction.completed', data: { id: 'txn_3', custom_data: { user_id: 'not-a-uuid' } } });
+ok(a.op === 'ignore', 'bad user id ignored');
+const sub = st => ({ event_type: 'subscription.' + st, data: { id: 'sub_1', status: st === 'created' ? 'active' : st, customer_id: 'ctm_1', transaction_id: 'txn_2', current_billing_period: { ends_at: '2027-01-14T00:00:00Z' }, custom_data: { user_id: U } } });
+a = route(sub('created'));
+ok(a.op === 'upsert' && a.row.plan === 'monthly' && a.row.status === 'active' && a.row.expires_at === '2027-01-14T00:00:00Z' && a.row.id === 'sub_1', 'monthly start');
+a = route(sub('canceled'));
+ok(a.op === 'upsert' && a.row.status === 'canceled' && a.row.expires_at === '2027-01-14T00:00:00Z', 'cancel keeps the paid period');
+a = route(sub('past_due'));
+ok(a.op === 'upsert' && a.row.status === 'past_due', 'past due recorded');
+a = route({ event_type: 'adjustment.created', data: { action: 'refund', status: 'pending_approval', transaction_id: 'txn_1' } });
+ok(a.op === 'ignore', 'pending refund ignored');
+a = route({ event_type: 'adjustment.updated', data: { action: 'refund', status: 'approved', transaction_id: 'txn_1' } });
+ok(a.op === 'revoke' && a.txn === 'txn_1', 'approved refund revokes');
+a = route({ event_type: 'adjustment.created', data: { action: 'chargeback', transaction_id: 'txn_1', subscription_id: 'sub_1' } });
+ok(a.op === 'revoke' && a.sub === 'sub_1', 'chargeback revokes');
+ok(route({ event_type: 'customer.created', data: {} }).op === 'ignore', 'other events ignored');
+console.log(bad ? bad + ' paddle check(s) failed' : 'paddle webhook: signatures and events OK');
+process.exit(bad ? 1 : 0);
