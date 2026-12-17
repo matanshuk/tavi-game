@@ -3,7 +3,7 @@
 > **What it is:** big directions that aren't ready to work on: they still need decisions, or something else has to exist first. **Nothing here is worked on directly.**
 > **Who updates it:** Claude, when a big idea comes up; Bar and Matan decide.
 > **When:** a new idea bigger than one round, or that still needs decisions, comes here (a concrete fix or feature goes to the [backlog](../tracking/backlog.md)); when a milestone starts or ends.
-> **Entry format:** `M-n · title` with: what and why · depends on · open questions · order ("not before …"), not dates. Numbers are never reused. **Next number: Bar M-6, Matan M-1003.**
+> **Entry format:** `M-n · title` with: what and why · depends on · open questions · order ("not before …"), not dates. Numbers are never reused. **Next number: Bar M-6, Matan M-1006.**
 > **Starting a milestone:** answer its open questions, break it into backlog items (B-n) and do them in rounds; link the items here; each piece gets its row in [progress.md](../tracking/progress.md) when it lands. **When it's done:** mark it ✅ with the date and the items or PRs, and keep it here.
 
 ## Not started
@@ -33,6 +33,21 @@
   - Where to store it and what it costs.
   - How we use it: a script that suggests defaults per device type and flags chords that are often confused.
 - **Order:** after B-30; independent of M-1 and M-2.
+
+### M-1003 · Daily quests with a reward box
+- **What and why:** Matan, 2026-12-17 (retention review, Duolingo): three small daily tasks (play 20 chords, 3 stars on a stage, drill a weak chord) that open a box when all are done; brings players back every day and adds variety.
+- **Depends on:** M-1002 (what a box holds).
+- **Order:** with or after M-1002.
+
+### M-1004 · Reminders outside the game ("your streak is in danger")
+- **What and why:** Matan, 2026-12-17: Duolingo's first big win was the streak-saver notification. On the web this needs Web Push, which iPhone allows only for a site added to the home screen (B-1113), a push subscription saved in Supabase and a scheduled job that sends; email for signed-in players is the other channel. Rule from Duolingo: few messages, or players turn them off for good.
+- **Depends on:** B-1113 (installed on the home screen), real players.
+- **Order:** after B-1113 and once there are daily players.
+
+### M-1005 · Weekly league (leaderboard)
+- **What and why:** Matan, 2026-12-17: Duolingo's strongest lever (+17% learning time, 3x highly engaged learners): weekly groups ranked by XP, the top move up a league.
+- **Depends on:** a few hundred weekly active players (a league of 3 is empty); M-1001 XP; accounts.
+- **Order:** not before there are a few hundred weekly players.
 
 ### M-1002 · Skin shop, game coins and reward boxes
 - **What and why:** Matan, 2026-12-15: players buy game coins with real money and spend them on skins; coins are also earned by playing; reward boxes (which also hold streak freezes, replacing the dropped B-1103) are earned in the game, like Brawl Stars' Starr Drops and pass. More income on top of Premium.

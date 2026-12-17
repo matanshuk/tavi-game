@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-17 21:00 | workflow | Retention review: B-1119..B-1123 logged (Continue button, chosen daily goal, streak save and sad buddy, almost 3 stars, milestones); M-1003..M-1005 set aside (daily quests, reminders, weekly league); B-1101 parked | Matan | B-1119..B-1123 |
 | 2026-12-17 20:55 | workflow | B-1114..B-1118 logged from the first-minute review (first minute, in-app browsers, hints instead of the tour, mic check in Settings, free drill); clashes noted in B-1099..B-1102, B-1109 | Matan | B-1114..B-1118 |
 | 2026-12-17 20:28 | workflow | B-1048 (AI detection) closed: Matan tried it on real pianos and it works well; B-1110..B-1113 logged from the app review | Matan | B-1048, B-1110..B-1113 |
 | 2026-12-17 20:10 | bug | Signing in with another account on the same device no longer hands it the previous account's progress; Sign out starts the device over as a guest | Matan | #24, B-1106 |
