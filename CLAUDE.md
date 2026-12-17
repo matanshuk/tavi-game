@@ -158,6 +158,7 @@ Bar and Matan work in separate Claude sessions, often at the same time, so their
 - **Pull before you write, push soon after:** `git pull --rebase origin main` before adding to the backlog, roadmap or logs; doc changes go to `main` right away instead of waiting on a long-lived branch.
 - **Lessons so far:**
   - Matan's branch `claude/project-thread-8h2q46` and Bar's `main` both created B-26 to B-30 on the same day, because the branch never pulled `main` → per-person number ranges, and pull before writing.
+  - Two of Matan's own sessions both used B-1092 and B-1093: one logged them on its PR branch only (not on `main`), the other took the same numbers from `main` for Premium, and the branch items were lost when the branch restarted from `main` → new item numbers reach `main` at once (straight to `main`, or a tiny docs PR merged right away), never only on a work branch. The two lost items came back as B-1107 and B-1108.
   - Matan's PR #11 changed the old `src/tavi.tpl.html` while round 4 split it (B-33), so ~1000 lines had to be ported by hand → when a split or big refactor is running, the other person's sessions don't merge changes to the files it moves; check the progress log and open PRs first.
 
 ## 12. Where information lives
