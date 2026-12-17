@@ -136,6 +136,7 @@ begin
         from events e, lateral jsonb_each(case when jsonb_typeof(e.data -> 'chords') = 'object' then e.data -> 'chords' else '{}'::jsonb end) v
         where e.kind = 'run_end' and e.at >= since and jsonb_typeof(v.value) = 'array' and (v.value ->> 0) ~ '^\d{1,6}$' and (v.value ->> 1) ~ '^\d{1,6}$') q
       group by input, chord order by sum(asked) desc limit 200) z),
+    'installs', (select count(*) from events where kind = 'install' and at >= since),   -- B-1113: the page was added to the home screen
     'mic', jsonb_build_object(
       'checks', (select count(*) from events where kind = 'mic_check' and at >= since),
       'heard_avg', (select coalesce(avg((data ->> 'heard')::numeric) filter (where (data ->> 'heard') ~ '^\d{1,3}$'), 0) from events where kind = 'mic_check' and at >= since)),

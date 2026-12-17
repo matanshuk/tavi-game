@@ -482,6 +482,7 @@ function adminView(s){if(!s)return [el('p',{class:'note'},'Could not load the nu
  if(s.lastseen)out.push(el('div',{class:'lab'},'Where players who never came back were last seen'),gone.length?el('div',{class:'crows',id:'adminGone'},...gone):el('p',{class:'note'},'Nobody yet.'));
  const Pm=s.premium;
  if(Pm)out.push(el('div',{class:'lab'},'Premium'),el('div',{class:'pstat',id:'adminPrem'},el('div',{},el('b',{},n(Pm.monthly)),el('small',{},'monthly')),el('div',{},el('b',{},n(Pm.lifetime)),el('small',{},'lifetime')),el('div',{},el('b',{},n(Pm.new)),el('small',{},'new this period'))),el('p',{class:'note'},'Cancellations: '+n(Pm.canceled)+' · Refunds: '+n(Pm.refunded)+' (last 14 days)'));
+ out.push(el('p',{class:'note',id:'adminInstalls'},'Added to the home screen: '+n(s.installs)+' (this period)'));
  const M=s.mic||{};out.push(el('p',{class:'note'},'Mic checks: '+n(M.checks)+(M.checks?' · chords heard on average: '+Math.round((M.heard_avg||0)*10)/10:'')));
  return out;}
 function lastSeenText(g){const st=g.stage==null?'':(+g.stage==3?'boss':'stage '+(+g.stage+1)),at=g.ch?' · ch '+g.ch+(st?' '+st:''):'';

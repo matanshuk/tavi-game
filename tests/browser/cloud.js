@@ -256,7 +256,7 @@ async function playRun(p, n, end) {
       retention: { new: 200, d1_n: 150, d1: 45, d7_n: 80, d7: 12, weeks: [{ week: '2026-11-30', new: 60, d1_n: 60, d1: 24, d7_n: 60, d7: 9 }, { week: '2026-12-07', new: 140, d1_n: 90, d1: 21, d7_n: 20, d7: 3 }] },
       funnel: { visited: 200, started: 120, finished: 80, stage1: 50, boss1: 10 },
       lastseen: [{ kind: 'visit', ch: null, stage: null, result: null, n: 40 }, { kind: 'run_end', ch: '1', stage: '3', result: 'lose', n: 7 }, { kind: 'run_start', ch: '1', stage: '1', result: null, n: 5 }],
-      premium: { monthly: 7, lifetime: 3, new: 4, canceled: 2, refunded: 1 } };
+      premium: { monthly: 7, lifetime: 3, new: 4, canceled: 2, refunded: 1 }, installs: 9 };
     const feedback = [{ at: '2026-12-16T09:30:00Z', txt: 'Great game, but the daily is hard', chapter: 2, screen: 'menu', ver: 'v0.10' }, { at: '2026-12-15T18:00:00Z', txt: 'Mic check helped', chapter: null, screen: 'settings', ver: 'v0.10' }];
     const S = await open(b, { session: true, admin: true, stats, feedback }), p = S.p;
     await p.waitForFunction(() => __m.cloudSt.admin, null, { timeout: 10000 }); await p.waitForTimeout(400);
@@ -283,6 +283,7 @@ async function playRun(p, n, end) {
     ok(/Menu, never started a run40/.test(gone) && /Lost · ch 1 boss7/.test(gone) && /Started a run · ch 1 stage 25/.test(gone), 'Admin B-1110: where players who never came back were last seen: ' + gone);
     const pm = await p.evaluate(() => document.getElementById('adminPrem').textContent + ' ' + document.getElementById('scrB').textContent);
     ok(/7monthly/.test(pm) && /3lifetime/.test(pm) && /4new this period/.test(pm) && /Cancellations: 2/.test(pm) && /Refunds: 1/.test(pm), 'Admin B-1095: Premium players, new, cancellations and refunds');
+    ok(await p.evaluate(() => document.getElementById('adminInstalls').textContent) == 'Added to the home screen: 9 (this period)', 'Admin B-1113: installs in the period (one number)');
     const fb = await p.evaluate(() => [...document.querySelectorAll('#adminFeedback .fbRow')].map(x => x.textContent));
     ok(fb.length == 2 && /2026-12-16 · ch 2 · menu · v0\.10Great game, but the daily is hard/.test(fb[0]) && /Mic check helped/.test(fb[1]), 'Admin B-1111: the latest feedback is listed, newest first');
     ok(S.reqs.some(r => r.path.startsWith('/rest/v1/feedback?') && r.method == 'GET' && /order=at\.desc/.test(r.path)), 'Admin B-1111: the list is read newest first');

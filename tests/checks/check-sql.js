@@ -53,7 +53,7 @@ ev('C', 10, 'visit'); ev('C', 1, 'visit');
 // D: never came back, only looked at the menu. E: never came back, last seen starting a run
 ev('D', 3, 'visit'); ev('E', 3, 'visit'); ev('E', 3, 'run_start', story(1, 1), 13);
 // F: first seen yesterday, back today. G: first seen today
-ev('F', 1, 'visit'); ev('F', 0, 'visit', null, 1); ev('G', 0, 'visit', null, 1);
+ev('F', 1, 'visit'); ev('F', 2, 'install', { via: 'appinstalled' }); ev('F', 1, 'install', { via: 'standalone' }); ev('H', 40, 'install', { via: 'appinstalled' }); ev('F', 0, 'visit', null, 1); ev('G', 0, 'visit', null, 1);
 // H: first seen 40 days ago (outside a 30 day window), so not a new device
 ev('H', 40, 'visit'); ev('H', 1, 'visit');
 must(`insert into events (did, at, kind, data) values ${E.join(',')};`);
@@ -78,6 +78,7 @@ const L = stats.lastseen, find = (k, ch, st) => L.find(g => g.kind === k && g.ch
 ok(L.length === 2 && find('visit', null, null) && find('visit', null, null).n === 1 && find('run_start', '1', '1') && find('run_start', '1', '1').n === 1, 'last seen: D left at the menu, E left right after starting a run; nobody else, got ' + JSON.stringify(L));
 const P = stats.premium;
 ok(P.monthly === 2 && P.lifetime === 1 && P.new === 3 && P.canceled === 1 && P.refunded === 1, 'premium: 2 monthly, 1 lifetime, 3 new, 1 canceled, 1 refunded, got ' + JSON.stringify(P));
+ok(stats.installs === 2, 'installs: 2 install events in the 30-day window (the one 40 days ago is out), got ' + stats.installs);
 ok(stats.players && stats.runs && stats.days && stats.dropoff && stats.chords && stats.mic, 'the old admin numbers are still there');
 
 // ---- who may call what ----
