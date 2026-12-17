@@ -23,7 +23,7 @@ New players get a **free 7-day Premium week**, no card needed.
 - **Premium monthly:** $4.99 a month. Cancel any time; Premium stays active until the end of the month you paid for.
 - **Premium lifetime:** $19.99, paid once.
 
-**14-day money-back guarantee, no questions asked.** Payments are handled by our reseller Paddle.com, the Merchant of Record for all orders.
+**14-day money-back guarantee** on your first payment. Payments are handled by our reseller Paddle.com, the Merchant of Record for all orders.
 
 ## Policies and contact
 
