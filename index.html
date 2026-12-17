@@ -503,10 +503,13 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .seg3.goalSeg button{font-size:8px}
 .mcbox .go{font-size:clamp(9px,3vw,12px)}
 @media (orientation:landscape) and (max-height:520px){#menu .card.hot[data-k=fresh] b{font-size:clamp(8px,2.3vh,11px)}}
+/* B-1105: small links to the public pages (About, Terms, Refunds, Privacy) */
+.legalLinks{font:10px/1.8 var(--sk);margin:6px 0 0;text-align:center;opacity:.8}.legalLinks a{color:inherit;padding:0 2px}
+#boot .legalLinks{position:absolute;left:0;right:0;bottom:10px;color:#fff4dc;margin:0}
 </style>
 </head>
 <body>
-<div id="boot" aria-label="Loading"><i></i><i></i><i></i><i></i></div>
+<div id="boot" aria-label="Loading"><i></i><i></i><i></i><i></i><p class="legalLinks"><a href="about.html">About</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="refunds.html">Refunds</a> &middot; <a href="privacy.html">Privacy</a></p></div>
 <div id="stage">
  <div id="box">
   <canvas id="cw" width="640" height="360" aria-label="Tavi game"></canvas>
@@ -536,6 +539,7 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
     <button class="ghost trialLink" id="trialLine" type="button" hidden></button>
     <button class="ghost fbLink" id="fbHome" type="button" hidden>Tell us what you think</button>
     <div class="a2h" id="a2h" hidden><img id="a2hI" src="apple-touch-icon.png" alt="" width="36" height="36"><p class="a2hT"><b>Add TAVI to your home screen</b><span id="a2hS"></span></p><div class="a2hB"><button class="go" id="a2hGo" type="button">Install</button><button class="ghost" id="a2hX" type="button">Not now</button></div></div>
+    <p class="legalLinks" id="menuLegal"><a href="about.html" target="_blank" rel="noopener">About</a> &middot; <a href="terms.html" target="_blank" rel="noopener">Terms</a> &middot; <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
     <div class="warn" id="warn" hidden></div>
    </div>
   </div>
@@ -3420,7 +3424,7 @@ addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloud
 $('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
 $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.11 · d11b211';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.11 · 13ce1af';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
 function openScr(k){scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings',feedback:fbBack}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
@@ -3767,9 +3771,11 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
   el('div',{class:'warn',id:'rsConf',hidden:''},el('p',{style:'margin:0 0 8px'},'Delete ALL your stars, records, streak and chord stats on this device? This cannot be undone. Type DELETE to confirm.'),ti,
    el('div',{class:'row'},btn('Cancel',()=>{$('rsConf').hidden=true;},'go'),yes)));}}
  if(!over&&cloudOn())B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Tell us what you think',()=>{fbBack='settings';openScr('feedback');})));
- B.append(el('p',{class:'note'},'Tavi '+TAVI_VERSION),el('p',{class:'note'},'Piano sound: Salamander Grand Piano by Alexander Holm (CC BY 3.0).'));};
+ B.append(legalLinks(),el('p',{class:'note'},'Tavi '+TAVI_VERSION),el('p',{class:'note'},'Piano sound: Salamander Grand Piano by Alexander Holm (CC BY 3.0).'));};
 // ---------- account (B-1074, B-1077) and admin (B-1076) ----------
-const PRIVACY_URL='https://github.com/matanshuk/tavi-game/blob/main/docs/privacy.md';
+// B-1105: the public pages next to index.html (made by build.py from docs/legal and docs/privacy.md)
+const PRIVACY_URL='privacy.html',ABOUT_URL='about.html';
+const legalLinks=()=>el('p',{class:'note legalLinks'},...[['About','about.html'],['Terms','terms.html'],['Refunds','refunds.html'],['Privacy','privacy.html']].flatMap(([n,u],i)=>[i?' \u00B7 ':'',el('a',{href:u,target:'_blank',rel:'noopener'},n)]));
 const syncText=()=>cloudSt.sync=='busy'?'Saving...':cloudSt.sync=='ok'?'Saved to your account':cloudSt.sync=='offline'?'Offline: your progress will be saved when you are connected':'';
 function acctRows(){const rows=[el('div',{class:'lab'},'Account')];
  if(!cloudSt.user&&!cloudSess){rows.push(el('p',{class:'note'},'Optional. Sign in to keep your stars, badges and streak on every device you play on. The game works the same without it.'),el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Sign in with Google',cloudSignIn,'go')));}
@@ -3782,7 +3788,7 @@ function acctRows(){const rows=[el('div',{class:'lab'},'Account')];
  rows.push(el('p',{class:'note'},'Privacy: if you sign in, your progress is saved to your account. Everyone sends anonymous play numbers (a random device code, no name or email). The game never records or stores sound, and never asks for your contacts. ',el('a',{href:PRIVACY_URL,target:'_blank',rel:'noopener'},'Read more')));
  return rows;}
 // ---------- Premium (B-1093) ----------
-const TERMS_URL='https://github.com/matanshuk/tavi-game/blob/main/docs/legal/terms.md',REFUNDS_URL='https://github.com/matanshuk/tavi-game/blob/main/docs/legal/refunds.md';
+const TERMS_URL='terms.html',REFUNDS_URL='refunds.html';
 const premTag=()=>premium()?null:el('span',{class:'premTag'},'PREMIUM');// a small gold tag on what needs Premium
 function premPlanText(){if(!premSt.on)return 'Free';if(premSt.plan=='admin')return 'Premium (admin)';if(premSt.plan=='lifetime')return 'Premium, lifetime';
  const d=premSt.exp?new Date(premSt.exp).toLocaleDateString():'';return 'Premium, monthly'+(d?(premSt.status=='canceled'?' · ends '+d:' · renews '+d):'');}
@@ -3813,7 +3819,7 @@ SCR.premium=B=>{$('scrT').textContent='Tavi Premium';const ctx=premCtx||premCtxL
  B.append(el('p',{class:'note premSell'},'Less than one piano lesson. 14-day money-back guarantee.'));
  if(launchLeft()>0)B.append(el('div',{class:'founder launch'},el('img',{src:badgeIcon('founder'),alt:''}),el('span',{},el('b',{id:'premLaunch'},'Launch bonus ends in '+fmtLeft(launchLeft())),' Buy before then for the Founder badge.')));
  B.append(btn('Continue free',()=>ctx.from&&ctx.from!='premium'?openScr(ctx.from):toMenu(),'ghost premFree'));
- B.append(el('p',{class:'note',id:'premMsg'},premSt.msg),el('p',{class:'note'},'Under 18? Ask a parent before buying. Monthly can be cancelled any time. Payments are handled by Paddle. ',el('a',{href:TERMS_URL,target:'_blank',rel:'noopener'},'Terms'),' · ',el('a',{href:REFUNDS_URL,target:'_blank',rel:'noopener'},'Refunds')),
+ B.append(el('p',{class:'note',id:'premMsg'},premSt.msg),el('p',{class:'note'},'Under 18? Ask a parent before buying. Monthly can be cancelled any time. Payments are handled by Paddle. ',el('a',{href:TERMS_URL,target:'_blank',rel:'noopener'},'Terms'),' · ',el('a',{href:REFUNDS_URL,target:'_blank',rel:'noopener'},'Refunds'),' · ',el('a',{href:ABOUT_URL,target:'_blank',rel:'noopener'},'About'),' · ',el('a',{href:PRIVACY_URL,target:'_blank',rel:'noopener'},'Privacy')),
   ...(cloudSt.user?[btn('Restore purchases',premRestore)]:[]));};
 // the screens that show different things for a signed-in player or an admin are built again when that changes
 function cloudChanged(){const c=$('adminCard');if(c)c.hidden=!cloudAdmin();

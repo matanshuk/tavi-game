@@ -217,3 +217,62 @@ t=t.replace('/*FONTS*/','\n'.join(ff)).replace('/*VERSION*/',VERSION)
 t=t.replace('/*CORE*/',core_src).replace('/*BUNDLES*/',json.dumps({'late':late_src,'piano':smp_src,'ai':ai_src}))
 open(os.path.join(ROOT,'index.html'),'w',encoding='utf-8').write(t)
 print('index.html',len(t)//1024,'KB; core',n1//1024,'KB, late',n2//1024,'KB, piano',n3//1024,'KB, ai',n4//1024,'KB')
+
+# B-1105: the public pages (Paddle's site review): about, terms, refunds, privacy as plain pages next to index.html,
+# made from docs/legal/*.md and docs/privacy.md by a small markdown converter (headings, paragraphs, lists, one table kind,
+# **bold**, _italic_, `code`, [links]). The "For the team" part of the privacy note stays in the repo only.
+import html as _h, re as _re
+LEGAL_PAGES=[('about','docs/legal/about.md','About'),('terms','docs/legal/terms.md','Terms'),('refunds','docs/legal/refunds.md','Refunds'),('privacy','docs/privacy.md','Privacy')]
+def _inline(s):
+    s=_h.escape(s,quote=False)
+    s=_re.sub(r'`([^`]+)`',r'<code>\1</code>',s)
+    s=_re.sub(r'\*\*(.+?)\*\*',r'<b>\1</b>',s)
+    s=_re.sub(r'(?<![\w])_(.+?)_(?![\w])',r'<i>\1</i>',s)
+    def lk(m):
+        u=m.group(2).strip()
+        mm=_re.match(r'^(?:\.\./)*(?:legal/)?(about|terms|refunds|privacy)\.md$',u)
+        if mm: u=mm.group(1)+'.html'
+        elif not u.startswith('http'): u='https://github.com/matanshuk/tavi-game/blob/main/docs/'+u.replace('../','')
+        return '<a href="%s">%s</a>'%(u,m.group(1))
+    return _re.sub(r'\[([^\]]+)\]\(([^)]+)\)',lk,s)
+def md_html(md):
+    out=[];lines=md.split('\n');i=0
+    while i<len(lines):
+        l=lines[i]
+        if not l.strip(): i+=1;continue
+        m=_re.match(r'^(#{1,3}) (.*)',l)
+        if m: out.append('<h%d>%s</h%d>'%(len(m.group(1)),_inline(m.group(2)),len(m.group(1))));i+=1;continue
+        if l.startswith('|'):
+            rows=[]
+            while i<len(lines) and lines[i].startswith('|'):
+                rows.append([c.strip() for c in lines[i].strip().strip('|').split('|')]);i+=1
+            head,body=rows[0],[r for r in rows[2:]]
+            out.append('<div class="tw"><table><thead><tr>'+''.join('<th>%s</th>'%_inline(c) for c in head)+'</tr></thead><tbody>'+''.join('<tr>'+''.join('<td>%s</td>'%_inline(c) for c in r)+'</tr>' for r in body)+'</tbody></table></div>');continue
+        if l.startswith('- '):
+            its=[]
+            while i<len(lines) and lines[i].startswith('- '): its.append(lines[i][2:]);i+=1
+            out.append('<ul>'+''.join('<li>%s</li>'%_inline(x) for x in its)+'</ul>');continue
+        para=[]
+        while i<len(lines) and lines[i].strip() and not lines[i].startswith(('#','|','- ')): para.append(lines[i]);i+=1
+        out.append('<p>%s</p>'%_inline(' '.join(para)))
+    return '\n'.join(out)
+LEGAL_CSS='''*{box-sizing:border-box}body{margin:0;background:#1a1020;color:#fff4dc;font:16px/1.55 "Pixelify Sans",system-ui,sans-serif}
+@font-face{font-family:"Pixelify Sans";font-weight:400 700;src:url(fonts/pixelify-sans-latin-600-normal.woff2) format("woff2");font-display:swap}@font-face{font-family:"Press Start 2P";src:url(fonts/press-start-2p-latin-400-normal.woff2) format("woff2");font-display:swap}
+header,main,footer{max-width:720px;margin:0 auto;padding:12px 16px}header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-bottom:4px solid #ffc23d}
+header a.play{font:12px/1 "Press Start 2P",monospace;color:#ffc23d;text-decoration:none;margin-right:auto;padding:8px 0}nav{display:flex;flex-wrap:wrap;gap:4px 14px}nav a{color:#fff4dc;padding:6px 0}nav a[aria-current]{color:#ffc23d;text-decoration:none}
+h1{font-size:24px;color:#ffc23d;margin:18px 0 8px;line-height:1.2}h2{font-size:18px;color:#1fb5a5;margin:22px 0 4px}p,li{overflow-wrap:anywhere}a{color:#ff9f85}code{background:#2b1a2e;padding:0 4px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:2px solid #4a3250;padding:6px 8px;text-align:left;vertical-align:top}th{background:#2b1a2e;color:#ffc23d}
+footer{border-top:4px solid #4a3250;margin-top:24px;font-size:14px;opacity:.9}'''
+def legal_pages():
+    for k,src,title in LEGAL_PAGES:
+        md=rd(os.path.join(ROOT,src))
+        md=md.split('\n## For the team')[0]
+        nav=''.join('<a href="%s.html"%s>%s</a>'%(k2,' aria-current="page"' if k2==k else '',t2) for k2,_,t2 in LEGAL_PAGES)
+        page=('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+         '<title>%s - Tavi</title><meta name="description" content="Tavi, a pixel-art piano chord adventure. %s.">'
+         '<link rel="icon" href="favicon-32.png"><style>%s</style></head><body>'
+         '<header><a class="play" href="./">&#9654; PLAY TAVI</a><nav>%s</nav></header><main>\n%s\n</main>'
+         '<footer>Tavi is made by Matan Shuker, a sole proprietor in Israel. Contact: tavigameofficial@gmail.com</footer></body></html>\n')%(title if k!='about' else 'About',title,LEGAL_CSS,nav,md_html(md))
+        open(os.path.join(ROOT,k+'.html'),'w',encoding='utf-8').write(page)
+    print('legal pages:',', '.join(k+'.html' for k,_,_ in LEGAL_PAGES))
+legal_pages()

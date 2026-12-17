@@ -1,14 +1,14 @@
 # Terms of service
 
-_Draft, B-1094. Last updated: [date]. Fill in the parts in [brackets] before going live._
+_Last updated: December 2026._
 
-These terms are an agreement between you and tavigame ("we"), the maker of **Tavi** (the game at [game address]). By playing Tavi you accept them. If you are under 18, a parent or guardian must accept them for you, and only a parent or guardian may buy Premium.
+These terms are an agreement between you and **Matan Shuker**, a sole proprietor in Israel ("we"), the maker of **Tavi** (the game at https://matanshuk.github.io/tavi-game/). By playing Tavi you accept them. If you are under 18, a parent or guardian must accept them for you, and only a parent or guardian may buy Premium.
 
 ## 1. The game
 Tavi is a game for learning piano chords. You can play the free part without an account. Some parts need **Tavi Premium** (section 3).
 
 ## 2. Your account
-You can sign in with Google to save your progress. Keep your Google account secure: what happens on your Tavi account is your responsibility. You can delete your cloud data at any time in Settings > Account. What we store is described in the [privacy note](../privacy.md).
+You can sign in with Google to save your progress. Keep your Google account secure: what happens on your Tavi account is your responsibility. You can delete your cloud data at any time in Settings > Account. What we store is described in the [privacy note](privacy.md).
 
 ## 3. Tavi Premium
 - Premium unlocks the parts of the game marked as Premium (for example story chapters 4 to 7, practice worlds, the daily run and Speed Climb). What is free and what is Premium may change over time; things you have already paid for stay available while your Premium is active.
@@ -24,7 +24,7 @@ Our order process is conducted by our online reseller **Paddle.com**. Paddle.com
 Don't try to break, cheat, copy or resell the game, or unlock Premium without paying. If you do, we may close your account. Leaderboards and anything shared with other players must not contain offensive content.
 
 ## 6. Ownership
-The game, its art, music, story and code belong to tavigame. Some parts are used under open licences listed in the [credits](../credits.md).
+The game, its art, music, story and code belong to Matan Shuker. Some parts are used under open licences listed in the [credits](https://github.com/matanshuk/tavi-game/blob/main/docs/credits.md).
 
 ## 7. No guarantees
 We work hard to make Tavi fun and correct, but it is provided "as is": chord detection depends on your instrument, microphone and room, and the game may sometimes be unavailable. As far as the law allows, we are not liable for indirect losses, and our total liability is limited to what you paid us in the last 12 months. Nothing here limits rights you have by law as a consumer.
@@ -36,4 +36,4 @@ We may update these terms; if a change matters, we will tell you in the game bef
 These terms are governed by the laws of the State of Israel, without taking away the protection of the consumer laws of the country you live in.
 
 ## 10. Contact
-tavigameofficial@gmail.com
+Matan Shuker, tavigameofficial@gmail.com
