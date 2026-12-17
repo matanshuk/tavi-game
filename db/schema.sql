@@ -220,18 +220,33 @@ create policy entitlements_select on public.entitlements for select to authentic
 revoke all on public.entitlements from anon, authenticated;
 grant select on public.entitlements to authenticated;
 
--- The player's Premium state. Admins count as Premium (testing).
+-- B-1100 Founder: whoever bought Premium (either plan) before the launch bonus ended is a Founder, for good (even after a cancel; not after a refund).
+-- The decision is made here, on the server, from the purchase time: purchased_at is Paddle's own time (the webhook and paddle-confirm fill it); rows without it use created_at.
+-- launch_end() is the one place on the server for the date; the page has the same date in LAUNCH_END (src/js/17-cloud.js), and tests/checks/check-data.js checks the two agree.
+alter table public.entitlements add column if not exists purchased_at timestamptz;
+create or replace function public.launch_end() returns timestamptz
+language sql immutable as $$ select timestamptz '2026-12-31 23:59:00+02' $$;   -- 2026-12-31 23:59 Israel time (UTC+2 in winter)
+create or replace function public.is_founder(p_user uuid) returns boolean
+language sql security definer stable set search_path = public as $$
+  select exists (select 1 from public.entitlements e
+    where e.user_id = p_user and e.product = 'premium' and e.status <> 'revoked'
+      and coalesce(e.purchased_at, e.created_at) < public.launch_end());
+$$;
+revoke execute on function public.is_founder(uuid) from public, anon, authenticated;   -- only my_premium() calls it
+
+-- The player's Premium state. Admins count as Premium (testing). `founder` is true for a Founder (see above), Premium or not.
 -- Premium while: a lifetime purchase is active, a subscription is active / trialing / past due (Paddle retries the card), or a canceled one is still inside its paid period.
+-- The free week (reverse trial) is not here: it is counted on the device from prog.trial0 and never grants a purchase.
 create or replace function public.my_premium() returns jsonb
 language sql security definer stable set search_path = public as $$
-  select case when public.is_admin() then jsonb_build_object('premium', true, 'plan', 'admin')
+  select case when public.is_admin() then jsonb_build_object('premium', true, 'plan', 'admin', 'founder', false)
   else coalesce((
-    select jsonb_build_object('premium', true, 'plan', e.plan, 'status', e.status, 'expires_at', e.expires_at)
+    select jsonb_build_object('premium', true, 'plan', e.plan, 'status', e.status, 'expires_at', e.expires_at, 'founder', public.is_founder(auth.uid()))
     from public.entitlements e
     where e.user_id = auth.uid() and e.product = 'premium' and e.status <> 'revoked'
       and (e.status in ('active', 'trialing', 'past_due') or e.expires_at > now())
     order by (e.plan = 'lifetime') desc, e.expires_at desc nulls first limit 1),
-    jsonb_build_object('premium', false)) end;
+    jsonb_build_object('premium', false, 'founder', public.is_founder(auth.uid()))) end;
 $$;
 revoke execute on function public.my_premium() from public, anon;
 grant execute on function public.my_premium() to authenticated;

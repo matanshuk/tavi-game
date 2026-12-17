@@ -27,11 +27,11 @@ export function decide(txn, userId) {
   const recurring = Array.isArray(txn.items) && txn.items.some(i => i && i.price && i.price.billing_cycle);
   if (!recurring) { // a one-time price: the lifetime plan; same row as paddle-webhook's transaction.completed
     if (txn.subscription_id) return { op: 'refuse', why: 'subscription payment' };
-    return { op: 'upsert', row: { id: txn.id, user_id: userId.toLowerCase(), product: 'premium', plan: 'lifetime', status: 'active', expires_at: null, paddle_customer: txn.customer_id || null, paddle_txn: txn.id } };
+    return { op: 'upsert', row: { id: txn.id, user_id: userId.toLowerCase(), product: 'premium', plan: 'lifetime', status: 'active', expires_at: null, paddle_customer: txn.customer_id || null, paddle_txn: txn.id, ...((txn.billed_at || txn.created_at) ? { purchased_at: txn.billed_at || txn.created_at } : {}) } };
   }
   // monthly: the row is keyed by the subscription id (like the subscription events); it may not exist for a few seconds after the payment
   if (!txn.subscription_id) return { op: 'pending', why: 'subscription not created yet' };
   const ends = txn.billing_period && txn.billing_period.ends_at;
   if (!ends) return { op: 'pending', why: 'no billing period yet' };
-  return { op: 'upsert', row: { id: txn.subscription_id, user_id: userId.toLowerCase(), product: 'premium', plan: 'monthly', status: 'active', expires_at: ends, paddle_customer: txn.customer_id || null, paddle_txn: txn.id } };
+  return { op: 'upsert', row: { id: txn.subscription_id, user_id: userId.toLowerCase(), product: 'premium', plan: 'monthly', status: 'active', expires_at: ends, paddle_customer: txn.customer_id || null, paddle_txn: txn.id, ...((txn.billed_at || txn.created_at) ? { purchased_at: txn.billed_at || txn.created_at } : {}) } };
 }

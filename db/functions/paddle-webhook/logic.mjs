@@ -32,7 +32,7 @@ export function route(ev) {
   if (t === 'transaction.completed') {
     if (d.subscription_id) return { op: 'ignore', why: 'subscription payment (handled by subscription events)' };
     const user = userOf(d); if (!user) return { op: 'ignore', why: 'no user id' };
-    return { op: 'upsert', row: { id: d.id, user_id: user, product: 'premium', plan: 'lifetime', status: 'active', expires_at: null, paddle_customer: d.customer_id || null, paddle_txn: d.id } };
+    return { op: 'upsert', row: { id: d.id, user_id: user, product: 'premium', plan: 'lifetime', status: 'active', expires_at: null, paddle_customer: d.customer_id || null, paddle_txn: d.id, ...((d.billed_at || d.created_at) ? { purchased_at: d.billed_at || d.created_at } : {}) } };
   }
   if (/^subscription\.(created|updated|activated|canceled|past_due|paused|resumed|trialing)$/.test(t)) {
     const user = userOf(d); if (!user) return { op: 'ignore', why: 'no user id' };
@@ -40,7 +40,7 @@ export function route(ev) {
     const status = d.status || 'active';
     // a canceled subscription stays Premium to the end of what was paid; Paddle sends canceled_at / the period end
     const expires = status === 'canceled' ? (period || d.canceled_at || null) : (period || null);
-    return { op: 'upsert', row: { id: d.id, user_id: user, product: 'premium', plan: 'monthly', status, expires_at: expires, paddle_customer: d.customer_id || null, paddle_txn: d.transaction_id || null } };
+    return { op: 'upsert', row: { id: d.id, user_id: user, product: 'premium', plan: 'monthly', status, expires_at: expires, paddle_customer: d.customer_id || null, paddle_txn: d.transaction_id || null, ...((d.first_billed_at || d.started_at || d.created_at) ? { purchased_at: d.first_billed_at || d.started_at || d.created_at } : {}) } };
   }
   if (t === 'adjustment.created' || t === 'adjustment.updated') {
     if (d.action === 'refund' || d.action === 'chargeback') {

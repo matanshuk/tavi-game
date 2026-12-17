@@ -21,5 +21,6 @@ ok(decide({ ...one, subscription_id: 'sub_9' }, U).op === 'refuse', 'a one-time 
 ok(decide(null, U).op === 'refuse' && decide({}, U).op === 'refuse' && decide(one, '').op === 'refuse' && decide(one, 'x').op === 'refuse', 'missing transaction or user is refused');
 ok(TXN_ID.test(one.id) && !TXN_ID.test('txn_1') && !TXN_ID.test('../x') && !TXN_ID.test(one.id + '/x') && !TXN_ID.test('sub_01hv8wptq8987qeqzq7xyl3bnb'), 'only real transaction ids can be put in the API address');
 ok(apiBase('pdl_sdbx_apikey_abc') === 'https://sandbox-api.paddle.com' && apiBase('pdl_live_apikey_abc') === 'https://api.paddle.com' && apiBase('') === null && apiBase('abc') === null && apiBase(undefined) === null, 'the API key prefix picks sandbox or live, anything else is refused');
+ok(decide({ ...one, billed_at: '2026-12-20T10:00:00Z' }, U).row.purchased_at === '2026-12-20T10:00:00Z' && !('purchased_at' in decide(one, U).row), 'B-1100: the confirm row carries Paddle\'s purchase time when there is one');
 console.log(bad ? bad + ' paddle-confirm check(s) failed' : 'paddle confirm: ownership, status and plan rules OK');
 process.exit(bad ? 1 : 0);

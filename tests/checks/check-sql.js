@@ -102,6 +102,23 @@ must(`insert into events (did, kind) select 'more' || g, 'run_start' from genera
 ok(psql('select public.player_count();', 'anon').out.split('\n').pop() === '10000', 'player count: 10237 devices give 10000 (thousands above 10,000)');
 x = psql('select count(*) from events;', 'anon'); ok(x.status, 'the events table itself stays closed to anon');
 
+// ---- Founder (B-1100): decided on the server from the purchase time, before launch_end() ----
+ok(psql('select public.launch_end() = timestamptz \'2026-12-31 21:59:00+00\';').out.split('\n').pop() === 't', 'launch_end() is 2026-12-31 23:59 Israel time (21:59 UTC)');
+must(`insert into auth.users (id, email) values ('00000000-0000-4000-8000-0000000000f1', 'f1@x.com'), ('00000000-0000-4000-8000-0000000000f2', 'f2@x.com'), ('00000000-0000-4000-8000-0000000000f3', 'f3@x.com'), ('00000000-0000-4000-8000-0000000000f4', 'f4@x.com'), ('00000000-0000-4000-8000-0000000000f5', 'f5@x.com');
+ insert into entitlements (id, user_id, plan, status, expires_at, purchased_at, created_at) values
+ ('f1', '00000000-0000-4000-8000-0000000000f1', 'lifetime', 'active', null, timestamptz '2026-12-31 23:58:00+02', now()),
+ ('f2', '00000000-0000-4000-8000-0000000000f2', 'lifetime', 'active', null, timestamptz '2027-01-01 00:00:00+02', now()),
+ ('f3', '00000000-0000-4000-8000-0000000000f3', 'monthly', 'canceled', now() - interval '1 day', timestamptz '2026-12-20 10:00:00+00', now()),
+ ('f4', '00000000-0000-4000-8000-0000000000f4', 'lifetime', 'revoked', null, timestamptz '2026-12-20 10:00:00+00', now()),
+ ('f5', '00000000-0000-4000-8000-0000000000f5', 'lifetime', 'active', null, null, timestamptz '2025-01-01 00:00:00+00');`);
+const fnd = n => psql(`select public.is_founder('00000000-0000-4000-8000-0000000000f${n}');`).out.split('\n').pop();
+ok(fnd(1) === 't', 'founder: bought at 23:58 on the last day');
+ok(fnd(2) === 'f', 'founder: bought just after launch_end() is not a Founder');
+ok(fnd(3) === 't', 'founder: a monthly buyer before the end stays a Founder after the plan ended');
+ok(fnd(4) === 'f', 'founder: a refunded purchase does not count');
+ok(fnd(5) === 't', 'founder: a row without purchased_at falls back to created_at');
+ok(psql('select public.is_founder(\'00000000-0000-4000-8000-0000000000f1\');', 'authenticated', 'x@y.com').status !== 0, 'founder: is_founder() cannot be called by a player (only my_premium() does)');
+x = psql('select public.my_premium();', 'authenticated', 'x@y.com'); ok(!x.status && /"premium": false/.test(x.out) && /"founder": false/.test(x.out), 'my_premium() answers {premium:false, founder:false} for no purchase: ' + (x.out + x.err));
 stop();
 console.log(bad ? bad + ' sql check(s) failed' : 'sql: admin numbers, feedback rules and player count OK');
 process.exit(bad ? 1 : 0);

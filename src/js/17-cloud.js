@@ -20,6 +20,7 @@ function mergeProgress(l,r){
  const pa=(l&&l.prog)||{},pb=(r&&r.prog)||{},p=mergeBest(pa,pb),bg={};
  for(const k of Object.keys({...pa.badges,...pb.badges})){const x=(pa.badges||{})[k],y=(pb.badges||{})[k];bg[k]=x&&y?Math.min(x,y):x||y;}
  if(Object.keys(bg).length)p.badges=bg;
+ if(pa.trial0&&pb.trial0)p.trial0=Math.min(pa.trial0,pb.trial0);// B-1100: the free week counts from the earliest first visit on any device (the larger-number rule would give a second device a new week)
  const sa=(l&&l.stats)||{},sb=(r&&r.stats)||{},s={},n=v=>Array.isArray(v)?(v[0]||0)+(v[1]||0):-1;
  for(const k of new Set([...Object.keys(sa),...Object.keys(sb)]))s[k]=n(sb[k])>n(sa[k])?sb[k]:sa[k];
  return {prog:p,stats:s};}
@@ -37,7 +38,7 @@ function cloudToken(){const s=cloudSess;if(!s)return Promise.resolve('');if(s.ex
   if(!r)return s.exp>cloudNow()?s.at:'';
   if(r.ok){const j=await r.json();cloudStore({...s,at:j.access_token,rt:j.refresh_token||s.rt,exp:cloudNow()+(+j.expires_in||3600)});return cloudSess.at;}
   if(r.status>=400&&r.status<500)cloudDrop();return '';}finally{cloudTokP=null;}})());}
-function cloudDrop(){premSt.on=false;premSt.plan='';premSt.checked=false;cloudStore(null);cloudSt.user=null;cloudSt.admin=false;cloudSt.pulled=false;cloudSt.dirty=false;cloudSt.sync='';cloudChanged();}
+function cloudDrop(){premSt.on=false;premSt.founder=false;premSt.plan='';premSt.checked=false;cloudStore(null);cloudSt.user=null;cloudSt.admin=false;cloudSt.pulled=false;cloudSt.dirty=false;cloudSt.sync='';cloudChanged();}
 // the implicit flow brings the tokens back in the page's #hash: read them and wipe the address bar
 function cloudReadHash(){const h=location.hash;if(!/[#&](access_token|error_description)=/.test('#'+h.replace(/^#/,'')))return false;
  const q=new URLSearchParams(h.replace(/^#/,''));try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
@@ -114,7 +115,7 @@ async function playersLoad(){if(!cloudOn())return;let c=null;try{c=JSON.parse(lo
 // ---------- startup (called from 99-start.js) ----------
 function cloudInit(){if(!cloudOn())return;
  try{cloudSess=JSON.parse(localStorage.getItem('tavi-auth')||'null');}catch(e){cloudSess=null;}
- cloudReadHash();playersLoad();
+ cloudReadHash();trialInit();playersLoad();setInterval(premTick,30000);
  cloudEvent('visit',{ver:TAVI_VERSION,tier:opt.tier,input:opt.input,play:opt.play||'piano'});
  if(cloudSess)cloudStart();
  addEventListener('online',()=>{if(cloudSt.dirty)cloudSync();});
@@ -128,17 +129,42 @@ const PAY=(typeof window!='undefined'&&window.__TAVI_PAY)||{mode:'test',env:'san
  price:{monthly:'pri_01m9v3c33gtjh4wqwtkkkmb00h',lifetime:'pri_01m9v3cj7gc3cqksfjr6fkpvmj'},label:{monthly:'$4.99 a month',lifetime:'$19.99 once, forever'}};
 const payTest=(()=>{try{const q=new URLSearchParams(location.search).get('paytest');if(q=='1')localStorage.setItem('tavi-paytest','1');else if(q=='0')localStorage.removeItem('tavi-paytest');return localStorage.getItem('tavi-paytest')=='1';}catch(e){return false;}})();
 const PADDLE_JS='https://cdn.paddle.com/paddle/v2/paddle.js';
-const premSt={on:false,plan:'',status:'',exp:null,checked:false,msg:''};
+const premSt={on:false,plan:'',status:'',exp:null,checked:false,msg:'',founder:false};
 const payOn=()=>cloudOn()&&!!PAY.token&&!!PAY.price.monthly&&!!PAY.price.lifetime&&(PAY.mode=='live'||payTest);
-const premium=()=>!payOn()||premSt.on;
+const premium=()=>!payOn()||premSt.on||trialLeft()>0;// access: everything while payments are off, once paid, and during the free week (B-1100)
 const FREE_CHAPTERS=3;// story chapters 1-3 are free
-// what needs Premium: story chapters 4-7, the practice worlds (Free practice and the weak-chord drill stay free), the daily run, Speed Climb
+// what needs Premium: story chapters 4-7, the practice worlds except the first (Free practice, the weak-chord drill and the first, Easy world stay free: B-1118), the daily run, Speed Climb
 function needsPremium(cfg){if(!cfg)return false;const m=cfg.mode;
- return (m=='story'&&cfg.ch>FREE_CHAPTERS)||(m=='practice'&&!!cfg.world&&cfg.world!='free')||m=='daily'||m=='speed';}
+ return (m=='story'&&cfg.ch>FREE_CHAPTERS)||(m=='practice'&&!!cfg.world&&cfg.world!='free'&&cfg.world!=PWORLDS[0].id)||m=='daily'||m=='speed';}
+// ---------- the free week, the launch bonus and when Premium is offered (B-1100, B-1109) ----------
+// LAUNCH_END: the one fixed end of the launch bonus (2026-12-31 23:59 Israel time, the same for everyone, never resets). The server has the same date (launch_end() in db/schema.sql); check-data.js keeps the two equal.
+// Whoever bought Premium before it is a Founder: the server decides (my_premium().founder, from the purchase time); the page only shows the badge it is told about.
+// TODO (art, from PixelLab): a Founder skin for the hero. Only the badge exists today; when the skin exists, grant it from premSt.founder like the badge.
+const LAUNCH_END=Date.parse('2026-12-31T23:59:00+02:00'),TRIAL_DAYS=7,TRIAL_MS=TRIAL_DAYS*86400000;
+// reverse trial: everything is open for 7 days from the first visit with payments on (prog.trial0), then it locks. It lives on the device (and the earliest date wins when accounts merge); a purchase is what the server holds.
+function trialInit(){if(payOn()&&!prog.trial0){prog.trial0=Date.now();saveProg();}}
+const trialLeft=()=>payOn()&&prog.trial0?Math.max(0,prog.trial0+TRIAL_MS-Date.now()):0;
+const trialOver=()=>payOn()&&!premSt.on&&!!prog.trial0&&trialLeft()==0;
+const launchLeft=()=>payOn()?Math.max(0,LAUNCH_END-Date.now()):0;
+// "3d 4h", "5h 10m", "12m": a real countdown to a real end (never a timer that restarts)
+function fmtLeft(ms){const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d>0?d+'d '+h+'h':h>0?h+'h '+m+'m':Math.max(1,m)+'m';}
+// the offers: at most one automatic one a day (prog.offerDay), each kind once (prog.off), only when the player comes back to the main menu (never in a run or a story scene), and only for a player who is not Premium.
+//  end: the free week is over · boss3: the chapter 3 boss fell and chapter 4 needs Premium (a player still in the free week gets a note on the results panel instead) · day0: the first boss fell, the free week is running
+let premCtx=null,premCtxLast=null;// what opened the Premium screen: {k:'day0'|'boss3'|'end'|'lock', ch (the chapter tapped), from (the screen to go back to)}
+function offerDue(){if(!payOn()||premSt.on||!opt.onb||prog.offerDay==dayNum())return '';const o=prog.off||{};
+ if(trialOver()&&!o.end&&(prog.played||prog.tot>0))return 'end';
+ if(!premium()&&chBeaten(FREE_CHAPTERS)&&!o.b3)return 'boss3';
+ if(trialLeft()>0&&chBeaten(1)&&!o.d0)return 'day0';
+ return '';}
+function offerMark(k,auto){prog.off=prog.off||{};prog.off[k]=1;if(auto)prog.offerDay=dayNum();saveProg();}
+function offerAuto(){const k=offerDue();if(!k)return false;premCtx={k:k=='boss3'?'boss3':k=='end'?'end':'day0'};offerMark(k=='day0'?'d0':k,true);openScr('premium');return true;}
+function trialShow(){const e=$('trialLine');if(!e)return;const t=premSt.on?'':trialLeft()>0?'Your free Premium ends in '+fmtLeft(trialLeft()):'';e.textContent=t;e.hidden=!t;}
+function premTick(){trialShow();const a=$('premTrial');if(a&&trialLeft()>0)a.textContent='Your free Premium ends in '+fmtLeft(trialLeft());const b=$('premLaunch');if(b&&launchLeft()>0)b.textContent='Launch bonus ends in '+fmtLeft(launchLeft());}
 async function premCheck(){const t=await cloudToken();if(!t){premSt.on=false;return;}
  const r=await cloudReq('POST','/rest/v1/rpc/my_premium',{tok:t,body:{}});if(!r||!r.ok)return;// offline: keep what we knew
  let j={};try{j=await r.json()||{};}catch(e){}
- premSt.on=!!j.premium;premSt.plan=j.plan||'';premSt.status=j.status||'';premSt.exp=j.expires_at||null;premSt.checked=true;}
+ premSt.on=!!j.premium;premSt.plan=j.plan||'';premSt.status=j.status||'';premSt.exp=j.expires_at||null;premSt.checked=true;premSt.founder=!!j.founder;
+ if(premSt.founder)badge('founder');trialShow();}// B-1100: the server says whether this account bought before LAUNCH_END; the badge follows
 let paddleP=null;
 function payLoad(){return paddleP||(paddleP=new Promise((res,rej)=>{if(window.Paddle)return res(window.Paddle);
   const s=document.createElement('script');s.src=PADDLE_JS;s.onload=()=>window.Paddle?res(window.Paddle):rej(new Error('paddle'));s.onerror=()=>rej(new Error('paddle'));document.head.append(s);})

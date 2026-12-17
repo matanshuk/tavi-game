@@ -76,7 +76,7 @@ cw.addEventListener('pointerdown',()=>{if(G.paused&&$('cp').hidden)pause(false);
 let beginBusy=false;// B-24: a second tap while the first Play is still starting is ignored
 async function begin(cfg){
  if(beginBusy)return;
- if(needsPremium(cfg)&&!premium()){for(const id of ['over','pz'])$(id).hidden=true;openScr('premium');return;}// B-1093
+ if(needsPremium(cfg)&&!premium()){for(const id of ['over','pz'])$(id).hidden=true;premCtx={k:'lock',ch:cfg.mode=='story'?cfg.ch:0,from:$('scr').hidden?'':scrKey};openScr('premium');return;}// B-1093
  beginBusy=true;
  ensureAudio();try{await ac.resume();}catch(e){}
  if(opt.input=='midi')initMidi();
@@ -124,7 +124,7 @@ function micStageEnd(){
  x.append(res,sb);$('bRetry').textContent='Run it again';G.retry='again';$('over').hidden=false;}
 function stageDone(){
  if(G.mode=='micstage')return;// the mic check ends when it has fitted its settings (micStageEnd), not when the last sign is gone
- sfx('stage');markHard(false);cloudStageClear();
+ sfx('stage');markHard(false);cloudStageClear();stageCleared(G.ch,G.stage);
  if(G.run.single){runEnd(true);return;}
  if(G.mode=='story'&&G.ch==1&&G.stage==0&&G.tutor){G.tutor=false;prog.played=true;saveProg();}
  const k=G.stage,nx=()=>{if(k<2)startStage(k+1);else if(G.mode=='party')startBoss();else story(G.run.preboss,startBoss);};
@@ -162,7 +162,7 @@ function toMenu(warn){cloudRunEnd('quit');setOver=null;document.documentElement.
  // B-1059: the home scene is always the same: the hero idles, nothing of the run is left over (effects, shake, the run buddy: only the home buddy shows)
  Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1,win:0});Object.assign(G,{buddy:false,vNow:0,shake:0,sdx:0,flash:0,wflash:0,stop:0,slow:0,banner:null,combo:0});fx.length=parts.length=pops.length=shots.length=splats.length=hfx.length=0;
  G.world='meadow';G.music='meadow';G.grey=0;G.metro=0;G.party=[];G.help={sev:false,mag:false};G.color=G.colorT=.2;
- $('warn').hidden=!warn;if(warn)$('warn').textContent=warn;hubInfo();}
+ $('warn').hidden=!warn;if(warn)$('warn').textContent=warn;hubInfo();if(!warn)setTimeout(()=>{if(!$('menu').hidden&&!playing())offerAuto();},0);}// B-1109: the only place an automatic Premium offer can appear: back on the main menu (not when the caller goes straight on to another screen)
 
 
 // ---------- tap a sign: how to play the chord, and how it sounds ----------

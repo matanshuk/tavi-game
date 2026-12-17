@@ -422,7 +422,7 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
 .premBuy{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
 .premBuy button span{display:flex;flex-direction:column;align-items:center;gap:4px}
 .premBuy button small{font-size:.72em;opacity:.9}
-@media (max-width:360px){.premBuy{grid-template-columns:1fr}}
+
 a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 /* B-1111 feedback, B-1104 players line */
 #playersLine{font-size:10px;opacity:.75;margin:2px 0 0}
@@ -435,3 +435,24 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .fbRow small{font:9px var(--px);color:#5a3418;display:block;overflow-wrap:anywhere}
 .fbRow p{margin:6px 0 0;font:12px/1.5 var(--sk);color:#3a1e08;white-space:pre-wrap;overflow-wrap:anywhere}
 .crow.wk{grid-template-columns:minmax(0,1fr) auto}.crow.wk .pc{grid-column:1/-1}
+
+/* B-1098 B-1109 B-1100 Premium screen: table, big prices, launch bonus, Continue free */
+.premHead{margin:0 0 4px;text-align:center}.premHead b{display:block;font-size:.95em;color:#b8431f;line-height:1.3;letter-spacing:.02em}.premHead p{margin:3px 0 0;font-size:.78em;line-height:1.3}
+.premClock{margin:0 0 4px;text-align:center;font-size:.78em;color:#b8431f;line-height:1.3}
+.premTeaser{display:grid;gap:2px;margin:0 0 6px;padding:5px 8px;border:2px solid #b8431f;border-radius:4px;background:rgba(255,255,255,.35);font-size:.76em;line-height:1.3;text-align:left}.premTeaser b{color:#b8431f}.premTeaser small{font-size:.92em}
+.premTbl{width:100%;border-collapse:collapse;margin:0 0 6px;font-size:.74em;line-height:1.25;text-align:left}
+.premTbl th{padding:2px 4px;text-align:center;font-size:.9em;color:#b8431f;width:3.7em}.premTbl th:first-child{width:auto}
+.premTbl td{padding:3px 4px;border-top:1px solid rgba(43,26,18,.22);text-align:left;overflow-wrap:anywhere}.premTbl td.y,.premTbl td.n{text-align:center}.premTbl td.y{color:#2a7a36;font-weight:700}.premTbl td.n{color:#7a5a44}
+.premBuy{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px;align-items:stretch}
+.premBuy>button,.premBuy .bestWrap>button{width:100%;height:100%;min-height:84px;padding:6px 4px}
+.premBuy .bestWrap{position:relative;display:flex;flex-direction:column}
+.premBuy .plan{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.premBuy .plan i{font-style:normal;font-size:9px;letter-spacing:.06em}
+.premBuy .plan b{font-family:'Press Start 2P',monospace;font-size:15px;line-height:1.15;letter-spacing:0;white-space:nowrap}
+.premBuy .plan small{font-size:9px;line-height:1.2;opacity:1}
+.premBuy .best{position:absolute;top:-9px;left:50%;transform:translateX(-50%);padding:1px 6px;border-radius:3px;background:#d4502a;color:#fff4dc;font-style:normal;font-size:.55em;letter-spacing:.05em;white-space:nowrap;z-index:1;pointer-events:none}
+.premSell{text-align:center;margin:2px 0 6px;font-size:.74em}
+.founder{display:flex;gap:8px;align-items:center;margin:0 0 6px;padding:4px 8px;border:2px solid #b8431f;border-radius:4px;background:rgba(255,255,255,.35);font-size:.72em;line-height:1.3;text-align:left}.founder img{width:28px;height:28px;image-rendering:pixelated;flex:none}.founder b{color:#b8431f}
+.premFree{width:100%;margin:2px 0 6px}
+.trialLink{display:block;margin:2px auto 0;padding:4px 10px;font-size:.78em;color:#ffc23d;background:transparent;border:0;cursor:pointer;text-decoration:underline}
+.nd.lk{opacity:.8}

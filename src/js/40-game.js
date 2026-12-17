@@ -9,9 +9,10 @@ const BADGES=[['first','First chord','Play your first chord right'],['c100','100
  ['keys12','Every key','Play chords on all 12 roots'],['jazz','Jazz hands','Play 25 chords with 7ths or more'],
  ['speed120','Fast fingers','Reach 120 BPM in Speed climb'],['speed150','Lightning','Reach 150 BPM in Speed climb'],
  ['hard','Hard worker','Get 3 stars on a Hard run'],['master','Maestro','Unlock the Master level'],
- ['ch7','Storyteller','Finish chapter 7'],['allstars','Star collector','3 stars on chapters 1 to 7']];
+ ['ch7','Storyteller','Finish chapter 7'],['allstars','Star collector','3 stars on chapters 1 to 7'],
+ ['founder','Founder','Bought Premium in the launch weeks']];// B-1100: given by the server's word (my_premium().founder), never by the page alone
 // B-1019: a small toast slides in at the side with the badge icon and name for a few seconds (several in a row queue up)
-const badgeKey=(id,got)=>!got?'star_big_empty':/^(master|allstars)$/.test(id)?'medal_gold':/^c/.test(id)?'star_big_full':'medal_silver';
+const badgeKey=(id,got)=>!got?'star_big_empty':/^(master|allstars|founder)$/.test(id)?'medal_gold':/^c/.test(id)?'star_big_full':'medal_silver';
 const badgeIcon=(id,got=true)=>UIK[badgeKey(id,got)]||'';
 const toastQ=[];let toastBusy=false;
 function toastNext(){const el=$('toast');if(!el||toastBusy||!toastQ.length)return;toastBusy=true;const [id,nm]=toastQ.shift();el.replaceChildren();const ic=new Image();ic.src=badgeIcon(id);const t=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent='Badge earned!';b.textContent=nm;t.append(sm,b);el.append(ic,t);el.hidden=false;void el.offsetWidth;el.classList.add('on');
@@ -46,6 +47,17 @@ function qBeat(t){return G.beat0+Math.ceil((t-G.beat0)/BEAT-1e-6)*BEAT;}
 let STAGES=[{n:8,v:70,imp:0,flower:.35,gb:[4]},{n:10,v:82,imp:.4,flower:.25,gb:[3]},{n:12,v:92,imp:.45,flower:.2,gb:[3,3,2]}];
 let prog={};try{prog=JSON.parse(localStorage.getItem('tavi-ch1-prog')||'{}');}catch(e){}
 const saveProg=()=>{try{localStorage.setItem('tavi-ch1-prog',JSON.stringify(prog));}catch(e){}cloudDirty();};
+// ---------- B-1099: the story map opens one step at a time ----------
+// prog.ch[n][tier].stars is saved only when chapter n's boss falls; prog.sc[n] = how many stages of chapter n were cleared (the boss counts through the stars).
+// prog.lk marks a save made with this rule. A save from before it (no lk) keeps everything it already reached: a chapter it has played (prog.told) is open to the boss.
+function chBeaten(n){const pc=(prog.ch&&prog.ch[n])||{};return [0,1,2,3].some(t=>pc[t]&&pc[t].stars);}
+if(!prog.lk&&!prog.played&&!prog.told&&!prog.tot&&!Object.keys(prog.ch||{}).length){prog.lk=1;saveProg();}
+function stageCleared(n,k){if(G.mode!='story')return;prog.sc=prog.sc||{};if((prog.sc[n]||0)<k+1){prog.sc[n]=k+1;saveProg();}}
+// why chapter n's stage k (0-2, boss = 3) cannot be started yet, or '' when it is open. Progress first (Premium is checked on top of this, when the pin is used); only the first reason is given.
+function storyLock(n,k){if(chBeaten(n))return '';const sc=(prog.sc&&prog.sc[n])||0,old=!prog.lk&&!!(prog.told&&prog.told[n]);
+ if(n>1&&!chBeaten(n-1)&&!sc&&!old)return 'Beat the boss of chapter '+(n-1)+' first';
+ if(k>0&&sc<k&&!old)return k==3?'Clear stage 3 first':'Clear stage '+k+' first';
+ return '';}
 // ---------- daily log, goal and streak ----------
 function dayRec(d=dayNum()){prog.days=prog.days||{};return prog.days[d]||(prog.days[d]={n:0,ok:0,cpm:0});}
 function logDay(ok){const r=dayRec();r.n++;if(ok)r.ok++;const was=r.n-1<goal()&&r.n>=goal();saveProg();if(was&&typeof popText=='function'){popText('Daily goal reached!',W/2,96,'#7be08a');sfx('stage');buddyGoal();}}

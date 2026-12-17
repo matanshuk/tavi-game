@@ -334,6 +334,16 @@ if (uniq.length) {
   const m2 = C.mergeProgress(m, b); if (JSON.stringify(m2) !== JSON.stringify(C.mergeProgress(m, m)) || JSON.stringify(C.mergeProgress(m, m)) !== JSON.stringify(m)) bad('mergeProgress', 'merging again must change nothing');
   if (JSON.stringify(C.mergeProgress({ prog: {}, stats: {} }, a).prog) !== JSON.stringify(a.prog)) bad('mergeProgress', 'merging into an empty save gives the other save');
 }
+// B-1100: the launch bonus ends at one moment; the page (LAUNCH_END in 17-cloud.js) and the server (launch_end() in db/schema.sql) must name the same one,
+// and the free week must merge to the earliest first visit
+{ const cloud = fs.readFileSync(path.join(JS, '17-cloud.js'), 'utf8'), C = vm.runInNewContext(cloud + '\n({mergeProgress})', { window: {} }), sql = fs.readFileSync(path.resolve(__dirname, '..', '..', 'db', 'schema.sql'), 'utf8');
+  const js = /LAUNCH_END=Date\.parse\('([^']+)'\)/.exec(cloud), pg = /launch_end\(\)[^$]*\$\$ select timestamptz '([^']+)'/.exec(sql);
+  if (!js || !pg) bad('LAUNCH_END', 'cannot find LAUNCH_END in 17-cloud.js or launch_end() in schema.sql');
+  else if (Date.parse(js[1]) !== Date.parse(pg[1].replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00'))) bad('LAUNCH_END', 'the page says ' + js[1] + ', the server says ' + pg[1]);
+  else if (Date.parse(js[1]) !== Date.parse('2026-12-31T21:59:00Z')) bad('LAUNCH_END', 'must be 2026-12-31 23:59 Israel time (21:59 UTC)');
+  const mt = C.mergeProgress({ prog: { trial0: 2000 }, stats: {} }, { prog: { trial0: 1000 }, stats: {} });
+  if (mt.prog.trial0 !== 1000) bad('mergeProgress', 'trial0 takes the earlier date');
+  if (C.mergeProgress({ prog: { trial0: 2000 }, stats: {} }, { prog: {}, stats: {} }).prog.trial0 !== 2000) bad('mergeProgress', 'trial0 survives a merge with a save that has none'); }
 const uniq2 = [...new Set(errs)];
 if (uniq2.length) { console.log(uniq2.length + ' problem(s) in the game data:\n- ' + uniq2.slice(0, 60).join('\n- ')); process.exit(1); }
 console.log('data ok: ' + Object.keys(D.CHAPTERS).length + ' chapters, ' + D.PWORLDS.length + ' practice worlds, ' + D.FAMOUS.length + ' famous progressions, speed levels, level test and practice keys');
