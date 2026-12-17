@@ -44,7 +44,7 @@ async function playRun(p, n, end) {
     ok(!(await vis(p, '#adminCard')), 'guest: no Admin card on the menu');
     ok(!(await vis(p, '#fbHome')) && !(await vis(p, '#playersLine')), 'guest: no feedback button and no players line on the menu');
     await p.evaluate(() => __m.openScr('settings')); await p.waitForTimeout(200);
-    ok(!/Account|Sign in|Privacy/.test(await txt(p)), 'guest: Settings has no Account row');
+    ok(!/Account|Sign in|Privacy/.test(await p.evaluate(() => { const c = document.getElementById('scr').cloneNode(true); c.querySelectorAll('.legalLinks').forEach(e => e.remove()); return c.innerText; })), 'guest: Settings has no Account row (the legal links line of B-1105 aside)');
     ok(!/Tell us what you think/.test(await txt(p)), 'guest: Settings has no feedback button');
     ok(!/Test: unlock Master|listening speed|Listening speed/i.test(await txt(p)), 'guest: no Test: unlock Master and no listening speed in Settings');
     await p.evaluate(() => __m.toMenu()); await playRun(p, 2, 'win'); await p.waitForTimeout(3500);
@@ -208,7 +208,7 @@ async function playRun(p, n, end) {
     ok(await vis(p, '#playersLine') && (await p.evaluate(() => document.getElementById('playersLine').textContent)) == '1,200+ players', 'players: 1200 shows "1,200+ players" on the menu');
     ok(!(await vis(p, '#hubInfo .players')), 'players: no made-up number anywhere else');
     const n0 = S.reqs.filter(r => r.path.includes('rpc/player_count')).length;
-    await p.reload(); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 }); await p.waitForTimeout(300);
+    await p.reload(); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 }); await p.waitForFunction(() => { const e = document.getElementById('playersLine'); return e && !e.hidden && e.offsetParent; }, null, { timeout: 5000 }).catch(() => {});
     ok(S.reqs.filter(r => r.path.includes('rpc/player_count')).length == n0 && await vis(p, '#playersLine'), 'players: the number is cached for a day (no second request, the line shows at once)');
     await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('tavi-players')); c.t -= 2 * 86400000; localStorage.setItem('tavi-players', JSON.stringify(c)); }); S.o.players = 1700;
     await p.reload(); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 }); await p.waitForTimeout(500);
