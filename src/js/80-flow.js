@@ -86,7 +86,7 @@ async function begin(cfg){
  // B-24: the late bundle (practice worlds, bosses) may still be loading: show the loading screen at once instead of leaving the tapped button looking dead
  if(!allLoaded){document.documentElement.classList.add('boot');try{await ready;}finally{document.documentElement.classList.remove('boot');}}
  beginBusy=false;cloudRunEnd('quit');// a run left by Restart or Again counts as quit
- for(const id of ['menu','over','scr','pz'])$(id).hidden=true;$('bRetry').textContent='Try again';
+ for(const id of ['menu','over','scr','pz'])$(id).hidden=true;$('bRetry').textContent='Try again';$('bRetry').hidden=false;
  if(cfg.first){prog.skSeen=dayNum();prog.fr=1;saveProg();}// B-1114: nothing between the first tap and the first chord (the streak card comes on a later day)
  else if(cfg.mode!='place'&&cfg.mode!='micstage')await streakScreen();
  frWant=false;
@@ -160,11 +160,11 @@ $('bRetry').onclick=()=>{$('over').hidden=true;if(G.retry=='again'){begin({...G.
 $('bMenu').onclick=()=>toMenu();
 function toMenu(warn){cloudRunEnd('quit');setOver=null;document.documentElement.classList.remove('setOver');mc.leave();stopMic();// B-41: menus hold no microphone, so coming back from another app there never prompts
  $('cp').hidden=true;timers.length=0;G.state='menu';G.won=false;G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
- coachLeave();frWant=false;for(const id of ['over','scr','pz','story','endO','askO'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
+ coachLeave();frWant=false;for(const id of ['over','scr','pz','story','endO','askO','celO'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
  // B-1059: the home scene is always the same: the hero idles, nothing of the run is left over (effects, shake, the run buddy: only the home buddy shows)
  Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1,win:0});Object.assign(G,{buddy:false,vNow:0,shake:0,sdx:0,flash:0,wflash:0,stop:0,slow:0,banner:null,combo:0});fx.length=parts.length=pops.length=shots.length=splats.length=hfx.length=0;
  G.world='meadow';G.music='meadow';G.grey=0;G.metro=0;G.party=[];G.help={sev:false,mag:false};G.color=G.colorT=.2;
- $('warn').hidden=!warn;if(warn)$('warn').textContent=warn;hubInfo();if(!warn)setTimeout(()=>{if(!$('menu').hidden&&!playing()&&!goalAsk(offerAuto))offerAuto();},0);}// B-1109: the only place an automatic Premium offer can appear: back on the main menu (not when the caller goes straight on to another screen). B-1120: the daily-goal question comes first (once, after the first boss); the offer follows it
+ $('warn').hidden=!warn;if(warn)$('warn').textContent=warn;hubInfo();if(!warn)setTimeout(()=>{const after=()=>{if(!$('menu').hidden&&!playing()&&!goalAsk(offerAuto))offerAuto();};if(!celeShow(after))after();},0);}// B-1123: waiting celebrations come first, then the goal question, then the offer// B-1109: the only place an automatic Premium offer can appear: back on the main menu (not when the caller goes straight on to another screen). B-1120: the daily-goal question comes first (once, after the first boss); the offer follows it
 
 
 // ---------- B-1114: the first run, the "too easy?" question after stage 1; B-1120: the daily-goal question after the first boss ----------

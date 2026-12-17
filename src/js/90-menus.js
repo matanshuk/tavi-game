@@ -23,6 +23,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const started=n>0||!!prog.played||!!prog.told,g=goal();
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),...(started?[['Today',Math.min(n,g)+' / '+g+(n>=g?' \u2713':'')]]:[]),['Difficulty',TIERS[opt.tier].name]];
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));
+ const risk=skRisk();if(risk)h.append(el('span',{class:'kv skRisk',id:'skRisk'},'Play one stage to keep your '+risk+'-day streak'));// B-1121: after 18:00 on a day not yet played
  contShow();a2hShow();const st=document.querySelector('#menu [data-go="settings"]'),ad=$('adminCard');if(st&&ad)st.classList.toggle('wide',ad.hidden);// B-1119: an odd card out takes the whole row
  const fb=$('fbHome');if(fb)fb.hidden=!cloudOn();playersShow();trialShow();}// B-1111 the feedback link and B-1104 the players line show only with the cloud on (and the players line only above its threshold)
 // B-1119: the Continue button (the wide gold card): where the next unfinished story stage is; the Story card beside Practice is the map

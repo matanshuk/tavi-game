@@ -16,6 +16,8 @@ body{background:#1a1020;color:var(--cream);font:14px/1.5 var(--sk);overflow:hidd
 #ch{pointer-events:none}
 .ov{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;padding:12px;z-index:5;background:rgba(20,10,24,.6)}
 .ov[hidden]{display:none}
+.celp{text-align:center;max-width:380px}#celC{width:192px;height:168px;image-rendering:pixelated;display:block;margin:0 auto}.celp h2{margin:4px 0;font-family:'Pixelify Sans',monospace;font-weight:600;color:#ffb347}.celM{display:flex;justify-content:center;margin:6px 0}.celM img{height:36px;image-rendering:pixelated}.celM:empty{display:none}.celB{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}.celB button{min-width:120px}.celB [hidden]{display:none}/* B-1123 */
+@media (max-height:520px){#celC{width:128px;height:112px}.celM img{height:28px}}
 .skp{text-align:center;max-width:380px}#skC{width:144px;height:144px;image-rendering:pixelated;display:block;margin:0 auto}.skp h2{margin:4px 0;font-family:'Pixelify Sans',monospace;font-weight:600;color:#ffb347}.skd{display:flex;gap:6px;justify-content:center;margin:6px 0 10px}.skd span{width:22px;height:22px;border-radius:4px;background:#3a2a3a;display:grid;place-items:center;font-size:12px}.skd span.on{background:#ff9a3c}.skd span.fz{background:#7fc8ff}.skd span.td{outline:2px solid #ffe066}
 .panel{width:100%;max-width:600px;max-height:100%;overflow:auto;background:var(--cream);color:var(--ink);border:4px solid var(--ink);box-shadow:0 0 0 4px var(--gold),0 0 0 8px var(--ink),10px 10px 0 8px rgba(0,0,0,.45);padding:clamp(12px,3vw,22px);display:grid;gap:12px;text-align:center}
 h1{margin:0;font:clamp(22px,4.6vw,38px)/1.15 var(--px);color:var(--coral);text-shadow:3px 3px 0 var(--ink)}
@@ -177,7 +179,7 @@ h1{color:#c2451f;text-shadow:3px 3px 0 #2b1a12}
 #logo{width:min(100%,512px);height:auto;aspect-ratio:256/96;image-rendering:pixelated;margin:-6px auto 0;display:block}
 #hubInfo{font-size:10px;opacity:.6}
 #hubInfo{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}
-#hubInfo .kv{white-space:nowrap}#hubInfo i,#hubInfo b{font-style:normal;font-weight:normal}
+#hubInfo .kv{white-space:nowrap}#hubInfo .skRisk{flex-basis:100%;line-height:1.2;text-align:center;white-space:normal;color:#ffb347;opacity:1}/* B-1121: the streak in danger, on its own line */#hubInfo i,#hubInfo b{font-style:normal;font-weight:normal}
 #btns button{min-width:44px;min-height:38px;display:grid;place-items:center;padding:0}
 #btns button img{width:24px;height:24px;image-rendering:pixelated;display:block}
 .chk input[type=checkbox]{appearance:none;-webkit-appearance:none;width:48px;height:24px;flex:none;margin:0;background:var(--ui-toff) center/100% 100% no-repeat;image-rendering:pixelated;cursor:pointer;border:0}
