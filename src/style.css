@@ -470,6 +470,7 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .a2hB{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,200px));justify-content:center;gap:6px}.a2hB button{min-height:36px;font-size:9px}.a2hB button[hidden]{display:none}
 .a2h[data-k=ios] .a2hB{grid-template-columns:minmax(0,200px)}
 .list.lvls.fr{grid-auto-rows:auto}.list.lvls.fr .card.lvl small{margin-top:2px}
+.list.lvls.fr .card.lvl{padding-top:24px;padding-bottom:46px}/* CI found the second line 1 px inside the bottom bevel at 932x430 */
 /* B-1119: six cards on the home screen. The odd card out (Settings, no Admin) is a slim wide plank; a short portrait phone drops the tagline so Continue and every card stay on one screen */
 .card.wide:not(.hot){grid-template-columns:auto auto;justify-content:center;justify-items:start;min-height:0;padding:4px 10px 8px;gap:10px}
 .card.wide:not(.hot) img{width:32px;height:32px}

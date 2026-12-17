@@ -493,6 +493,7 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .a2hB{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,200px));justify-content:center;gap:6px}.a2hB button{min-height:36px;font-size:9px}.a2hB button[hidden]{display:none}
 .a2h[data-k=ios] .a2hB{grid-template-columns:minmax(0,200px)}
 .list.lvls.fr{grid-auto-rows:auto}.list.lvls.fr .card.lvl small{margin-top:2px}
+.list.lvls.fr .card.lvl{padding-top:24px;padding-bottom:46px}/* CI found the second line 1 px inside the bottom bevel at 932x430 */
 /* B-1119: six cards on the home screen. The odd card out (Settings, no Admin) is a slim wide plank; a short portrait phone drops the tagline so Continue and every card stay on one screen */
 .card.wide:not(.hot){grid-template-columns:auto auto;justify-content:center;justify-items:start;min-height:0;padding:4px 10px 8px;gap:10px}
 .card.wide:not(.hot) img{width:32px;height:32px}
@@ -3419,7 +3420,7 @@ addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloud
 $('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
 $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.11 · 27bbd81';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.11 · d11b211';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
 function openScr(k){scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings',feedback:fbBack}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
