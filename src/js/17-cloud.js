@@ -44,12 +44,19 @@ function cloudReadHash(){const h=location.hash;if(!/[#&](access_token|error_desc
  const at=q.get('access_token');if(!at)return false;
  cloudStore({at,rt:q.get('refresh_token')||'',exp:cloudNow()+(+q.get('expires_in')||3600),user:null});return true;}
 function cloudSignIn(){if(!cloudOn())return;const back=location.href.split('#')[0];location.href=CLOUD.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(back);}
-async function cloudSignOut(){const t=await cloudToken();if(t)cloudReq('POST','/auth/v1/logout',{tok:t});cloudDrop();}
+// B-1106: the progress on the device belongs to one account (tavi-owner, set once it has been merged with that account). Signing out saves it to the account, then the
+// device starts over as a fresh guest, so the next person who signs in here never gets it; keepLocal (after "Delete my cloud data") keeps it on the device as guest progress.
+const CLOUD_LOCAL=['tavi-ch1-prog','tavi-stats'],cloudOwner=()=>{try{return localStorage.getItem('tavi-owner')||'';}catch(e){return '';}};
+function cloudSetOwner(id){try{id?localStorage.setItem('tavi-owner',id):localStorage.removeItem('tavi-owner');}catch(e){}}
+async function cloudSignOut(keepLocal){if(!keepLocal&&cloudSt.pulled&&cloudSt.dirty)await cloudPush();const t=await cloudToken();if(t)cloudReq('POST','/auth/v1/logout',{tok:t,keep:true});cloudDrop();cloudSetOwner('');
+ if(keepLocal)return;try{for(const k of CLOUD_LOCAL)localStorage.removeItem(k);}catch(e){}location.reload();}
 async function cloudWho(){const t=await cloudToken();if(!t)return;const r=await cloudReq('GET','/auth/v1/user',{tok:t});if(!r||!r.ok){if(r&&r.status==401)cloudDrop();return;}
  const j=await r.json(),m=j.user_metadata||{};cloudSt.user={id:j.id,email:String(j.email||'').toLowerCase(),name:m.full_name||m.name||''};if(cloudSess){cloudSess.user=cloudSt.user;cloudStore(cloudSess);}}
 async function cloudAdminCheck(){cloudSt.admin=false;const t=await cloudToken();if(!t)return;const r=await cloudReq('POST','/rest/v1/rpc/is_admin',{tok:t,body:{}});cloudSt.admin=!!(r&&r.ok&&(await r.json())===true);}
 // signed in (or still signed in from before): who, whether admin, then the merge with the cloud copy
-async function cloudStart(){cloudSt.user=cloudSess&&cloudSess.user||null;cloudChanged();await cloudWho();if(!cloudSt.user)return;cloudChanged();await Promise.all([cloudAdminCheck(),cloudSync(),premCheck()]);cloudChanged();}
+async function cloudStart(){cloudSt.user=cloudSess&&cloudSess.user||null;cloudChanged();await cloudWho();if(!cloudSt.user)return;
+ const ow=cloudOwner();if(ow&&ow!=cloudSt.user.id){try{for(const k of CLOUD_LOCAL)localStorage.removeItem(k);}catch(e){}cloudSetOwner('');location.reload();return;}// another account's progress is on this device (its session ended without a sign-out): start this account from its own cloud copy
+ cloudChanged();await Promise.all([cloudAdminCheck(),cloudSync(),premCheck()]);cloudChanged();}
 // ---------- progress: pull, merge, apply, push ----------
 const cloudCopy=()=>({v:1,prog:JSON.parse(JSON.stringify(prog)),stats:JSON.parse(JSON.stringify(stats))});
 function cloudApply(m){for(const k of Object.keys(prog))delete prog[k];Object.assign(prog,JSON.parse(JSON.stringify(m.prog)));
@@ -62,7 +69,7 @@ async function cloudSync(){clearTimeout(cloudSyncT);cloudSyncT=0;if(!cloudSt.use
  if(!r||!r.ok){cloudSt.sync='offline';cloudSt.dirty=true;cloudChanged();return;}
  const rows=await r.json(),rd=rows[0]&&rows[0].data;
  if(rd&&rd.prog){const m=mergeProgress({prog,stats},rd);if(JSON.stringify(m.prog)!=JSON.stringify(prog)||JSON.stringify(m.stats)!=JSON.stringify(stats))cloudApply(m);}// merged and applied in one step, nothing the player did in between is lost
- cloudSt.pulled=true;await cloudPush(t);}
+ cloudSt.pulled=true;cloudSetOwner(cloudSt.user.id);await cloudPush(t);}
 async function cloudPush(tok,keep){if(!cloudSt.pulled||!cloudSt.user)return;cloudSt.dirty=false;const t=tok||(cloudSess&&cloudSess.exp-cloudNow()>5?cloudSess.at:'');
  if(!t){cloudSt.dirty=true;cloudSt.sync='offline';cloudChanged();return;}
  const r=await cloudReq('POST','/rest/v1/progress?on_conflict=user_id',{tok:t,keep,prefer:'resolution=merge-duplicates,return=minimal',body:{user_id:cloudSt.user.id,data:cloudCopy(),updated_at:new Date().toISOString()}});
@@ -70,7 +77,7 @@ async function cloudPush(tok,keep){if(!cloudSt.pulled||!cloudSt.user)return;clou
 // saveProg and saveStats call this: a push within 8 s of the first change (saves stay local first; offline it waits for the next try)
 function cloudDirty(){if(!cloudSt.pulled||!cloudSt.user)return;cloudSt.dirty=true;if(!cloudSyncT)cloudSyncT=setTimeout(cloudSync,8000);}
 // "Delete my cloud data": the account's progress and the play numbers sent from this device, then sign out (the local progress stays on the device)
-async function cloudDelete(){const t=await cloudToken();if(!t)return false;const r=await cloudReq('POST','/rest/v1/rpc/delete_my_data',{tok:t,body:{p_did:cloudDid()}});if(!r||!r.ok)return false;await cloudSignOut();return true;}
+async function cloudDelete(){const t=await cloudToken();if(!t)return false;const r=await cloudReq('POST','/rest/v1/rpc/delete_my_data',{tok:t,body:{p_did:cloudDid()}});if(!r||!r.ok)return false;await cloudSignOut(true);return true;}
 // ---------- anonymous play events (B-1075): a random device id, no name or email, numbers only ----------
 function cloudDid(){let d='';try{d=localStorage.getItem('tavi-did')||'';if(!d){const a=new Uint8Array(8);crypto.getRandomValues(a);d=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('tavi-did',d);}}catch(e){d=d||'nostore';}return d;}
 function cloudEvent(kind,data){if(!cloudOn())return;cloudQ.push({did:cloudDid(),kind,data:data||{}});if(cloudQ.length>200)cloudQ.shift();if(cloudQ.length>=20)cloudFlush();else if(!cloudEvT)cloudEvT=setTimeout(cloudFlush,3000);}

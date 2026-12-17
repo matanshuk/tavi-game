@@ -17,7 +17,7 @@ async function open(b, o, { prog, hash = '', cloud = true } = {}) {
   const S = cloud ? await mock.install(ctx, o) : { reqs: [], events: [] };
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e)));
   S.outside = []; p.on('request', r => { if (/^https?:/.test(r.url())) S.outside.push(r.url()); });
-  await p.addInitScript(([opt, pr]) => { if (!localStorage.getItem('tavi-ch1')) localStorage.setItem('tavi-ch1', JSON.stringify(opt)); if (pr && !localStorage.getItem('tavi-ch1-prog')) localStorage.setItem('tavi-ch1-prog', JSON.stringify(pr)); }, [OPT, prog]);
+  await p.addInitScript(([opt, pr]) => { if (!localStorage.getItem('tavi-ch1')) localStorage.setItem('tavi-ch1', JSON.stringify(opt)); if (pr && !sessionStorage.getItem('tavi-seeded')) { sessionStorage.setItem('tavi-seeded', '1'); localStorage.setItem('tavi-ch1-prog', JSON.stringify(pr.prog || pr)); if (pr.owner) localStorage.setItem('tavi-owner', pr.owner); } }, [OPT, prog]);// seeded once per tab, so a reload by the game (sign-out, B-1106) does not seed it again
   await p.goto(URL + hash); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
   await p.waitForTimeout(300); S.p = p; S.ctx = ctx; return S;
 }
@@ -95,9 +95,24 @@ async function playRun(p, n, end) {
     await p.evaluate(() => __m.cloudSync()); await p.waitForTimeout(500);
     ok(S.progress.prog.cpmBest == 77 && S.reqs.filter(r => r.path.startsWith('/rest/v1/progress') && r.method == 'POST').length > n0, 'a later change is uploaded');
     // sign out, then delete
-    await p.evaluate(() => [...document.querySelectorAll('#scrB button')].find(x => /^Sign out/.test(x.textContent)).click()); await p.waitForTimeout(400);
-    ok(await p.evaluate(() => !localStorage.getItem('tavi-auth') && !__m.cloudSt.user), 'Sign out clears the session');
-    ok(await p.evaluate(() => __m.prog.tot == 150), 'Sign out keeps the progress on the device');
+    ok(await p.evaluate(() => localStorage.getItem('tavi-owner') == 'u-merge'), 'the device progress now belongs to this account (tavi-owner, B-1106)');
+    await p.evaluate(() => { __m.prog.cpmBest = 88; __m.cloudDirty(); });
+    const rl = p.waitForNavigation({ timeout: 10000 }).catch(() => null);
+    await p.evaluate(() => [...document.querySelectorAll('#scrB button')].find(x => /^Sign out/.test(x.textContent)).click()); await rl;
+    await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
+    ok(S.progress.prog.cpmBest == 88, 'Sign out first saves the last change to the account');
+    ok(await p.evaluate(() => !localStorage.getItem('tavi-auth') && !__m.cloudSt.user && !localStorage.getItem('tavi-owner')), 'Sign out clears the session and the owner');
+    ok(await p.evaluate(() => !__m.prog.tot && !(__m.prog.ch && __m.prog.ch[2])), 'after Sign out the device starts over as a fresh guest (the account keeps its progress in the cloud, B-1106)');
+    await S.ctx.close();
+  }
+  // B-1106: another account's progress on the device (its session ended without a sign-out) never reaches the account that signs in next
+  {
+    const other = { ch: { 1: { 1: { stars: 3 } }, 2: { 1: { stars: 3 } }, 7: { 1: { stars: 3 } } }, ch1: {}, daily: {}, lib: {}, tot: 900, played: true };
+    const S = await open(b, { session: true, remote: { v: 1, prog: { tot: 5, ch: { 1: { 1: { stars: 1 } } } }, stats: {} }, user: { id: 'u-b', email: 'b@example.com', name: 'Bee' } }, { prog: { prog: other, owner: 'u-a' } }), p = S.p;
+    await p.waitForFunction(() => __m.cloudSt.sync == 'ok', null, { timeout: 20000 }).catch(() => {});
+    const m = await p.evaluate(() => ({ tot: __m.prog.tot, ch: Object.keys(__m.prog.ch || {}), owner: localStorage.getItem('tavi-owner') }));
+    ok(m.tot == 5 && m.ch.join() == '1' && m.owner == 'u-b', 'a second account on the same device gets only its own progress (' + JSON.stringify(m) + ')');
+    ok(S.progress && S.progress.prog.tot == 5 && !S.progress.prog.ch[7], 'the other account\'s chapters are not uploaded to it');
     await S.ctx.close();
   }
   // delete my cloud data
@@ -110,6 +125,7 @@ async function playRun(p, n, end) {
     await p.evaluate(() => [...document.querySelectorAll('#dlConf button')].find(x => /Yes, delete/.test(x.textContent)).click()); await p.waitForTimeout(600);
     const d = S.reqs.find(r => r.path.includes('delete_my_data'));
     ok(S.deleted && d && /^[0-9a-f]{16}$/.test(d.body.p_did) && await p.evaluate(() => !localStorage.getItem('tavi-auth')), 'after a yes the server deletes the progress and this device\'s play numbers, and the player is signed out');
+    ok(await p.evaluate(() => __m.prog.tot == 5 && !localStorage.getItem('tavi-owner')), 'after Delete my cloud data the progress stays on the device as guest progress (no owner)');
     await S.ctx.close();
   }
 
