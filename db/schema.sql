@@ -56,6 +56,54 @@ grant select, insert, update, delete on public.progress to authenticated;
 grant insert on public.events to anon, authenticated;
 grant select on public.events to authenticated;
 
+-- B-1110: who comes back and where players drop off. Per anonymous device id (events.did); devices whose FIRST event is on or after `since`.
+--   retention: new devices, and of those the ones seen again on day 1 (the next calendar day, UTC) and on days 1 to 7; the *_n numbers are the devices old
+--   enough to have had the chance (a device first seen yesterday cannot have returned on day 7 yet), so a rate is d1 / d1_n. `weeks` is the same by first-visit week (Monday).
+--   funnel: of those devices, how many started a run, finished one (won or lost), cleared story stage 1 (ch 1 stage 0), beat boss 1 (ch 1 boss = stage 3, won).
+--   lastseen: devices that never came back (no event on a later day, first seen before today), grouped by their last event.
+-- Internal: only admin_stats() calls it (after is_admin()); nobody else can execute it.
+create or replace function public.admin_return_funnel(since timestamptz) returns jsonb
+language sql security definer stable set search_path = public as $$
+  with ev as (select id, did, kind, data, at, (at at time zone 'UTC')::date as day from events),
+  t as (select (now() at time zone 'UTC')::date as today),
+  cohort as (select did, min(at) as first_at, min(day) as first_day from ev group by did having min(at) >= since),
+  ret as (select c.did, c.first_day,
+      coalesce(bool_or(e.day = c.first_day + 1), false) as d1,
+      coalesce(bool_or(e.day between c.first_day + 1 and c.first_day + 7), false) as d7,
+      coalesce(bool_or(e.day > c.first_day), false) as back
+    from cohort c join ev e on e.did = c.did group by c.did, c.first_day),
+  fun as (select r.did,
+      exists (select 1 from ev e where e.did = r.did and e.kind = 'run_start') as started,
+      exists (select 1 from ev e where e.did = r.did and e.kind = 'run_end' and e.data ->> 'result' in ('win', 'lose')) as finished,
+      exists (select 1 from ev e where e.did = r.did and e.kind = 'stage_clear' and e.data ->> 'mode' = 'story' and e.data ->> 'ch' = '1' and e.data ->> 'stage' = '0') as stage1,
+      exists (select 1 from ev e where e.did = r.did and e.kind = 'run_end' and e.data ->> 'mode' = 'story' and e.data ->> 'ch' = '1' and e.data ->> 'stage' = '3' and e.data ->> 'result' = 'win') as boss1
+    from ret r),
+  last_ev as (select distinct on (e.did) e.did, e.kind, e.data from ev e where e.did in (select did from ret) order by e.did, e.at desc, e.id desc),
+  gone as (select l.kind, case when l.kind in ('run_start', 'stage_clear', 'run_end') then l.data ->> 'ch' end as ch,
+      case when l.kind in ('run_start', 'stage_clear', 'run_end') then l.data ->> 'stage' end as stage,
+      case when l.kind = 'run_end' then l.data ->> 'result' end as result
+    from last_ev l join ret r on r.did = l.did, t where not r.back and r.first_day < t.today)
+  select jsonb_build_object(
+    'retention', jsonb_build_object(
+      'new', (select count(*) from ret),
+      'd1_n', (select count(*) from ret, t where first_day + 1 <= t.today),
+      'd1', (select count(*) from ret, t where d1 and first_day + 1 <= t.today),
+      'd7_n', (select count(*) from ret, t where first_day + 7 <= t.today),
+      'd7', (select count(*) from ret, t where d7 and first_day + 7 <= t.today),
+      'weeks', (select coalesce(jsonb_agg(w order by w ->> 'week'), '[]'::jsonb) from (
+        select jsonb_build_object('week', to_char(date_trunc('week', first_day), 'YYYY-MM-DD'), 'new', count(*),
+          'd1_n', count(*) filter (where first_day + 1 <= t.today), 'd1', count(*) filter (where d1 and first_day + 1 <= t.today),
+          'd7_n', count(*) filter (where first_day + 7 <= t.today), 'd7', count(*) filter (where d7 and first_day + 7 <= t.today)) as w
+        from ret, t group by date_trunc('week', first_day)) x)),
+    'funnel', jsonb_build_object(
+      'visited', (select count(*) from fun), 'started', (select count(*) from fun where started), 'finished', (select count(*) from fun where finished),
+      'stage1', (select count(*) from fun where stage1), 'boss1', (select count(*) from fun where boss1)),
+    'lastseen', (select coalesce(jsonb_agg(g order by (g ->> 'n')::int desc), '[]'::jsonb) from (
+      select jsonb_build_object('kind', kind, 'ch', ch, 'stage', stage, 'result', result, 'n', count(*)) as g
+      from gone group by kind, ch, stage, result order by count(*) desc limit 10) q));
+$$;
+revoke execute on function public.admin_return_funnel(timestamptz) from public, anon, authenticated;
+
 -- admin numbers: one jsonb, only for admins
 create or replace function public.admin_stats(days int default 14) returns jsonb
 language plpgsql security definer stable set search_path = public as $$
@@ -90,8 +138,14 @@ begin
       group by input, chord order by sum(asked) desc limit 200) z),
     'mic', jsonb_build_object(
       'checks', (select count(*) from events where kind = 'mic_check' and at >= since),
-      'heard_avg', (select coalesce(avg((data ->> 'heard')::numeric) filter (where (data ->> 'heard') ~ '^\d{1,3}$'), 0) from events where kind = 'mic_check' and at >= since))
-  ) into res;
+      'heard_avg', (select coalesce(avg((data ->> 'heard')::numeric) filter (where (data ->> 'heard') ~ '^\d{1,3}$'), 0) from events where kind = 'mic_check' and at >= since)),
+    'premium', jsonb_build_object(   -- B-1095: from entitlements
+      'monthly', (select count(*) from entitlements where product = 'premium' and plan = 'monthly' and status in ('active', 'trialing', 'past_due')),
+      'lifetime', (select count(*) from entitlements where product = 'premium' and plan = 'lifetime' and status = 'active'),
+      'new', (select count(*) from entitlements where product = 'premium' and created_at >= since and status <> 'revoked'),
+      'canceled', (select count(*) from entitlements where product = 'premium' and status = 'canceled' and updated_at >= since),
+      'refunded', (select count(*) from entitlements where product = 'premium' and status = 'revoked' and updated_at >= since))
+  ) || public.admin_return_funnel(now() - make_interval(days => greatest(d, 28))) into res;   -- B-1110: retention, first-run funnel, where devices were last seen (new devices of the last 4 weeks at least, so day 7 has devices old enough)
   return res;
 end $$;
 
@@ -111,6 +165,39 @@ grant execute on function public.is_admin() to authenticated;
 grant execute on function public.admin_stats(int) to authenticated;
 grant execute on function public.delete_my_data(text) to authenticated;
 
+-- ---------- Feedback (B-1111): "Tell us what you think" ----------
+-- Anonymous like events: a device id, the words, the chapter and screen it was sent from. Anyone may add a row (small), only admins may read.
+create table if not exists public.feedback (
+  id bigint generated always as identity primary key,
+  at timestamptz default now(),
+  did text not null,
+  txt text not null,
+  chapter int,
+  screen text,
+  ver text
+);
+create index if not exists feedback_at_idx on public.feedback (at);
+alter table public.feedback enable row level security;
+drop policy if exists feedback_insert on public.feedback;
+create policy feedback_insert on public.feedback for insert to anon, authenticated
+  with check (length(btrim(txt)) between 1 and 1000 and length(did) <= 64 and (screen is null or length(screen) <= 32) and (ver is null or length(ver) <= 32) and (chapter is null or chapter between 0 and 99));
+drop policy if exists feedback_select on public.feedback;
+create policy feedback_select on public.feedback for select to authenticated using (public.is_admin());
+revoke all on public.feedback from anon, authenticated;
+grant insert on public.feedback to anon, authenticated;
+grant select on public.feedback to authenticated;
+
+-- ---------- The number of players (B-1104) ----------
+-- Real data only: distinct devices that started a run, rounded DOWN (hundreds below 10,000, thousands above), so the page can say "1,200+ players".
+-- The page shows it only above its own threshold (PLAYERS_MIN in 17-cloud.js, 500) and caches it for a day. Public: it returns one number and nothing else.
+create or replace function public.player_count() returns int
+language sql security definer stable set search_path = public as $$
+  select case when n >= 10000 then (n / 1000) * 1000 else (n / 100) * 100 end
+  from (select count(distinct did)::int as n from events where kind = 'run_start') c;
+$$;
+revoke execute on function public.player_count() from public;
+grant execute on function public.player_count() to anon, authenticated;
+
 -- ---------- Premium (B-1092) ----------
 -- One row per Paddle purchase: id = the subscription id (monthly) or the transaction id (lifetime).
 -- Only the paddle-webhook Edge Function writes here (service role); a player reads only their own rows.
@@ -125,6 +212,7 @@ create table if not exists public.entitlements (
   paddle_txn text,
   updated_at timestamptz default now()
 );
+alter table public.entitlements add column if not exists created_at timestamptz default now();   -- B-1095: "new this period" (rows from before this column get the day it was added)
 create index if not exists entitlements_user_idx on public.entitlements (user_id);
 alter table public.entitlements enable row level security;
 drop policy if exists entitlements_select on public.entitlements;

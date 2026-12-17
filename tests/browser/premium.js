@@ -3,6 +3,8 @@
 //  with payment config: chapters 1-3, Free practice and the weak drill stay free; chapter 4+, practice worlds, daily, speed open the Premium screen
 //  guest on the Premium screen is asked to sign in; a signed-in player gets the two plans; the checkout gets the price id and the user id
 //  checkout.completed: the game asks the server until Premium shows, then unlocks without a reload; admins and Premium players play everything
+//  B-1097: right after payment the game sends the transaction id to paddle-confirm and unlocks at once; another user's transaction is refused (the game stays locked); without the function the 0.5 s polling still unlocks within seconds
+//  B-1104: the players line on the Premium screen (hidden below the threshold)
 //  layout: the Premium screen fits at 320, 375, 430 and desktop
 // Usage: node tests/browser/premium.js
 require('./guard');
@@ -89,10 +91,13 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     const o = await p.evaluate(() => ({ o: Paddle.opened[0], env: Paddle.env, tok: Paddle.token }));
     ok(o.env == 'sandbox' && o.tok == 'test_token', 'Paddle set to sandbox with the client token');
     ok(o.o.items[0].priceId == 'pri_life' && o.o.customData.user_id == '00000000-0000-4000-8000-000000000001' && o.o.customer.email == 'player@example.com', 'checkout: lifetime price, user id and email');
-    S.o.premium = { premium: true, plan: 'lifetime', status: 'active' };
-    await p.evaluate(() => Paddle._cb({ name: 'checkout.completed', data: {} }));
+    S.o.confirm = { status: 200, body: { ok: true, plan: 'lifetime' }, premium: { premium: true, plan: 'lifetime', status: 'active' } };
+    const t0 = Date.now(); S.o.premium = { premium: false };
+    await p.evaluate(() => Paddle._cb({ name: 'checkout.completed', data: { transaction_id: 'txn_01hv8wptq8987qeqzq7xyl3bnb' } }));
+    ok(/Unlocking/.test(await p.evaluate(() => document.getElementById('premMsg').textContent)), 'checkout.completed: the Premium screen says "Unlocking..." at once');
     await p.waitForFunction(() => __m.premium(), null, { timeout: 10000 });
-    ok(true, 'checkout.completed: unlocked without a reload');
+    ok(Date.now() - t0 < 3000, 'checkout.completed: unlocked without a reload in ' + (Date.now() - t0) + ' ms');
+    ok(S.confirms.length == 1 && S.confirms[0].body.txn == 'txn_01hv8wptq8987qeqzq7xyl3bnb' && /^Bearer \S+/.test(S.confirms[0].auth), 'B-1097: the game sent the transaction id to paddle-confirm with the player token: ' + JSON.stringify(S.confirms[0]));
     await p.waitForTimeout(300);
     ok(/Premium is active/.test(await txt(p)), 'Premium screen says it is active');
     for (const c of LOCKED.slice(0, 1)) ok(!(await p.evaluate(c => __m.needsPremium(c) && !__m.premium(), c)), 'Premium: ' + JSON.stringify(c) + ' opens');
@@ -102,6 +107,46 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     S.o.premium = { premium: false };
     await p.evaluate(() => __m.premRestore()); await p.waitForTimeout(300);
     ok(await p.evaluate(() => !__m.premium()), 'after a refund, Restore purchases locks again');
+    await S.ctx.close();
+  }
+
+  // ---- B-1097: a refused confirm (someone else's transaction) leaves the game locked; no function at all still unlocks by polling ----
+  {
+    const S = await open(b, { session: true, confirm: { status: 403, body: { ok: false, why: 'transaction belongs to someone else' } } }), p = S.p;
+    await p.waitForFunction(() => __m.cloudSt.user, null, { timeout: 10000 });
+    await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(200);
+    await p.evaluate(() => __m.premWait('txn_01hv8wptq8987qeqzq7xyl3bnb')); await p.waitForTimeout(2500);
+    ok(S.confirms.length == 1, 'refused confirm: asked once, a refusal is not retried (' + S.confirms.length + ')');
+    ok(await p.evaluate(() => !__m.premium()), 'refused confirm: Premium stays locked');
+    ok(S.reqs.filter(r => r.path.includes('rpc/my_premium')).length >= 4, 'refused confirm: the game keeps asking the server (the webhook is the fallback)');
+    await S.ctx.close();
+  }
+  {
+    const S = await open(b, { session: true }), p = S.p;   // default: the function answers 404 (not deployed)
+    await p.waitForFunction(() => __m.cloudSt.user, null, { timeout: 10000 });
+    await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(200);
+    const t0 = Date.now(); setTimeout(() => { S.o.premium = { premium: true, plan: 'lifetime', status: 'active' }; }, 1200);
+    await p.evaluate(() => __m.premWait('txn_01hv8wptq8987qeqzq7xyl3bnb'));
+    ok(await p.evaluate(() => __m.premium()) && Date.now() - t0 < 4000, 'no function: the 0.5 s polling unlocks right after the webhook wrote the row (' + (Date.now() - t0) + ' ms)');
+    await S.ctx.close();
+  }
+  {
+    const S = await open(b, { session: true, confirm: { status: 202, body: { ok: false, pending: true } } }), p = S.p;   // Paddle not finished yet: asked again
+    await p.waitForFunction(() => __m.cloudSt.user, null, { timeout: 10000 });
+    await p.evaluate(() => { __m.premWait('txn_01hv8wptq8987qeqzq7xyl3bnb'); }); await p.waitForTimeout(2600);
+    ok(S.confirms.length >= 2, 'pending confirm: the game asks again a moment later (' + S.confirms.length + ' calls)');
+    S.o.confirm = { status: 200, body: { ok: true }, premium: { premium: true, plan: 'lifetime', status: 'active' } };
+    await p.waitForFunction(() => __m.premium(), null, { timeout: 8000 });
+    ok(true, 'pending confirm: unlocks once the confirm succeeds');
+    await S.ctx.close();
+  }
+
+  // ---- B-1104 players line on the Premium screen ----
+  for (const [n, want] of [[300, ''], [2500, '2,500+ players']]) {
+    const S = await open(b, { session: true, players: n }), p = S.p;
+    await p.waitForFunction(() => __m.cloudSt.user, null, { timeout: 10000 }); await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(300);
+    const t = await p.evaluate(() => { const e = document.getElementById('premPlayers'); return e && !e.hidden && e.getClientRects().length ? e.textContent : ''; });
+    ok(t == want, 'players line on the Premium screen with ' + n + ' players: "' + t + '"');
     await S.ctx.close();
   }
 

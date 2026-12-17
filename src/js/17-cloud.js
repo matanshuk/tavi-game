@@ -93,10 +93,28 @@ function cloudStageClear(){const e=G.runEv;if(!e||G.mode!='story')return;cloudEv
 function cloudChord(name,ok){const e=G.runEv;if(!e)return;const a=e.ch[name]||(e.ch[name]=[0,0]);a[0]++;if(ok)a[1]++;}
 // ---------- admin numbers (the admin_stats function checks is_admin() on the server) ----------
 async function cloudAdminStats(days){const t=await cloudToken();if(!t)return null;const r=await cloudReq('POST','/rest/v1/rpc/admin_stats',{tok:t,body:{days}});return r&&r.ok?await r.json():null;}
+// B-1111 "Tell us what you think": anonymous like the play events (a device id, the words, where it was sent from); only admins can read the table
+const FEEDBACK_MAX=1000;
+// the chapter the player is in: the first one whose boss has not fallen yet (stars are only saved when a boss falls), 7 when the journey is done
+function fbChapter(){try{for(let n=1;n<=7;n++){const pc=(prog.ch&&prog.ch[n])||{};if(![0,1,2,3].some(t=>pc[t]&&pc[t].stars))return n;}}catch(e){}return 7;}
+async function cloudFeedback(text,screen){const t=String(text||'').trim().slice(0,FEEDBACK_MAX);if(!t||!cloudOn())return false;
+ const tok=await cloudToken(),r=await cloudReq('POST','/rest/v1/feedback',{tok,body:{did:cloudDid(),txt:t,chapter:fbChapter(),screen:String(screen||'').slice(0,32)||null,ver:String(TAVI_VERSION).slice(0,32)},prefer:'return=minimal'});
+ return !!(r&&r.ok);}
+async function cloudFeedbackList(n){const t=await cloudToken();if(!t)return null;const r=await cloudReq('GET','/rest/v1/feedback?select=at,txt,chapter,screen,ver&order=at.desc&limit='+(n||20),{tok:t});return r&&r.ok?await r.json():null;}
+// B-1104: the number of players, from real data only (public player_count(): distinct devices that started a run, rounded down by the server). Shown only from PLAYERS_MIN on.
+// Cached for a day on the device. Below the threshold (or when nothing is known) playersText() is '' and the line stays hidden.
+const PLAYERS_MIN=500,PLAYERS_TTL=86400000;
+const playersSt={n:0};
+function playersText(){return playersSt.n>=PLAYERS_MIN?playersSt.n.toLocaleString('en-US')+'+ players':'';}
+function playersShow(){const e=$('playersLine');if(e){const t=playersText();e.textContent=t;e.hidden=!t;}const q=$('premPlayers');if(q){const t=playersText();q.textContent=t;q.hidden=!t;}}
+async function playersLoad(){if(!cloudOn())return;let c=null;try{c=JSON.parse(localStorage.getItem('tavi-players')||'null');}catch(e){}
+ if(c&&typeof c.n=='number'){playersSt.n=c.n;playersShow();if(Date.now()-c.t<PLAYERS_TTL)return;}
+ const r=await cloudReq('POST','/rest/v1/rpc/player_count',{body:{}});if(!r||!r.ok)return;let n=0;try{n=await r.json();}catch(e){}
+ n=Number.isFinite(+n)&&+n>0?Math.floor(+n):0;playersSt.n=n;try{localStorage.setItem('tavi-players',JSON.stringify({n,t:Date.now()}));}catch(e){}playersShow();}
 // ---------- startup (called from 99-start.js) ----------
 function cloudInit(){if(!cloudOn())return;
  try{cloudSess=JSON.parse(localStorage.getItem('tavi-auth')||'null');}catch(e){cloudSess=null;}
- cloudReadHash();
+ cloudReadHash();playersLoad();
  cloudEvent('visit',{ver:TAVI_VERSION,tier:opt.tier,input:opt.input,play:opt.play||'piano'});
  if(cloudSess)cloudStart();
  addEventListener('online',()=>{if(cloudSt.dirty)cloudSync();});
@@ -129,10 +147,20 @@ function payLoad(){return paddleP||(paddleP=new Promise((res,rej)=>{if(window.Pa
 async function payBuy(plan){if(!payOn()||!PAY.price[plan])return;if(!cloudSt.user){cloudSignIn();return;}
  let P;try{P=await payLoad();}catch(e){premSt.msg='Could not open the checkout. Check your connection and try again.';cloudChanged();return;}
  P.Checkout.open({items:[{priceId:PAY.price[plan],quantity:1}],...(cloudSt.user.email?{customer:{email:cloudSt.user.email}}:{}),customData:{user_id:cloudSt.user.id}});}
-function payEvent(e){if(e&&e.name=='checkout.completed')premWait();}
-// Paddle tells our server (webhook) a moment after the payment: ask a few times, then unlock without a reload
-async function premWait(){premSt.msg='Payment received, unlocking...';cloudChanged();
- for(let i=0;i<15;i++){await premCheck();if(premSt.on){premSt.msg='';try{window.Paddle&&window.Paddle.Checkout.close();}catch(e){}cloudChanged();if(scrKey=='premium')openScr('premium');return;}await new Promise(r=>setTimeout(r,2000));}
- premSt.msg='Payment received. Premium can take a minute: tap Restore purchases in Settings.';cloudChanged();}
+function payEvent(e){if(e&&e.name=='checkout.completed')premWait(e.data&&(e.data.transaction_id||e.data.id));}
+// B-1097: right after the payment the game tells the paddle-confirm function (the signed-in player's token and the transaction id); it checks the payment with Paddle and
+// writes the entitlement at once. Meanwhile the game asks the server every 0.5 s for 10 s, then every 2 s (the webhook is the fallback), and the Premium screen says "Unlocking...".
+let premBusy=false;
+async function premConfirm(txn){if(!txn)return false;// asks again (up to 4 times, 2 s apart) while Paddle has not finished the payment; a refusal (403) or a missing answer stops it
+ for(let k=0;k<4&&!premSt.on;k++){if(k)await new Promise(r=>setTimeout(r,2000));const t=await cloudToken();if(!t)return false;
+  const r=await cloudReq('POST','/functions/v1/paddle-confirm',{tok:t,body:{txn}});if(!r)return false;let j={};try{j=await r.json();}catch(e){}
+  if(j.ok){await premCheck();return true;}if(!j.pending)return false;}
+ return false;}
+async function premWait(txn){if(premBusy)return;premBusy=true;premSt.msg='Payment received. Unlocking Premium...';cloudChanged();
+ try{const cf=premConfirm(txn);
+  for(let i=0;i<40;i++){if(i>0)await new Promise(r=>setTimeout(r,i<=20?500:2000));await premCheck();
+   if(premSt.on){premSt.msg='';try{window.Paddle&&window.Paddle.Checkout.close();}catch(e){}cloudChanged();if(scrKey=='premium')openScr('premium');return;}}
+  await cf;
+  premSt.msg='Payment received. Premium can take a minute: tap Restore purchases in Settings.';cloudChanged();}finally{premBusy=false;}}
 async function premRestore(){premSt.msg='Checking...';cloudChanged();await premCheck();premSt.msg=premSt.on?'Premium is active.':'No Premium found on this account.';cloudChanged();}
 

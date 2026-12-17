@@ -424,3 +424,14 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
 .premBuy button small{font-size:.72em;opacity:.9}
 @media (max-width:360px){.premBuy{grid-template-columns:1fr}}
 a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+/* B-1111 feedback, B-1104 players line */
+#playersLine{font-size:10px;opacity:.75;margin:2px 0 0}
+#menu .fbLink{display:block;margin:6px auto 0;min-height:36px;padding:0 14px;font-size:9px;max-width:100%}
+#fbText{text-transform:none;letter-spacing:normal;width:100%;box-sizing:border-box;min-height:140px;resize:vertical;padding:10px;border:3px solid #6b3f20;background:#fff8e6;color:#3a1e08;font:12px/1.5 var(--sk);border-radius:0}
+#fbCount{text-align:right;margin:2px 0 8px}
+#fbMsg{min-height:1.4em;margin-top:8px}
+.fbList{display:grid;gap:8px}
+.fbRow{background:rgba(122,74,38,.12);outline:2px solid #6b3f20;outline-offset:-2px;padding:8px 10px;text-align:left}
+.fbRow small{font:9px var(--px);color:#5a3418;display:block;overflow-wrap:anywhere}
+.fbRow p{margin:6px 0 0;font:12px/1.5 var(--sk);color:#3a1e08;white-space:pre-wrap;overflow-wrap:anywhere}
+.crow.wk{grid-template-columns:minmax(0,1fr) auto}.crow.wk .pc{grid-column:1/-1}
