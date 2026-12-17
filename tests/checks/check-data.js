@@ -236,10 +236,11 @@ for (const [k, q] of Object.entries(D.PQUAL)) if (!(q in D.TYPES)) bad('PQUAL.' 
 for (const k of Object.keys(D.PQUAL)) for (const q of D.pquals(k)) if (!(q in D.TYPES)) bad('pquals(' + k + ')', 'quality "' + q + '" is not in TYPES');
 if (!(D.pquals('sus').includes('sus2') && D.pquals('sus').includes('sus4'))) bad('pquals(sus)', 'the sus practice type must ask both sus2 and sus4');
 
-{ // B-1017: the background music tracks: 4 tracks, every form section exists, every chord is in the music table, melodies fill their bars exactly, step patterns have one token per step
+{ // B-1017, B-1107: the background music tracks: 2 tracks (menu and story), every form section exists, every chord is in the music table, melodies fill their bars exactly, step patterns have one token per step
   const M = vm.runInNewContext(grab('MUSIC_Q') + ';\n' + grab('MUSIC_DATA') + ';\n({MUSIC_Q,MUSIC_DATA})', {});
   const ids = Object.keys(M.MUSIC_DATA);
-  for (const id of ['menu', 'map', 'story', 'end']) if (!ids.includes(id)) bad('MUSIC_DATA', 'missing track "' + id + '"');
+  for (const id of ['menu', 'story']) if (!ids.includes(id)) bad('MUSIC_DATA', 'missing track "' + id + '"');
+  if (ids.length !== 2) bad('MUSIC_DATA', 'B-1107: only the menu and story tracks are kept, found: ' + ids.join(', '));
   for (const [id, T] of Object.entries(M.MUSIC_DATA)) {
     for (const k of ['bp', 'ap', 'dp']) if (T[k].trim().split(/\s+/).length !== T.L) bad('MUSIC_DATA.' + id + '.' + k, 'needs ' + T.L + ' tokens (one per step)');
     if (!(T.bpm >= 60 && T.bpm <= 160) || T.du.length !== 3) bad('MUSIC_DATA.' + id, 'bpm or duty list out of range');
