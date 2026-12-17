@@ -10,9 +10,12 @@ const SIZES=[[320,568],[375,667],[430,932],[844,390],[667,375],[568,320],[932,43
 const NOAUDIO=ios.engine()=='webkit';
 const PAD=6,ART=16;// minimum distance between text and the inner (padding-box) edge of its button/panel
 const SCREENS=[
-  ['welcome',()=>__m.openScr('onb')],
-  ['welcome (level chosen)',()=>{__m.openScr('onb');document.querySelectorAll('#scrB .card.lvl')[0].click();}],
+  ['welcome (the one question)',()=>__m.openScr('onb')],
   ['menu',()=>__m.toMenu()],
+  ['menu (fresh: Start your adventure)',()=>{__m.prog.sc={};__m.prog.told=null;__m.prog.played=false;__m.toMenu();}],
+  ['menu (Continue: a long label, today\'s goal)',()=>{__m.prog.played=true;__m.prog.told={1:1};__m.prog.ch={1:{1:{stars:2}},2:{1:{stars:2}},3:{1:{stars:2}},4:{1:{stars:2}},5:{1:{stars:2}},6:{1:{stars:2}}};__m.prog.sc={7:3};const d=Math.floor(Date.now()/86400000);__m.prog.days={[d]:{n:12,ok:10,cpm:5},[d-1]:{n:99,ok:99,cpm:5}};__m.toMenu();}],
+  ['menu (Add to home screen card)',()=>{__m.prog.days={1:{n:5,ok:5,cpm:1},2:{n:5,ok:5,cpm:1}};__m.a2hEvt=null;__m.toMenu();const c=document.getElementById('a2h');if(c.hidden){c.hidden=false;document.getElementById('a2hS').textContent='Tap the Share button, then "Add to Home Screen".';c.dataset.k='ios';document.getElementById('a2hGo').hidden=true;}}],
+  ['menu (Add to home screen card, Android)',()=>{__m.prog.days={1:{n:5,ok:5,cpm:1},2:{n:5,ok:5,cpm:1}};__m.toMenu();const c=document.getElementById('a2h');c.hidden=false;document.getElementById('a2hS').textContent='It opens like an app, full screen, one tap from your home screen.';c.dataset.k='android';document.getElementById('a2hGo').hidden=false;}],
   ['story map',()=>__m.openScr('story')],
   ['story map info',()=>{__m.openScr('story');document.querySelector('.jmap .nd:not([disabled])').click();}],
   ['practice',()=>{__m.openScr('practice');document.querySelectorAll('.more').forEach(m=>m.hidden=false);}],
@@ -31,6 +34,8 @@ const SCREENS=[
   ['settings over a run',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],len:30,bpm:100});document.getElementById('bSet').click();}],
   ['settings over a run (restart asked)',async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],len:30,bpm:100});document.getElementById('bSet').click();document.querySelector('#scrB .seg3 button[data-v="2"]').click();document.getElementById('bBack').click();}],
   ['pause',()=>{__m.toMenu();document.getElementById('pz').hidden=false;}],
+  ['ask: too easy (after stage 1)',async()=>{__m.opt.goal=40;await __m.begin({mode:'story',ch:1,how:'play',stage:0,first:true});__m.levelAsk(()=>{});}],
+  ['ask: how much a day',()=>{__m.opt.goal=null;__m.prog.ch={1:{1:{stars:3}}};__m.toMenu();__m.goalAsk();}],
 ];
 // B-18: menu details a plain bounds check can't see. Runs in the page on the menu screen: returns [selector, problem] pairs.
 function menuExtras(){
@@ -40,12 +45,17 @@ function menuExtras(){
     if(kv.scrollWidth>kv.clientWidth+1||q.right>r(info).right+1||q.left<r(info).left-1)out.push(['#hubInfo .kv','setting "'+kv.textContent+'" is wider than the line']);
     const rg=document.createRange();rg.selectNodeContents(kv);if(new Set([...rg.getClientRects()].map(x=>Math.round(x.top/4))).size>1)out.push(['#hubInfo .kv','setting "'+kv.textContent+'" wraps']);}
   const above=r(sub).top-r(logo).bottom,below=r(hot).top-r(sub).bottom;
-  if(!(innerWidth>innerHeight&&innerHeight<=520)&&Math.abs(above-below)>6)out.push(['#menu .sub','tagline not centred between logo and Story button (above '+Math.round(above)+'px, below '+Math.round(below)+'px)']);
-  const b=hot.querySelector('b'),s=hot.querySelector('small'),im=hot.querySelector('img');// B-1023: the Story card has no subtitle any more
+  // B-1119: a short portrait phone drops the tagline so Continue and the five cards stay on one screen
+  if(getComputedStyle(sub).display=='none'){if(!(innerHeight>innerWidth&&innerHeight<=740))out.push(['#menu .sub','tagline hidden on a screen that has room for it']);}
+  else if(!(innerWidth>innerHeight&&innerHeight<=520)&&Math.abs(above-below)>6)out.push(['#menu .sub','tagline not centred between logo and Story button (above '+Math.round(above)+'px, below '+Math.round(below)+'px)']);
+  const b=hot.querySelector('b'),s0=hot.querySelector('small'),s=s0&&!s0.hidden?s0:null,im=hot.querySelector('img');// B-1119: the wide gold card is Continue (a subtitle: where), or "Start your adventure" / "Story complete"
   const mid=e=>r(e).top+r(e).height/2,bs=r(b).top,ss=s?r(s).bottom:r(b).bottom,cy=(bs+ss)/2;
-  if(!s&&hot.textContent.trim()!='Story')out.push(['.card.hot','Story card has extra text: "'+hot.textContent.trim()+'"']);
-  if(s&&Math.abs(cy-mid(im))>4)out.push(['.card.hot','Story texts are not centred next to the icon ('+Math.round(cy)+' vs '+Math.round(mid(im))+')']);
-  if(s&&Math.abs(r(s).top-r(b).bottom)>8)out.push(['.card.hot','gap between "Story" and its subtitle is '+Math.round(r(s).top-r(b).bottom)+'px']);
+  if(!/^(Continue|Start your adventure|Story complete)/.test(b.textContent))out.push(['.card.hot','the wide card says "'+b.textContent+'", expected Continue, Start your adventure or Story complete']);
+  if(s&&Math.abs(cy-mid(im))>4)out.push(['.card.hot','Continue texts are not centred next to the icon ('+Math.round(cy)+' vs '+Math.round(mid(im))+')']);
+  if(s&&Math.abs(r(s).top-r(b).bottom)>8)out.push(['.card.hot','gap between the title and its subtitle is '+Math.round(r(s).top-r(b).bottom)+'px']);
+  { const q=r(hot); for(const e of [b,s].filter(Boolean)){const t=r(e); if(t.left<q.left+6||t.right>q.right-6||t.bottom>q.bottom-6)out.push(['.card.hot','"'+e.textContent+'" touches the edge of the Continue button']);} }
+  // the home screen has to show every card without scrolling (B-1119: six cards)
+  { const pn=document.querySelector('#menu .panel'); if(innerHeight>innerWidth&&pn.scrollHeight>pn.clientHeight+4&&!document.getElementById('a2h').offsetParent)out.push(['#menu .panel','the home screen scrolls ('+pn.scrollHeight+' > '+pn.clientHeight+') in portrait']); }
   // B-1046: in portrait the label of a small card keeps a visible gap above the bottom bevel of the plank art (the art is thicker than the CSS border, so measure from the outer edge: at least 18 px)
   if(innerHeight>innerWidth)for(const cd of document.querySelectorAll('#menu .card:not(.hot):not([hidden])')){const bb=cd.querySelector('b');if(bb&&r(cd).bottom-r(bb).bottom<18)out.push(['#menu .card','label "'+bb.textContent+'" is only '+Math.round(r(cd).bottom-r(bb).bottom)+' px above the card bottom (need 18)']);}
   // B-1046: the Test build button in Settings is checked by the general text-fit rules (one line at 320)

@@ -192,16 +192,10 @@ function chordTrend(recent){const b=(recent||'').split('').map(Number);if(b.leng
  const pts=[];for(let e=b.length;e>0&&pts.length<4;e-=5){const g=b.slice(Math.max(0,e-5),e);pts.unshift(g.reduce((a,x)=>a+x,0)/g.length);}
  const h=b.length>>1,rate=a=>a.reduce((x,y)=>x+y,0)/a.length,d=rate(b.slice(h))-rate(b.slice(0,h));return {dir:d>=.15?1:d<=-.15?-1:0,pts};}
 
-// B-1091: the tutorial, one guided tour of the home screen the first time the menu shows (replaces B-1038's coach marks on every screen and the three
-// in-run tips). sel = the home-screen control to point at (null = no pointer). Every text is one short line (at most COACH_MAX characters) so it fits a 320 px phone.
+// B-1116: three short hints, each shown once, the first time its screen opens and it matters (the moment is decided in 85-tips.js, HINT_WHEN). They replace B-1091's tour of the
+// home screen. Every text is one short line (at most COACH_MAX characters) so it fits a 320 px phone.
 const COACH_MAX=90;
-const TOUR=[
- {sel:null,t:'Welcome to TAVI! Play real chords on your piano and bring the music back.'},
- {sel:'[data-go="story"]',t:'Story: 7 worlds. Each one teaches new chords and ends with a boss.'},
- {sel:null,t:'In a run, a sign names a chord. Play it as the sign reaches you, on the beat.'},
- {sel:null,t:'The notes under the sign show which keys to press. A miss costs a heart.'},
- {sel:null,t:'A boss attacks with chords: play them to defend. Then play its song to heal it.'},
- {sel:'[data-go="practice"]',t:'Practice: music worlds, free play, and a drill for your weak chords.'},
- {sel:'[data-go="chal"]',t:'Challenges: the daily run (the same for everyone) and the speed climb.'},
- {sel:'[data-go="progress"]',t:'Progress: your streak, badges and how well you know each chord.'},
- {sel:'[data-go="settings"]',t:'Settings: play with the mic, a MIDI piano or on-screen keys. Run the mic check once.'}];
+const HINTS={
+ story:'Your journey: beat each boss to open the next world.',
+ practice:'Drill the chords you miss: they are in the weak-chord drill.',
+ progress:'Your streak grows when you reach your daily goal. Come back tomorrow!'};

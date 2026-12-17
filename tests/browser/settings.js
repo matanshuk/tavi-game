@@ -81,11 +81,9 @@ async function open(b,{init,midi}={}){
    ok(/^Medium: /.test(r.note)&&/^Easy: /.test(r.after),'a short text follows the choice ("'+r.after+'")');
    ok(await p.evaluate(()=>{const s=document.querySelector('#scrB input.tempo');return !!s&&s.style.getPropertyValue('--za')!=''&&s.style.getPropertyValue('--zb')!='';}),'B-1009: Settings tempo slider has the green/orange/red zones');
    await p.close();}
-  {const p=await open(b);   // fresh player: welcome screen
-   const r=await p.evaluate(()=>{const cs=[...document.querySelectorAll('#scrB .card.lvl')];const before=[cs.map(c=>!!c.querySelector('small')).some(x=>x),document.querySelector('#scrB .tierNote').hidden,document.querySelector('#scrB .go').hidden];
-     cs[1].click();return {n:cs.length,before,txt:document.querySelector('#scrB .tierNote').textContent,shown:!document.querySelector('#scrB .tierNote').hidden&&!document.querySelector('#scrB .go').hidden};});
-   ok(r.n==4&&!r.before[0]&&r.before[1]&&r.before[2],'welcome level cards carry only names; no text or Start button before choosing');
-   ok(r.shown&&/^Medium: /.test(r.txt),'choosing a card shows what it includes and the Start button');
+  {const p=await open(b);   // fresh player: the welcome screen is the one question of B-1114 (no level cards)
+   const r=await p.evaluate(()=>{const cs=[...document.querySelectorAll('#scrB .card.lvl')];return {n:cs.length,names:cs.map(c=>c.querySelector('b').textContent),small:cs.every(c=>!!c.querySelector('small')),tier:!!document.querySelector('#scrB .tierNote'),go:!!document.querySelector('#scrB .go'),q:document.querySelector('#scrB .sub').textContent};});
+   ok(r.q=='What will you play on?'&&r.n==3&&r.small&&!r.tier&&!r.go&&!r.names.some(x=>/chords/i.test(x)),'welcome: one question with three answers and a line under each, no level cards ('+r.names.join(' / ')+')');
    await p.close();}
 
   // ---- B-1013: MIDI only in Settings ----
@@ -113,7 +111,7 @@ async function open(b,{init,midi}={}){
    await p.click('#playRow [data-v="guitar"]');
    ok(await p.evaluate(()=>__m.isGtr()&&JSON.parse(localStorage.getItem('tavi-ch1')).play=='guitar'),'choosing Guitar turns guitar detection on and saves it');
    ok(await p.evaluate(()=>/guitar/.test(document.querySelector('#scrB .mcbox').textContent)),'the mic check box talks about the guitar');
-   ok(await p.evaluate(()=>{const bs=[...document.querySelectorAll('#scrB .mcbox button')];return bs.length>=1&&/Start mic check|Run it again/.test(bs[0].textContent)&&bs[0].classList.contains('go')&&typeof __m.micStage=='function';}),'B-1049: the mic check box has a button that starts the stage (it is no longer a text list)');
+   ok(await p.evaluate(()=>{const bs=[...document.querySelectorAll('#scrB .mcbox button')];return bs.length>=1&&/Run the mic check|Run it again/.test(bs[0].textContent)&&bs[0].classList.contains('go')&&typeof __m.micStage=='function';}),'B-1049: the mic check box has a button that starts the stage (it is no longer a text list)');
    await p.reload();await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});
    ok(await p.evaluate(()=>__m.isGtr()),'guitar mode survives a reload');
    await p.evaluate(()=>__m.openScr('settings'));r=await row();ok(r.on=='guitar','the Playing row shows Guitar after the reload');
@@ -176,20 +174,14 @@ async function open(b,{init,midi}={}){
    await p.waitForFunction(()=>window.__m,null,{timeout:30000});ok(await p.evaluate(()=>!JSON.parse(localStorage.getItem('tavi-ch1-prog')||'{}').marker),'DELETE typed: the progress is gone');
    await p.close();}
 
-  // ---- B-1026: one "Find my level" button ----
+  // ---- B-1026, B-1114: one "Find my level" button: the 1-minute test (the welcome level picker is gone)
   {const p=await open(b,{init:{input:'keys',tier:1,onb:true,tips:{off:1}}});
    const bt=await p.evaluate(()=>{__m.openScr('settings');return [...document.querySelectorAll('#scrB button')].map(x=>x.textContent);});
    ok(bt.includes('Find my level')&&!bt.includes('Take the level test')&&!bt.includes('Ask my level again'),'Settings has "Find my level" and no longer the two old buttons');
-   await p.click('text=Find my level');await p.waitForTimeout(200);
-   ok(await p.evaluate(()=>document.getElementById('scrT').textContent=='Welcome!'&&document.querySelectorAll('#scrB .card.lvl').length==4),'Find my level shows the quick pick (3 levels) and the test card');
-   ok(await p.evaluate(()=>!document.getElementById('bBack').hidden),'Find my level from Settings has a Back button');
-   await p.click('#bBack');await p.waitForTimeout(150);
-   ok(await p.evaluate(()=>document.getElementById('scrT').textContent=='Settings'),'Back from Find my level returns to Settings');
-   await p.click('text=Find my level');await p.waitForTimeout(200);
-   await p.evaluate(()=>document.querySelectorAll('#scrB .card.lvl')[2].click());await p.click('#scrB .go');await p.waitForTimeout(300);
-   ok(await p.evaluate(()=>__m.opt.tier==2&&!document.getElementById('scr').hidden),'quick pick: choosing "I play chords well" sets Hard and goes on');
-   await p.evaluate(()=>__m.openScr('settings'));await p.click('text=Find my level');await p.click('text=Not sure? Take the 1-minute test');
-   await p.waitForFunction(()=>__m.G.mode=='place',null,{timeout:20000}).then(()=>ok(true,'test path: starts the level test'),()=>ok(false,'test path: starts the level test'));
+   ok(bt.includes('Show the tips again')&&!bt.includes('Show the tutorial again'),'Settings has "Show the tips again" (the tour is gone, B-1116)');
+   await p.click('text=Find my level');
+   await p.waitForFunction(()=>__m.G.mode=='place',null,{timeout:20000}).then(()=>ok(true,'Find my level starts the 1-minute level test straight away'),()=>ok(false,'Find my level starts the 1-minute level test'));
+   ok(await p.evaluate(()=>document.querySelectorAll('#scrB .card.lvl').length==0||document.getElementById('scr').hidden),'no level picker screen in between (B-1114)');
    await p.close();}
 
   // ---- B-1027: pause panel and on-screen keys ----

@@ -58,6 +58,15 @@ function storyLock(n,k){if(chBeaten(n))return '';const sc=(prog.sc&&prog.sc[n])|
  if(n>1&&!chBeaten(n-1)&&!sc&&!old)return 'Beat the boss of chapter '+(n-1)+' first';
  if(k>0&&sc<k&&!old)return k==3?'Clear stage 3 first':'Clear stage '+k+' first';
  return '';}
+// ---------- B-1119: where "Continue" on the home screen goes ----------
+// The first chapter whose boss has not fallen, at its first stage not cleared (3 = the boss). Same rules as the map: begin() checks Premium, storyLock() is open for this stage by construction.
+// A player who has not started gets "Start your adventure": the first run of B-1114 (cfg.first: Easy, two story lines, the first chord).
+const CH_LAST=7;
+function nextStory(){let n=1;while(n<=CH_LAST&&chBeaten(n))n++;if(n>CH_LAST)return {done:true,label:'Story complete',sub:'Pick any stage on the map'};
+ const k=Math.min(3,(prog.sc&&prog.sc[n])||0),told=!!(prog.told&&prog.told[n]);
+ if(n==1&&k==0&&!told&&!prog.played)return {n,k,fresh:true,label:'Start your adventure',sub:'',cfg:{mode:'story',ch:1,how:'story',first:true}};
+ return {n,k,label:'Continue',sub:'Chapter '+n+' \u00b7 '+(k==3?'Fight the boss':'Stage '+(k+1)),
+  cfg:k==3?{mode:'story',ch:n,how:'boss'}:k==0?{mode:'story',ch:n,how:told?'play':'story'}:{mode:'story',ch:n,how:'play',stage:k}};}
 // ---------- daily log, goal and streak ----------
 function dayRec(d=dayNum()){prog.days=prog.days||{};return prog.days[d]||(prog.days[d]={n:0,ok:0,cpm:0});}
 function logDay(ok){const r=dayRec();r.n++;if(ok)r.ok++;const was=r.n-1<goal()&&r.n>=goal();saveProg();if(was&&typeof popText=='function'){popText('Daily goal reached!',W/2,96,'#7be08a');sfx('stage');buddyGoal();}}

@@ -370,7 +370,7 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
 @media (prefers-reduced-motion:reduce){.jmap .gate.opening img{animation:none}.jmap .mapGlow,.jmap .mapSpark{display:none}}
 body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Settings) stays reachable above the pause panel */
 @media (orientation:landscape) and (max-height:520px){#pz h1{font-size:16px!important;margin:0 0 4px}#pz .pzBtns{flex-direction:row;gap:8px;margin:4px 0 0}#pz .pzBtns button{width:auto;flex:1 1 0;min-width:0;height:40px;min-height:40px;font-size:8px;white-space:nowrap;padding:0 2px}#pz .panel{max-width:min(96vw,460px)}}/* B-1027: on a short screen the three buttons sit in one row so the panel stays clear of the button bar */
-#menu .card.hot b{align-self:center;grid-row:1/span 2;grid-column:2}/* B-1023: the Story card has no subtitle; its name sits in the middle next to the icon */
+#menu .card.hot:not(.hasSub) b{align-self:center;grid-row:1/span 2;grid-column:2}#menu .card.hot.hasSub b{grid-row:1;grid-column:2}#menu .card.hot.hasSub small{grid-row:2;grid-column:2}/* B-1023: the Story card has no subtitle; its name sits in the middle next to the icon */
 @media (orientation:portrait){#menu .card:not(.hot){padding-bottom:14px}}/* B-1046: the label keeps a clear gap above the bottom bevel of the card art at 320 px */
 /* B-1055: no plain white blocks: boxes, rows, inputs and pickers use the parchment / wood look of the kit */
 .res{background:rgba(122,74,38,.12);border:0;outline:3px solid #6b3f20;outline-offset:-3px;padding:10px 12px;color:#3a1e08}
@@ -456,3 +456,24 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .premFree{width:100%;margin:2px 0 6px}
 .trialLink{display:block;margin:2px auto 0;padding:4px 10px;font-size:.78em;color:#ffc23d;background:transparent;border:0;cursor:pointer;text-decoration:underline}
 .nd.lk{opacity:.8}
+
+/* ---------- B-1114 B-1119 B-1120: the question screen, Continue on the home screen, the small ask overlay ---------- */
+.card.wide{grid-column:1/-1}
+.askp{max-width:420px}#askB{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}#askB>.wide,#askB>.seg3{grid-column:1/-1}#askB>.wide{justify-self:center;width:min(100%,300px)}
+.askp h2{margin:2px 0;font-family:'Pixelify Sans',monospace;font-weight:600;color:#ffb347}
+.frNote{margin:0}
+.a2h{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;text-align:left;background:rgba(255,244,220,.55);border:3px solid #8a5a32;padding:8px}
+.a2h[hidden]{display:none}.a2h img{width:36px;height:36px;image-rendering:pixelated}
+.a2hT{margin:0;display:grid;gap:3px;font:10px/1.4 var(--sk);color:var(--ink)}.a2hT b{font:9px/1.4 var(--px)}
+.a2hB{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,200px));justify-content:center;gap:6px}.a2hB button{min-height:36px;font-size:9px}.a2hB button[hidden]{display:none}
+.a2h[data-k=ios] .a2hB{grid-template-columns:minmax(0,200px)}
+.list.lvls.fr{grid-auto-rows:auto}.list.lvls.fr .card.lvl small{margin-top:2px}
+/* B-1119: six cards on the home screen. The odd card out (Settings, no Admin) is a slim wide plank; a short portrait phone drops the tagline so Continue and every card stay on one screen */
+.card.wide:not(.hot){grid-template-columns:auto auto;justify-content:center;justify-items:start;min-height:0;padding:4px 10px 8px;gap:10px}
+.card.wide:not(.hot) img{width:32px;height:32px}
+@media (orientation:portrait) and (max-height:740px){#menu .sub{display:none}#menu .card img{width:32px;height:32px}#menu .card.hot img{width:52px;height:52px}#menu .hub{gap:6px}}
+.trialLink[hidden],#menu .fbLink[hidden]{display:none}/* the display rules above would otherwise show an empty link and leave a gap */
+.card.wide:not(.hot){justify-self:center;width:min(100%,360px)}
+.seg3.goalSeg button{font-size:8px}
+.mcbox .go{font-size:clamp(9px,3vw,12px)}
+@media (orientation:landscape) and (max-height:520px){#menu .card.hot[data-k=fresh] b{font-size:clamp(8px,2.3vh,11px)}}

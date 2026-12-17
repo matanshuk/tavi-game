@@ -25,7 +25,11 @@ async function open(b,{w=960,h=640,init={input:'keys',tier:1,onb:true,tips:{off:
       return {sub:m.textContent.includes('Chapters 1 to 7'),ui,fs:parseFloat(cs.fontSize),op:parseFloat(cs.opacity),info};});
     ok(!r.sub,w+'x'+h+': no "Chapters 1 to 7" under Story');
     ok(new Set(r.ui.map(x=>x[1])).size==r.ui.length,w+'x'+h+': every home card has its own icon ('+r.ui.map(x=>x[1]).join(', ')+')');
-    ok(!/Today|Level|Input|Tempo/.test(r.info)&&/Difficulty: /.test(r.info),w+'x'+h+': info line = difficulty only ("'+r.info+'")');
+    ok(!/Today|Level|Input|Tempo/.test(r.info)&&/Difficulty: /.test(r.info),w+'x'+h+': info line of a player who has not started = difficulty only ("'+r.info+'")');
+    // B-1120: once the player has started, today's progress to the daily goal joins it, each pair on one line
+    await p.evaluate(()=>{__m.prog.played=true;__m.opt.goal=40;__m.toMenu();});
+    const r2=await p.evaluate(()=>{const i=document.getElementById('hubInfo'),kv=[...i.querySelectorAll('.kv')];return {t:i.textContent,fit:kv.every(k=>k.getBoundingClientRect().right<=i.getBoundingClientRect().right+1&&k.scrollWidth<=k.clientWidth+1)};});
+    ok(/Today: 0 \/ 40/.test(r2.t)&&/Difficulty: /.test(r2.t)&&r2.fit,w+'x'+h+': after starting the info line also shows today\'s progress ("'+r2.t+'")');
     ok(r.fs>=10&&r.op>=.8,w+'x'+h+': version stamp is readable ('+r.fs+'px, opacity '+r.op+')');
     await p.close();}
   for(const [streakDays,name] of [[0,'streak 0'],[5,'streak 5']]){
@@ -38,6 +42,29 @@ async function open(b,{w=960,h=640,init={input:'keys',tier:1,onb:true,tips:{off:
       if(w>=1280)ok(num.length>0,name+' desktop: the streak number is drawn in the world ('+num.length+' draws)');
       else ok(true,name+' 320 px: no room beside the panel, the buddy stays hidden ('+num.length+' draws)');
       await p.close();}}
+
+  // ---- B-1119: the Continue button on the home screen ----
+  for(const [w,h] of [[320,568],[375,667],[430,932],[1280,720]]){
+    const p=await open(b,{w,h,init:{input:'keys',tier:1,onb:true,tips:{off:1},goal:40}});
+    const lab=()=>p.evaluate(()=>[document.getElementById('contT').textContent,document.getElementById('contS').textContent]);
+    const fit=()=>p.evaluate(()=>{const c=document.getElementById('contBtn'),q=c.getBoundingClientRect(),pn=document.querySelector('#menu .panel').getBoundingClientRect(),t=[c.querySelector('b'),c.querySelector('small')].filter(e=>e&&!e.hidden);
+      return q.left>=pn.left&&q.right<=pn.right&&t.every(e=>{const r=e.getBoundingClientRect();return r.left>=q.left+8&&r.right<=q.right-8&&r.top>=q.top&&r.bottom<=q.bottom-6;})&&q.bottom<=innerHeight;});
+    ok((await lab()).join('|')=='Start your adventure|'&&await fit(),w+'x'+h+': a fresh player sees "Start your adventure" inside the button and on screen');
+    const cases=[[{sc:{1:1},told:{1:1}},'Continue|Chapter 1 · Stage 2',1,1],[{sc:{1:2},told:{1:1}},'Continue|Chapter 1 · Stage 3',1,2],[{sc:{1:3},told:{1:1}},'Continue|Chapter 1 · Fight the boss',1,'boss'],
+     [{ch:{1:{1:{stars:2,best:1}}},told:{1:1}},'Continue|Chapter 2 · Stage 1',2,0],[{ch:{1:{1:{stars:2}},2:{1:{stars:2}},3:{1:{stars:2}},4:{1:{stars:2}},5:{1:{stars:2}},6:{1:{stars:2}}},sc:{7:3},told:{1:1}},'Continue|Chapter 7 · Fight the boss',7,'boss']];
+    for(const [pr,want,ch,k] of cases){
+      await p.evaluate(x=>{__m.toMenu();__m.prog.sc=x.sc||{};__m.prog.ch=x.ch||{};__m.prog.told=x.told;__m.prog.played=true;__m.toMenu();},pr);await p.waitForTimeout(120);
+      const f=await fit();ok((await lab()).join('|')==want&&f,w+'x'+h+': "'+want.replace('|',': ')+'"'+(f?' fits the button':' DOES NOT FIT'));
+      if(w==1280||w==320){// one tap starts the right stage (the Premium-locked chapter 7 only opens the Premium screen without payments on: not here)
+        await p.click('#contBtn');await p.waitForFunction(()=>__m.G.state!='menu',null,{timeout:15000});await p.waitForTimeout(150);
+        const s=await p.evaluate(()=>({ch:__m.G.ch,mode:__m.G.mode,cfg:__m.G.lastCfg}));
+        ok(s.mode=='story'&&s.ch==ch&&(k=='boss'?s.cfg.how=='boss':(s.cfg.stage||0)==k&&s.cfg.how!='boss'),w+'x'+h+': one tap starts chapter '+ch+' '+(k=='boss'?'boss':'stage '+(k+1)));
+        await p.evaluate(()=>__m.toMenu());}}
+    await p.evaluate(()=>{for(let i=1;i<=7;i++)__m.prog.ch[i]={1:{stars:3,best:1}};__m.toMenu();});
+    ok((await lab()).join('|')=='Story complete|Pick any stage on the map'&&await fit(),w+'x'+h+': journey complete: "Story complete"');
+    await p.click('#contBtn');await p.waitForTimeout(300);
+    ok(await p.evaluate(()=>!document.getElementById('scr').hidden&&document.getElementById('scrT').textContent=='Story'),w+'x'+h+': ...and it opens the map');
+    await p.close();}
 
   // ---- B-1031: chapter panel on the story map ----
   {const p=await open(b,{w:375,h:700});

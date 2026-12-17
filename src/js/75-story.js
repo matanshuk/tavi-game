@@ -1,9 +1,12 @@
 // 75-story.js (story/data): Story text, portraits and the story player.
 // ---------- story ----------
 const seqTxt=()=>G.run.seq.join('  ');
-const S1=[['s1','Narrator','Every night, the boy played the same chord.'],['s1','Narrator','Tonight, the piano played back.'],['s1b','Kid','W-what is happening?!'],
+// B-1114: a new player reads only S1A before the first chord; S1B (the rest of the opening) comes after the first stage (storyRest). Everyone else gets the whole S1.
+const S1A=[['s1','Narrator','Every night, the boy played the same chord.'],['s1','Narrator','Tonight, the piano played back.']];
+const S1B=[['s1b','Kid','W-what is happening?!'],
  ['s2','Kid','Hello? Why is everything so... quiet?'],['s2','Narrator','The Major Meadow had lost its color. And its song.'],
  ['s3','Narrator','A white baton was in his hand. He pointed it at a wilted flower, and played.'],['s3','Kid','Whoa. The music brings the color back!'],tipSlide('s3','tip.s3','Play the chord on each sign. Flowers bloom, rocks melt into music, imps get blasted.',1)];
+const S1=[...S1A,...S1B];
 const S4=[['s4','Narrator','Out of the cracks crawled the Noise Imps. They eat color.'],['s4','Kid','They hate harmony? Then let us give them some.']];
 const S5=[['s5','Metronome','TICK. TOCK. TOO. SLOW. EVERY-THING. OFF. BEAT.'],['s5','Kid','He is not evil... he is just broken. I can fix him!'],tipSlide('s5','tip.s5',()=>'Defend 3 times. Then his core opens: play '+seqTxt()+' right on the beat. PERFECT hits count double.',1)];
 const END=[['s6','Metronome','Tick... tock... Thank you, little conductor. The beat is back.'],['s6','Narrator','Color poured over the hills, and the meadow sang again.'],
@@ -79,7 +82,7 @@ const V_END=[['v6','Narrator','Static held his chord, and held it, and held it. 
 // the optional line on the first miss in the Static fight
 const V_MISS=[['v5','Static','HA! A wrong note! Everyone heard!'],['v5','Kid','So what? I keep playing.']];
 const ST={
- 1:{intro:S1,after:{0:nx=>story(S4,nx)},preboss:S5,end:END,lose:'The meadow is waiting.',bossLose:'The metronome is still ticking wrong. Try the fight again.',healed:'The beat is back!',
+ 1:{intro:S1,after:{0:nx=>afterStage1(nx)},preboss:S5,end:END,lose:'The meadow is waiting.',bossLose:'The metronome is still ticking wrong. Try the fight again.',healed:'The beat is back!',
   banner:[()=>['Stage 1 of 3',G.tutor?'Take your time: play the chord on the sign':'Play the chord on the sign'],['Stage 2 of 3','Noise Imps! Show them some harmony'],['Stage 3 of 3','Feel the beat: signs land on it']]},
  2:{intro:F_INTRO,after:{0:nx=>story(F_CAGE,()=>startCage(()=>{G.party=['min'];story(F_JOIN,nx);}))},preboss:F_BOSS,end:F_END,lose:'The forest is still dark.',bossLose:'The willow still only hears herself. Try again.',healed:'She can hear you!',
   banner:[['Stage 1 of 3','Light the forest with minor chords'],['Stage 2 of 3','Mino is with you: minor chords call his rain wave'],['Stage 3 of 3','Minor and major together, on the beat']]},
@@ -108,9 +111,14 @@ function story(list,done){SQ=list.map(s=>[s[0],s[1],typeof s[2]=='function'?s[2]
 function nextSlide(){const s=SQ.shift();if(!s){$('story').hidden=true;if(storyKb){storyKb=false;if(G.state=='story')showKb(true);}const d=SD;SD=null;cur=null;d&&d();return;}cur=s;
  if(s[0]!=lastImg){const el=$('sImg');el.style.opacity=0;const src=storySrc(s[0]);setTimeout(()=>{el.src=src;el.style.opacity=1;},lastImg?200:0);lastImg=s[0];}
  $('sWho').textContent=s[1] in WHO?WHO[s[1]]:s[1];portrait(s[1]);$('sTxt').textContent='';typ=0;shown=0;$('sTip').hidden=true;}
-function storyTick(dt){if(!cur||$('story').hidden)return;const s=cur[2];if(shown>=s.length){$('sTip').hidden=false;return;}if(tpause>0){tpause-=dt;return;}typ+=dt*38;const n=Math.min(s.length,Math.floor(typ));if(n>shown){for(let i=shown;i<n;i++)if(i%2==0&&s[i]!=' ')blip(cur[1],i);shown=n;$('sTxt').textContent=s.slice(0,n);const ch=s[n-1];if(n<s.length&&/[.!?]/.test(ch)&&!/[.!?]/.test(s[n]||'')){tpause=.32;typ=n;}else if(ch==','){tpause=.14;typ=n;}}}
+function storyTick(dt){if(!cur||$('story').hidden||$('rot').classList.contains('show'))return;// B-1114: the text waits while the phone is asked to turn
+ const s=cur[2];if(shown>=s.length){$('sTip').hidden=false;return;}if(tpause>0){tpause-=dt;return;}typ+=dt*38;const n=Math.min(s.length,Math.floor(typ));if(n>shown){for(let i=shown;i<n;i++)if(i%2==0&&s[i]!=' ')blip(cur[1],i);shown=n;$('sTxt').textContent=s.slice(0,n);const ch=s[n-1];if(n<s.length&&/[.!?]/.test(ch)&&!/[.!?]/.test(s[n]||'')){tpause=.32;typ=n;}else if(ch==','){tpause=.14;typ=n;}}}
 function storyTap(){if(!cur)return;if(shown<cur[2].length){shown=cur[2].length;typ=shown;$('sTxt').textContent=cur[2];$('sTip').hidden=false;}else nextSlide();}
 // B-1039: a turned phone or resized window draws the frame again for the new shape of the picture area
 addEventListener('resize',()=>{if($('story').hidden||!SCENES[lastImg])return;const src=storySrc(lastImg),el=$('sImg');if(el.dataset.k!=lastImg+src.length){el.dataset.k=lastImg+src.length;el.src=src;}});
 $('sCap').onclick=storyTap;$('sImg').onclick=storyTap;$('sSkip').onclick=()=>{SQ=[];nextSlide();};
 {let lt=performance.now();const loop=ts=>{storyTick(Math.min(.05,(ts-lt)/1000));lt=ts;requestAnimationFrame(loop);};requestAnimationFrame(loop);}
+
+// B-1114: after stage 1. A new player first gets "Too easy?" (levelAsk), then the rest of the opening story and the imps (storyRest); prog.fr = 1 while the rest is still owed.
+function storyRest(nx){const first=prog.fr==1;if(first){prog.fr=0;saveProg();}story(first?[...S1B,...S4]:S4,nx);}
+function afterStage1(nx){if(prog.fr==1&&G.lastCfg&&G.lastCfg.first)levelAsk(()=>storyRest(nx));else storyRest(nx);}

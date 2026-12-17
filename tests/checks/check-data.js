@@ -35,8 +35,8 @@ function grab(name) {
   throw new Error('check-data: could not find the end of "' + name + '"');
 }
 
-const NAMES = ['GB', 'tdx', 'EASY_GB1', 'EASY_CLOSE', 'gbFor', 'maxRun', 'VERDICT_MIN', 'MASTERED_MIN', 'MASTERED_AT', 'SOLID_AT', 'SHAKY_AT', 'RECENT_MAX', 'VERDICTS', 'chordVerdict', 'chordTrend', 'SCALES', 'SCALE_TRI', 'SCALE_SEV', 'scaleChords', 'COACH_MAX', 'TOUR', 'tipSeen', 'tipMark', 'tipOnce', 'tipSlide', 'LET', 'TYPES', 'RPC', 'pcOf', 'chord', 'SP', 'trans', 'UPG', 'simplify', 'CHAPTERS', 'PWORLDS', 'KEYED_LVL', 'keyLabel', 'FAMOUS',
-  'keyChords', 'PQUAL', 'PQSUS', 'pquals', 'CH', 'invert', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'I_INTRO', 'I_MIRROR', 'I_JOIN', 'I_BOSS', 'I_END', 'V_INTRO', 'V_AFTER', 'V_BOSS', 'V_END', 'V_MISS', 'ST', 'partyFor', 'partyEnd', 'qc', 'resolves', 'BT', 'STATIC_MECH'];
+const NAMES = ['GB', 'tdx', 'EASY_GB1', 'EASY_CLOSE', 'gbFor', 'maxRun', 'VERDICT_MIN', 'MASTERED_MIN', 'MASTERED_AT', 'SOLID_AT', 'SHAKY_AT', 'RECENT_MAX', 'VERDICTS', 'chordVerdict', 'chordTrend', 'SCALES', 'SCALE_TRI', 'SCALE_SEV', 'scaleChords', 'COACH_MAX', 'HINTS', 'tipSeen', 'tipMark', 'tipOnce', 'tipSlide', 'LET', 'TYPES', 'RPC', 'pcOf', 'chord', 'SP', 'trans', 'UPG', 'simplify', 'CHAPTERS', 'PWORLDS', 'KEYED_LVL', 'keyLabel', 'FAMOUS',
+  'keyChords', 'PQUAL', 'PQSUS', 'pquals', 'CH', 'invert', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1A', 'S1B', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'I_INTRO', 'I_MIRROR', 'I_JOIN', 'I_BOSS', 'I_END', 'V_INTRO', 'V_AFTER', 'V_BOSS', 'V_END', 'V_MISS', 'ST', 'partyFor', 'partyEnd', 'qc', 'resolves', 'BT', 'STATIC_MECH'];
 const code = NAMES.map(grab).join(';\n') + ';\n({' + NAMES.join(',') + '})';
 const D = vm.runInNewContext(code, { W: 640, H: 360, GY: 294, FY: 306, TX: 170, opt: { tips: { off: 1 } }, saveOpt() {} });
 
@@ -318,9 +318,15 @@ if (uniq.length) {
   if (!eq(D.scaleChords(7, 'mixo', true), ['G7', 'Am7', 'Bm7b5', 'Cmaj7', 'Dm7', 'Em7', 'Fmaj7'])) bad('scale mixolydian', 'G mixolydian 7ths wrong: ' + D.scaleChords(7, 'mixo', true));
   if (!eq(D.scaleChords(0, 'blues', true), ['C7', 'F7', 'G7']) || !eq(D.scaleChords(0, 'blues', false), ['C7', 'F7', 'G7'])) bad('scale blues', 'blues must ask I7, IV7, V7');
 }
-{ // B-1091: one tutorial, a tour of the home screen: every step short enough for a 320 px phone; a pointer only to a home-screen card
-  if (!Array.isArray(D.TOUR) || D.TOUR.length < 5) bad('TOUR', 'the tutorial needs its steps');
-  for (const s of D.TOUR || []) { if (!s.t) bad('TOUR', 'a step needs t'); else if (s.t.length > D.COACH_MAX) bad('TOUR', 'too long (' + s.t.length + '): ' + s.t); if (s.sel && !/^\[data-go="(story|practice|chal|progress|settings)"\]$/.test(s.sel)) bad('TOUR', 'points at something not on the home screen: ' + s.sel); }
+{ // B-1114: a new player reads 2 to 3 story lines before the first chord (S1A); the rest of the opening (S1B) comes after stage 1; everyone else gets the whole S1
+  if (!D.S1A || D.S1A.length < 2 || D.S1A.length > 3) bad('S1A', 'a new player gets 2 to 3 story lines before the first chord, found ' + (D.S1A && D.S1A.length));
+  if (JSON.stringify(D.S1.map(x => typeof x[2] == 'function' ? 'tip' : x.join('|'))) !== JSON.stringify([...D.S1A, ...D.S1B].map(x => typeof x[2] == 'function' ? 'tip' : x.join('|')))) bad('S1', 'S1 must be S1A followed by S1B');
+  for (const sl of D.S1A) if (!D.SCENES[sl[0]]) bad('S1A', 'a slide uses a picture that is not in SCENES: ' + sl[0]);
+}
+{ // B-1116: three short hints (story map, Practice, Progress), each short enough for a 320 px phone; the tour of B-1091 is gone
+  if (D.TOUR !== undefined) bad('TOUR', 'B-1116: the home-screen tour was removed');
+  if (!D.HINTS || Object.keys(D.HINTS).sort().join() !== 'practice,progress,story') bad('HINTS', 'needs exactly the hints story, practice and progress');
+  for (const [k, t] of Object.entries(D.HINTS || {})) if (!t || t.length > D.COACH_MAX) bad('HINTS.' + k, 'missing or too long (max ' + D.COACH_MAX + '): ' + t);
 }
 { // B-1074: the cloud merge (src/js/17-cloud.js) is pure: it loads on its own and keeps the better of each value, the same when merged twice
   const C = vm.runInNewContext(fs.readFileSync(path.join(JS, '17-cloud.js'), 'utf8') + '\n({mergeProgress,mergeBest,cloudOn,CLOUD})', { window: {} });
