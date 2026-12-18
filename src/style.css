@@ -550,3 +550,15 @@ html.big .seg button,html.big .seg3 button{padding-left:22px;padding-right:22px}
 @media (orientation:landscape) and (max-height:340px){#menu .card:not(.hot){padding-bottom:11px}#menu .card img{width:18px;height:18px}#menu .card.hot img{width:30px;height:30px}#menu .card.hot,html.big #menu .card.hot{padding-top:6px;padding-bottom:6px}#menu .card.wide:not(.hot){padding-top:6px;padding-bottom:8px}#menu .sub{display:none}}
 @media (orientation:landscape) and (max-height:340px){#menu .hub{gap:2px}#menu .panel{row-gap:0}}
 @media (orientation:landscape) and (max-height:340px){#menu .panel>.hub{gap:2px}}
+/* B-1138: Ear training (91-ear.js) */
+.earTop{display:flex;justify-content:space-between;gap:8px;font:var(--fs)/1.4 var(--pf)}
+.earPlay{justify-content:center}
+.earA{justify-content:center}.earA button{min-height:52px;min-width:88px;padding:8px 12px}.earA button:disabled{cursor:default}
+.earA button.earNo{border-image-source:var(--ui-wp);opacity:.7;text-decoration:line-through}
+.earPad button{min-width:56px;min-height:56px;padding:8px 10px;display:grid;align-content:center;gap:4px;font:var(--fh2)/1.1 var(--px)}.earPad small{font:var(--fs)/1.2 var(--pf)}
+.earSlots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.earSlot{min-width:48px;height:52px;display:grid;place-items:center;border:3px solid var(--ink);background:#fff;color:var(--ink);font:var(--fh2) var(--px)}
+.earSlot.ok{background:#bdf0b0}.earSlot.no{background:#ffc4b8}
+.earMsg{margin:0;font:600 var(--fb)/1.4 var(--pf)}.earMsg.ok{color:#1d7a3a}.earMsg.no{color:#7a1503}
+html.big .earA button{padding:8px 22px}html.big .earPad button{padding:8px 14px}
+.earMode{justify-content:center}

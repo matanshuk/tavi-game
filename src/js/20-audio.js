@@ -70,7 +70,7 @@ function musicPlayer(c,out,id){const T=musicCompile(id),D=T.D,lp=c.createBiquadF
 // the first tap anywhere creates and starts the audio (so the menu music can start without opening a screen first); until then nothing plays: iPhone rules
 addEventListener('click',()=>{if(!ac)ensureAudio();if(ac.state=='suspended')ac.resume().catch(()=>{});},true);
 const MUSIC={id:null,gain:null,h:null,old:[]};
-const musicWanted=()=>!!ac&&ac.state=='running'&&opt.music!==false&&!opt.mute&&!playing()&&G.state!='dying'&&!document.hidden;
+const musicWanted=()=>!!ac&&ac.state=='running'&&opt.music!==false&&!opt.mute&&!playing()&&G.state!='dying'&&!document.hidden&&!earOpen();
 // which track fits the screen (B-1107): a story scene = story, every other screen (home, map, practice, results, the end card...) = menu, so moving between them never restarts the melody
 const musicScreen=()=>G.state=='story'&&!$('story').hidden?'story':'menu';
 function musicRetire(now,tau){const M=MUSIC;if(!M.h)return;M.h.halt();M.gain.gain.cancelScheduledValues(now);M.gain.gain.setValueAtTime(M.gain.gain.value,now);M.gain.gain.setTargetAtTime(0,now,tau);M.old.push({h:M.h,g:M.gain,at:now+tau*6});M.h=M.gain=M.id=null;}

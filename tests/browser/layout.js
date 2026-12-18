@@ -25,6 +25,11 @@ const SCREENS=[
   ['story map info',()=>{__m.openScr('story');document.querySelector('.jmap .nd:not([disabled])').click();}],
   ['practice',()=>{__m.openScr('practice');document.querySelectorAll('.more').forEach(m=>m.hidden=false);}],
   ['free practice',()=>__m.openScr('free')],
+  ['ear training (chord types)',()=>{__m.EQ=null;__m.EAR.mode='types';__m.EAR.types=['maj','min'];__m.openScr('ear');}],// B-1138
+  ['ear training (progressions, all 7)',()=>{__m.EQ=null;__m.EAR.mode='prog';__m.EAR.degs=[1,2,3,4,5,6,7];__m.EAR.len=5;__m.openScr('ear');}],
+  ['ear training (every type, a wrong answer)',()=>{__m.EAR.mode='types';__m.EAR.types=['maj','min','sus4','sus2','dim','aug','7','maj7','m7','m7b5','dim7'];__m.openScr('ear');__m.earStart();document.querySelector('.earA button:not([data-v="'+__m.EQ.q.id+'"])').click();}],
+  ['ear training (5 chords, answered)',()=>{__m.EAR.mode='prog';__m.EAR.degs=[1,2,3,4,5,6,7];__m.EAR.len=5;__m.openScr('ear');__m.earStart();for(let i=0;i<5;i++)document.querySelector('.earPad button').click();}],
+  ['ear training (results)',()=>{__m.EAR.mode='types';__m.EAR.types=['maj','min','sus4','dim'];__m.openScr('ear');__m.earStart();__m.EQ.miss={'Sus4 (you said Major)':2,'Dim (you said Minor)':1};__m.EQ.over=true;__m.openScr('ear');}],
   ['challenges (daily, speed)',()=>__m.openScr('chal')],
   ['progress, badges',()=>__m.openScr('progress')],
   ['settings',()=>__m.openScr('settings')],
