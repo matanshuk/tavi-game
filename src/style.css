@@ -551,3 +551,9 @@ html.big .seg button,html.big .seg3 button{padding-left:22px;padding-right:22px}
 @media (orientation:landscape) and (max-height:340px){#menu .card:not(.hot){padding-bottom:11px}#menu .card img{width:18px;height:18px}#menu .card.hot img{width:30px;height:30px}#menu .card.hot,html.big #menu .card.hot{padding-top:6px;padding-bottom:6px}#menu .card.wide:not(.hot){padding-top:6px;padding-bottom:8px}#menu .sub{display:none}}
 @media (orientation:landscape) and (max-height:340px){#menu .hub{gap:2px}#menu .panel{row-gap:0}}
 @media (orientation:landscape) and (max-height:340px){#menu .panel>.hub{gap:2px}}
+/* B-1137: on a computer screen the home screen has no parchment board: the logo and the buttons stand on the world itself (Matan did not like the wide rectangle) */
+@media (orientation:landscape) and (min-width:760px) and (min-height:521px){
+ #menu{background:radial-gradient(ellipse at center,rgba(20,10,24,.05),rgba(20,10,24,.35))}
+ #menu .panel{border-image:none;border-color:transparent;filter:none;overflow:visible}
+ #menu .sub,#menu .note,#ver,#menuLegal,#menuLegal a{color:#fff4dc;text-shadow:2px 0 0 #2b1a12,-2px 0 0 #2b1a12,0 2px 0 #2b1a12,0 -2px 0 #2b1a12,2px 2px 0 #2b1a12}
+}
