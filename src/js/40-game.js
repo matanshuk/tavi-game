@@ -96,7 +96,7 @@ const sameCh=(a,b)=>!!b&&a.key==b.key&&a.bass==b.bass;
 function nextChord(){for(let n=0;n<64;n++){if(!G.queue.length)G.queue=[...G.src()];if(!sameCh(CH[G.queue[0]],G.lastCh))break;if(n<63)G.queue.shift();}return G.lastCh=CH[G.queue.shift()];}
 const pick=a=>a[Math.random()*a.length|0];
 function startStage(i){
- Object.assign(G,{state:'play',stage:i,obs:[],done:0,lives:G.run.lives,maxLives:G.run.lives,combo:0,queue:[],lastCh:null,boss:null,paused:false,armed:null,last:null,last2:null,beat0:T,nextArr:0,gi:0,spawned:0,prevSp:null,pendGap:null,hold:false,wasHold:false,next:0,ev:null});
+ Object.assign(G,{state:'play',dieT:0,stage:i,obs:[],done:0,lives:G.run.lives,maxLives:G.run.lives,combo:0,queue:[],lastCh:null,boss:null,paused:false,armed:null,last:null,last2:null,beat0:T,nextArr:0,gi:0,spawned:0,prevSp:null,pendGap:null,hold:false,wasHold:false,next:0,ev:null});
  if(G.run.warp){G.grey=1;G.warpI=0;setBpm(G.run.bpm);setStageWorld(i,0);G.staticT=0;}
  if(G.mode=='story'||G.mode=='party')G.color=G.colorT=Math.max(G.color,i/3*.85);Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1,win:0});
  {const bn=G.run.banner?G.run.banner[i]:[G.run.title,G.mode=='speed'?'It gets faster every 4 chords':G.mode=='daily'?G.run.fam.name+' · 3 hearts':'Play the chord on each sign'];const b=bannerTip(i,typeof bn=='function'?bn():bn);G.banner={t:T,a:b[0],b:b[1]};}$('btns').hidden=false;syncPractice();
@@ -204,7 +204,7 @@ function fail(o,why){
  if(o.type=='imp')o.att=T;
  if(!G.run.free)G.lives--;hero.hurt=.7;hero.kx=o.type=='rock'?-26:-14;if(o.type=='rock')hero.kt=0;G.shake=7;G.sdx=-1;G.flash=1;G.stop=.06;sfx('hurt');
  popText(why||'Ouch!',TX+10,FY-110,'#ffb3a8');
- if(G.lives<=0&&!G.run.free){G.state='dying';after(.8,gameOver);}
+ if(G.lives<=0&&!G.run.free){G.state='dying';G.dieT=T;after(.8,gameOver);}
 }
 function gameOver(){if(G.state!='dying')return;markHard(true);cloudRunEnd('lose');const wasBoss=!!G.boss;G.state='over';$('btns').hidden=true;showKb(false);
  if(G.mode=='daily'||G.mode=='speed'){runEnd(false);return;}

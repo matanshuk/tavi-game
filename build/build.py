@@ -44,6 +44,13 @@ for k,f,n in [('wt_idle','idle',6),('wt_warn','warning',7),('wt_slam','root_slam
 SB=PL+'/streak_buddy/'
 for k,f,n in [('sb1','stage1_float',6),('sb2','stage2_float',6),('sb3','stage3_float',6),('sb4','stage4_float',6),('sb_hatch','hatch',9),('sb2_happy','happy',7),('sb2_sad','sad',5),('sb2_freeze','freeze',7),('sb_out','go_out',6),
  ('sb1_happy','stage1_happy',7),('sb1_sad','stage1_sad',5),('sb1_freeze','stage1_freeze',7),('sb3_happy','stage3_happy',7),('sb3_sad','stage3_sad',5),('sb3_freeze','stage3_freeze',7),('sb4_happy','stage4_happy',7),('sb4_sad','stage4_sad',5),('sb4_freeze','stage3_freeze',7)]: strip(k,SB+f+'.png',n)
+# round 12: PixelLab animations (assets/pl/anim): the buddy walking and celebrating (4 stages), the hero losing and listening, the reward chest
+AN=PL+'/anim/'
+strip('sb1_walk',AN+'buddy_stage1_walk.png',8);strip('sb1_cele',AN+'buddy_stage1_celebrate.png',8)
+strip('sb2_walk',AN+'buddy_stage2_walk.png',8);strip('sb2_cele',AN+'buddy_stage2_celebrate.png',8)
+strip('sb3_walk',AN+'buddy_stage3_walk.png',8);strip('sb3_cele',AN+'buddy_stage3_celebrate.png',8)
+strip('sb4_walk',AN+'buddy_stage4_walk.png',8);strip('sb4_cele',AN+'buddy_stage4_celebrate.png',8)
+strip('h_lose',AN+'hero_lose.png',8);strip('h_listen',AN+'hero_listen.png',6);strip('h_listen0',AN+'hero_listen_start.png',3);strip('chest',AN+'chest_open.png',8)
 BF=PL+'/boss_fx/'
 strip('bf_crack',BF+'metronome_crack.png',9);strip('wt_sing',BF+'tree_sing.png',9);strip('bell_ring',BF+'bell_ring.png',9);single('bell_base',BF+'bell_base.png')
 # B-1014: PixelLab bosses of chapters 4-7, the Giant Bell's holder and the Willow's and Bell's attacks (assets/pl/bosses2)
@@ -161,7 +168,7 @@ for k,v in REMIX_UI.items():
 #   tavi-piano.js  piano samples: loaded after that
 # They are plain scripts that set globals (not fetch/ES modules), so the game still opens from file:// in Chrome.
 import hashlib
-LATE=('w_','wp_','wt_','b_','bf_','bell_','sb','jk_','sd_','pm_','st_','bn_','bh_')
+LATE=('w_','wp_','wt_','b_','bf_','bell_','sb','jk_','sd_','pm_','st_','bn_','bh_','h_lose','h_listen','chest')
 core={k:v for k,v in IMG.items() if not k.startswith(LATE)};late={k:v for k,v in IMG.items() if k.startswith(LATE)}
 OUT={}
 def bundle(fn,obj):

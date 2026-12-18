@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
 const mock = require('./cloudMock');
 const URL = 'file://' + path.resolve(__dirname, '..', '..', 'index.html');
 const fails = [], errs = [];
-require('fs').mkdirSync(path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1098'), { recursive: true });
+require('fs').mkdirSync(path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1098'), { recursive: true });require('fs').mkdirSync(path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1126'), { recursive: true });
 const ok = (c, msg) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails.push(msg); };
 const OPT = { input: 'keys', tier: 1, onb: true, tips: { off: 1 }, goal: 40 };// goal: the daily-goal question (B-1120) comes before the first offer, so these tests start with a goal chosen; firstrun.js checks the question
 const PAY = { mode: 'live', env: 'sandbox', token: 'test_token', price: { monthly: 'pri_month', lifetime: 'pri_life' }, label: { monthly: '$4.99 a month', lifetime: '$19.99 once, forever' } };
@@ -194,7 +194,7 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     ok(g.price[0][0] == '$4.99' && g.price[1][0] == '$19.99' && g.price[0][1] >= 14 && g.price[1][1] >= 14, 'B-1098: the price is the large line of each plan (' + JSON.stringify(g.price) + ')');
     ok(Math.abs(g.h[0] - g.h[1]) < 1, 'B-1098: both plan buttons are the same height (' + g.h + ')');
     ok(g.rows.length == 6 && g.th.join() == ',Free,Premium' && /Chapters 4-7/.test(g.rows[1]) && /Daily run, Speed Climb/.test(g.rows[5]), 'B-1109: the Free vs Premium table has its rows: ' + g.rows.length);
-    ok(g.best == 'BEST VALUE' && g.eq == '= 4 months', 'B-1100: Lifetime is marked Best value, "= 4 months"');
+    ok(g.best == 'BEST VALUE' && g.eq == 'costs like 4 months of Monthly', 'B-1100: Lifetime is marked Best value, "costs like 4 months of Monthly" (B-1132)');
     ok(g.free == 'Continue free', 'B-1109: Continue free is on the Premium screen');
     ok(/Less than one piano lesson/.test(await txt(p)) && /14-day money-back guarantee/.test(await txt(p)), 'B-1100: "less than one piano lesson" and the 14-day guarantee lines');
     ok(!/never|\bwas \$|hurry|last chance/i.test((await txt(p)).replace(/never offered again/i, '')), 'no fake urgency words, no "was" price');
@@ -226,7 +226,7 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     ok((await p.evaluate(() => document.querySelectorAll('#scrB .premTag').length)) == 0, 'free week: no PREMIUM tags on the map');
     await p.evaluate(() => __m.toMenu()); await p.waitForTimeout(200);
     const home = await p.evaluate(() => { const e = document.getElementById('trialLine'); return !e.hidden && e.getClientRects().length ? e.textContent : ''; });
-    ok(/^Your free Premium ends in 6d 23h$|^Your free Premium ends in 7d 0h$/.test(home), 'free week: the home screen counts down: "' + home + '"');
+    ok(/^Free Premium ends in 6d 23h$|^Free Premium ends in 7d 0h$/.test(home), 'free week: the home screen counts down: "' + home + '"');
     await p.click('#trialLine'); await p.waitForTimeout(300);
     ok(await scr(p) == 'Tavi Premium' && /Your free Premium ends in \d+d \d+h/.test(await txt(p)), 'free week: the countdown opens the Premium screen, which shows it too');
     // day 6 and a half is on, day 7 and a bit is over; paying ends the countdown
@@ -337,6 +337,22 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'screens', 'premium-' + w + '.png') });
     await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1098', 'premium-' + w + '.png') });
     await S.ctx.close();
+  }
+
+  // B-1126: bigger readable text must not bring scrolling back: the Premium screen and the home screen fit without scrolling (Matan asked for this explicitly) at every size that matters
+  for (const [w, h] of [[1280, 720], [960, 640], [844, 390], [667, 375], [430, 932], [375, 667], [320, 568]]) {
+    for (const [what, prog] of [['free week over', { ...OLD(), off: { end: 1, d0: 1, b3: 1 }, offerDay: Math.floor(Date.now() / DAY) }], ['inside the free week', { trial0: Date.now() - 4 * DAY + 3600000, lk: 1, played: true, tot: 50, off: { d0: 1 } }]]) {
+      const S = await open(b, { session: true }, { vw: w, vh: h, prog }), p = S.p;
+      await p.waitForFunction(() => __m.cloudSt.user, null, { timeout: 10000 });
+      await p.evaluate(() => { __m.toMenu(); }); await p.waitForTimeout(400);
+      const hm = await p.evaluate(() => { const pn = document.querySelector('#menu .panel'); return { vis: !document.getElementById('menu').hidden, sh: pn.scrollHeight, ch: pn.clientHeight }; });
+      ok(!hm.vis || hm.sh <= hm.ch + 1, 'no scroll ' + w + 'x' + h + ' (' + what + '): the home screen fits (' + hm.sh + ' <= ' + hm.ch + ')');
+      await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(400);
+      const pm = await p.evaluate(() => { const pn = document.querySelector('#scr .panel'); return { sh: pn.scrollHeight, ch: pn.clientHeight, t: document.getElementById('scrT').textContent }; });
+      ok(pm.t == 'Tavi Premium' && pm.sh <= pm.ch + 1, 'no scroll ' + w + 'x' + h + ' (' + what + '): the Premium screen fits (' + pm.sh + ' <= ' + pm.ch + ')');
+      if (what == 'free week over') await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1126', 'premium-' + w + 'x' + h + '.png') });
+      await S.ctx.close();
+    }
   }
 
   // the free-week line on the home screen fits (B-1100)

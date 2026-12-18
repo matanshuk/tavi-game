@@ -6,9 +6,9 @@ const celeTitleCase=s=>String(s||'').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUp
 // what a moment shows: the big line, the small line, a medal (1 bronze to 3 gold), the animation (buddy strip or the hero), whether it can be shared
 function celeInfo(key,n){
  if(key[0]=='c'&&key[1]=='h'){const C=CHAPTERS[+key.slice(2)]||CHAPTERS[1],first=key=='ch1';return {title:first?'Your first boss!':'Boss beaten!',line:celeTitleCase(C.bossName)+(first?' is beaten.':' falls.'),medal:3,hero:1,share:1};}
- if(key[0]=='c')return {title:key=='c1000'?'1,000 chords!':key.slice(1)+' chords!',line:'You have played '+(+key.slice(1)).toLocaleString('en-US')+' chords. Keep going!',medal:key=='c100'?1:key=='c500'?2:3,hero:1,share:1};
- if(key.slice(0,2)=='sk')return {title:n+'-day streak!',line:'You played '+n+' days in a row. Your buddy is proud.',medal:n<7?1:n<14?2:3,buddy:n==3?'sb_hatch':'sb'+bStage(n)+'_happy',share:n==7};// TODO(art): the buddy "celebrate" animation goes here when it exists
- return {title:'Streak saved!',line:'Your buddy saved your '+n+'-day streak!',medal:0,buddy:'sb'+bStage(n)+'_happy'};}
+ if(key[0]=='c')return {title:key=='c1000'?'1,000 chords!':key.slice(1)+' chords!',line:'You have played '+(+key.slice(1)).toLocaleString('en-US')+' chords. Keep going!',medal:key=='c100'?1:key=='c500'?2:3,chest:1,share:1};
+ if(key.slice(0,2)=='sk')return {title:n+'-day streak!',line:'You played '+n+' days in a row. Your buddy is proud.',medal:n<7?1:n<14?2:3,buddy:'sb'+bStage(n)+'_cele',share:n==7};
+ return {title:'Streak saved!',line:'Your buddy saved your '+n+'-day streak!',medal:0,buddy:'sb'+bStage(n)+'_cele'};}
 let celeRun=null;
 // shows the next waiting moment over the main menu; then() runs when the queue is empty (or at once, returning false, if there is nothing to show)
 function celeShow(then){
@@ -21,7 +21,10 @@ function celeShow(then){
  const c=$('celC'),x=c.getContext('2d');x.imageSmoothingEnabled=false;const t0=performance.now();let run=true;celeRun=i;
  const SP=[[10,18],[112,12],[20,92],[104,96],[60,6],[6,56],[118,52]];// twinkling pixel sparks round the picture
  const tick=()=>{if(!run)return;const e=(performance.now()-t0)/1000;x.clearRect(0,0,128,112);
-  const nm=i.buddy||'h_victory',m=META[nm];if(m&&im[nm]){const f=Math.floor(e*(i.buddy?9:8))%m.n,s=Math.min(1.5,96/Math.max(m.fw,m.fh)*(i.buddy?1:1.3));x.drawImage(im[nm],f*m.fw,0,m.fw,m.fh,Math.round(64-m.fw*s/2),Math.round(100-m.by*s),Math.round(m.fw*s),Math.round(m.fh*s));}
+  // the buddy's celebrate strip (a small hop in the middle frames), the reward chest (opens once, then glows), else the hero's victory strip
+  const nm=i.chest&&im.chest?'chest':i.buddy&&im[i.buddy]?i.buddy:i.buddy?'sb'+bStage(n)+'_happy':'h_victory',m=META[nm];
+  if(m&&im[nm]){const fr=Math.floor(e*(i.buddy?9:8)),f=nm=='chest'?Math.min(m.n-1,fr):fr%m.n,s=Math.min(1.5,96/Math.max(m.fw,m.fh)*(i.buddy||nm=='chest'?1:1.3)),hop=/_cele$/.test(nm)&&f>=2&&f<=6?Math.round(Math.sin((f-2)/4*Math.PI)*12):0;
+   x.drawImage(im[nm],f*m.fw,0,m.fw,m.fh,Math.round(64-m.fw*s/2),Math.round(100-m.by*s)-hop,Math.round(m.fw*s),Math.round(m.fh*s));}
   SP.forEach(([px,py],k)=>{const a=Math.sin(e*4+k*1.7);if(a<0)return;x.fillStyle=k%2?'#fff4dc':'#ffe066';x.fillRect(px,py,2,2);if(a>.5){x.fillRect(px-2,py,6,2);x.fillRect(px,py-2,2,6);}});
   requestAnimationFrame(tick);};tick();
  $('celO').hidden=false;sfx('fanfare');

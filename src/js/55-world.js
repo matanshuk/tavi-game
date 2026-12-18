@@ -522,11 +522,20 @@ function drawWillow(b){const healed=b.anim=='b_healed',sing=b.open&&b.cnt&&T>=b.
 }
 // the Giant Bell hangs from the hook of its wooden holder (a floating gallows; the chain gets shorter when a sus chord lifts the bell)
 const BELL_HOOK=112;   // lowered so the holder's top beam stays under the HUD (hearts, HP bar)
+// the bell's wooden holder (frame_wide.png, 256x192): the beam stays under the HUD, so the posts are lengthened until their stone feet stand on the ground (FY), by repeating
+// the carved post piece (art rows 86-148, then rows 150-162 for the rest) under each post; only the post columns are copied, so the hook in the middle is never repeated
+const BF={top:148,rep:[86,148],fill:[150,162],foot:148,cols:[[0,31],[225,31]]};
+function drawBellFrame(px){const f=im.bh_frame,x0=px-128,y0=BELL_HOOK-70,footY=FY+2-(192-BF.foot);
+ g.drawImage(f,0,0,256,BF.top,x0,y0,256,BF.top);
+ let y=y0+BF.top;const piece=(a,b)=>{const h=Math.min(b-a,footY-y);if(h<=0)return;for(const [cx,cw] of BF.cols)g.drawImage(f,cx,a,cw,h,x0+cx,y,cw,h);y+=h;};
+ while(footY-y>=BF.rep[1]-BF.rep[0])piece(BF.rep[0],BF.rep[1]);
+ while(y<footY)piece(BF.fill[0],BF.fill[1]);
+ g.drawImage(f,0,BF.foot,256,192-BF.foot,x0,footY,256,192-BF.foot);}
 function drawBell(b){const healed=b.anim=='b_healed';
  const px=Math.round(b.x),py=Math.round(BELL_HOOK+34-(b.lift||0)*30);
  const a=healed?Math.sin(T*1)*.03:b.anim=='b_swing'?Math.sin(T*9)*.22:b.anim=='b_warn'?Math.sin(T*30)*.05:Math.sin(T*1.3)*.07;
  const hm=META.bh_frame,cm=META.bh_chain;
- if(hm&&im.bh_frame&&!b.mini){g.drawImage(im.bh_frame,px-128,BELL_HOOK-70);
+ if(hm&&im.bh_frame&&!b.mini){drawBellFrame(px);
   if(cm&&im.bh_chain){for(let y=BELL_HOOK,e=py+6;y<e;y+=cm.fh)g.drawImage(im.bh_chain,0,0,cm.fw,Math.min(cm.fh,e-y),px-Math.round(cm.fw/2),y,cm.fw,Math.min(cm.fh,e-y));}}
  g.fillStyle='rgba(0,0,0,.22)';g.fillRect(px-46,FY-1,92,3);
  const rt0=T-(b.ring||-9),bn=b.anim=='b_swing'?'bell_ring':rt0<.75?'bell_ring':'bell_base',bm=META[bn],bs=1.3;let bf=0;if(bn=='bell_ring')bf=b.anim=='b_swing'?Math.floor(T*12)%bm.n:Math.min(bm.n-1,Math.floor(rt0*12));

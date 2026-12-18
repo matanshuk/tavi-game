@@ -1,5 +1,5 @@
 // Tips and hints (B-1029, B-1116): no tour on the home screen; three one-line hints, each once, at its moment (the story map after the first boss, Practice when the player has
-// weak chords, Progress after the first streak day), never during a run, and "Show the tips again" brings them back. A run has no tips bubble, story tips show only when needed.
+// weak chords, Progress after the first streak day), never during a run (B-1133: Settings no longer has "Show the tips again"). A run has no tips bubble, story tips show only when needed.
 // The story map's scroll hint goes at the bottom (B-1090). Usage: node tests/browser/tips.js
 require('./guard');
 const path=require('path'),fs=require('fs');
@@ -47,11 +47,10 @@ const SHOT=path.resolve(__dirname,'..','..','docs','qa','items','B-1116');
     await p.evaluate(async()=>{__m.toMenu();await __m.begin({mode:'story',ch:1,how:'play',stage:0});});await p.waitForTimeout(1500);
     ok(!(await vis(p))&&await p.evaluate(()=>__m.G.state=='play'),'no hint in a run');
     await p.evaluate(()=>{__m.hintFor('story');});await p.waitForTimeout(900);ok(!(await vis(p)),'asking for a hint while a run is going shows nothing');
-    // Show the tips again
-    await p.evaluate(()=>{__m.toMenu();__m.openScr('settings');});await p.waitForTimeout(800);
-    ok(await p.evaluate(()=>document.getElementById('tipsAgain').textContent=='Show the tips again'),'Settings has "Show the tips again"');
-    await p.click('#tipsAgain');await p.waitForTimeout(500);
-    ok(await p.evaluate(()=>!document.getElementById('menu').hidden&&Object.keys(__m.opt.tips||{}).length==0),'"Show the tips again" goes home and clears what was shown');
+    // B-1133: Settings no longer has "Show the tips again"; clearing what was shown (tipsAgain) still brings a hint back
+    await p.evaluate(()=>{__m.toMenu();__m.openScr('settings');});await p.waitForTimeout(500);
+    ok(await p.evaluate(()=>!document.getElementById('tipsAgain')),'Settings has no "Show the tips again" (B-1133)');
+    await p.evaluate(()=>{__m.tipsAgain();__m.toMenu();});await p.waitForTimeout(300);
     await open(p,'story');v=await vis(p);ok(v&&/Your journey/.test(v.t),'after that the story hint comes again');
     // story tips: only when needed
     await p.evaluate(()=>{__m.tipsAgain();});

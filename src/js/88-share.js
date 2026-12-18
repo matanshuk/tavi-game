@@ -49,7 +49,7 @@ function bossCardSpec(C,st,tier,chords,ok){const k=CARD_BOSS[C.boss]||CARD_BOSS.
   art:[{n:k[0],fr:0,x:150,fy:166,sc:C.boss=='bell'?.5:.6,flip:!!k[1]},{n:'h_victory',fr:3,x:52,fy:166,sc:1.1}],
   share:'I beat '+celeTitleCase(C.bossName||'a boss')+' in TAVI, the piano chord adventure!',file:'tavi-boss'};}
 // a milestone card (B-1123): the hero or the buddy, a medal, the line
-function celeCardSpec(i){const art=i.buddy?[{n:i.buddy,fr:2,x:108,fy:166,sc:1.6}]:[{n:'h_victory',fr:3,x:108,fy:166,sc:1.2}];// TODO(art): the trophy / chest opening goes here when it exists
+function celeCardSpec(i){const art=i.chest&&im.chest?[{n:'chest',fr:7,x:108,fy:166,sc:1.4}]:i.buddy?[{n:i.buddy,fr:2,x:108,fy:166,sc:1.6}]:[{n:'h_victory',fr:3,x:108,fy:166,sc:1.2}];
  return {head:i.title.toUpperCase(),title:i.line,medal:i.medal||0,stars:null,lines:[],chords:[],art,share:i.title+' '+i.line+' in TAVI, the piano chord adventure!',file:'tavi-milestone'};}
 // B-1112: the system share sheet with the picture; where it cannot take a file, the picture is saved and the link copied
 async function shareCard(spec,btn){

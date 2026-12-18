@@ -79,7 +79,7 @@ async function open(b,{init,midi}={}){
      const note=document.querySelector('#scrB .tierNote').textContent;document.querySelector('#scrB .seg3 button[data-v="0"]').click();return {bs,note,after:document.querySelector('#scrB .tierNote').textContent};});
    ok(r.bs.map(x=>x[0]).join()=='Easy,Medium,Hard'&&r.bs.every(x=>!x[1]),'Settings level buttons show only the names');
    ok(/^Medium: /.test(r.note)&&/^Easy: /.test(r.after),'a short text follows the choice ("'+r.after+'")');
-   ok(await p.evaluate(()=>{const s=document.querySelector('#scrB input.tempo');return !!s&&s.style.getPropertyValue('--za')!=''&&s.style.getPropertyValue('--zb')!='';}),'B-1009: Settings tempo slider has the green/orange/red zones');
+   ok(await p.evaluate(()=>!document.querySelector('#scrB input.tempo')&&!/Story tempo/.test(document.getElementById('scrB').textContent)&&__m.opt.bpm==0),'B-1133: Settings has no Story tempo slider; the difficulty sets the tempo');
    await p.close();}
   {const p=await open(b);   // fresh player: the welcome screen is the one question of B-1114 (no level cards)
    const r=await p.evaluate(()=>{const cs=[...document.querySelectorAll('#scrB .card.lvl')];return {n:cs.length,names:cs.map(c=>c.querySelector('b').textContent),small:cs.every(c=>!!c.querySelector('small')),tier:!!document.querySelector('#scrB .tierNote'),go:!!document.querySelector('#scrB .go'),q:document.querySelector('#scrB .sub').textContent};});
@@ -110,8 +110,7 @@ async function open(b,{init,midi}={}){
    const box=await p.evaluate(()=>{const q=document.querySelector('#playRow').getBoundingClientRect(),s=document.querySelector('#scrB').getBoundingClientRect();return q.width>100&&q.left>=s.left-1&&q.right<=s.right+1;});ok(box,'the Playing row fits inside the Settings panel');
    await p.click('#playRow [data-v="guitar"]');
    ok(await p.evaluate(()=>__m.isGtr()&&JSON.parse(localStorage.getItem('tavi-ch1')).play=='guitar'),'choosing Guitar turns guitar detection on and saves it');
-   ok(await p.evaluate(()=>/guitar/.test(document.querySelector('#scrB .mcbox').textContent)),'the mic check box talks about the guitar');
-   ok(await p.evaluate(()=>{const bs=[...document.querySelectorAll('#scrB .mcbox button')];return bs.length>=1&&/Run the mic check|Run it again/.test(bs[0].textContent)&&bs[0].classList.contains('go')&&typeof __m.micStage=='function';}),'B-1049: the mic check box has a button that starts the stage (it is no longer a text list)');
+   ok(await p.evaluate(()=>!document.querySelector('#scrB .mcbox')&&!/Run the mic check/.test(document.getElementById('scrB').textContent)),'B-1133: Settings has no mic check box');
    await p.reload();await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});
    ok(await p.evaluate(()=>__m.isGtr()),'guitar mode survives a reload');
    await p.evaluate(()=>__m.openScr('settings'));r=await row();ok(r.on=='guitar','the Playing row shows Guitar after the reload');
@@ -160,7 +159,7 @@ async function open(b,{init,midi}={}){
      const iH=[...B.children].findIndex(e=>e.classList&&e.classList.contains('hintChk')),iT=[...B.children].findIndex(e=>e.classList&&e.classList.contains('tierNote')),iS=[...B.children].findIndex(e=>e.classList&&e.classList.contains('sl'));
      return {midi:/Have a MIDI piano|Plug in or switch on/.test(t),labs,iH,iT,iS,vol:[...B.querySelectorAll('input[type=range]')].map(x=>x.getAttribute('aria-label')+'='+x.value),redBtn:getComputedStyle([...B.querySelectorAll('button')].find(x=>x.textContent=='Reset progress')).filter};});
    ok(!r.midi,'Settings has no "Have a MIDI piano" / "plug in" sentence');
-   ok(r.iH>r.iT&&r.iH-r.iT<=3&&r.iH<r.iS,'"Show chord hints" sits right after the difficulty text, before the tempo');
+   ok(r.iH>r.iT&&r.iH-r.iT<=3,'"Show chord hints" sits right after the difficulty text');
    ok(r.labs.includes('Master volume')&&r.labs.includes('Music')&&!r.labs.includes('Volume')&&!r.labs.includes('Music volume'),'sliders are named "Master volume" and "Music" ('+r.labs.filter(x=>/olume|Music/.test(x)).join(', ')+')');
    ok(r.vol.some(x=>/Music=45$/.test(x)),'music volume starts at 45% for a new player ('+r.vol.join(', ')+')');
    ok(/hue-rotate/.test(r.redBtn),'"Reset progress" is reddened wood (B-1055: ' + r.redBtn + ')');
@@ -174,14 +173,10 @@ async function open(b,{init,midi}={}){
    await p.waitForFunction(()=>window.__m,null,{timeout:30000});ok(await p.evaluate(()=>!JSON.parse(localStorage.getItem('tavi-ch1-prog')||'{}').marker),'DELETE typed: the progress is gone');
    await p.close();}
 
-  // ---- B-1026, B-1114: one "Find my level" button: the 1-minute test (the welcome level picker is gone)
+  // ---- B-1133: "Find my level" and "Show the tips again" are gone from Settings (Matan) ----
   {const p=await open(b,{init:{input:'keys',tier:1,onb:true,tips:{off:1}}});
    const bt=await p.evaluate(()=>{__m.openScr('settings');return [...document.querySelectorAll('#scrB button')].map(x=>x.textContent);});
-   ok(bt.includes('Find my level')&&!bt.includes('Take the level test')&&!bt.includes('Ask my level again'),'Settings has "Find my level" and no longer the two old buttons');
-   ok(bt.includes('Show the tips again')&&!bt.includes('Show the tutorial again'),'Settings has "Show the tips again" (the tour is gone, B-1116)');
-   await p.click('text=Find my level');
-   await p.waitForFunction(()=>__m.G.mode=='place',null,{timeout:20000}).then(()=>ok(true,'Find my level starts the 1-minute level test straight away'),()=>ok(false,'Find my level starts the 1-minute level test'));
-   ok(await p.evaluate(()=>document.querySelectorAll('#scrB .card.lvl').length==0||document.getElementById('scr').hidden),'no level picker screen in between (B-1114)');
+   ok(!bt.includes('Find my level')&&!bt.includes('Show the tips again')&&!bt.includes('Take the level test'),'Settings has no "Find my level" and no "Show the tips again"');
    await p.close();}
 
   // ---- B-1027: pause panel and on-screen keys ----

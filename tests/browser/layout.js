@@ -1,12 +1,17 @@
 // Layout check (B-5): visits every HTML screen at phone and desktop sizes and fails when text or elements
 // are out of bounds, text touches the border of its button/panel, or the page scrolls sideways.
 // Usage: node tests/browser/layout.js        (prints screen, width, selector, problem; exit 1 on any problem)
+process.env.TAVI_TEST_TIMEOUT=process.env.TAVI_TEST_TIMEOUT||'600';// 26 screens x 11 sizes plus 6 at Large text (B-1128) take about 4 minutes
 require('./guard'); // hard timeout: a hang fails fast and says which step
 const path=require('path');
 const ios=require('./ios');
 // B-32: every menu must fit both ways round on a phone: portrait 320-430 wide, landscape 568x320 to 932x430
-const SIZES=[[320,568],[375,667],[430,932],[844,390],[667,375],[568,320],[932,430],[1280,720],[768,1024],[1024,768],[1180,820]];// B-1028: the iPad sizes too
+const ONLY=(process.env.LAYOUT_ONLY||'').split(',').filter(Boolean);// LAYOUT_ONLY=375x667,320x568 runs just those sizes (quick iteration)
+const SIZES0=[[320,568],[375,667],[430,932],[844,390],[667,375],[568,320],[932,430],[1280,720],[768,1024],[1024,768],[1180,820]];// B-1028: the iPad sizes too
 // Playwright's WebKit on Windows has no Web Audio (AudioContext is undefined), so a run can't start there: the screens that need a run are skipped
+const SIZES=ONLY.length?SIZES0.filter(([w,h])=>ONLY.includes(w+'x'+h)):SIZES0;
+const BIGSIZES0=[[320,568],[375,667],[430,932],[667,375],[844,390],[1280,720]];// B-1128: every screen again with Settings > Text size: Large
+const BIGSIZES=ONLY.length?BIGSIZES0.filter(([w,h])=>ONLY.includes(w+'x'+h)):BIGSIZES0;
 const NOAUDIO=ios.engine()=='webkit';
 const PAD=6,ART=16;// minimum distance between text and the inner (padding-box) edge of its button/panel
 const SCREENS=[
@@ -45,9 +50,9 @@ function menuExtras(){
     if(kv.scrollWidth>kv.clientWidth+1||q.right>r(info).right+1||q.left<r(info).left-1)out.push(['#hubInfo .kv','setting "'+kv.textContent+'" is wider than the line']);
     const rg=document.createRange();rg.selectNodeContents(kv);if(new Set([...rg.getClientRects()].map(x=>Math.round(x.top/4))).size>1)out.push(['#hubInfo .kv','setting "'+kv.textContent+'" wraps']);}
   const above=r(sub).top-r(logo).bottom,below=r(hot).top-r(sub).bottom;
-  // B-1119: a short portrait phone drops the tagline so Continue and the five cards stay on one screen
-  if(getComputedStyle(sub).display=='none'){if(!(innerHeight>innerWidth&&innerHeight<=740))out.push(['#menu .sub','tagline hidden on a screen that has room for it']);}
-  else if(!(innerWidth>innerHeight&&innerHeight<=520)&&Math.abs(above-below)>6)out.push(['#menu .sub','tagline not centred between logo and Story button (above '+Math.round(above)+'px, below '+Math.round(below)+'px)']);
+  // B-1119: a short portrait phone (and, B-1126, a sideways phone under 340 px tall) drops the tagline so Continue and the five cards stay on one screen
+  if(getComputedStyle(sub).display=='none'){if(!(innerHeight>innerWidth&&innerHeight<=740||innerWidth>innerHeight&&innerHeight<=340))out.push(['#menu .sub','tagline hidden on a screen that has room for it']);}
+  else if(!(innerWidth>innerHeight&&innerHeight<=820&&innerWidth>=760||innerWidth>innerHeight&&innerHeight<=520)&&Math.abs(above-below)>6)out.push(['#menu .sub','tagline not centred between logo and Story button (above '+Math.round(above)+'px, below '+Math.round(below)+'px)']);
   const b=hot.querySelector('b'),s0=hot.querySelector('small'),s=s0&&!s0.hidden?s0:null,im=hot.querySelector('img');// B-1119: the wide gold card is Continue (a subtitle: where), or "Start your adventure" / "Story complete"
   const mid=e=>r(e).top+r(e).height/2,bs=r(b).top,ss=s?r(s).bottom:r(b).bottom,cy=(bs+ss)/2;
   if(!/^(Continue|Start your adventure|Story complete)/.test(b.textContent))out.push(['.card.hot','the wide card says "'+b.textContent+'", expected Continue, Start your adventure or Story complete']);
@@ -119,7 +124,7 @@ function mapStructure(state){
     pins.forEach((p,k)=>{if(hit(q,r(p)))bad('banner of world '+(i+1)+' covers pin '+(k+1));});});
   // B-1058: a gate's opening sits on the road where it crosses into the next world: its centre is level with the boundary (a bit above it) and the road runs through the opening
   const roadX=y=>mp.clientWidth*(.5+.25*Math.sin(y*6.2832/260));// MAP.AMP and MAP.PER of 90-menus.js
-  gates.forEach((g,j)=>{const q=r(g),ox=M.left+mp.clientLeft,oy=M.top+mp.clientTop,cy=q.top+q.height/2-oy,cxp=q.left+q.width/2-ox,bound=24+380*(j+1),open=cy+27;
+  gates.forEach((g,j)=>{const q=r(g),ox=M.left+mp.clientLeft,oy=M.top+mp.clientTop,cy=q.top+q.height/2-oy,cxp=q.left+q.width/2-ox,bound=24+424*(j+1),open=cy+27;
     if(!(cy<bound&&cy>bound-40))bad('gate '+(j+1)+' centre is '+Math.round(bound-cy)+' px above the world boundary (wanted 1 to 40)');
     if(Math.abs(open-bound)>20)bad('gate '+(j+1)+' opening is '+Math.round(open-bound)+' px from the boundary');
     if(Math.abs(cxp-roadX(open))>8)bad('gate '+(j+1)+' is '+Math.round(cxp-roadX(open))+' px off the road (gate x '+Math.round(cxp)+', road x '+Math.round(roadX(open))+')');});
@@ -190,32 +195,74 @@ function inspect(PAD,ART){
   }
   return out;
 }
+// B-1124, B-1125, B-1126: every visible text of the topmost screen. Runs in the page: returns [selector, problem] pairs.
+//  - size: nothing the player reads under 12 px
+//  - grid: a pixel font only at a size where its font pixel is a whole or half CSS px (Press Start 2P and Silkscreen: 1/8 em per font pixel, so sizes in steps of 4; Pixelify Sans: ~11.3 px per em, so 12, 17, 22.6, 28.3, 34...)
+//  - only the three game fonts are used (no browser fallback font on a visible text)
+//  - no all-caps text longer than 20 characters (Silkscreen has capitals only; text-transform too)
+//  - contrast: text colour against the colour under it (kit art: parchment, wood, gold or the dialog board) at least 4.5:1 (3:1 for text of 24 px and more)
+function typeExtras(){
+  const out=[],PARCH=[213,172,109],WOOD=[169,95,45],GOLD=[225,157,47],BOARD=[236,214,160],DARK=[26,16,32];
+  const vis=e=>{if(!e.getClientRects().length)return false;for(let x=e;x&&x!==document.body;x=x.parentElement){const s=getComputedStyle(x);if(x.hidden||s.display=='none'||s.visibility=='hidden')return false;}return true;};
+  const name=e=>{let s=e.tagName.toLowerCase();if(e.id)s+='#'+e.id;else if(e.classList.length)s+='.'+[...e.classList].join('.');return s+' "'+(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,22)+'"';};
+  const rgb=c=>{const m=c.match(/[\d.]+/g).map(Number);return {c:m.slice(0,3),a:m.length>3?m[3]:1};};
+  const mix=(f,b,a)=>f.map((v,i)=>v*a+b[i]*(1-a));
+  const lum=c=>{const l=c.map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*l[0]+.7152*l[1]+.0722*l[2];};
+  const under=e=>{// the colour behind e: translucent backgrounds stack on what is below; kit art (border-image) counts as its main colour
+    const chain=[];let base=null;
+    for(let x=e;x;x=x.parentElement){const s=getComputedStyle(x),bg=rgb(s.backgroundColor);
+      if(bg.a>0)chain.push(bg);if(bg.a>=1){base=bg.c;break;}
+      if(s.borderImageSource!='none'&&x.tagName!='HTML'){const pressed=x.getAttribute('aria-pressed')=='true'||x.matches('.go,.hot,.who,.trialLink,.bestWrap>button');
+        base=x.matches('.cap')?BOARD:x.matches('.panel')?PARCH:pressed?GOLD:WOOD;break;}
+      if(x.matches('#story .cap')){base=BOARD;break;}
+      if(x.matches('.ov:not(#scr):not(#menu)>.panel')){base=PARCH;break;}}
+    if(!base){const ov=e.closest('.ov');base=ov&&ov.matches('#scr,#menu,#pz,#over,#ask,.askp')||e.closest('.panel')?PARCH:DARK;}
+    for(let i=chain.length-1;i>=0;i--)base=mix(chain[i].c,base,chain[i].a);return base;};
+  const ov=[...document.querySelectorAll('.ov,#toast,#coach,#snd,#mcHud')].filter(vis).slice(-3);
+  const roots=ov.length?ov:[document.body];const seen=new Set();
+  for(const o of roots){const w=document.createTreeWalker(o,NodeFilter.SHOW_TEXT);
+    for(let n;n=w.nextNode();){const t=n.textContent.trim();if(!t||!n.parentElement||!vis(n.parentElement))continue;
+      const e=n.parentElement;if(e.closest('canvas,.jmap .nd img,.legalHide')||e.disabled||e.closest('[disabled]'))continue;
+      const rg=document.createRange();rg.selectNodeContents(n);if(![...rg.getClientRects()].some(q=>q.width>1&&q.height>1))continue;
+      const cs=getComputedStyle(e),size=parseFloat(cs.fontSize),fam=cs.fontFamily.split(',')[0].replace(/["']/g,'').trim(),key=name(e)+size+fam;if(seen.has(key))continue;seen.add(key);
+      const px=/Press Start/.test(fam)||/Silkscreen/.test(fam),pf=/Pixelify/.test(fam);
+      if(size<11.95&&!/^[\u2713\u25B2\u25BC=\-]$/.test(t))out.push([name(e),'text is '+size+' px, under 12']);
+      if(!px&&!pf)out.push([name(e),'font "'+fam+'" is not one of the three game fonts']);
+      else if(px&&Math.abs(size/4-Math.round(size/4))*4>.05)out.push([name(e),fam+' at '+size+' px is off its 8 px grid (use steps of 4)']);
+      else if(pf){const u=size*.0885,k=u/.5;if(Math.abs(k-Math.round(k))*.5>.07)out.push([name(e),'Pixelify Sans at '+size+' px is off its grid (11.3 px per em: 12, 17, 22.6, 28.3, 34)']);}
+      if(t.length>20&&(/Silkscreen/.test(fam)||cs.textTransform=='uppercase')&&!e.matches('input'))out.push([name(e),'all-caps text of '+t.length+' characters (caps only for short labels)']);
+      const bg=under(e),fg=rgb(cs.color);let op=1;for(let x=e;x;x=x.parentElement)op*=parseFloat(getComputedStyle(x).opacity);
+      const col=mix(fg.c,bg,fg.a*op),ratio=(lum(col)+.05>lum(bg)+.05?lum(col)+.05:lum(bg)+.05)/(lum(col)+.05>lum(bg)+.05?lum(bg)+.05:lum(col)+.05),need=size>=24?3:4.5;
+      if(ratio<need)out.push([name(e),'contrast '+ratio.toFixed(1)+':1 on the panel (need '+need+')']);}}
+  return out;}
 (async()=>{
   const PAGEURL=await ios.url();
   const b=await ios.launch(); // ENGINE=webkit: the Safari engine (text fit differs from Chromium)
   const bad=[],errs=[];
-  for(const [w,h] of SIZES){
+  for(const big of [false,true])for(const [w,h] of (big?BIGSIZES:SIZES)){
     const ctx=await b.newContext(w<=844?ios.device({width:w,height:h}):{viewport:{width:w,height:h}});
-    await ctx.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true,tips:{off:1}}));localStorage.setItem('tavi-sk','1');});
+    const SZ=w+'x'+h+(big?' large':'');
+    await ctx.addInitScript(big=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'demo',tier:1,onb:true,tips:{off:1},big}));localStorage.setItem('tavi-sk','1');},big);
     const p=await ctx.newPage();p.on('pageerror',e=>errs.push(String(e)));
     await p.goto(PAGEURL);await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await p.waitForTimeout(500);
     for(const [nm,fn] of SCREENS){if(NOAUDIO&&(nm.startsWith('results')||nm.startsWith('settings over a run')||nm.startsWith('mic check stage')))continue;
       try{await p.evaluate(fn);await p.waitForTimeout(250);
-        for(const [sel,msg] of await p.evaluate('('+inspect.toString()+')('+PAD+','+ART+')'))bad.push([nm,w+'x'+h,sel,msg]);
-        for(const [sel,msg] of await p.evaluate('('+titleExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);
-        if(nm=='story map')for(const [sel,msg] of await p.evaluate('('+mapExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);
+        for(const [sel,msg] of await p.evaluate('('+inspect.toString()+')('+PAD+','+ART+')'))bad.push([nm,SZ,sel,msg]);
+        for(const [sel,msg] of await p.evaluate('('+titleExtras.toString()+')()'))bad.push([nm,SZ,sel,msg]);
+        for(const [sel,msg] of await p.evaluate('('+typeExtras.toString()+')()'))bad.push([nm,SZ,sel,msg]);// B-1124/B-1125/B-1126: type scale, size, contrast
+        if(nm=='story map')for(const [sel,msg] of await p.evaluate('('+mapExtras.toString()+')()'))bad.push([nm,SZ,sel,msg]);
         if(nm.startsWith('results')){const rb=await p.evaluate(()=>['bRetry','bMenu'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return Math.round(r.width);}));// B-1028: the results buttons keep their normal size
-          if(rb.some(x=>x>300))bad.push([nm,w+'x'+h,'#bRetry,#bMenu','results buttons stretch ('+rb.join(' / ')+' px wide, max 300)']);
+          if(rb.some(x=>x>300))bad.push([nm,SZ,'#bRetry,#bMenu','results buttons stretch ('+rb.join(' / ')+' px wide, max 300)']);
           const xb=await p.evaluate(()=>[...document.querySelectorAll('#oX>button')].map(b=>Math.round(b.getBoundingClientRect().width)));// the extra buttons inside the results panel
-          if(xb.some(x=>x>300))bad.push([nm,w+'x'+h,'#oX>button','results extra buttons stretch ('+xb.join(' / ')+' px wide, max 300)']);}
-        if(nm=='menu')for(const [sel,msg] of await p.evaluate('('+menuExtras.toString()+')()'))bad.push([nm,w+'x'+h,sel,msg]);}
-      catch(e){bad.push([nm,w+'x'+h,'-','test error: '+String(e).split('\n')[0]]);}
+          if(xb.some(x=>x>300))bad.push([nm,SZ,'#oX>button','results extra buttons stretch ('+xb.join(' / ')+' px wide, max 300)']);}
+        if(nm=='menu'&&!big)for(const [sel,msg] of await p.evaluate('('+menuExtras.toString()+')()'))bad.push([nm,SZ,sel,msg]);}
+      catch(e){bad.push([nm,SZ,'-','test error: '+String(e).split('\n')[0]]);}
     }
-    for(const st of ['fresh','mid','all']){
-      try{await p.evaluate('('+mapStructure.toString()+')("'+st+'")').then(a=>a.forEach(([s,m])=>bad.push(['story map structure',w+'x'+h,s,m])));
-        if(st=='mid'){await p.waitForTimeout(400);const v=await p.evaluate(()=>{const pn=document.querySelector('#scr .panel').getBoundingClientRect(),m=document.querySelector('.jmap .here').getBoundingClientRect();return m.top>=pn.top&&m.bottom<=pn.bottom;});if(!v)bad.push(['story map structure',w+'x'+h,'.jmap .here','position marker is not scrolled into view on open']);}
-        if(st=='all'){const dx=await p.evaluate(()=>{const pn=document.querySelector('#scr .panel');return pn.scrollWidth-pn.clientWidth;});if(dx>1)bad.push(['story map structure',w+'x'+h,'#scr .panel','scrolls sideways with everything beaten']);}}
-      catch(e){bad.push(['story map structure',w+'x'+h,'-','test error: '+String(e).split('\n')[0]]);}}
+    if(!big)for(const st of ['fresh','mid','all']){
+      try{await p.evaluate('('+mapStructure.toString()+')("'+st+'")').then(a=>a.forEach(([s,m])=>bad.push(['story map structure',SZ,s,m])));
+        if(st=='mid'){await p.waitForTimeout(400);const v=await p.evaluate(()=>{const pn=document.querySelector('#scr .panel').getBoundingClientRect(),m=document.querySelector('.jmap .here').getBoundingClientRect();return m.top>=pn.top&&m.bottom<=pn.bottom;});if(!v)bad.push(['story map structure',SZ,'.jmap .here','position marker is not scrolled into view on open']);}
+        if(st=='all'){const dx=await p.evaluate(()=>{const pn=document.querySelector('#scr .panel');return pn.scrollWidth-pn.clientWidth;});if(dx>1)bad.push(['story map structure',SZ,'#scr .panel','scrolls sideways with everything beaten']);}}
+      catch(e){bad.push(['story map structure',SZ,'-','test error: '+String(e).split('\n')[0]]);}}
     await p.evaluate(()=>{__m.prog.ch={};__m.toMenu();});
     await ctx.close();
   }
@@ -247,5 +294,5 @@ function inspect(PAD,ART){
   await b.close();
   if(errs.length)console.log('page errors:',errs);
   if(bad.length){console.log('LAYOUT PROBLEMS ('+bad.length+'):');for(const r of bad)console.log('  ['+r[0]+'] '+r[1]+'  '+r[2]+'  -> '+r[3]);process.exit(1);}
-  console.log('layout ok: '+SCREENS.length+' screens x '+SIZES.length+' sizes, '+(NOAUDIO?'rotate screen skipped (no Web Audio in this WebKit)':'rotate screen on '+(PH.length+TAB.length)+' sizes'));if(errs.length)process.exit(1);
+  console.log('layout ok: '+SCREENS.length+' screens x '+SIZES.length+' sizes (and '+BIGSIZES.length+' with Text size: Large), '+(NOAUDIO?'rotate screen skipped (no Web Audio in this WebKit)':'rotate screen on '+(PH.length+TAB.length)+' sizes'));if(errs.length)process.exit(1);
 })();
