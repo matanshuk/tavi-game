@@ -11,7 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
-| 2026-12-18 18:40 | feature | Ear training in Practice: chord types (the player picks which) and progressions by degree numbers, buttons only | Matan | #27, B-1138 |
+| 2026-12-18 18:40 | feature | Ear training in Practice as a game stage: "?" signs play their chord; Play it (play what you heard) or Guess it (tap the type or degree); the player picks the chord types or degrees | Matan | #27, B-1138 |
 | 2026-12-18 14:00 | feature | Round 12 (v0.12): readable text: one type scale on each pixel font's grid, nothing under 12 px, sentences in mixed-case Pixelify Sans, contrast 4.5:1, Text size Normal / Large in Settings; layout.js checks size, grid, contrast and long caps | Matan | #25, B-1124, B-1125, B-1126, B-1128 |
 | 2026-12-18 14:00 | feature | Canvas text sharp: Press Start 2P only at whole 8-px steps in screen pixels, at least 12 CSS px, signs sized to the drawn text | Matan | #25, B-1127 |
 | 2026-12-18 14:00 | feature | Premium screen without scrolling, bigger price cards with centred text, "costs like 4 months of Monthly"; home: gold free-week button, labels off the bevel, two-column home on laptops | Matan | #25, B-1129, B-1130, B-1132 |

@@ -1,8 +1,8 @@
-// Ear training checks (B-1138): Practice > Ear training.
-//  - the Practice screen has the Ear training button; Back returns to Practice
-//  - Chord types: the answer buttons are exactly the types the player picked (at least 2 stay picked); a right answer counts, a wrong one shows the real type and "Hear yours"
-//  - Progressions: the pad has only the picked degrees, the slots fill in order, Undo takes the last one back, a full answer is judged; keys 1-7 answer
-//  - a round of 10 ends on the results; the menu music waits while the screen is open; chords are played (piano or the synth fallback)
+// Ear training checks (B-1138): Practice > Ear training, a game stage where every sign hides its chord.
+//  - the Practice screen has the Ear training button; Back returns to Practice; the setup saves its choices
+//  - Guess it, chord types: its chord sounds, the bar under the stage has Again plus exactly the picked types; a right tap attacks (ok), a wrong one counts a miss
+//  - Play it: the chord played on the keys after it sounded attacks; "Show me" gives up and counts a miss
+//  - Guess it, chords in a key: the bar has the picked degrees; the key is on the banner; the right degree attacks
 // Usage: node tests/browser/ear.js
 require('./guard');
 const path=require('path');
@@ -10,15 +10,20 @@ const {chromium}=require('playwright');
 const URL='file://'+path.resolve(__dirname,'..','..','index.html');
 const fails=[],errs=[];
 const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails.push(msg);};
+const QID={'':'maj',m:'min',sus4:'sus4',sus2:'sus2',dim:'dim',aug:'aug','7':'7',maj7:'maj7',m7:'m7',m7b5:'m7b5',dim7:'dim7'};
 (async()=>{
   const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
-  const p=await (await b.newContext({viewport:{width:375,height:667}})).newPage();p.on('pageerror',e=>errs.push(String(e)));
+  const p=await (await b.newContext({viewport:{width:844,height:390}})).newPage();p.on('pageerror',e=>errs.push(String(e)));
   await p.addInitScript(()=>{localStorage.setItem('tavi-ch1',JSON.stringify({input:'keys',tier:1,onb:true,tips:{off:1}}));
-    // count the notes played: piano voices and synth tones both start an AudioScheduledSourceNode
     window.__notes=0;for(const C of [AudioBufferSourceNode,OscillatorNode]){const s=C.prototype.start;C.prototype.start=function(...a){window.__notes++;return s.apply(this,a);};}});
   await p.goto(URL);await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});
+  await p.evaluate(()=>{__m.prog.skSeen=__m.dayNum();});// no streak card before the run
+  // wait for the armed sign's chord to finish sounding (answers count from then on)
+  const waitAnswerable=async()=>{await p.waitForFunction(()=>{const f=__m.G.armed;return !!(f&&f.st=='come'&&f.earT!=null);},null,{timeout:30000});
+    const left=await p.evaluate(()=>__m.G.armed.earT-__m.G.armed.earAt);await p.waitForTimeout(Math.ceil(left*1000)+700);};
+  const start=async()=>{await p.click('#scrB .earStart');await p.waitForFunction(()=>__m.G.state=='play',null,{timeout:30000});};
 
-  // ---- entry and Back ----
+  // ---- entry and setup ----
   await p.evaluate(()=>__m.openScr('practice'));
   ok(await p.locator('.earGo').count()==1,'Practice has an Ear training button');
   await p.click('.earGo');
@@ -26,64 +31,59 @@ const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails.push(msg);};
   await p.click('#bBack');
   ok(await p.evaluate(()=>document.getElementById('scrT').textContent)=='Practice','Back returns to Practice');
   await p.click('.earGo');
-
-  // ---- chord types ----
-  await p.click('#scrB .earMode button[data-v="types"]');
+  await p.click('#scrB .earMode button[data-v="guess"]');
+  await p.click('#scrB .earWhat button[data-v="types"]');
   await p.click('#scrB .chips button:has-text("+ sus, dim")');
   ok(await p.evaluate(()=>__m.EAR.types.slice().sort().join())=='dim,maj,min,sus4','the quick pick "+ sus, dim" picks major, minor, sus4, dim');
-  // un-pick down to 2: the last two stay
   await p.evaluate(()=>{__m.EAR.types=['maj','min'];__m.openScr('ear');});
-  await p.evaluate(()=>[...document.querySelectorAll('#scrB .chips button')].find(b=>b.textContent=='Major').click());
+  await p.click('#scrB .chips button[data-v="maj"]');
   ok(await p.evaluate(()=>__m.EAR.types.length)==2,'at least two types stay picked');
   await p.evaluate(()=>{__m.EAR.types=['maj','min','sus4','dim'];__m.openScr('ear');});
+  ok(JSON.parse(await p.evaluate(()=>localStorage.getItem('tavi-ear'))).ear=='guess','the setup is saved');
+
+  // ---- Guess it, chord types ----
   const n0=await p.evaluate(()=>window.__notes);
-  await p.click('#scrB button.go:has-text("Start")');
-  await p.waitForTimeout(300);
-  ok(await p.evaluate(()=>window.__notes)>n0,'starting a round plays the chord ('+(await p.evaluate(()=>window.__notes))+' notes)');
-  ok(await p.evaluate(()=>[...document.querySelectorAll('.earA button')].map(b=>b.dataset.v).sort().join())=='dim,maj,min,sus4','the answer buttons are the picked types');
-  ok(await p.evaluate(()=>!document.querySelector('#scrB .earMsg')),'no verdict before an answer');
-  await p.evaluate(()=>document.querySelector('.earA button[data-v="'+__m.EQ.q.id+'"]').click());
-  let r=await p.evaluate(()=>({ok:__m.EQ.ok,msg:document.querySelector('.earMsg')?.textContent,next:!!document.querySelector('.earNext'),hear:[...document.querySelectorAll('#scrB button')].some(b=>/Hear yours/.test(b.textContent))}));
-  ok(r.ok==1&&r.msg=='Right!'&&r.next&&!r.hear,'a right answer counts and offers Next ('+JSON.stringify(r)+')');
-  await p.click('.earNext');
-  r=await p.evaluate(()=>{const want=__m.EQ.q.id;document.querySelector('.earA button:not([data-v="'+want+'"])').click();
-    return {want,ok:__m.EQ.ok,streak:__m.EQ.streak,msg:document.querySelector('.earMsg')?.textContent,right:document.querySelector('.earA button[aria-pressed=true]')?.dataset.v,no:!!document.querySelector('.earA button.earNo'),hear:[...document.querySelectorAll('#scrB button')].some(b=>/Hear yours/.test(b.textContent))};});
-  ok(r.ok==1&&r.streak==0&&/^It was /.test(r.msg)&&r.right==r.want&&r.no&&r.hear,'a wrong answer shows the real type, marks the guess and offers "Hear yours" ('+JSON.stringify(r)+')');
-  const n1=await p.evaluate(()=>window.__notes);
-  await p.evaluate(()=>[...document.querySelectorAll('#scrB button')].find(b=>/Hear yours/.test(b.textContent)).click());
-  ok(await p.evaluate(()=>window.__notes)>n1,'"Hear yours, then the real one" plays');
-  // finish the round with keys: digit 1 answers the first button
-  for(let i=0;i<8;i++){await p.keyboard.press('Enter');await p.keyboard.press('Digit1');}
-  await p.keyboard.press('Enter');
-  r=await p.evaluate(()=>({h:document.querySelector('#scrB h2')?.textContent,again:[...document.querySelectorAll('#scrB button')].some(b=>b.textContent=='Play again'),mix:document.querySelector('#scrB .item h3')?.textContent}));
-  ok(/^\d+ \/ 10 right$/.test(r.h)&&r.again&&r.mix=='Mixed up','10 questions end on the results with what was mixed up ('+JSON.stringify(r)+')');
+  await start();await waitAnswerable();
+  let r=await p.evaluate(()=>{const f=__m.G.armed,bar=document.getElementById('earBar');return {mode:__m.G.mode,ear:__m.G.run.ear,bar:!bar.hidden,btns:[...bar.querySelectorAll('.earAns')].map(x=>x.dataset.v).sort().join(),again:!!bar.querySelector('.earAg'),q:f.ch.q,kb:document.getElementById('kb').classList.contains('on'),eye:document.getElementById('bEye').hidden};});
+  ok(r.mode=='practice'&&r.ear=='guess'&&r.bar&&r.again&&r.btns=='dim,maj,min,sus4','Guess it: the bar under the stage has Again and the picked types ('+JSON.stringify(r)+')');
+  ok(!r.kb&&r.eye,'Guess it: no on-screen piano and no eye button (no note hints)');
+  ok(await p.evaluate(()=>window.__notes)>n0,'the sign\'s chord sounds');
+  ok(['','m','sus4','dim'].includes(r.q),'the hidden chord is one of the picked types ('+JSON.stringify(r.q)+')');
+  r=await p.evaluate(q=>{const f=__m.G.armed;__m.earPick(q);return {st:f.st,ok:__m.G.stats.ok};},QID[r.q]);
+  ok(r.st=='ok'&&r.ok==1,'a right answer attacks ('+JSON.stringify(r)+')');
+  await waitAnswerable();
+  r=await p.evaluate(Q=>{const f=__m.G.armed,want=Q[f.ch.q],wrong=['maj','min','sus4','dim'].find(x=>x!=want);__m.earPick(wrong);return {st:f.st,miss:__m.G.stats.miss};},QID);
+  ok(r.st=='bad'&&r.miss==1,'a wrong answer counts a miss ('+JSON.stringify(r)+')');
+  ok(await p.evaluate(()=>__m.G.state=='play'),'practice goes on after a miss');
+  await p.evaluate(()=>__m.toMenu());await p.waitForTimeout(300);
+  ok(await p.evaluate(()=>document.getElementById('earBar').hidden),'the answer bar goes with the run');
 
-  // ---- progressions ----
-  await p.click('#scrB button:has-text("Change the round")');
-  await p.click('#scrB .earMode button[data-v="prog"]');
-  await p.click('#scrB .chips button:has-text("1 4 5 6")');
-  await p.click('#scrB .chips button[data-v="3"]');
-  r=await p.evaluate(()=>({degs:__m.EAR.degs.slice().sort().join(),len:__m.EAR.len}));
-  ok(r.degs=='1,4,5,6'&&r.len==3,'progression setup: quick pick and length ('+JSON.stringify(r)+')');
-  await p.click('#scrB button.go:has-text("Start")');
-  r=await p.evaluate(()=>({pad:[...document.querySelectorAll('.earPad button')].map(b=>b.dataset.v).join(),slots:document.querySelectorAll('.earSlot').length,sub:document.querySelector('#scrB .sub').textContent,degs:__m.EQ.q.degs}));
-  ok(r.pad=='1,4,5,6'&&r.slots==3&&/^Key of [A-G][b#]? major/.test(r.sub),'the pad has only the picked numbers, 3 slots, the key is named ('+JSON.stringify(r)+')');
-  ok(r.degs.length==3&&r.degs.every((d,i)=>[1,4,5,6].includes(d)&&(!i||d!=r.degs[i-1])),'the question uses the picked numbers, no chord twice in a row ('+r.degs+')');
-  await p.keyboard.press('Digit'+r.degs[0]);
-  await p.click('#scrB button:has-text("Undo")');
-  ok(await p.evaluate(()=>__m.EQ.q.got.length)==0,'Undo takes the last number back');
-  for(const d of r.degs)await p.click('.earPad button[data-v="'+d+'"]');
-  r=await p.evaluate(()=>({ok:__m.EQ.ok,msg:document.querySelector('.earMsg')?.textContent,slots:[...document.querySelectorAll('.earSlot')].map(s=>s.className.includes(' ok')),pad:[...document.querySelectorAll('.earPad button')].every(b=>b.disabled)}));
-  ok(r.ok==1&&r.msg=='Right!'&&r.slots.every(Boolean)&&r.pad,'the right numbers in order are judged right ('+JSON.stringify(r)+')');
-  await p.click('.earNext');
-  r=await p.evaluate(()=>{const d=__m.EQ.q.degs,wrong=d.map(x=>x==1?4:1);for(const w of wrong)document.querySelector('.earPad button[data-v="'+w+'"]').click();return {msg:document.querySelector('.earMsg')?.textContent,want:d.join(' '),no:document.querySelectorAll('.earSlot.no').length};});
-  ok(r.msg.startsWith('It was '+r.want+' (')&&r.no>0,'a wrong progression shows the right numbers with Roman numerals ('+r.msg+')');
+  // ---- Play it (keys) ----
+  await p.evaluate(()=>{__m.EAR.ear='play';__m.EAR.what='types';__m.EAR.types=['maj','min'];__m.openScr('ear');});
+  await start();await waitAnswerable();
+  r=await p.evaluate(()=>{const bar=document.getElementById('earBar');return {ans:bar.querySelectorAll('.earAns').length,gu:!!bar.querySelector('.earGu'),kb:document.getElementById('kb').classList.contains('on')};});
+  ok(r.ans==0&&r.gu&&r.kb,'Play it: the bar has Again and Show me, the on-screen keys stay ('+JSON.stringify(r)+')');
+  const notes=await p.evaluate(()=>__m.G.armed.ch.pcs.map(x=>60+x));
+  for(const m of notes)await p.evaluate(m=>__m.press(m),m);
+  await p.waitForTimeout(400);
+  for(const m of notes)await p.evaluate(m=>__m.release(m),m);
+  ok(await p.evaluate(()=>__m.G.stats.ok)==1,'Play it: the chord played after it sounded attacks');
+  await waitAnswerable();
+  await p.evaluate(()=>document.querySelector('#earBar .earGu').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})));
+  ok(await p.evaluate(()=>__m.G.stats.miss)==1,'Play it: Show me gives up and reveals the chord');
+  await p.evaluate(()=>__m.toMenu());
 
-  // ---- minor key labels, music ----
-  await p.evaluate(()=>{__m.EQ=null;__m.EAR.key='minor';__m.openScr('ear');});
-  ok(await p.evaluate(()=>[...document.querySelectorAll('.earPad small')].map(s=>s.textContent).join(' '))=='i ii° III iv v VI VII','a minor key labels the numbers i ii° III iv v VI VII');
-  ok(await p.evaluate(()=>!__m.musicWanted()),'the menu music waits while Ear training is open');
-
+  // ---- Guess it, chords in a key ----
+  await p.evaluate(()=>{__m.EAR.ear='guess';__m.EAR.what='prog';__m.EAR.degs=[1,4,5,6];__m.EAR.key='major';__m.openScr('ear');});
+  ok(await p.evaluate(()=>[...document.querySelectorAll('.earPad small')].map(s=>s.textContent).join(' '))=='I ii iii IV V vi vii°','the degrees show Roman numerals');
+  await p.evaluate(()=>{__m.EAR.key='minor';__m.openScr('ear');});
+  ok(await p.evaluate(()=>[...document.querySelectorAll('.earPad small')].map(s=>s.textContent).join(' '))=='i ii° III iv v VI VII','a minor key labels the degrees i ii° III iv v VI VII');
+  await p.evaluate(()=>{__m.EAR.key='major';__m.openScr('ear');});
+  await start();await waitAnswerable();
+  r=await p.evaluate(()=>{const R=__m.G.run,f=__m.G.armed;return {btns:[...document.querySelectorAll('#earBar .earAns')].map(x=>x.dataset.v).join(),deg:R.earDeg[f.ch.name],banner:(R.banner[0]||[])[1]};});
+  ok(r.btns=='1,4,5,6'&&[1,4,5,6].includes(r.deg)&&/^Key of [A-G][b#]? major/.test(r.banner),'chords in a key: the bar has the picked degrees, the key is on the banner ('+JSON.stringify(r)+')');
+  r=await p.evaluate(d=>{const f=__m.G.armed;__m.earPick(d);return f.st;},r.deg);
+  ok(r=='ok','the right degree attacks');
   ok(!errs.length,'no page errors'+(errs.length?': '+errs.join(' | '):''));
   await b.close();
   console.log(fails.length?fails.length+' FAILED':'ear ok');process.exit(fails.length?1:0);

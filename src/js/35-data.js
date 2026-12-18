@@ -209,8 +209,7 @@ const EAR_SETS=[['Major, minor',['maj','min']],['+ sus, dim',['maj','min','sus4'
 const EAR_KEYS={major:{iv:[0,2,4,5,7,9,11],q:['','m','m','','','m','dim'],rn:['I','ii','iii','IV','V','vi','vii°']},
  minor:{iv:[0,2,3,5,7,8,10],q:['m','dim','','m','m','',''],rn:['i','ii°','III','iv','v','VI','VII']}};
 const EAR_DSETS=[['1 4 5',[1,4,5]],['1 4 5 6',[1,4,5,6]],['1 2 4 5 6',[1,2,4,5,6]],['All 7',[1,2,3,4,5,6,7]]];
-const EAR_LENS=[3,4,5];
-const EAR_NS=[10,20];
+const EAR_NS=[12,24];
 // a question of len degrees from the pool (rnd() in [0,1)): never the same chord twice in a row, and never one chord only
 function earProg(rnd,pool,len){for(;;){const out=[];while(out.length<len){const d=pool[Math.floor(rnd()*pool.length)];if(d!==out[out.length-1])out.push(d);}if(new Set(out).size>1||pool.length<2)return out;}}
 // the chord name of degree d (1..7) in a key (root 0..11, 'major' or 'minor')

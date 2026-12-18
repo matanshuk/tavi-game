@@ -36,7 +36,7 @@ function grab(name) {
 }
 
 const NAMES = ['GB', 'tdx', 'EASY_GB1', 'EASY_CLOSE', 'gbFor', 'maxRun', 'VERDICT_MIN', 'MASTERED_MIN', 'MASTERED_AT', 'SOLID_AT', 'SHAKY_AT', 'RECENT_MAX', 'VERDICTS', 'chordVerdict', 'chordTrend', 'SCALES', 'SCALE_TRI', 'SCALE_SEV', 'scaleChords', 'COACH_MAX', 'HINTS', 'tipSeen', 'tipMark', 'tipOnce', 'tipSlide', 'LET', 'TYPES', 'RPC', 'pcOf', 'chord', 'SP', 'trans', 'UPG', 'simplify', 'CHAPTERS', 'PWORLDS', 'KEYED_LVL', 'keyLabel', 'FAMOUS',
-  'keyChords', 'PQUAL', 'PQSUS', 'pquals', 'CH', 'invert', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1A', 'S1B', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'I_INTRO', 'I_MIRROR', 'I_JOIN', 'I_BOSS', 'I_END', 'V_INTRO', 'V_AFTER', 'V_BOSS', 'V_END', 'V_MISS', 'ST', 'partyFor', 'partyEnd', 'qc', 'resolves', 'BT', 'STATIC_MECH', 'EAR_TYPES', 'EAR_SETS', 'EAR_KEYS', 'EAR_DSETS', 'EAR_LENS', 'EAR_NS', 'earProg', 'earDegChord'];
+  'keyChords', 'PQUAL', 'PQSUS', 'pquals', 'CH', 'invert', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1A', 'S1B', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'I_INTRO', 'I_MIRROR', 'I_JOIN', 'I_BOSS', 'I_END', 'V_INTRO', 'V_AFTER', 'V_BOSS', 'V_END', 'V_MISS', 'ST', 'partyFor', 'partyEnd', 'qc', 'resolves', 'BT', 'STATIC_MECH', 'EAR_TYPES', 'EAR_SETS', 'EAR_KEYS', 'EAR_DSETS', 'EAR_NS', 'earProg', 'earDegChord'];
 const code = NAMES.map(grab).join(';\n') + ';\n({' + NAMES.join(',') + '})';
 const D = vm.runInNewContext(code, { W: 640, H: 360, GY: 294, FY: 306, TX: 170, opt: { tips: { off: 1 } }, saveOpt() {} });
 
@@ -362,7 +362,7 @@ if (uniq.length) {
   if (!eq(deg(0, 'major'), D.scaleChords(0, 'major', false))) bad('EAR_KEYS.major', 'must match the major scale chords: ' + deg(0, 'major'));
   if (!eq(deg(9, 'minor'), D.scaleChords(9, 'minor', false))) bad('EAR_KEYS.minor', 'must match the natural minor scale chords: ' + deg(9, 'minor'));
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (const [, pool] of D.EAR_DSETS) for (const len of D.EAR_LENS) for (let i = 0; i < 50; i++) { const p = D.earProg(rnd, pool, len);
+  for (const [, pool] of D.EAR_DSETS) for (const len of [3, 4, 5]) for (let i = 0; i < 50; i++) { const p = D.earProg(rnd, pool, len);
     if (p.length !== len || p.some(d => !pool.includes(d)) || p.some((d, j) => j && d === p[j - 1]) || new Set(p).size < 2) { bad('earProg', 'bad question ' + p + ' from ' + pool); break; } }
 }
 const uniq2 = [...new Set(errs)];
