@@ -2498,11 +2498,20 @@ function drawWillow(b){const healed=b.anim=='b_healed',sing=b.open&&b.cnt&&T>=b.
 }
 // the Giant Bell hangs from the hook of its wooden holder (a floating gallows; the chain gets shorter when a sus chord lifts the bell)
 const BELL_HOOK=112;   // lowered so the holder's top beam stays under the HUD (hearts, HP bar)
+// the bell's wooden holder (frame_wide.png, 256x192): the beam stays under the HUD, so the posts are lengthened until their stone feet stand on the ground (FY), by repeating
+// the carved post piece (art rows 86-148, then rows 150-162 for the rest) under each post; only the post columns are copied, so the hook in the middle is never repeated
+const BF={top:148,rep:[86,148],fill:[150,162],foot:148,cols:[[0,31],[225,31]]};
+function drawBellFrame(px){const f=im.bh_frame,x0=px-128,y0=BELL_HOOK-70,footY=FY+2-(192-BF.foot);
+ g.drawImage(f,0,0,256,BF.top,x0,y0,256,BF.top);
+ let y=y0+BF.top;const piece=(a,b)=>{const h=Math.min(b-a,footY-y);if(h<=0)return;for(const [cx,cw] of BF.cols)g.drawImage(f,cx,a,cw,h,x0+cx,y,cw,h);y+=h;};
+ while(footY-y>=BF.rep[1]-BF.rep[0])piece(BF.rep[0],BF.rep[1]);
+ while(y<footY)piece(BF.fill[0],BF.fill[1]);
+ g.drawImage(f,0,BF.foot,256,192-BF.foot,x0,footY,256,192-BF.foot);}
 function drawBell(b){const healed=b.anim=='b_healed';
  const px=Math.round(b.x),py=Math.round(BELL_HOOK+34-(b.lift||0)*30);
  const a=healed?Math.sin(T*1)*.03:b.anim=='b_swing'?Math.sin(T*9)*.22:b.anim=='b_warn'?Math.sin(T*30)*.05:Math.sin(T*1.3)*.07;
  const hm=META.bh_frame,cm=META.bh_chain;
- if(hm&&im.bh_frame&&!b.mini){g.drawImage(im.bh_frame,px-128,BELL_HOOK-70);
+ if(hm&&im.bh_frame&&!b.mini){drawBellFrame(px);
   if(cm&&im.bh_chain){for(let y=BELL_HOOK,e=py+6;y<e;y+=cm.fh)g.drawImage(im.bh_chain,0,0,cm.fw,Math.min(cm.fh,e-y),px-Math.round(cm.fw/2),y,cm.fw,Math.min(cm.fh,e-y));}}
  g.fillStyle='rgba(0,0,0,.22)';g.fillRect(px-46,FY-1,92,3);
  const rt0=T-(b.ring||-9),bn=b.anim=='b_swing'?'bell_ring':rt0<.75?'bell_ring':'bell_base',bm=META[bn],bs=1.3;let bf=0;if(bn=='bell_ring')bf=b.anim=='b_swing'?Math.floor(T*12)%bm.n:Math.min(bm.n-1,Math.floor(rt0*12));
@@ -3425,7 +3434,7 @@ addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloud
 $('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
 $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.11 · 6cd3ad3';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.11 · 672857b';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
 function openScr(k){scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings',feedback:fbBack}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
