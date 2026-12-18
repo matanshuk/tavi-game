@@ -46,10 +46,11 @@ const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails.push(msg);};
    const r=await p.evaluate(async()=>{const o={};for(const bass of ['root','other'])for(const src of ['key','random']){
       await __m.begin({mode:'practice',world:'free',src,key:2,minor:false,sev:true,quals:['maj','min','sev'],bass,len:16});
       const all=[];for(let i=0;i<12;i++)all.push(...__m.G.src());o[bass+'/'+src]=[all.every(c=>c.includes('/')),all.some(c=>c.includes('/')),all.length];}
-     __m.openScr('free');o.labels=[...document.querySelectorAll('#scrB .lab')].map(x=>x.textContent);return o;});
+     __m.openScr('free');o.labels=[...document.querySelectorAll('#scrB .lab')].map(x=>x.textContent);o.srcs=[...document.querySelector('#scrB .seg3').querySelectorAll('button')].map(x=>x.textContent);return o;});
    ok(!r['root/key'][1]&&!r['root/random'][1],'Root bass: no slash chords');
    ok(r['other/key'][0]&&r['other/random'][0],'Other bass: every chord is a slash chord');
    ok(r.labels.includes('Bass note')&&!r.labels.includes('Roots'),'Free practice shows "Bass note" and no longer "Roots" ('+r.labels.join(' | ')+')');
+   ok(r.srcs.length==2&&/^Random/.test(r.srcs[0])&&/^A scale/.test(r.srcs[1]),'B-1131: Chords from offers only Random and A scale ('+r.srcs.join(' | ')+')');
    await p.close();}
 
 

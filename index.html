@@ -347,7 +347,7 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
  #menu .panel>.hub{grid-column:2;grid-row:1/span 6;gap:6px}
  #logo{width:min(100%,300px);margin:0 auto}
  #menu .sub{font-size:clamp(8px,2.6vh,11px);line-height:1.5}
- #menu .card{padding:4px 6px 9px;border-width:7px;border-image-width:7px}
+ #menu .card{padding:5px 6px 11px;border-width:7px;border-image-width:7px}
  #menu .card img{width:24px;height:24px}#menu .card.hot img{width:38px;height:38px}
  #menu .card b{font-size:clamp(8px,2.4vh,11px)}#menu .card.hot b{font-size:clamp(11px,3.4vh,15px)}
  #menu .card.hot{padding:4px 8px 8px}
@@ -452,6 +452,7 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 /* B-1111 feedback, B-1104 players line */
 #playersLine{font-size:10px;opacity:.75;margin:2px 0 0}
 #menu .fbLink{display:block;margin:6px auto 0;min-height:36px;padding:0 14px;font-size:9px;max-width:100%}
+#menu .card:not(.hot){padding-top:4px;padding-bottom:24px}/* B-1130: the label sits inside the card art, clear of the thick bottom bevel */
 #fbText{text-transform:none;letter-spacing:normal;width:100%;box-sizing:border-box;min-height:140px;resize:vertical;padding:10px;border:3px solid #6b3f20;background:#fff8e6;color:#3a1e08;font:12px/1.5 var(--sk);border-radius:0}
 #fbCount{text-align:right;margin:2px 0 8px}
 #fbMsg{min-height:1.4em;margin-top:8px}
@@ -468,10 +469,10 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .premTbl{width:100%;border-collapse:collapse;margin:0 0 6px;font-size:.74em;line-height:1.25;text-align:left}
 .premTbl th{padding:2px 4px;text-align:center;font-size:.9em;color:#b8431f;width:3.7em}.premTbl th:first-child{width:auto}
 .premTbl td{padding:3px 4px;border-top:1px solid rgba(43,26,18,.22);text-align:left;overflow-wrap:anywhere}.premTbl td.y,.premTbl td.n{text-align:center}.premTbl td.y{color:#2a7a36;font-weight:700}.premTbl td.n{color:#7a5a44}
-.premBuy{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px;align-items:stretch}
-.premBuy>button,.premBuy .bestWrap>button{width:100%;height:100%;min-height:84px;padding:6px 4px}
-.premBuy .bestWrap{position:relative;display:flex;flex-direction:column}
-.premBuy .plan{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.premBuy{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 0;align-items:stretch}
+.premBuy>button,.premBuy .bestWrap>button{width:100%;height:100%;min-height:112px;padding:10px 12px 20px}/* B-1129: room inside the card art's thick bevel and corner ornaments, so every line sits in the middle */
+.premBuy .bestWrap{position:relative;display:flex;flex-direction:column}.premBuy .bestWrap>button{flex:1 1 auto}
+.premBuy .plan{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;text-align:center}
 .premBuy .plan i{font-style:normal;font-size:9px;letter-spacing:.06em}
 .premBuy .plan b{font-family:'Press Start 2P',monospace;font-size:15px;line-height:1.15;letter-spacing:0;white-space:nowrap}
 .premBuy .plan small{font-size:9px;line-height:1.2;opacity:1}
@@ -479,7 +480,25 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .premSell{text-align:center;margin:2px 0 6px;font-size:.74em}
 .founder{display:flex;gap:8px;align-items:center;margin:0 0 6px;padding:4px 8px;border:2px solid #b8431f;border-radius:4px;background:rgba(255,255,255,.35);font-size:.72em;line-height:1.3;text-align:left}.founder img{width:28px;height:28px;image-rendering:pixelated;flex:none}.founder b{color:#b8431f}
 .premFree{width:100%;margin:2px 0 6px}
-.trialLink{display:block;margin:2px auto 0;padding:4px 10px;font-size:.78em;color:#ffc23d;background:transparent;border:0;cursor:pointer;text-decoration:underline}
+/* B-1129: the Premium screen fits without scrolling: the two columns stack (display:contents) except on short landscape screens, where why + table sit left of the buy area */
+.premCols,.premCol{display:contents}
+#premMsg:empty{display:none}
+/* stacked: the sale line and the small print come after the buy area although they live in the left column (for the side-by-side layout) */
+.premBuy{order:1}.premSell{order:2}.premCol .founder.launch{order:3}.premFree{order:4}#premMsg{order:5}.premFine{order:6}
+@media (orientation:portrait) and (max-height:600px){.premHead p{display:none}}
+.premShort{display:none;margin:0 0 4px;text-align:center;line-height:1.4}.premShort b{color:#b8431f}
+@media (orientation:portrait) and (max-height:760px){.premTbl{display:none}.premShort{display:block}}/* B-1129: a short phone shows what Premium opens in one line instead of the table, so the screen fits */
+.premFine{line-height:1.45;margin:0}
+.premLinkBtn{display:inline;min-height:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;text-shadow:none}
+#scr .panel:has(.premCols)>#scrB{gap:6px!important}
+@media (orientation:landscape) and (max-height:520px){
+ .premCols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+ .premCol{display:grid;gap:5px;align-content:center;min-width:0}
+ .premTbl{font-size:.66em}.premTbl td{padding:1px 4px}.premCol .premHead p{margin-top:1px}
+ .premBuy{margin-top:8px}.premBuy>button,.premBuy .bestWrap>button{min-height:92px;padding:8px 10px 16px}
+ .premBuyCol .founder{font-size:.64em;padding:3px 6px}.premBuyCol .premFree{min-height:36px;margin:0}.premSell{margin:0}
+}
+#menu .trialLink{display:block;margin:6px auto 0;min-height:40px;padding:0 16px;max-width:100%;font:12px/1.3 var(--px);color:#3a1e08;text-shadow:1px 1px 0 rgba(255,240,190,.6);border-width:10px;border-image:var(--ui-gn) 5 fill / 10px stretch}#menu .trialLink:hover{border-image-source:var(--ui-gh)}/* B-1130: the free-week line is a gold button with dark text, as clear as the other buttons */
 .nd.lk{opacity:.8}
 
 /* ---------- B-1114 B-1119 B-1120: the question screen, Continue on the home screen, the small ask overlay ---------- */
@@ -507,6 +526,13 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .legalLinks{font:10px/1.8 var(--sk);margin:6px 0 0;text-align:center;opacity:.8}.legalLinks a{color:inherit;padding:0 2px}
 @media (max-height:600px) and (orientation:portrait){#menuLegal{display:none}}/* short phones: the home screen must fit without scrolling (celebrate.js); the links stay in Settings, Premium and the loading screen */
 #boot .legalLinks{position:absolute;left:0;right:0;bottom:10px;color:#fff4dc;margin:0}
+/* B-1130: a landscape screen up to 820 px tall (laptops, small desktop windows) gets the two-column home screen too, so it fits without scrolling */
+@media (orientation:landscape) and (min-height:521px) and (max-height:820px) and (min-width:760px){
+ #menu .panel{max-width:min(100%,900px);grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:20px;row-gap:6px;align-content:center;align-items:center}
+ #menu .panel>*{grid-column:1}
+ #menu .panel>.hub{grid-column:2;grid-row:1/span 7}
+ #logo{width:min(100%,320px);margin:0 auto}
+}
 </style>
 </head>
 <body>
@@ -808,7 +834,7 @@ function offerDue(){if(!payOn()||premSt.on||!opt.onb||prog.offerDay==dayNum())re
  return '';}
 function offerMark(k,auto){prog.off=prog.off||{};prog.off[k]=1;if(auto)prog.offerDay=dayNum();saveProg();}
 function offerAuto(){const k=offerDue();if(!k)return false;premCtx={k:k=='boss3'?'boss3':k=='end'?'end':'day0'};offerMark(k=='day0'?'d0':k,true);openScr('premium');return true;}
-function trialShow(){const e=$('trialLine');if(!e)return;const t=premSt.on?'':trialLeft()>0?'Your free Premium ends in '+fmtLeft(trialLeft()):'';e.textContent=t;e.hidden=!t;}
+function trialShow(){const e=$('trialLine');if(!e)return;const t=premSt.on?'':trialLeft()>0?'Free Premium ends in '+fmtLeft(trialLeft()):'';e.textContent=t;e.hidden=!t;}
 function premTick(){trialShow();const a=$('premTrial');if(a&&trialLeft()>0)a.textContent='Your free Premium ends in '+fmtLeft(trialLeft());const b=$('premLaunch');if(b&&launchLeft()>0)b.textContent='Launch bonus ends in '+fmtLeft(launchLeft());}
 async function premCheck(){const t=await cloudToken();if(!t){premSt.on=false;return;}
  const r=await cloudReq('POST','/rest/v1/rpc/my_premium',{tok:t,body:{}});if(!r||!r.ok)return;// offline: keep what we knew
@@ -3434,7 +3460,7 @@ addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloud
 $('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
 $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.11 · 672857b';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.11 · 9d6da33';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
 function openScr(k){scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings',feedback:fbBack}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
@@ -3674,14 +3700,16 @@ SCR.practice=B=>{$('scrT').textContent='Practice';
   const shot=()=>{try{img.src=worldShot(w.skin,1,380,320,180).toDataURL();}catch(e){}};allLoaded?shot():ready.then(shot);}}
  const L=el('div',{class:'list'});
  const w=weakList(6);if(w.length){const anyM=w.some(wkMastered);L.append(el('div',{class:'item wkItem'},el('div',{},el('h3',{},'Your weak chords'),el('div',{class:'weak'},...w.map(n=>wkMastered(n)?el('span',{class:'got'},n,el('button',{type:'button',class:'wkX','aria-label':'Remove '+n+' from weak chords',title:'Right '+WK_CLEAR+' times in a row: remove it',on:{click:e=>{e.stopPropagation();wkRemove(n);openScr('practice');}}},'\u00D7')):el('span',{},n))),anyM?el('p',{class:'note'},'\u2713 = right '+WK_CLEAR+' times in a row. Tap \u00D7 to remove it; a new miss brings it back.'):null),el('div',{class:'acts'},btn('Drill them',()=>begin({mode:'practice',world:'free',src:'weak',len:24})))));}// B-1088: a mastered chord gets a remove button
- B.append(el('p',{class:'note'},'Your level: '+TIERS[opt.tier].name+'. Every world has its own level and chord style. Practice never ends in game over.'),stopRow(),el('h2',{class:'sech'},'Practice worlds'),...secs,L,el('button',{class:'go bigfree',on:{click:()=>openScr('free')}},'Free practice',el('small',{},'Pick a key or random chords, chord types, tempo and length')));};
-let FREE={src:'key',skey:0,scale:'major',key:0,minor:false,sev:false,quals:['maj','min'],bass:'root',len:16,bpm:0};
+ B.append(el('p',{class:'note'},'Your level: '+TIERS[opt.tier].name+'. Every world has its own level and chord style. Practice never ends in game over.'),stopRow(),el('h2',{class:'sech'},'Practice worlds'),...secs,L,el('button',{class:'go bigfree',on:{click:()=>openScr('free')}},'Free practice',el('small',{},'Pick a scale or random chords, chord types, tempo and length')));};
+let FREE={src:'scale',skey:0,scale:'major',key:0,minor:false,sev:false,quals:['maj','min'],bass:'root',len:16,bpm:0};
 try{Object.assign(FREE,JSON.parse(localStorage.getItem('tavi-free')||'{}'));}catch(e){}
-if(FREE.inv)FREE.bass='other';delete FREE.inv;delete FREE.roots;// B-1008: the old Inversions box became the bass choice, the old Roots choice is gone
+if(FREE.inv)FREE.bass='other';delete FREE.inv;delete FREE.roots;
+if(FREE.src=='key'){FREE.src='scale';FREE.skey=FREE.key||0;FREE.scale=FREE.minor?'minor':'major';}// B-1131: "A key" left the menu (Matan): a saved key becomes the same key as a scale (major or natural minor)
+// B-1008: the old Inversions box became the bass choice, the old Roots choice is gone
 SCR.free=B=>{$('scrT').textContent='Free practice';const save=()=>{try{localStorage.setItem('tavi-free',JSON.stringify(FREE));}catch(e){}};
  const keyBox=el('div',{style:'display:grid;gap:8px'}),rndBox=el('div',{style:'display:grid;gap:8px'}),scBox=el('div',{style:'display:grid;gap:8px'});
  const showSrc=()=>{keyBox.style.display=FREE.src=='key'?'grid':'none';rndBox.style.display=FREE.src=='random'?'grid':'none';scBox.style.display=FREE.src=='scale'?'grid':'none';};
- B.append(el('div',{class:'lab'},'Chords from'),seg([['key','A key','chords'],['random','Random','pick types'],['scale','A scale','key + scale']],()=>FREE.src,v=>{FREE.src=v;save();showSrc();},'seg3'));
+ B.append(el('div',{class:'lab'},'Chords from'),seg([['random','Random','pick types'],['scale','A scale','key + scale']],()=>FREE.src,v=>{FREE.src=v;save();showSrc();},'seg3'));
  keyBox.append(el('div',{class:'lab'},'Key'),seg([0,7,2,9,4,5,10,3].map(k=>[k,SP[k]]),()=>FREE.key,v=>{FREE.key=v;save();},'chips'),seg([[false,'Major'],[true,'Minor']],()=>FREE.minor,v=>{FREE.minor=v;save();},'chips'),
   el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'Use 7th chords (Cmaj7, Dm7, G7...)'));
  const qb=el('div',{class:'chips'});for(const k of Object.keys(PQUAL)){const b=el('button',{'aria-pressed':String(FREE.quals.includes(k))},PQN[k]);b.onclick=()=>{const i=FREE.quals.indexOf(k);if(i>=0){if(FREE.quals.length>1)FREE.quals.splice(i,1);}else FREE.quals.push(k);b.setAttribute('aria-pressed',String(FREE.quals.includes(k)));save();};qb.append(b);}
@@ -3690,7 +3718,7 @@ SCR.free=B=>{$('scrT').textContent='Free practice';const save=()=>{try{localStor
  {const pk=(id,lab,opts,get,set)=>pickBox(id,lab,opts,get,v=>{set(v);save();});
   scBox.append(el('div',{class:'lab'},'Key and scale'),el('div',{class:'pkRow'},pk('scKey','Key',[...Array(12).keys()].map(k=>[k,keyLabel(k)]),()=>FREE.skey,v=>FREE.skey=+v),pk('scScale','Scale',SCALES.map(x=>[x.id,x.name]),()=>FREE.scale,v=>FREE.scale=v)),
    el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'Use 7th chords (not for Blues: it asks I7, IV7, V7)'));}
- B.append(keyBox,scBox,rndBox);showSrc();
+ B.append(scBox,rndBox);showSrc();
  const bv=el('span',{},''),sl=tempoSlider(50,160);sl.value=FREE.bpm||tierBpm();const sb=()=>bv.textContent=sl.value+' BPM';sl.oninput=()=>{FREE.bpm=+sl.value;sb();save();};sb();
  B.append(el('div',{class:'lab'},'Tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,bv),
   el('div',{class:'lab'},'Length'),seg([[16,'16 chords'],[32,'32 chords'],[1e9,'Endless']],()=>FREE.len,v=>{FREE.len=v;save();},'chips'),
@@ -3813,6 +3841,8 @@ SCR.premium=B=>{$('scrT').textContent='Tavi Premium';const ctx=premCtx||premCtxL
   if(premSt.founder)B.append(el('div',{class:'founder'},el('img',{src:badgeIcon('founder'),alt:''}),el('span',{},el('b',{},'Founder'),' You bought Premium in the launch weeks. Thank you for being here from the start!')));
   B.append(btn('Play the story',()=>openScr('story'),'go'));return;}
  const tl=trialLeft(),teaser=ctx.k=='boss3'||ctx.ch==4;if(teaser)offerMark('b3');
+ // B-1129: two columns (why + table | the buy area) that sit side by side on short landscape screens, so the whole screen fits without scrolling
+ const Bo=B,cA=el('div',{class:'premCol'}),cB=el('div',{class:'premCol premBuyCol'});Bo.append(el('div',{class:'premCols'},cA,cB));B=cA;
  // why this screen opened
  if(ctx.k=='day0')B.append(premHead('You got a free week of Premium!','Everything is open, no card needed.'),el('p',{class:'premClock',id:'premTrial'},'Your free Premium ends in '+fmtLeft(tl)));
  else if(trialOver())B.append(premHead('Your free week is over','What you have stays free. Premium opens the rest:'));
@@ -3822,15 +3852,16 @@ SCR.premium=B=>{$('scrT').textContent='Tavi Premium';const ctx=premCtx||premCtxL
  // Free vs Premium
  const rows=[['Story chapters 1-3',1,1],['Chapters 4-7 and bosses',0,1],['Mic, MIDI, keys, guitar',1,1],['Weak drill, Free practice, 1st world',1,1],[(PWORLDS.length-1)+' more practice worlds',0,1],['Daily run, Speed Climb',0,1]];
  B.append(el('table',{class:'premTbl'},el('thead',{},el('tr',{},el('th',{},''),el('th',{},'Free'),el('th',{},'Premium'))),el('tbody',{},...rows.map(([t,f,p])=>el('tr',{},el('td',{},t),el('td',{class:f?'y':'n','aria-label':f?'yes':'no'},f?'\u2713':'\u2013'),el('td',{class:'y','aria-label':'yes'},'\u2713'))))));
- // the plans: the price is the main line, the same height
+ B.append(el('p',{class:'note premShort'},el('b',{},'Premium opens: '),'chapters 4-7 and their bosses, '+(PWORLDS.length-1)+' more practice worlds, Daily run and Speed Climb.'));
+ B=cB;// the plans: the price is the main line, the same height
  const plan=(k,name,extra,cls)=>{const [pr,rest]=priceOf(PAY.label[k]);return btn(el('span',{class:'plan'},el('i',{},name),el('b',{},pr),el('small',{},rest),el('small',{class:'eq'},extra)),()=>payBuy(k),cls);};
  if(!cloudSt.user)B.append(el('p',{class:'note'},'Premium belongs to your account, so it works on every device. Sign in first:'),btn('Sign in with Google',cloudSignIn,'go'));
- else B.append(el('div',{class:'premBuy'},plan('monthly','MONTHLY','cancel any time','ghost'),el('div',{class:'bestWrap'},el('em',{class:'best'},'BEST VALUE'),plan('lifetime','LIFETIME','= 4 months','go'))));
- B.append(el('p',{class:'note premSell'},'Less than one piano lesson. 14-day money-back guarantee.'));
- if(launchLeft()>0)B.append(el('div',{class:'founder launch'},el('img',{src:badgeIcon('founder'),alt:''}),el('span',{},el('b',{id:'premLaunch'},'Launch bonus ends in '+fmtLeft(launchLeft())),' Buy before then for the Founder badge.')));
+ else B.append(el('div',{class:'premBuy'},plan('monthly','MONTHLY','cancel anytime','ghost'),el('div',{class:'bestWrap'},el('em',{class:'best'},'BEST VALUE'),plan('lifetime','LIFETIME','costs like 4 months of Monthly','go'))));
+ cA.append(el('p',{class:'note premSell'},'Less than one piano lesson. 14-day money-back guarantee.'));
+ if(launchLeft()>0)B.append(el('div',{class:'founder launch'},el('img',{src:badgeIcon('founder'),alt:''}),el('span',{},el('b',{id:'premLaunch'},'Launch bonus ends in '+fmtLeft(launchLeft())),' Buy now for the Founder badge.')));
  B.append(btn('Continue free',()=>ctx.from&&ctx.from!='premium'?openScr(ctx.from):toMenu(),'ghost premFree'));
- B.append(el('p',{class:'note',id:'premMsg'},premSt.msg),el('p',{class:'note'},'Under 18? Ask a parent before buying. Monthly can be cancelled any time. Payments are handled by Paddle. ',el('a',{href:TERMS_URL,target:'_blank',rel:'noopener'},'Terms'),' · ',el('a',{href:REFUNDS_URL,target:'_blank',rel:'noopener'},'Refunds'),' · ',el('a',{href:ABOUT_URL,target:'_blank',rel:'noopener'},'About'),' · ',el('a',{href:PRIVACY_URL,target:'_blank',rel:'noopener'},'Privacy')),
-  ...(cloudSt.user?[btn('Restore purchases',premRestore)]:[]));};
+ const lk=(u,t)=>el('a',{href:u,target:'_blank',rel:'noopener'},t),rs=cloudSt.user?el('button',{class:'premLinkBtn',type:'button'},'Restore purchases'):null;if(rs)rs.onclick=premRestore;
+ B.append(el('p',{class:'note',id:'premMsg'},premSt.msg));cA.append(el('p',{class:'note premFine'},'Under 18? Ask a parent. Paid via Paddle. ',lk(TERMS_URL,'Terms'),' · ',lk(REFUNDS_URL,'Refunds'),' · ',lk(ABOUT_URL,'About'),' · ',lk(PRIVACY_URL,'Privacy'),...(rs?[' · ',rs]:[])));};
 // the screens that show different things for a signed-in player or an admin are built again when that changes
 function cloudChanged(){const c=$('adminCard');if(c)c.hidden=!cloudAdmin();
  const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin()+'|'+premium();const pm=$('premMsg');if(pm)pm.textContent=premSt.msg;const was=cloudSt.sig;cloudSt.sig=sig;

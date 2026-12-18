@@ -158,7 +158,7 @@ function offerDue(){if(!payOn()||premSt.on||!opt.onb||prog.offerDay==dayNum())re
  return '';}
 function offerMark(k,auto){prog.off=prog.off||{};prog.off[k]=1;if(auto)prog.offerDay=dayNum();saveProg();}
 function offerAuto(){const k=offerDue();if(!k)return false;premCtx={k:k=='boss3'?'boss3':k=='end'?'end':'day0'};offerMark(k=='day0'?'d0':k,true);openScr('premium');return true;}
-function trialShow(){const e=$('trialLine');if(!e)return;const t=premSt.on?'':trialLeft()>0?'Your free Premium ends in '+fmtLeft(trialLeft()):'';e.textContent=t;e.hidden=!t;}
+function trialShow(){const e=$('trialLine');if(!e)return;const t=premSt.on?'':trialLeft()>0?'Free Premium ends in '+fmtLeft(trialLeft()):'';e.textContent=t;e.hidden=!t;}
 function premTick(){trialShow();const a=$('premTrial');if(a&&trialLeft()>0)a.textContent='Your free Premium ends in '+fmtLeft(trialLeft());const b=$('premLaunch');if(b&&launchLeft()>0)b.textContent='Launch bonus ends in '+fmtLeft(launchLeft());}
 async function premCheck(){const t=await cloudToken();if(!t){premSt.on=false;return;}
  const r=await cloudReq('POST','/rest/v1/rpc/my_premium',{tok:t,body:{}});if(!r||!r.ok)return;// offline: keep what we knew

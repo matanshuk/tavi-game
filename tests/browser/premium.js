@@ -194,7 +194,7 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     ok(g.price[0][0] == '$4.99' && g.price[1][0] == '$19.99' && g.price[0][1] >= 14 && g.price[1][1] >= 14, 'B-1098: the price is the large line of each plan (' + JSON.stringify(g.price) + ')');
     ok(Math.abs(g.h[0] - g.h[1]) < 1, 'B-1098: both plan buttons are the same height (' + g.h + ')');
     ok(g.rows.length == 6 && g.th.join() == ',Free,Premium' && /Chapters 4-7/.test(g.rows[1]) && /Daily run, Speed Climb/.test(g.rows[5]), 'B-1109: the Free vs Premium table has its rows: ' + g.rows.length);
-    ok(g.best == 'BEST VALUE' && g.eq == '= 4 months', 'B-1100: Lifetime is marked Best value, "= 4 months"');
+    ok(g.best == 'BEST VALUE' && g.eq == 'costs like 4 months of Monthly', 'B-1100: Lifetime is marked Best value, "costs like 4 months of Monthly" (B-1132)');
     ok(g.free == 'Continue free', 'B-1109: Continue free is on the Premium screen');
     ok(/Less than one piano lesson/.test(await txt(p)) && /14-day money-back guarantee/.test(await txt(p)), 'B-1100: "less than one piano lesson" and the 14-day guarantee lines');
     ok(!/never|\bwas \$|hurry|last chance/i.test((await txt(p)).replace(/never offered again/i, '')), 'no fake urgency words, no "was" price');
@@ -226,7 +226,7 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     ok((await p.evaluate(() => document.querySelectorAll('#scrB .premTag').length)) == 0, 'free week: no PREMIUM tags on the map');
     await p.evaluate(() => __m.toMenu()); await p.waitForTimeout(200);
     const home = await p.evaluate(() => { const e = document.getElementById('trialLine'); return !e.hidden && e.getClientRects().length ? e.textContent : ''; });
-    ok(/^Your free Premium ends in 6d 23h$|^Your free Premium ends in 7d 0h$/.test(home), 'free week: the home screen counts down: "' + home + '"');
+    ok(/^Free Premium ends in 6d 23h$|^Free Premium ends in 7d 0h$/.test(home), 'free week: the home screen counts down: "' + home + '"');
     await p.click('#trialLine'); await p.waitForTimeout(300);
     ok(await scr(p) == 'Tavi Premium' && /Your free Premium ends in \d+d \d+h/.test(await txt(p)), 'free week: the countdown opens the Premium screen, which shows it too');
     // day 6 and a half is on, day 7 and a bit is over; paying ends the countdown

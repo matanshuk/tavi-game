@@ -324,7 +324,7 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
  #menu .panel>.hub{grid-column:2;grid-row:1/span 6;gap:6px}
  #logo{width:min(100%,300px);margin:0 auto}
  #menu .sub{font-size:clamp(8px,2.6vh,11px);line-height:1.5}
- #menu .card{padding:4px 6px 9px;border-width:7px;border-image-width:7px}
+ #menu .card{padding:5px 6px 11px;border-width:7px;border-image-width:7px}
  #menu .card img{width:24px;height:24px}#menu .card.hot img{width:38px;height:38px}
  #menu .card b{font-size:clamp(8px,2.4vh,11px)}#menu .card.hot b{font-size:clamp(11px,3.4vh,15px)}
  #menu .card.hot{padding:4px 8px 8px}
@@ -429,6 +429,7 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 /* B-1111 feedback, B-1104 players line */
 #playersLine{font-size:10px;opacity:.75;margin:2px 0 0}
 #menu .fbLink{display:block;margin:6px auto 0;min-height:36px;padding:0 14px;font-size:9px;max-width:100%}
+#menu .card:not(.hot){padding-top:4px;padding-bottom:24px}/* B-1130: the label sits inside the card art, clear of the thick bottom bevel */
 #fbText{text-transform:none;letter-spacing:normal;width:100%;box-sizing:border-box;min-height:140px;resize:vertical;padding:10px;border:3px solid #6b3f20;background:#fff8e6;color:#3a1e08;font:12px/1.5 var(--sk);border-radius:0}
 #fbCount{text-align:right;margin:2px 0 8px}
 #fbMsg{min-height:1.4em;margin-top:8px}
@@ -445,10 +446,10 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .premTbl{width:100%;border-collapse:collapse;margin:0 0 6px;font-size:.74em;line-height:1.25;text-align:left}
 .premTbl th{padding:2px 4px;text-align:center;font-size:.9em;color:#b8431f;width:3.7em}.premTbl th:first-child{width:auto}
 .premTbl td{padding:3px 4px;border-top:1px solid rgba(43,26,18,.22);text-align:left;overflow-wrap:anywhere}.premTbl td.y,.premTbl td.n{text-align:center}.premTbl td.y{color:#2a7a36;font-weight:700}.premTbl td.n{color:#7a5a44}
-.premBuy{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px;align-items:stretch}
-.premBuy>button,.premBuy .bestWrap>button{width:100%;height:100%;min-height:84px;padding:6px 4px}
-.premBuy .bestWrap{position:relative;display:flex;flex-direction:column}
-.premBuy .plan{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.premBuy{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 0;align-items:stretch}
+.premBuy>button,.premBuy .bestWrap>button{width:100%;height:100%;min-height:112px;padding:10px 12px 20px}/* B-1129: room inside the card art's thick bevel and corner ornaments, so every line sits in the middle */
+.premBuy .bestWrap{position:relative;display:flex;flex-direction:column}.premBuy .bestWrap>button{flex:1 1 auto}
+.premBuy .plan{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;text-align:center}
 .premBuy .plan i{font-style:normal;font-size:9px;letter-spacing:.06em}
 .premBuy .plan b{font-family:'Press Start 2P',monospace;font-size:15px;line-height:1.15;letter-spacing:0;white-space:nowrap}
 .premBuy .plan small{font-size:9px;line-height:1.2;opacity:1}
@@ -456,7 +457,25 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .premSell{text-align:center;margin:2px 0 6px;font-size:.74em}
 .founder{display:flex;gap:8px;align-items:center;margin:0 0 6px;padding:4px 8px;border:2px solid #b8431f;border-radius:4px;background:rgba(255,255,255,.35);font-size:.72em;line-height:1.3;text-align:left}.founder img{width:28px;height:28px;image-rendering:pixelated;flex:none}.founder b{color:#b8431f}
 .premFree{width:100%;margin:2px 0 6px}
-.trialLink{display:block;margin:2px auto 0;padding:4px 10px;font-size:.78em;color:#ffc23d;background:transparent;border:0;cursor:pointer;text-decoration:underline}
+/* B-1129: the Premium screen fits without scrolling: the two columns stack (display:contents) except on short landscape screens, where why + table sit left of the buy area */
+.premCols,.premCol{display:contents}
+#premMsg:empty{display:none}
+/* stacked: the sale line and the small print come after the buy area although they live in the left column (for the side-by-side layout) */
+.premBuy{order:1}.premSell{order:2}.premCol .founder.launch{order:3}.premFree{order:4}#premMsg{order:5}.premFine{order:6}
+@media (orientation:portrait) and (max-height:600px){.premHead p{display:none}}
+.premShort{display:none;margin:0 0 4px;text-align:center;line-height:1.4}.premShort b{color:#b8431f}
+@media (orientation:portrait) and (max-height:760px){.premTbl{display:none}.premShort{display:block}}/* B-1129: a short phone shows what Premium opens in one line instead of the table, so the screen fits */
+.premFine{line-height:1.45;margin:0}
+.premLinkBtn{display:inline;min-height:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;text-shadow:none}
+#scr .panel:has(.premCols)>#scrB{gap:6px!important}
+@media (orientation:landscape) and (max-height:520px){
+ .premCols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+ .premCol{display:grid;gap:5px;align-content:center;min-width:0}
+ .premTbl{font-size:.66em}.premTbl td{padding:1px 4px}.premCol .premHead p{margin-top:1px}
+ .premBuy{margin-top:8px}.premBuy>button,.premBuy .bestWrap>button{min-height:92px;padding:8px 10px 16px}
+ .premBuyCol .founder{font-size:.64em;padding:3px 6px}.premBuyCol .premFree{min-height:36px;margin:0}.premSell{margin:0}
+}
+#menu .trialLink{display:block;margin:6px auto 0;min-height:40px;padding:0 16px;max-width:100%;font:12px/1.3 var(--px);color:#3a1e08;text-shadow:1px 1px 0 rgba(255,240,190,.6);border-width:10px;border-image:var(--ui-gn) 5 fill / 10px stretch}#menu .trialLink:hover{border-image-source:var(--ui-gh)}/* B-1130: the free-week line is a gold button with dark text, as clear as the other buttons */
 .nd.lk{opacity:.8}
 
 /* ---------- B-1114 B-1119 B-1120: the question screen, Continue on the home screen, the small ask overlay ---------- */
@@ -484,3 +503,10 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .legalLinks{font:10px/1.8 var(--sk);margin:6px 0 0;text-align:center;opacity:.8}.legalLinks a{color:inherit;padding:0 2px}
 @media (max-height:600px) and (orientation:portrait){#menuLegal{display:none}}/* short phones: the home screen must fit without scrolling (celebrate.js); the links stay in Settings, Premium and the loading screen */
 #boot .legalLinks{position:absolute;left:0;right:0;bottom:10px;color:#fff4dc;margin:0}
+/* B-1130: a landscape screen up to 820 px tall (laptops, small desktop windows) gets the two-column home screen too, so it fits without scrolling */
+@media (orientation:landscape) and (min-height:521px) and (max-height:820px) and (min-width:760px){
+ #menu .panel{max-width:min(100%,900px);grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:20px;row-gap:6px;align-content:center;align-items:center}
+ #menu .panel>*{grid-column:1}
+ #menu .panel>.hub{grid-column:2;grid-row:1/span 7}
+ #logo{width:min(100%,320px);margin:0 auto}
+}
