@@ -8,6 +8,9 @@ const EAR_WAIT=15,EAR_CH_S=1.3,EAR_REF_S=1;// seconds: how long a sign waits for
 const earOpen=()=>scrKey=='ear'&&!$('scr').hidden;// the menu music waits while the ear screen is open (20-audio.js musicWanted)
 const earOn=()=>!!(G.run&&G.run.ear)&&G.mode=='practice';
 const earHide=o=>earOn()&&o.st=='come';// the sign shows "?" until it is answered (65-draw.js)
+// after the answer the "?" on the sign becomes the chord and the sign stays a moment: green when right, red when missed
+const EAR_SHOW_S=1.8;
+function earShown(o){if(!earOn()||(o.st!='ok'&&o.st!='bad')||o.earT==null||T-o.t>EAR_SHOW_S)return null;return {nm:o.ch.name,col:o.st=='ok'?'#7be08a':'#ff8f6b'};}
 let earVoices=[];
 function earHush(){if(!ac)return;const t=ac.currentTime;for(const v of earVoices){try{v.e.gain.cancelScheduledValues(t);v.e.gain.setTargetAtTime(0,t,.04);v.os.forEach(o=>o.stop(t+.3));}catch(e){}}earVoices=[];}
 // one note (midi m) at t seconds from now for d seconds: the piano samples, else a soft synth until they have loaded
@@ -41,8 +44,8 @@ function earJudge(){const f=front();hint=new Set();if(!f){G.armed=null;return;}
  if(!f.earBar){f.earBar=1;if(inputNow=='mic')strikeBar=det.clk;}// the mic must not count the game's own chord: only a strike after it
  if(G.run.ear=='play'&&matchNow(f.ch,f.earT)){earWin(f);return;}
  if(T-f.earT>EAR_WAIT)earLose(f);}
-function earWin(f){success(f);popText(G.run.ear=='guess'?earLabel(f.ch)+' · '+f.ch.name:f.ch.name,f.x,FY-124,'#7be08a');G.earFree=T+.9;}
-function earLose(f){fail(f,'It was '+(G.run.ear=='guess'?earLabel(f.ch)+' · ':'')+f.ch.name);G.earFree=T+2.4;
+function earWin(f){success(f);if(G.run.ear=='guess'&&G.run.earWhat=='prog')popText(earLabel(f.ch),f.x,FY-124,'#7be08a');G.earFree=T+.9;}
+function earLose(f){fail(f,G.run.earWhat=='prog'?earLabel(f.ch):'Miss');G.earFree=T+2.4;
  after(.35,()=>{if(earOn()&&ac){earHush();earPlay(earVoice(f.ch.root,f.ch.q),.02,EAR_CH_S);}});}
 // a tap in the answer bar (or a number key): right attacks, wrong shows the chord
 function earPick(a){const f=G.armed;if(!earOn()||G.run.ear!='guess'||G.state!='play'||G.paused||!f||f.st!='come'||f.earT==null)return;
