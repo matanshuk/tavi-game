@@ -13,6 +13,9 @@ const EAR_SHOW_S=1.8;
 // ear training signs are taller (scale EAR_SIGN_S, the others .75), and the shown chord gets a wider sign than signW gives, so the name clears the wooden ends (about 19 px each) and the top and bottom edges
 const EAR_SIGN_S=1;
 function earSignW(n){const sz=txtPx(n.length<=3?16:n.length<=5?12:8);return Math.max(72,Math.ceil(n.length*sz+56));}
+// the text baseline that puts the glyphs (Press Start 2P: 7 of 8 rows above a blank row) in the middle of the board (rows 7 to 33 of the 36-px sign)
+const EAR_TXT_DY=0;
+function earTxtY(o,sz){return Math.round(o.sy+o.sh*20/36+txtPx(sz)*9/16)+EAR_TXT_DY;}
 function earShown(o){if(!earOn()||(o.st!='ok'&&o.st!='bad')||o.earT==null||T-o.t>EAR_SHOW_S)return null;return {nm:o.ch.name,col:o.st=='ok'?'#7be08a':'#ff8f6b'};}
 let earVoices=[];
 function earHush(){if(!ac)return;const t=ac.currentTime;for(const v of earVoices){try{v.e.gain.cancelScheduledValues(t);v.e.gain.setTargetAtTime(0,t,.04);v.os.forEach(o=>o.stop(t+.3));}catch(e){}}earVoices=[];}
