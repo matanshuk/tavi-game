@@ -505,6 +505,7 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 @media (orientation:landscape) and (max-height:520px){#menu .card.hot[data-k=fresh] b{font-size:clamp(8px,2.3vh,11px)}}
 /* B-1105: small links to the public pages (About, Terms, Refunds, Privacy) */
 .legalLinks{font:10px/1.8 var(--sk);margin:6px 0 0;text-align:center;opacity:.8}.legalLinks a{color:inherit;padding:0 2px}
+@media (max-height:600px) and (orientation:portrait){#menuLegal{display:none}}/* short phones: the home screen must fit without scrolling (celebrate.js); the links stay in Settings, Premium and the loading screen */
 #boot .legalLinks{position:absolute;left:0;right:0;bottom:10px;color:#fff4dc;margin:0}
 </style>
 </head>
@@ -3424,7 +3425,7 @@ addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloud
 $('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
 $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.11 · 49e0d76';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.11 · 6cd3ad3';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
 function openScr(k){scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings',feedback:fbBack}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
