@@ -11,6 +11,8 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-18 18:21 | bug | Story map: BOSS label and boss pin clear of the gates; layout.js checks it | Matan | B-1136 |
+| 2026-12-18 18:21 | bug | No fi/ffi ligatures in the pixel fonts ("finds" read "Ands") | Matan | B-1135 |
 | 2026-12-18 14:00 | feature | Round 12 (v0.12): readable text: one type scale on each pixel font's grid, nothing under 12 px, sentences in mixed-case Pixelify Sans, contrast 4.5:1, Text size Normal / Large in Settings; layout.js checks size, grid, contrast and long caps | Matan | #25, B-1124, B-1125, B-1126, B-1128 |
 | 2026-12-18 14:00 | feature | Canvas text sharp: Press Start 2P only at whole 8-px steps in screen pixels, at least 12 CSS px, signs sized to the drawn text | Matan | #25, B-1127 |
 | 2026-12-18 14:00 | feature | Premium screen without scrolling, bigger price cards with centred text, "costs like 4 months of Monthly"; home: gold free-week button, labels off the bevel, two-column home on laptops | Matan | #25, B-1129, B-1130, B-1132 |

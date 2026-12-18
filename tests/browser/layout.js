@@ -122,6 +122,8 @@ function mapStructure(state){
     gates.forEach((g,j)=>{const gr=r(g.querySelector('img'));if(hit(q,gr))bad('banner of world '+(i+1)+' crosses gate '+(j+1));});
     const f=mp.querySelector('.fin');if(f&&hit(q,r(f)))bad('banner of world '+(i+1)+' crosses the finish');
     pins.forEach((p,k)=>{if(hit(q,r(p)))bad('banner of world '+(i+1)+' covers pin '+(k+1));});});
+  // B-1136: a pin and its label stay clear of every gate and the finish (the BOSS label sat under a gate, a 48 px boss pin touched it)
+  const ends=[...gates,...mp.querySelectorAll('.fin')];pins.forEach((p,k)=>{const lb=p.querySelector('b');ends.forEach((g,j)=>{const gr=r(g.querySelector('img')||g);if(hit(r(p),gr))bad('pin '+(k+1)+' touches gate/finish '+(j+1));if(lb&&hit(r(lb),gr))bad('label of pin '+(k+1)+' ('+lb.textContent+') is under gate/finish '+(j+1));});});
   // B-1058: a gate's opening sits on the road where it crosses into the next world: its centre is level with the boundary (a bit above it) and the road runs through the opening
   const roadX=y=>mp.clientWidth*(.5+.25*Math.sin(y*6.2832/260));// MAP.AMP and MAP.PER of 90-menus.js
   gates.forEach((g,j)=>{const q=r(g),ox=M.left+mp.clientLeft,oy=M.top+mp.clientTop,cy=q.top+q.height/2-oy,cxp=q.left+q.width/2-ox,bound=24+424*(j+1),open=cy+27;

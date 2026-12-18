@@ -11,6 +11,7 @@
 html.big{--fb:22.6px;--fs:17px;--fl:16px;--fbtn:22.6px;--fch:16px;--fh2:24px;--fh1:32px;--fpH:34px;--fpHs:22.6px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
+*,*::before,*::after{font-variant-ligatures:none!important}/* Pixelify Sans has fi/ffi ligatures that read as "A" ("finds" looked like "Ands"); every font shorthand resets this, hence !important */
 /* B-20: no double-tap zoom (pinch-zoom stays), no long-press callout or text selection on a phone */
 *{touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{background:#1a1020;color:var(--cream);overflow:hidden;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-font-smoothing:none;font-smooth:never;font:var(--fb)/1.45 var(--pf)}
