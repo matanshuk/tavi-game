@@ -209,7 +209,7 @@ h1{color:#c2451f;text-shadow:3px 3px 0 #2b1a12;font:var(--fh1)/1.2 var(--px)}
 #logo{width:min(100%,512px);height:auto;aspect-ratio:256/96;image-rendering:pixelated;margin:-6px auto 0;display:block}
 #hubInfo{font-size:var(--fs);color:#3a1e08}
 #hubInfo{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:var(--fs)}
-#hubInfo .kv{white-space:nowrap}#hubInfo .skRisk{flex-basis:100%;line-height:1.2;text-align:center;white-space:normal;color:#ffb347;opacity:1}/* B-1121: the streak in danger, on its own line */#hubInfo i,#hubInfo b{font-style:normal;font-weight:normal}
+#hubInfo .kv{white-space:nowrap}#hubInfo .skRisk{flex-basis:100%;line-height:1.2;text-align:center;white-space:normal;color:#6a1800;opacity:1}/* B-1121: the streak in danger, on its own line */#hubInfo i,#hubInfo b{font-style:normal;font-weight:normal}
 #btns button{min-width:44px;min-height:38px;display:grid;place-items:center;padding:0;font:600 var(--fbtn)/1.25 var(--pf)}
 #btns button img{width:24px;height:24px;image-rendering:pixelated;display:block}
 .chk input[type=checkbox]{appearance:none;-webkit-appearance:none;width:48px;height:24px;flex:none;margin:0;background:var(--ui-toff) center/100% 100% no-repeat;image-rendering:pixelated;cursor:pointer;border:0}
@@ -572,11 +572,14 @@ html.big .seg button,html.big .seg3 button{padding-left:22px;padding-right:22px}
  #menu .panel{gap:6px}
  #logo{width:min(100%,290px);margin:-4px auto -6px}
  #menu .card img{width:30px;height:30px}#menu .card.hot img{width:44px;height:44px}
- #menu .card:not(.hot){padding-top:2px;padding-bottom:18px}#menu .card.hot{padding-top:2px;padding-bottom:6px}
+ #menu .card:not(.hot){padding-top:0;padding-bottom:12px}#menu .card.hot{padding-top:0;padding-bottom:2px}
  #menu .hub{gap:6px}
 }
-@media (orientation:landscape) and (min-height:521px) and (max-height:800px){#menu .sub{display:none}#menu .panel{gap:5px}#menu .trialLink,#menu .fbLink{margin-top:2px;min-height:34px}}/* B-1137: a 720 px laptop screen: the tagline goes (as on short phones) so the board fits with the free-week line and the feedback button */
+@media (orientation:landscape) and (min-height:521px) and (max-height:820px){#menu .sub{display:none}#menu .panel{gap:5px}#menu .trialLink,#menu .fbLink{margin-top:2px;min-height:34px}}/* B-1137: a 720 px laptop screen: the tagline goes (as on short phones) so the board fits with the free-week line and the feedback button */
 @media (orientation:landscape) and (min-height:521px) and (max-height:680px){#menuLegal{display:none}#menu .panel{gap:4px}}/* B-1137: a short laptop window (960x640): the legal links stay in Settings, Premium and the loading screen, as on short phones */
+@media (orientation:landscape) and (min-height:521px){#menu{--fbtn:22.6px;--fs:17px;--fb:22.6px}}/* B-1137: on a computer or tablet the board's text is one step bigger (Matan); the cards keep their size */
+@media (orientation:landscape) and (min-height:521px) and (max-height:740px){#logo{width:min(100%,250px)}#menu .panel{gap:4px}}/* B-1137: 720 px laptop screens: a smaller logo leaves room for the bigger text */
+@media (orientation:landscape) and (min-height:521px) and (max-height:680px){#logo{width:min(100%,200px);margin:-6px auto -8px}#menu{--fs:12px}#menu .hub{gap:4px}}/* B-1137: a 640 px window: smaller logo, the small lines back to small, so the board still fits */
 </style>
 </head>
 <body>
@@ -3532,7 +3535,7 @@ addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloud
 $('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
 $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.12 · be4098c';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.12 · 050d5a4';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
 function openScr(k){scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings',feedback:fbBack}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});

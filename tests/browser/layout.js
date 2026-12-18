@@ -50,8 +50,8 @@ function menuExtras(){
     if(kv.scrollWidth>kv.clientWidth+1||q.right>r(info).right+1||q.left<r(info).left-1)out.push(['#hubInfo .kv','setting "'+kv.textContent+'" is wider than the line']);
     const rg=document.createRange();rg.selectNodeContents(kv);if(new Set([...rg.getClientRects()].map(x=>Math.round(x.top/4))).size>1)out.push(['#hubInfo .kv','setting "'+kv.textContent+'" wraps']);}
   const above=r(sub).top-r(logo).bottom,below=r(hot).top-r(sub).bottom;
-  // B-1119: a short portrait phone (and, B-1126, a sideways phone under 340 px tall; B-1137, a laptop screen 521-800 px tall with the narrow board) drops the tagline so Continue and the five cards stay on one screen
-  if(getComputedStyle(sub).display=='none'){if(!(innerHeight>innerWidth&&innerHeight<=740||innerWidth>innerHeight&&(innerHeight<=340||innerHeight>520&&innerHeight<=800)))out.push(['#menu .sub','tagline hidden on a screen that has room for it']);}
+  // B-1119: a short portrait phone (and, B-1126, a sideways phone under 340 px tall; B-1137, a laptop screen 521-820 px tall with the narrow board) drops the tagline so Continue and the five cards stay on one screen
+  if(getComputedStyle(sub).display=='none'){if(!(innerHeight>innerWidth&&innerHeight<=740||innerWidth>innerHeight&&(innerHeight<=340||innerHeight>520&&innerHeight<=820)))out.push(['#menu .sub','tagline hidden on a screen that has room for it']);}
   else if(!(innerWidth>innerHeight&&innerHeight<=820&&innerWidth>=760||innerWidth>innerHeight&&innerHeight<=520)&&Math.abs(above-below)>6)out.push(['#menu .sub','tagline not centred between logo and Story button (above '+Math.round(above)+'px, below '+Math.round(below)+'px)']);
   const b=hot.querySelector('b'),s0=hot.querySelector('small'),s=s0&&!s0.hidden?s0:null,im=hot.querySelector('img');// B-1119: the wide gold card is Continue (a subtitle: where), or "Start your adventure" / "Story complete"
   const mid=e=>r(e).top+r(e).height/2,bs=r(b).top,ss=s?r(s).bottom:r(b).bottom,cy=(bs+ss)/2;
