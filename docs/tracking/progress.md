@@ -11,7 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
-| 2026-12-18 18:30 | feature | Home screen on a computer without the parchment board | Matan | B-1137 |
+| 2026-12-18 18:30 | feature | Home screen on a computer: back to the narrow, tall board, fits 1280x720 without scrolling | Matan | B-1137 |
 | 2026-12-18 18:21 | bug | Story map: BOSS label and boss pin clear of the gates; layout.js checks it | Matan | B-1136 |
 | 2026-12-18 18:21 | bug | No fi/ffi ligatures in the pixel fonts ("finds" read "Ands") | Matan | B-1135 |
 | 2026-12-18 14:00 | feature | Round 12 (v0.12): readable text: one type scale on each pixel font's grid, nothing under 12 px, sentences in mixed-case Pixelify Sans, contrast 4.5:1, Text size Normal / Large in Settings; layout.js checks size, grid, contrast and long caps | Matan | #25, B-1124, B-1125, B-1126, B-1128 |
