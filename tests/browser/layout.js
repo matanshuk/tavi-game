@@ -25,6 +25,8 @@ const SCREENS=[
   ['story map info',()=>{__m.openScr('story');document.querySelector('.jmap .nd:not([disabled])').click();}],
   ['practice',()=>{__m.openScr('practice');document.querySelectorAll('.more').forEach(m=>m.hidden=false);}],
   ['free practice',()=>__m.openScr('free')],
+  ['ear training (chord types)',()=>{__m.EAR.ear='guess';__m.EAR.what='types';__m.EAR.types=['maj','min'];__m.openScr('ear');}],// B-1138
+  ['ear training (chords in a key, all 7)',()=>{__m.EAR.ear='play';__m.EAR.what='prog';__m.EAR.degs=[1,2,3,4,5,6,7];__m.openScr('ear');}],
   ['challenges (daily, speed)',()=>__m.openScr('chal')],
   ['progress, badges',()=>__m.openScr('progress')],
   ['settings',()=>__m.openScr('settings')],
@@ -41,6 +43,8 @@ const SCREENS=[
   ['pause',()=>{__m.toMenu();document.getElementById('pz').hidden=false;}],
   ['ask: too easy (after stage 1)',async()=>{__m.opt.goal=40;await __m.begin({mode:'story',ch:1,how:'play',stage:0,first:true});__m.levelAsk(()=>{});}],
   ['ask: how much a day',()=>{__m.opt.goal=null;__m.prog.ch={1:{1:{stars:3}}};__m.toMenu();__m.goalAsk();}],
+  ['ear training run (every type in the bar)',async()=>{__m.EAR.ear='guess';__m.EAR.what='types';__m.EAR.types=['maj','min','sus4','sus2','dim','aug','7','maj7','m7','m7b5','dim7'];__m.prog.skSeen=__m.dayNum();__m.earStart();await new Promise(r=>{const t=setInterval(()=>{if(!document.getElementById('earBar').hidden){clearInterval(t);r();}},50);});}],
+  ['ear training run (degrees)',async()=>{__m.EAR.ear='guess';__m.EAR.what='prog';__m.EAR.degs=[1,2,3,4,5,6,7];__m.prog.skSeen=__m.dayNum();__m.earStart();await new Promise(r=>{const t=setInterval(()=>{if(!document.getElementById('earBar').hidden){clearInterval(t);r();}},50);});}],// last: they leave a run going
 ];
 // B-18: menu details a plain bounds check can't see. Runs in the page on the menu screen: returns [selector, problem] pairs.
 function menuExtras(){

@@ -3,10 +3,12 @@
 > **What it is:** big directions that aren't ready to work on: they still need decisions, or something else has to exist first. **Nothing here is worked on directly.**
 > **Who updates it:** Claude, when a big idea comes up; Bar and Matan decide.
 > **When:** a new idea bigger than one round, or that still needs decisions, comes here (a concrete fix or feature goes to the [backlog](../tracking/backlog.md)); when a milestone starts or ends.
-> **Entry format:** `M-n · title` with: what and why · depends on · open questions · order ("not before …"), not dates. Numbers are never reused. **Next number: Bar M-6, Matan M-1006.**
+> **Entry format:** `M-n · title` with: what and why · depends on · open questions · order ("not before …"), not dates. Numbers are never reused. **Next number: Bar M-6, Matan M-1007.**
 > **Starting a milestone:** answer its open questions, break it into backlog items (B-n) and do them in rounds; link the items here; each piece gets its row in [progress.md](../tracking/progress.md) when it lands. **When it's done:** mark it ✅ with the date and the items or PRs, and keep it here.
 
 ## Not started
+
+- **M-1006 · Ear training versus: online rounds, sometimes with bots** · Matan, 2026-12-18: the ear training of B-1138 as a race (the same chord or progression for everyone, the fastest right answer gets the point), as Matan played it with friends. Decided: not on one shared screen; it waits for an online mode, where bots can fill a room when there are not enough players. · **Depends on:** accounts (Supabase) and a realtime channel for rooms. · **Open questions:** matchmaking or invite links, how bots answer (speed and accuracy per level), rewards, Premium or free. · **Not before:** B-1138 has been used for a while.
 
 
 ### M-2 · Multiplayer

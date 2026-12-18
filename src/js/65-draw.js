@@ -156,7 +156,7 @@ function drawObs(o){
  else if(o.type=='swing'){const bk=G.boss?G.boss.kind:'metro';if(!o.dead&&o.x>TX-40){const al=o.x<TX?Math.max(0,(o.x-TX+40)/40):1;if(['willow','bell','shadow','prism','static','jukebox'].includes(bk)){g.globalAlpha=al;drawSwing(o,bk);g.globalAlpha=1;}else fxDraw('x7k',Math.floor(T*12)%6,o.x,FY-38,.8,al);}o.top=FY-80;}
  else if(o.type=='note'){if(!o.dead)drawNote(o.x,o.y,G.boss&&G.boss.kind);o.top=o.y-30;}
  // chord sign: plank above the obstacle, text on the HUD layer
- if(o.st=='come'||(o.st=='ok'&&T-o.t<.4)){const m=META.sign,s=.75,hh=Math.round(m.fh*s);let w=signW(o.ch.name),sy=Math.round(Math.min(o.top-6,FY-70)-hh+(o===G.armed?Math.sin(T*8):0)+(o.sink?Math.round(sk*34):0));
+ const ef=earShown(o);if(o.st=='come'||(o.st=='ok'&&T-o.t<.4)||ef){const m=META.sign,s=earOn()?EAR_SIGN_S:.75,hh=Math.round(m.fh*s);let w=ef?earSignW(ef.nm):signW(earHide(o)?'?':o.ch.name),sy=Math.round(Math.min(o.top-6,FY-70)-hh+(o===G.armed?Math.sin(T*8):0)+(o.sink?Math.round(sk*34):0));
   // the Crystal Prism shows the sign three times (two fake): a stack of three, the true one in a random slot; the lowest slot sits where a normal sign would
   if(o.pr&&o.st=='come'){const P=o.pr,st=hh+2;P.slots=[];for(let k=0;k<3;k++){const y=sy-(2-k)*st,nm=P.names[k],ww=P.echo&&k!=P.slot?signW('??'):signW(nm);P.slots.push({y,w:ww,nm,real:k==P.slot});g.globalAlpha=fade*(k==P.slot||P.echo?1:.62);sign3(g,Math.round(o.x-ww/2),y,ww,hh);}g.globalAlpha=1;sy=P.slots[P.slot].y;w=P.slots[P.slot].w;o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;}
   else{o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;g.globalAlpha=fade;sign3(g,Math.round(o.x-w/2),sy,w,hh);g.globalAlpha=1;}}
@@ -208,13 +208,14 @@ function drawHud(){
   if(stroke){h.lineWidth=Math.max(stroke*f/size,2/K*Math.ceil(dpr));h.strokeStyle='#2b1a12';h.lineJoin='miter';h.strokeText(s,x,y);}h.fillStyle=col;h.fillText(s,x,y);};
  const row=(toks,x,y)=>{h.font='8px '+PX;const sp=8,ws=toks.map(t=>h.measureText(t[0]).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(toks.length-1);let cx=x-tot/2;h.textAlign='left';toks.forEach((t,i)=>{txt(t[0],cx,y,8,t[1],3);cx+=ws[i]+sp;});h.textAlign='center';};
  const fb=inputNow=='keys'||inputNow=='midi';
- for(const o of G.obs){if(o.sx==null||!(o.st=='come'||(o.st=='ok'&&T-o.t<.4)))continue;const cx=o.sx,cy=o.sy+o.sh*.56;
+ for(const o of G.obs){const ef=earShown(o);if(o.sx==null||!(o.st=='come'||(o.st=='ok'&&T-o.t<.4)||ef))continue;const cx=o.sx,cy=o.sy+o.sh*.56;
+  if(ef){const sz=ef.nm.length<=3?16:ef.nm.length<=5?12:8;txt(ef.nm,cx,earTxtY(o,sz),sz,ef.col,sz>=12?4:3);continue;}// B-1138: after the answer the ear training sign shows its chord instead of "?"
   if(o.st=='ok'){txt('OK',cx,Math.round(cy+4),8,'#7be08a',3);continue;}
-  const pr=o.pr&&o.pr.slots?o.pr:null,nm=o.ch.name,sz=nm.length<=3?16:nm.length<=5?12:8,armed=o===G.armed;txt(nm,cx,Math.round(cy+sz/2),sz,armed?'#ffd56b':'#fff4dc',sz>=12?4:3);if(o.nz&&o.x-TX-20>110)staticCover(h,cx-o.sw/2,o.sy,o.sw,o.sh,o.nz,o.x);
+  const pr=o.pr&&o.pr.slots?o.pr:null,nm=earHide(o)?'?':o.ch.name,sz=nm.length<=3?16:nm.length<=5?12:8,armed=o===G.armed;txt(nm,cx,earOn()?earTxtY(o,sz):Math.round(cy+sz/2),sz,armed?'#ffd56b':'#fff4dc',sz>=12?4:3);if(o.nz&&o.x-TX-20>110)staticCover(h,cx-o.sw/2,o.sy,o.sw,o.sh,o.nz,o.x);
   if(pr)for(const k of pr.slots){if(k.real)continue;const n2=pr.echo?'?':k.nm,s2=n2.length<=3?16:n2.length<=5?12:8;h.globalAlpha=pr.echo?1:.7;txt(n2,cx,Math.round(k.y+o.sh*.56+s2/2),s2,'#d8d0f0',s2>=12?4:3);h.globalAlpha=1;}
   let shown=false;
   // mistake feedback: right notes in green, missing ones dim, wrong ones in red
-  if(armed&&fb&&!pr){const s=freshPcs(o.armT-.5);for(const [m] of held)s.add(m%12);if(s.size){shown=true;const toks=o.ch.pcs.map(p=>[hintsOn()||s.has(p)?LET[p]:'?',s.has(p)?'#7be08a':'#9a8f99']);for(const p of s)if(!o.ch.pcs.includes(p))toks.push(['x'+LET[p],'#ff6b6b']);row(toks,cx,o.sy+o.sh+11);}}
+  if(armed&&fb&&!pr&&!earOn()){const s=freshPcs(o.armT-.5);for(const [m] of held)s.add(m%12);if(s.size){shown=true;const toks=o.ch.pcs.map(p=>[hintsOn()||s.has(p)?LET[p]:'?',s.has(p)?'#7be08a':'#9a8f99']);for(const p of s)if(!o.ch.pcs.includes(p))toks.push(['x'+LET[p],'#ff6b6b']);row(toks,cx,o.sy+o.sh+11);}}
   if(!shown&&!pr&&o.showNotes&&hintsOn())txt(o.ch.pcs.map(p=>LET[p]).join(' '),cx,o.sy+o.sh+11,8,'#fff4dc',3);
   // time ring: how long until it reaches you
   if(armed&&o.win){const k=Math.max(0,Math.min(1,(o.x-TX-20)/o.win)),rx=cx-o.sw/2-9,ry=cy;h.lineWidth=3;h.strokeStyle='#2b1a12';h.beginPath();h.arc(rx,ry,6,0,7);h.stroke();h.strokeStyle=k>.5?'#7be08a':k>.25?'#ffd56b':'#ff6b4a';h.lineWidth=2;h.beginPath();h.arc(rx,ry,6,-Math.PI/2,-Math.PI/2+k*Math.PI*2);h.stroke();}
