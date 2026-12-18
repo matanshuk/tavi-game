@@ -16,5 +16,7 @@ function wht(n){return white[n]||(white[n]=toWhite(im[n]));}
 
 // ---------- settings ----------
 let opt={input:'mic',hints:true,tier:1,bpm:0,mute:false,onb:false,musicVol:.45};try{Object.assign(opt,JSON.parse(localStorage.getItem('tavi-ch1')||'{}'));}catch(e){}
+opt.bpm=0;// B-1133: the Story tempo slider is gone, so an old manual tempo no longer applies
+document.documentElement.classList.toggle('big',!!opt.big);// B-1128: Settings > Text size: Large moves every text one step up the type scale (style.css)
 if(opt.input=='auto')opt.input='mic';// B-1060: the Auto choice is gone; MIDI is picked by itself when a keyboard connects
 const saveOpt=()=>{try{localStorage.setItem('tavi-ch1',JSON.stringify(opt));}catch(e){}};

@@ -41,11 +41,14 @@ function draw(){
 function drawHero(){
  const still=playing()&&G.vNow==0;
  let n='h_run',fr=Math.floor(G.runPh);
- if(G.state=='win'||(G.boss&&G.boss.dead)){n='h_victory';const t=T-(G.boss?G.boss.dead:0);fr=t<1?Math.floor(t*8):Math.floor(t*8)%8;}
+ if(G.state=='win'||(G.boss&&G.boss.dead)||(G.won&&G.state=='menu'&&!$('over').hidden)){n='h_victory';const t=T-(G.boss?G.boss.dead:0);fr=t<1?Math.floor(t*8):Math.floor(t*8)%8;}
+ else if(G.dieT&&(G.state=='dying'||G.state=='over')&&im.h_lose){n='h_lose';fr=Math.min(7,Math.floor((T-G.dieT)*10));}// round 12: he sinks to his knees and stays there under the results
  else if(hero.hurt>0){n='h_hurt';fr=Math.floor((.7-hero.hurt)*10);}
  else if(hero.jt>=0){n='h_jump';const k=hero.jt/hero.jd;fr=k<.1?0:k<.25?1:k<.42?2:k<.58?3:k<.75?4:k<.9?5:6;}
  else if(hero.atk>0){n='h_attack';fr=Math.max(0,Math.min(7,Math.floor((.45-hero.atk)/.45*8)));}
+ else if(still&&inputNow=='mic'&&!det.ready&&ai.st!='err'&&im.h_listen){const t=T-(hero.lsT||(hero.lsT=T));if(t<.3&&im.h_listen0){n='h_listen0';fr=Math.floor(t*10);}else{n='h_listen';fr=Math.floor(t*6);}}// B-1114: while the model gets ready the hero listens, hand at his ear
  else if(still||(!playing()&&G.state!='dying'))n='h_idle',fr=Math.floor(T*5);
+ if(n!='h_listen'&&n!='h_listen0')hero.lsT=0;
  const a=hero.hurt>0&&Math.floor(T*14)%2?.5:1,hop=hero.kt>=0?Math.sin(hero.kt/.35*Math.PI)*12:0;
  shadow(TX+hero.kx,FY,28,hero.y+hop);
  spr(n,fr,TX+hero.kx,FY-hero.y-hop,1,false,a);
@@ -88,15 +91,31 @@ function drawBuddy(){if(!G.buddy)return;const b=BUD,still=playing()&&G.vNow==0;
  if(b.stg>=3&&Math.random()<.04)parts.push({x:b.x+(Math.random()-.5)*10,y:b.y-30,vx:0,vy:-20,life:1,dl:1.2,ng:1,col:b.stg==4?'#ffe066':'#ffb347',sz:2});}
 // B-1024: on the home screen the streak buddy walks back and forth in the corner of the world (beside the menu panel, never on it) with the streak number above it
 let HB=null;
+// B-1108: the buddy roams the free space round the menu panel: a path along the strips beside and above the panel (left side up, along the top, right side down),
+// back and forth with a short pause at each corner; never over the panel. Where no strip has room (a small phone held upright) it is hidden.
 function homeBuddySpot(){const pn=document.querySelector('#menu .panel'),cr=cw.getBoundingClientRect();if(!pn||!cr.width)return null;const k=cr.width/LW,pr=pn.getBoundingClientRect(),
- l=[VX0+8,(pr.left-cr.left)/k-OX-8],r=[(pr.right-cr.left)/k-OX+8,VX1-8],a=l[1]-l[0]>=r[1]-r[0]?l:r;if(a[1]-a[0]>=70)return {a,fy:VY0+88,tm:0};
- const pt=(pr.top-cr.top)/k-OY;// no room beside the panel (a phone held upright): fly along the strip of sky above it, the number to the right
- return pt-VY0>=58?{a:[VX0+30,VX1-70],fy:Math.round(VY0+(pt-VY0)/2+22),tm:1}:null;}
-function drawHomeBuddy(){HB=null;if(G.state!='menu'||$('menu').hidden)return;const S=homeBuddySpot();if(!S)return;buddySync();const a=S.a,n=streak(),b=BUD,asleep=n==0,fz=b.st=='frozen',stg=asleep?1:b.stg;
- const lo=a[0]+22,hi=a[1]-22,L=Math.max(0,hi-lo),sp=asleep?0:22,ph=L?(T*sp)%(2*L):0,fw=ph<L,sad=!asleep&&!fz&&skRisk()>0,x=asleep?lo:sad?Math.round((lo+hi)/2):Math.round(lo+(fw?ph:2*L-ph)),fy=S.fy+(asleep||sad?0:Math.round(Math.sin(T*2.6)*3));
+ pl=(pr.left-cr.left)/k-OX,prr=(pr.right-cr.left)/k-OX,pt=(pr.top-cr.top)/k-OY,
+ Lw=pl-8-VX0,Rw=VX1-8-prr,Th=pt-VY0,hasL=Lw>=70,hasR=Rw>=70,hasT=Th>=58,
+ Lx=Math.round(VX0+Lw/2),Rx=Math.round(prr+8+Rw/2),Ty=Math.round(VY0+Th/2+22),By=Math.round(Math.min(VY1-40,GY-16)),Sy=Math.round(VY0+88);
+ const P=[];
+ if(hasT){if(hasL)P.push([Lx,By],[Lx,Ty]);P.push([hasL?Lx:VX0+30,Ty],[hasR?Rx:VX1-70,Ty]);if(hasR)P.push([Rx,Ty],[Rx,By]);}
+ else if(hasL||hasR){const lft=Lw>=Rw,big=lft?[VX0+22,pl-30]:[prr+30,VX1-22],edge=lft?big[0]:big[1];P.push([lft?big[1]:big[0],Sy],[edge,Sy]);if(By>Sy+60)P.push([edge,By]);}// no room above: along the wider side and down its outer edge
+ else return null;
+ const Q=P.filter((q,i)=>!i||q[0]!=P[i-1][0]||q[1]!=P[i-1][1]);return Q.length>1?{path:Q,tm:hasT&&!hasL&&!hasR,top:hasT}:null;}
+const HB_SP=22,HB_REST=1.2;// px per second, seconds of rest at each corner
+// where the buddy is on the path at time t: walking back and forth, resting at each corner; dir = 1 right, -1 left, 0 resting
+function hbAt(P,t){const seg=[];let tot=0;for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push(d);tot+=d/HB_SP+HB_REST;}
+ const back=[...P].reverse(),segB=[...seg].reverse();let u=t%(2*tot);const Pp=u<tot?P:back,S=u<tot?seg:segB;if(u>=tot)u-=tot;
+ for(let i=0;i<S.length;i++){const w=S[i]/HB_SP;if(u<HB_REST)return {x:Pp[i][0],y:Pp[i][1],dir:0};u-=HB_REST;if(u<w){const f=u/w,a=Pp[i],b=Pp[i+1];return {x:Math.round(a[0]+(b[0]-a[0])*f),y:Math.round(a[1]+(b[1]-a[1])*f),dir:Math.sign(b[0]-a[0])||0};}u-=w;}
+ const e=Pp[Pp.length-1];return {x:e[0],y:e[1],dir:0};}
+let hbFace=1;
+function drawHomeBuddy(){HB=null;if(G.state!='menu'||$('menu').hidden)return;const S=homeBuddySpot();if(!S)return;buddySync();const n=streak(),b=BUD,asleep=n==0,fz=b.st=='frozen',stg=asleep?1:b.stg,sad=!asleep&&!fz&&skRisk()>0;
+ const still=asleep||sad||fz,p=still?{x:S.path[0][0],y:S.path[0][1],dir:0}:hbAt(S.path,T);if(p.dir)hbFace=p.dir;
+ const x=p.x,fy=p.y+(still?0:Math.round(Math.sin(T*2.6)*3));
  HB=S.tm?{x:x+30,n,y:fy-14,tm:1,sad}:{x,n,y:fy-44,sad};shadow(x,fy+22,14,22);
  // B-1121: after 18:00 on a day not yet played the buddy sits still and looks sad (the streak is in danger); happy again once the goal is met
- if(asleep)spr('sb1',0,x,fy,.8,false,.5);else{const base='sb'+stg;if(fz)spr(base+'_freeze',6,x,fy,.8,!fw);else if(sad)spr(base+'_sad',Math.floor(T*6),x,fy,.8,false);else spr(base,Math.floor(T*8),x,fy,.8,!fw);}}
+ if(asleep)spr('sb1',0,x,fy,.8,false,.5);else{const base='sb'+stg;if(fz)spr(base+'_freeze',6,x,fy,.8,hbFace<0);else if(sad)spr(base+'_sad',Math.floor(T*6),x,fy,.8,false);
+  else if(p.dir)spr(base+'_walk',Math.floor(T*9),x,fy,.8,hbFace<0);else spr(base,Math.floor(T*8),x,fy,.8,hbFace<0);}}
 function drawParty(){
  const still=playing()&&G.vNow==0&&!(G.boss&&G.boss.dead);
  for(const p of PARTY){if(!G.party.includes(p.id))continue;const y=p.fy-(p.y||0)+(still?0:Math.round(Math.sin(T*9+p.ph*6)));shadow(p.x,p.fy,24,p.y||0);
@@ -147,7 +166,9 @@ function mudRings(x,k,a=1){g.lineWidth=2;for(let i=0;i<2;i++){const r=((T*14+i*1
  g.fillStyle='rgba(200,255,150,'+(.25+.6*k).toFixed(2)+')';for(let i=0;i<3;i++){const t=(T*1.3+i*.37)%1;g.fillRect(Math.round(x-14+i*14),Math.round(FY-2-t*16*(.4+k)),2,2);}}
 // a golden rope ties a tense sign (sus or 7) to the sign that resolves it
 // a sign wide enough for its chord name (3-slice: the wooden ends keep their shape, the middle stretches)
-function signW(n){const sz=n.length<=3?16:n.length<=5?12:8;return Math.max(63,n.length*sz+16);}
+// B-1127: the size a canvas text is really drawn at (game px): a whole multiple of the 8-px grid in screen pixels, at least 12 CSS px
+const txtPx=size=>Math.max(Math.ceil(12*dpr/8)*8,Math.round(size*K/8)*8)/K;
+function signW(n){const sz=txtPx(n.length<=3?16:n.length<=5?12:8);return Math.max(63,Math.ceil(n.length*sz+16));}// Press Start 2P: every letter is one em wide
 function sign3(c,x,y,w,h){const m=META.sign,e=20,es=Math.round(e*h/m.fh);c.drawImage(im.sign,0,0,e,m.fh,x,y,es,h);c.drawImage(im.sign,e,0,m.fw-2*e,m.fh,x+es,y,w-2*es,h);c.drawImage(im.sign,m.fw-e,0,e,m.fh,x+w-es,y,es,h);}
 function drawRopes(){for(const o of G.obs){const p=o.rope;if(!p||o.st!='come'||p.sx==null||!(p.st=='come'||(p.st=='ok'&&T-p.t<.4))||o.sx==null)continue;
  const x0=p.sx+p.sw/2-2,y0=p.sy+p.sh*.5,x1=o.sx-o.sw/2+2,y1=o.sy+o.sh*.5,n=Math.max(4,Math.round((x1-x0)/6));
@@ -181,7 +202,10 @@ let K=1,dpr=1;
 function drawHud(){
  h.setTransform(1,0,0,1,0,0);h.clearRect(0,0,ch.width,ch.height);h.setTransform(K,0,0,K,OX*K,OY*K);
  h.textAlign='center';h.textBaseline='alphabetic';
- const txt=(s,x,y,size,col,stroke)=>{h.font=size+'px '+PX;if(stroke){h.lineWidth=stroke;h.strokeStyle='#2b1a12';h.lineJoin='miter';h.strokeText(s,x,y);}h.fillStyle=col;h.fillText(s,x,y);};
+ // B-1127: canvas text stays sharp and readable: Press Start 2P is drawn only at whole multiples of its 8-pixel grid in real screen pixels (the HUD canvas is at
+ // device resolution, K screen px per game px), never under 12 CSS px, with the baseline on a whole screen pixel; the dark outline stays (no glow)
+ const txt=(s,x,y,size,col,stroke)=>{const f=txtPx(size);h.font=f+'px '+PX;y=Math.round((y+OY)*K)/K-OY;x=Math.round((x+OX)*K)/K-OX;
+  if(stroke){h.lineWidth=Math.max(stroke*f/size,2/K*Math.ceil(dpr));h.strokeStyle='#2b1a12';h.lineJoin='miter';h.strokeText(s,x,y);}h.fillStyle=col;h.fillText(s,x,y);};
  const row=(toks,x,y)=>{h.font='8px '+PX;const sp=8,ws=toks.map(t=>h.measureText(t[0]).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(toks.length-1);let cx=x-tot/2;h.textAlign='left';toks.forEach((t,i)=>{txt(t[0],cx,y,8,t[1],3);cx+=ws[i]+sp;});h.textAlign='center';};
  const fb=inputNow=='keys'||inputNow=='midi';
  for(const o of G.obs){if(o.sx==null||!(o.st=='come'||(o.st=='ok'&&T-o.t<.4)))continue;const cx=o.sx,cy=o.sy+o.sh*.56;
@@ -213,7 +237,6 @@ function drawHud(){
    else if(bCall(b)&&b.si==0)txt('Now echo it!',W/2,160,8,'#ffd56b',3);}
   if(b&&b.kind=='static'&&b.fin&&b.fin.st=='prompt'&&T<b.fin.cnt+4*BEAT-.3){const n=Math.floor((T-b.fin.cnt)/BEAT)+1;txt('STATIC HOLDS G7...',W/2,112,16,'#9fd3ff',4);txt(n>=1&&n<=4?String(n):'...',W/2,148,16,'#fff6c2',4);txt('Then play  '+G.fin+'  on the beat',W/2,176,8,'#fff6c2',3);}
   else if(b&&b.fin&&b.fin.st=='prompt'){const p=1+Math.sin(T*8)*.05;h.save();h.translate(W/2,128);h.scale(p,p);txt('FORTISSIMO!',0,0,16,'#ff8f6b',4);h.restore();txt('Play  '+G.fin,W/2,156,16,'#ffd56b',4);txt(G.party.length?'Everyone together, loud!':'One last chord, loud!',W/2,176,8,'#fff6c2',3);}
-  // TODO(art): while this shows the hero just idles; a "listening" hero animation (PixelLab) will replace that idle (B-1114)
   let lab='';if(inputNow=='mic')lab=!det.ready?(ai.st=='err'?'Listening could not start. Reload the page.':'Getting ready to listen...'):det.best&&det.bestSim>MIC_HUD?'Hearing: '+det.best:'Listening to your '+(isGtr()?'guitar':'piano')+'...';else if(inputNow=='midi')lab='MIDI connected';else if(inputNow=='demo')lab='DEMO · playing by itself';
   if(lab)txt(lab,W/2,H-8,8,'#fff6c2',3);
   if(G.mode=='micstage'&&mc.state=='hold'){const f=front();if(f&&f.sx!=null&&f.st=='come'){const cx=f.sx,cy=f.sy+f.sh*.5,r=Math.max(f.sw,f.sh)*.5+8,a0=-Math.PI/2;h.save();h.lineWidth=5;h.lineCap='round';h.strokeStyle='rgba(30,18,12,.7)';h.beginPath();h.arc(cx,cy,r,0,6.2832);h.stroke();h.strokeStyle='#7be08a';h.beginPath();h.arc(cx,cy,r,a0,a0+6.2832*Math.min(1,mc.hold));h.stroke();h.restore();}}// B-1051: the ring fills while the chord is held; full = the sign breaks

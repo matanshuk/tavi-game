@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
 const mock = require('./cloudMock');
 const URL = 'file://' + path.resolve(__dirname, '..', '..', 'index.html');
 const fails = [], errs = [];
-require('fs').mkdirSync(path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1098'), { recursive: true });
+require('fs').mkdirSync(path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1098'), { recursive: true });require('fs').mkdirSync(path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1126'), { recursive: true });
 const ok = (c, msg) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails.push(msg); };
 const OPT = { input: 'keys', tier: 1, onb: true, tips: { off: 1 }, goal: 40 };// goal: the daily-goal question (B-1120) comes before the first offer, so these tests start with a goal chosen; firstrun.js checks the question
 const PAY = { mode: 'live', env: 'sandbox', token: 'test_token', price: { monthly: 'pri_month', lifetime: 'pri_life' }, label: { monthly: '$4.99 a month', lifetime: '$19.99 once, forever' } };
@@ -337,6 +337,22 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'screens', 'premium-' + w + '.png') });
     await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1098', 'premium-' + w + '.png') });
     await S.ctx.close();
+  }
+
+  // B-1126: bigger readable text must not bring scrolling back: the Premium screen and the home screen fit without scrolling (Matan asked for this explicitly) at every size that matters
+  for (const [w, h] of [[1280, 720], [960, 640], [844, 390], [667, 375], [430, 932], [375, 667], [320, 568]]) {
+    for (const [what, prog] of [['free week over', { ...OLD(), off: { end: 1, d0: 1, b3: 1 }, offerDay: Math.floor(Date.now() / DAY) }], ['inside the free week', { trial0: Date.now() - 4 * DAY + 3600000, lk: 1, played: true, tot: 50, off: { d0: 1 } }]]) {
+      const S = await open(b, { session: true }, { vw: w, vh: h, prog }), p = S.p;
+      await p.waitForFunction(() => __m.cloudSt.user, null, { timeout: 10000 });
+      await p.evaluate(() => { __m.toMenu(); }); await p.waitForTimeout(400);
+      const hm = await p.evaluate(() => { const pn = document.querySelector('#menu .panel'); return { vis: !document.getElementById('menu').hidden, sh: pn.scrollHeight, ch: pn.clientHeight }; });
+      ok(!hm.vis || hm.sh <= hm.ch + 1, 'no scroll ' + w + 'x' + h + ' (' + what + '): the home screen fits (' + hm.sh + ' <= ' + hm.ch + ')');
+      await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(400);
+      const pm = await p.evaluate(() => { const pn = document.querySelector('#scr .panel'); return { sh: pn.scrollHeight, ch: pn.clientHeight, t: document.getElementById('scrT').textContent }; });
+      ok(pm.t == 'Tavi Premium' && pm.sh <= pm.ch + 1, 'no scroll ' + w + 'x' + h + ' (' + what + '): the Premium screen fits (' + pm.sh + ' <= ' + pm.ch + ')');
+      if (what == 'free week over') await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1126', 'premium-' + w + 'x' + h + '.png') });
+      await S.ctx.close();
+    }
   }
 
   // the free-week line on the home screen fits (B-1100)

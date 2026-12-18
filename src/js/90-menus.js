@@ -57,7 +57,7 @@ $('trialLine').onclick=()=>openScr('premium');
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
 // ---------- story map (B-1011): a winding road through the 7 worlds, painted in code ----------
 // Layout in CSS px: world i spans MAP.TOP+i*SEC .. +SEC; its banner sits just under the gate, then 4 pins (3 stages + boss); the gate to the next world is on the boundary.
-const MAP={PS:3,SEC:380,TOP:24,PIN0:140,PIN:56,BAN:44,AMP:.25,PER:260,PATHR:13,GATE:[128,80],GATEUP:14,GATEOPEN:27};// B-1058: a gate's box centre sits GATEUP px above the world boundary; its opening (where the road passes) is GATEOPEN px below the box centre, so the road crosses the boundary inside the opening (7 px under it)
+const MAP={PS:3,SEC:424,TOP:24,PIN0:182,PIN:56,BAN:40,AMP:.25,PER:260,PATHR:13,GATE:[128,80],GATEUP:14,GATEOPEN:27};// B-1058: a gate's box centre sits GATEUP px above the world boundary; its opening (where the road passes) is GATEOPEN px below the box centre, so the road crosses the boundary inside the opening (7 px under it)
 const gateRoadY=y=>y+MAP.GATEOPEN-MAP.GATEUP;// the y where the road runs through the gate opening, for the boundary y
 const mulb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 // g ground [base,dark,light] · p road [fill,edge,speck] (the small scenery is PixelLab art now, B-1042)
@@ -130,7 +130,7 @@ function mapBuild(mp,W,S){
   if(w<S.r0&&ay%6==0)mapPx(c,'#ffd56b',[[Math.round((a+b)/2),ay]]);}
  // scenery beside the road, never on a pin, a banner or a gate
  const occ=[],add=(x,y,w,h)=>occ.push({x,y,w,h}),inRoad=(x,y,w,h,m=6)=>{for(let yy=y;yy<=y+h+5;yy+=6)if(x<cx(yy)+PATHR+m&&x+w>cx(yy)-PATHR-m)return true;return false;};
- for(let i=0;i<7;i++){add((W-196)/2,B(i)+BAN-2,196,78);if(i)add(cx(gateRoadY(B(i)))-66,B(i)-MAP.GATEUP-42,132,84);for(let k=0;k<4;k++){const ny=B(i)+PIN0+k*PIN;add(cx(ny)-30,ny-32,60,78);}}
+ for(let i=0;i<7;i++){add((W-196)/2,B(i)+BAN-2,196,122);if(i)add(cx(gateRoadY(B(i)))-66,B(i)-MAP.GATEUP-42,132,84);for(let k=0;k<4;k++){const ny=B(i)+PIN0+k*PIN;add(cx(ny)-30,ny-32,60,78);}}
  add(cx(B(7))-50,B(7)-36,100,90);
  const ok=(x,y,w,h,g=3,m=6)=>x>=4&&x+w<=W-4&&!inRoad(x,y,w,h,m)&&!occ.some(o=>x<o.x+o.w+g&&x+w>o.x-g&&y<o.y+o.h+g&&y+h>o.y-g);
  const placed=[],bells=[],miss=[];// B-1069: the instruments are placed first in every world and get many more tries, so none is dropped on a narrow screen (miss lists any that still found no spot)
@@ -142,6 +142,7 @@ function mapBuild(mp,W,S){
    // an instrument that found no spot by chance: scan the whole world for any free place (a little closer to the road and to its neighbours), so a narrow map still gets all of them
    if(!got&&MAPSND.has(nm))for(let y=ya+h;y<=yb&&!got;y+=6)for(let x=4;x+w<=W-4&&!got;x+=6)if(ok(x,y-h,w,h,1,3)){add(x,y-h,w,h);placed.push({nm,it,x,y,w,h});got=true;}
    if(!got&&MAPSND.has(nm))miss.push(nm+' (world '+(i+1)+')');}}
+ if(!bells.length){const q=placed.find(p=>p.it.bell);if(q)bells.push([q.x+q.it.bell[0]*MAPI_DS,q.y-q.h+q.it.bell[1]*MAPI_DS]);}// the map always has at least one swinging bell, whatever the dice said (the layout moved when the labels grew)
  mp._miss=miss;
  mp._deco=placed.map(p=>({x:p.x,y:p.y-p.h,w:p.w,h:p.h}));// B-1046: where the scenery stands, so the stage labels stay off it
  // B-1069: a tap target over each instrument (under the pins, gates and clouds, so those keep their taps)
@@ -244,17 +245,21 @@ SCR.story=B=>{$('scrT').textContent='Story';
  const SPOTS=[{top:'100%',left:'50%',transform:'translateX(-50%)'},{top:'100%',left:'50%',transform:'translateX(-100%)'},{top:'100%',left:'50%',transform:'none'},
   {top:'50%',left:'100%',transform:'translate(5px,-50%)'},{top:'50%',left:'0',transform:'translate(calc(-100% - 5px),-50%)'},
   {top:'0',left:'50%',transform:'translate(-50%,-100%)'},{top:'0',left:'50%',transform:'translate(-100%,-100%)'},{top:'0',left:'50%',transform:'translate(0,-100%)'},
-  {top:'100%',left:'100%',transform:'translate(2px,-30%)'},{top:'100%',left:'0',transform:'translate(calc(-100% - 2px),-30%)'},{top:'0',left:'100%',transform:'translate(2px,-70%)'},{top:'0',left:'0',transform:'translate(calc(-100% - 2px),-70%)'}];
+  {top:'100%',left:'100%',transform:'translate(2px,-30%)'},{top:'100%',left:'0',transform:'translate(calc(-100% - 2px),-30%)'},{top:'0',left:'100%',transform:'translate(2px,-70%)'},{top:'0',left:'0',transform:'translate(calc(-100% - 2px),-70%)'},
+  {top:'50%',left:'100%',transform:'translate(14px,-50%)'},{top:'50%',left:'0',transform:'translate(calc(-100% - 14px),-50%)'},{top:'100%',left:'100%',transform:'translate(14px,2px)'},{top:'100%',left:'0',transform:'translate(calc(-100% - 14px),2px)'},
+  {top:'0',left:'100%',transform:'translate(14px,-100%)'},{top:'0',left:'0',transform:'translate(calc(-100% - 14px),-100%)'},{top:'100%',left:'50%',transform:'translate(-50%,12px)'},{top:'0',left:'50%',transform:'translate(-50%,calc(-100% - 12px))'}];// B-1126: more places to try, since the labels are bigger now
  function placeLabels(){if(!mp.isConnected||!mp.clientWidth)return;const M=mp.getBoundingClientRect(),pins=[...mp.querySelectorAll('.nd,.here')],pts=mp._pts;
   const hit=(a,r,g)=>a.left<r.right+g&&a.right>r.left-g&&a.top<r.bottom+g&&a.bottom>r.top-g;
   const road=r=>{let n=0;for(const [x,y] of pts){const px_=x+M.left,py=y+M.top,dx=Math.max(r.left-px_,0,px_-r.right),dy=Math.max(r.top-py,0,py-r.bottom),d=Math.hypot(dx,dy);if(d<MAP.PATHR+2)n+=MAP.PATHR+2-d;}return n;};// how far the label dips into the road (0 = clear)
+  const placed=[];// labels already placed: a label also keeps off the others (the bigger text made neighbours overlap)
   for(const nd of mp.querySelectorAll('.nd')){const b=nd.querySelector('b');let best=null;
    for(const sp of SPOTS){Object.assign(b.style,sp);const r=b.getBoundingClientRect();let bad=road(r);
     if(r.left<M.left+2||r.right>M.right-2)bad+=1000;
     for(const o of pins)if(o!==nd&&hit(r,o.getBoundingClientRect(),2))bad+=60;
+    for(const q of placed)if(hit(r,q,2))bad+=60;
     bad*=1000;for(const d of mp._deco||[])if(hit(r,{left:M.left+d.x,right:M.left+d.x+d.w,top:M.top+d.y,bottom:M.top+d.y+d.h},1))bad+=1;// the road, the pins and the map edge come first; the scenery only breaks a tie
     if(!best||bad<best.bad)best={bad,sp};if(!bad)break;}
-   Object.assign(b.style,best.sp);}}
+   Object.assign(b.style,best.sp);placed.push(b.getBoundingClientRect());}}
  // place now (Safari can hold back animation frames for a while), again after two frames and once the fonts are in, since label widths depend on them
  placeLabels();requestAnimationFrame(()=>requestAnimationFrame(placeLabels));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeLabels);
  let rq=0;addEventListener('resize',function rs(){if(!mp.isConnected){removeEventListener('resize',rs);return;}cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(mp.clientWidth&&mp.clientWidth!=bw){bw=mp.clientWidth;mapBuild(mp,bw,{H,r0});}placeLabels();});});
@@ -362,24 +367,17 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
  if(!prog.master)B.append(el('p',{class:'note'},'🔒 Master: get 3 stars on any Hard run (story, Hard world or daily) to unlock it. '),...(cloudAdmin()?[btn('Test: unlock Master',()=>{prog.master=true;saveProg();badge('master');openScr('settings');})]:[]));
  const hc=el('input',{type:'checkbox'});hc.checked=opt.hints;hc.onchange=()=>{opt.hints=hc.checked;saveOpt();};// B-1025: the hints sit next to the difficulty
  B.append(el('label',{class:'chk hintChk'},hc,'Show chord hints (notes under each sign, keys light up)'));
- const tv=el('span',{}),sl=tempoSlider(50,140),auto=el('input',{type:'checkbox'});
- const syncT=()=>{auto.checked=!opt.bpm;sl.disabled=!opt.bpm;sl.value=opt.bpm||TIERS[opt.tier].bpm;tv.textContent=(opt.bpm||TIERS[opt.tier].bpm)+' BPM';};
- sl.oninput=()=>{opt.bpm=+sl.value;saveOpt();syncT();};auto.onchange=()=>{opt.bpm=auto.checked?0:TIERS[opt.tier].bpm;saveOpt();syncT();};
- B.append(el('div',{class:'lab'},'Story tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,tv),el('label',{class:'chk'},auto,'Auto: set by the difficulty'));syncT();
+ const syncT=()=>{};// B-1133: the Story tempo slider is gone (Matan): the difficulty always sets the tempo
  {const is=seg([['mic','Mic','real piano'],...(NO_MIDI?[]:[['midi','MIDI','piano']]),['keys','Keys','on screen'],['demo','Demo','just watch']],()=>NO_MIDI&&opt.input=='midi'?'mic':opt.input,v=>{opt.input=v;opt.inPick=true;saveOpt();if(v=='midi')initMidi();inputChanged();},NO_MIDI?'seg3':'seg');is.id='inSeg';B.append(el('div',{class:'lab'},'How do you play?'),is);}
  // B-1021: with the mic, what is in front of it: a piano (default) or a guitar
  {const pw=el('div',{id:'playRow'},el('div',{class:'lab'},'Playing'),seg([['piano','Piano'],['guitar','Guitar']],()=>isGtr()?'guitar':'piano',v=>{if(mc.state!='idle')mc.cancel();opt.play=v;saveOpt();mc.box&&mc.box();},'seg seg4'));pw.hidden=opt.input!='mic';B.append(pw);}
  const mn=el('p',{class:'note midiNote'}),mb=el('button',{class:'ghost midiBtn',type:'button',on:{click:initMidi}},'Connect MIDI piano');B.append(mn,mb);midiStatus();
- if(!over) {const box=el('div',{class:'item mcbox'}),tx=el('p',{}),res=el('p',{class:'note'}),row=el('div',{class:'row'});box.append(tx,res,row);
-  // B-1049: the mic check is a stage you play; this box starts it and keeps the result (Reset)
-  const draw=()=>{row.innerHTML='';const custom=!!opt[micKey()],ins=isGtr()?'guitar':'piano';res.textContent=mc.msg;
-   tx.textContent=custom?'Mic check done: your '+ins+' is tuned in.':'Optional: a short stage where the game asks for a few chords and learns your '+ins+' and microphone (about 2 minutes). The game works well without it.';// B-1117: never part of getting started
-   row.append(btn(custom?'Run it again':'Run the mic check',()=>mc.start(),'go'));if(custom)row.append(btn('Reset to default',()=>{mc.reset();draw();}));
-   row.style.gridTemplateColumns=row.children.length>1?'':'1fr';};
-  mc.box=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);
+ // B-1133: the mic check button is gone from Settings (Matan); a calibration already saved stays in use
+ if(!over){
   // B-1052 (6): how fast the game listens on this device, refreshed while Settings is open (never says how: no "AI")
   if(cloudAdmin()){const sp=el('p',{class:'note',id:'listenSpeed'});const upd=()=>{sp.textContent=aiSpeedText();if(sp.isConnected)setTimeout(upd,1500);};upd();B.append(sp);setTimeout(upd,1500);}}
- B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'Casual','20 chords'],[40,'Regular','40 chords'],[80,'Serious','80 chords']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();},'seg3 goalSeg'));
+ B.append(el('div',{class:'lab'},'Text size'),seg([[0,'Normal'],[1,'Large']],()=>opt.big?1:0,v=>{opt.big=!!v;saveOpt();document.documentElement.classList.toggle('big',!!opt.big);},'seg seg4 textSeg'));// B-1128
+B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'Casual','20 chords'],[40,'Regular','40 chords'],[80,'Serious','80 chords']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();},'seg3 goalSeg'));
  const mu=el('input',{type:'checkbox'});mu.checked=opt.music!==false;mu.onchange=()=>{opt.music=mu.checked;saveOpt();};
  B.append(el('label',{class:'chk'},mu,'Backing music: bass and light drums (always off with the microphone)'));
  for(const [k,name] of [['vol','Master volume'],['musicVol','Music']]){const sl=el('input',{type:'range',min:'0',max:'100',step:'5','aria-label':name}),tv=el('span',{});
@@ -387,10 +385,7 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
   sl.oninput=()=>{opt[k]=+sl.value/100;applyVol();sync();};sl.onchange=saveOpt;   // live while dragging, saved when let go
   B.append(el('div',{class:'lab'},name),el('div',{class:'sl'},el('span',{},'0'),sl,tv));}
  if(!over&&cloudOn())B.append(...acctRows());
- if(over)B.append(el('p',{class:'note'},'The mic check, level test and reset are in Settings from the main menu.'));else{
- B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Find my level',()=>begin({mode:'place'}))));// B-1114: the level picker is gone; "Find my level" is the 1-minute test
- // B-1038: the tutorial tips and the coach marks on each main screen show again
- {const tb=btn('Show the tips again',()=>{tipsAgain();toMenu();},'ghost');tb.id='tipsAgain';B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},tb));}// B-1116: the hints and story tips come again
+ if(over)B.append(el('p',{class:'note'},'Reset progress is in Settings from the main menu.'));else{// B-1133: "Find my level" and "Show the tips again" are gone (Matan); the 1-minute test is offered after stage 1 ("Too easy?")
  {const ti=el('input',{type:'text',id:'rsWord',autocomplete:'off',autocapitalize:'characters',spellcheck:'false','aria-label':'Type DELETE to confirm',placeholder:'DELETE'}),yes=btn('Yes, delete everything',()=>{if(ti.value.trim().toUpperCase()!='DELETE')return;for(const k of ['tavi-ch1-prog','tavi-stats'])localStorage.removeItem(k);location.reload();},'ghost danger');yes.id='rsYes';yes.disabled=true;
   ti.oninput=()=>{yes.disabled=ti.value.trim().toUpperCase()!='DELETE';};// B-1025: the delete button works only after the word DELETE is typed
   B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Reset progress',()=>{const w=$('rsConf');if(w){w.hidden=false;ti.value='';yes.disabled=true;w.scrollIntoView({block:'nearest'});}},'ghost danger')),

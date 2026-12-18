@@ -43,6 +43,22 @@ async function open(b,{w=960,h=640,init={input:'keys',tier:1,onb:true,tips:{off:
       else ok(true,name+' 320 px: no room beside the panel, the buddy stays hidden ('+num.length+' draws)');
       await p.close();}}
 
+  // ---- B-1108: the buddy roams round the menu panel (left side, top, right side where there is room), never over the panel ----
+  for(const [w,h] of [[1280,720],[1920,1080],[844,390],[430,932],[375,667],[320,568]]){
+    const p=await open(b,{w,h,init:{input:'keys',tier:1,onb:true,tips:{off:1},goal:20}});
+    await p.evaluate(()=>{const d=Math.floor(Date.now()/86400000);const D={};for(let i=0;i<5;i++)D[d-i]={n:99,ok:99};__m.prog.days=D;__m.toMenu();});await p.waitForTimeout(400);
+    const r=await p.evaluate(()=>{const S=__m.homeBuddySpot();if(!S)return {none:true};const cw=document.querySelector('canvas#c')||document.querySelector('canvas'),cr=[...document.querySelectorAll('canvas')].find(c=>c.getBoundingClientRect().width>=innerWidth*.9).getBoundingClientRect(),[OX,OY,LW]=__m.OXY,k=cr.width/LW,
+      pr=document.querySelector('#menu .panel').getBoundingClientRect(),bad=[],sides=new Set();let tot=0;
+      for(let t=0;t<400;t+=.25){const q=__m.hbAt(S.path,t),x=cr.left+(q.x+OX)*k,y=cr.top+(q.y+OY)*k,hw=20*k*.8;
+       if(x+hw>pr.left&&x-hw<pr.right&&y>pr.top&&y-40*k<pr.bottom)bad.push(Math.round(x)+','+Math.round(y));
+       sides.add(x<pr.left?'left':x>pr.right?'right':y<pr.top?'top':'?');}
+      return {bad:bad.slice(0,3),n:bad.length,sides:[...sides],pts:S.path.length,top:S.top,lr:S.path.some(q=>q[0]<0)};});
+    if(r.none)ok(w<=430||h<=430,w+'x'+h+': B-1108 no free space round the panel, the buddy is hidden');
+    else{ok(r.n==0,w+'x'+h+': B-1108 the buddy never goes over the menu panel'+(r.n?' ('+r.bad.join(' ')+')':''));
+     ok(r.sides.length>=2||!r.top||w<=430,w+'x'+h+': B-1108 the buddy walks round at least two sides of the panel where there is room ('+r.sides.join(', ')+')');
+     const shot=require('path').resolve(__dirname,'..','..','docs','qa','items','B-1108');require('fs').mkdirSync(shot,{recursive:true});await p.screenshot({path:require('path').join(shot,'home-'+w+'x'+h+'.png')});}
+    await p.close();}
+
   // ---- B-1119: the Continue button on the home screen ----
   for(const [w,h] of [[320,568],[375,667],[430,932],[1280,720]]){
     const p=await open(b,{w,h,init:{input:'keys',tier:1,onb:true,tips:{off:1},goal:40}});

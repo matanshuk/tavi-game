@@ -172,7 +172,7 @@ function toMenu(warn){cloudRunEnd('quit');setOver=null;document.documentElement.
 function ask(title,text,...kids){$('askT').textContent=title;$('askS').textContent=text;const b=$('askB');b.replaceChildren(...kids);$('askO').hidden=false;}
 const askClose=()=>{$('askO').hidden=true;};
 // The one question of the first run is answered: straight into chapter 1, stage 1, at Easy (no level picker, no map first).
-// TODO(art): while the model loads ("Getting ready to listen...", 65-draw.js) the hero idles; a "listening" hero animation from PixelLab will replace that idle.
+// while the model loads ("Getting ready to listen...", 65-draw.js) the hero plays his listening animation.
 function firstRun(inp){opt.input=inp;opt.inPick=true;opt.tier=0;opt.onb=true;saveOpt();hubInfo();frWant=true;syncRot();begin({mode:'story',ch:1,how:'story',first:true});}
 // After stage 1 of the first run: keep going, jump to Medium or Hard (the run restarts at stage 2 with the story that was owed), or take the 1-minute test.
 function levelAsk(keep){
