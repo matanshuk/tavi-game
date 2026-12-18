@@ -19,13 +19,41 @@ function seg(opts,val,set,cls='seg3'){const box=el('div',{class:cls});const sync
 function inputChanged(){const b=$('inSeg');if(b)for(const x of b.children)x.setAttribute('aria-pressed',String(x.dataset.v==opt.input));const pr=$('playRow');if(pr)pr.hidden=opt.input!='mic';}
 function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('hubInfo');
  // each setting is one nowrap pair (label + value), so a line break can only fall between pairs (B-18)
- const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),['Difficulty',TIERS[opt.tier].name]];// B-1023: only the streak and the difficulty
- h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));}
+ // B-1023: the streak and the difficulty; B-1120: today's progress to the daily goal once the player has started (not for a new player)
+ const started=n>0||!!prog.played||!!prog.told,g=goal();
+ const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),...(started?[['Today',Math.min(n,g)+' / '+g+(n>=g?' \u2713':'')]]:[]),['Difficulty',TIERS[opt.tier].name]];
+ h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));
+ const risk=skRisk();if(risk)h.append(el('span',{class:'kv skRisk',id:'skRisk'},'Play one stage to keep your '+risk+'-day streak'));// B-1121: after 18:00 on a day not yet played
+ contShow();a2hShow();const st=document.querySelector('#menu [data-go="settings"]'),ad=$('adminCard');if(st&&ad)st.classList.toggle('wide',ad.hidden);// B-1119: an odd card out takes the whole row
+ const fb=$('fbHome');if(fb)fb.hidden=!cloudOn();playersShow();trialShow();}// B-1111 the feedback link and B-1104 the players line show only with the cloud on (and the players line only above its threshold)
+// B-1119: the Continue button (the wide gold card): where the next unfinished story stage is; the Story card beside Practice is the map
+function contShow(){const c=nextStory(),b=$('contBtn');if(!b)return;$('contT').textContent=c.label;const s=$('contS');s.textContent=c.sub;s.hidden=!c.sub;b.classList.toggle('hasSub',!!c.sub);b.dataset.k=c.fresh?'fresh':c.done?'done':'next';}
+$('contBtn').onclick=()=>{ensureAudio();const c=nextStory();if(c.done)openScr('story');else begin(c.cfg);};
+// ---------- B-1113: "Add to home screen" on phones ----------
+// After the player has played on a second day (never the first visit), a small dismissible card on the home screen (never in a run: the menu is hidden then).
+// Android/Chrome: the browser's beforeinstallprompt event gives an Install button. iPhone Safari has no such event: the card shows the steps (Share, then Add to Home Screen) and the app icon.
+// Hidden when the game already runs as an app (display-mode: standalone), after two "Not now", or once installed. The event `install` goes to the admin numbers.
+const A2H_DAYS=2,A2H_MAX_NO=2;
+const isIOSdev=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let a2hEvt=null,a2hHid=false;
+const a2hDays=()=>Object.values(prog.days||{}).filter(d=>d&&d.n>0).length;
+function a2hDue(){return !!matchMedia('(pointer:coarse)').matches&&!a2hHid&&!isStandalone()&&!opt.a2hDone&&(opt.a2hNo||0)<A2H_MAX_NO&&a2hDays()>=A2H_DAYS&&(!!a2hEvt||isIOSdev);}
+function a2hShow(){const c=$('a2h');if(!c)return;
+ if(isStandalone()&&!opt.a2hSent){opt.a2hSent=1;saveOpt();cloudEvent('install',{via:'standalone'});}// the app was opened from the home screen: counts as an install (iPhone has no install event)
+ const on=a2hDue()&&!playing();c.hidden=!on;if(!on)return;
+ const ios=!a2hEvt;$('a2hS').textContent=ios?'Tap the Share button, then "Add to Home Screen".':'It opens like an app, full screen, one tap from your home screen.';$('a2hGo').hidden=ios;c.dataset.k=ios?'ios':'android';}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();a2hEvt=e;a2hShow();});
+addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloudEvent('install',{via:'appinstalled'});a2hEvt=null;a2hShow();});
+$('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
+$('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
 const TAVI_VERSION='/*VERSION*/';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
-let scrKey='';
-function openScr(k){scrKey=k;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
+let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
+function openScr(k){scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings',feedback:fbBack}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
+$('fbHome').onclick=()=>{fbBack='';openScr('feedback');};
+$('trialLine').onclick=()=>openScr('premium');
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
 // ---------- story map (B-1011): a winding road through the 7 worlds, painted in code ----------
 // Layout in CSS px: world i spans MAP.TOP+i*SEC .. +SEC; its banner sits just under the gate, then 4 pins (3 stages + boss); the gate to the next world is on the boundary.
@@ -168,13 +196,18 @@ SCR.story=B=>{$('scrT').textContent='Story';
  mp.append(el('div',{class:'fin'+(bt[6]?' done':''),role:'img','aria-label':bt[6]?'The journey is done':'The end of the journey','style':'left:'+px(Bk(7))+';top:'+Bk(7)+'px'},el('img',{src:mapFinURL(!!bt[6]),alt:''})));
  const nodes=[];for(const [n,nm] of CHN){for(let k=0;k<4;k++)nodes.push({n,k,nm,y:Bk(n-1)+PIN0+k*PIN});}
  nodes.forEach(d=>{const live=!!CHAPTERS[d.n],pc=prog.ch[d.n]||{},done=[0,1,2,3].some(t=>pc[t]&&pc[t].stars),bs=d.k==3;
-  const src=!live?'map_node_locked':bs?'map_node_boss':done?'map_node_done':'map_node_open';
-  const b=el('button',{class:'nd'+(bs?' bs':'')+(d.n-1==r0&&d.k==0?' cur':''),style:'left:'+px(d.y)+';top:'+d.y+'px','aria-label':live?'Chapter '+d.n+(bs?' boss':' stage '+(d.k+1)):'Chapter '+d.n+' (coming soon)'},el('img',{src:UIK[src]||'',alt:''}),el('b',{},bs?'BOSS':'Stage '+(d.k+1)));
-  if(live)b.onclick=()=>showInfo(d,b);else b.disabled=true;mp.append(b);});
+  const lk=live?storyLock(d.n,d.k):'';// B-1099: progress first (Premium is checked on top, when the pin is used)
+  const src=!live||lk?'map_node_locked':bs?'map_node_boss':done?'map_node_done':'map_node_open';
+  const b=el('button',{class:'nd'+(bs?' bs':'')+(lk?' lk':'')+(d.n-1==r0&&d.k==0?' cur':''),style:'left:'+px(d.y)+';top:'+d.y+'px','aria-label':live?'Chapter '+d.n+(bs?' boss':' stage '+(d.k+1))+(lk?' (locked)':''):'Chapter '+d.n+' (coming soon)'},el('img',{src:UIK[src]||'',alt:''}),el('b',{},bs?'BOSS':'Stage '+(d.k+1)));
+  if(live)b.onclick=()=>lk?showLock(d,b,lk):showInfo(d,b);else b.disabled=true;mp.append(b);});
  const nodeY=r0<7?nodes[r0*4].y:Bk(7),curY=nodeY-(r0<7?24:34);
  // B-1043: the hero stands beside the stage-1 pin (on the side with more room), not above it, so it never covers the world banner; at the finish it stands above the flag
  const hx=50+MAP.AMP*100*Math.sin(nodeY*6.2832/MAP.PER),hs=r0<7?'left:calc('+hx.toFixed(2)+'% '+(hx>50?'-':'+')+' 40px);top:'+(nodeY+10)+'px':'left:'+px(nodeY)+';top:'+curY+'px';
  mp.append(el('i',{class:'here','aria-hidden':'true',style:hs+';background-image:url('+mapHeroURL()+')'}));
+ // a locked pin says why (the first reason only); an admin can still visit
+ function showLock(d,b,why){info.innerHTML='';info.hidden=false;info.append(el('h3',{},'Chapter '+d.n+(d.k==3?' · Boss':' · Stage '+(d.k+1))+' is locked'),el('p',{},why+'.'));
+  if(cloudAdmin())info.append(el('div',{class:'acts'},btn('Visit anyway',()=>begin({mode:'story',ch:d.n,how:d.k==3?'boss':d.k==0?'story':'play',stage:d.k}),'go')));
+  info.append(btn('Close',()=>{info.hidden=true;}));info.style.top=Math.min(H-200,Math.max(0,parseFloat(b.style.top)+30))+'px';}
  function showInfo(d,b){const C=CHAPTERS[d.n],pc=prog.ch[d.n]||{},told=!!(prog.told||{})[d.n]||[0,1,2,3].some(t=>pc[t]&&pc[t].stars);info.innerHTML='';info.hidden=false;
   // B-1031: Play first and big; the stars compact (one nowrap pair per level, clear gaps); the Learn and Boss line lives on the world banner
   info.append(el('h3',{},'Chapter '+d.n+': '+C.title+(d.k==3?' · Boss':' · Stage '+(d.k+1))));
@@ -246,7 +279,7 @@ SCR.practice=B=>{$('scrT').textContent='Practice';
   else{const box=el('div',{class:'more',hidden:''},tiles),tg=btn('▸ Show '+TIERS[lv].name+' worlds',()=>{box.hidden=!box.hidden;tg.textContent=(box.hidden?'▸ Show ':'▾ Hide ')+TIERS[lv].name+' worlds';},'ghost lvTog');secs.push(tg,box);}
  for(const w of PWORLDS.filter(w=>w.lvl==lv)){const locked=opt.tier<w.lvl,img=el('img',{alt:w.name});w.rec=w.lvl;const wt=w.lvl>=2&&opt.tier>=3?3:w.lvl;
   const play=()=>begin({mode:'practice',world:w.id,len:24});
-  const tb=el('div',{class:'tb'},el('b',{},w.name,premTag()),el('small',{},w.desc),el('span',{class:'lv'},TIERS[wt].name+' · '+TIERS[wt].bpm+' BPM · e.g. '+harden(pick(w.progs).slice(0,4),wt).join(' ')));
+  const tb=el('div',{class:'tb'},el('b',{},w.name,needsPremium({mode:'practice',world:w.id})?premTag():null),el('small',{},w.desc),el('span',{class:'lv'},TIERS[wt].name+' · '+TIERS[wt].bpm+' BPM · e.g. '+harden(pick(w.progs).slice(0,4),wt).join(' ')));
   const T_=el('div',{class:'tile'+(locked?' lock':''),role:'button',tabindex:'0'},img,tb);
   if(locked){T_.append(el('div',{class:'lk'},'🔒 '+TIERS[w.rec].name+' level'));
    T_.onclick=()=>{if(T_.querySelector('.any'))return;tb.append(el('small',{},w.lvl>=2?'Hard: every key, jazz chords, fast, no hints. You can still try it.':'This world uses 7th chords. You can still try it.'),btn('Play anyway',e=>{e.stopPropagation();play();},'go any'));};}
@@ -302,6 +335,7 @@ SCR.progress=B=>{$('scrT').textContent='Progress';const D=prog.days||{},today=da
  B.append(el('div',{class:'pstat'},el('div',{},el('b',{},sk?('🔥 '+sk):'0'),el('small',{},'day streak')),el('div',{},el('b',{},String(prog.cpmBest||0)),el('small',{},'best per min')),
   el('div',{},el('b',{},String(Object.values(stats).reduce((a,s)=>a+s[0],0))),el('small',{},'chords right'))));
  B.append(el('div',{class:'lab'},'Today'),bar(r.n,goal(),Math.min(r.n,goal())+' / '+goal()+' chords'+(r.n>=goal()?' ✓ goal reached':'')));
+ B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'Casual','20 chords'],[40,'Regular','40 chords'],[80,'Serious','80 chords']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();openScr('progress');},'seg3 goalSeg'));// B-1120: changeable here and in Settings (the screen draws again with the new goal)
  const days=[];for(let d=today-13;d<=today;d++)days.push([d,D[d]]);const mx=Math.max(goal(),...days.map(x=>x[1]?x[1].n:0));
  const ch=el('div',{class:'pchart'});for(const [d,x] of days){const n=x?x.n:0,acc=x&&x.n?Math.round(x.ok/x.n*100):0;ch.append(el('div',{class:'pcol'+(n>=goal()?' met':''),title:n+' chords · '+acc+'% right'},el('i',{style:'height:'+Math.round(n/mx*100)+'%'}),el('small',{},['S','M','T','W','T','F','S'][new Date((d)*86400000).getUTCDay()])));}
  B.append(el('div',{class:'lab'},'Last 14 days'),ch);
@@ -337,13 +371,13 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
  if(!over) {const box=el('div',{class:'item mcbox'}),tx=el('p',{}),res=el('p',{class:'note'}),row=el('div',{class:'row'});box.append(tx,res,row);
   // B-1049: the mic check is a stage you play; this box starts it and keeps the result (Reset)
   const draw=()=>{row.innerHTML='';const custom=!!opt[micKey()],ins=isGtr()?'guitar':'piano';res.textContent=mc.msg;
-   tx.textContent=custom?'Mic check done: your '+ins+' is tuned in.':'Mic check: a short stage where the game asks for a few chords and learns your '+ins+' and microphone (about 2 minutes).';
-   row.append(btn(custom?'Run it again':'Start mic check',()=>mc.start(),'go'));if(custom)row.append(btn('Reset to default',()=>{mc.reset();draw();}));
+   tx.textContent=custom?'Mic check done: your '+ins+' is tuned in.':'Optional: a short stage where the game asks for a few chords and learns your '+ins+' and microphone (about 2 minutes). The game works well without it.';// B-1117: never part of getting started
+   row.append(btn(custom?'Run it again':'Run the mic check',()=>mc.start(),'go'));if(custom)row.append(btn('Reset to default',()=>{mc.reset();draw();}));
    row.style.gridTemplateColumns=row.children.length>1?'':'1fr';};
   mc.box=()=>{if(box.isConnected)draw();};draw();B.append(el('div',{class:'lab'},'Mic check'),box);
   // B-1052 (6): how fast the game listens on this device, refreshed while Settings is open (never says how: no "AI")
   if(cloudAdmin()){const sp=el('p',{class:'note',id:'listenSpeed'});const upd=()=>{sp.textContent=aiSpeedText();if(sp.isConnected)setTimeout(upd,1500);};upd();B.append(sp);setTimeout(upd,1500);}}
- B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'20 chords','about 3 min'],[40,'40 chords','about 6 min'],[80,'80 chords','about 12 min']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();}));
+ B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'Casual','20 chords'],[40,'Regular','40 chords'],[80,'Serious','80 chords']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();},'seg3 goalSeg'));
  const mu=el('input',{type:'checkbox'});mu.checked=opt.music!==false;mu.onchange=()=>{opt.music=mu.checked;saveOpt();};
  B.append(el('label',{class:'chk'},mu,'Backing music: bass and light drums (always off with the microphone)'));
  for(const [k,name] of [['vol','Master volume'],['musicVol','Music']]){const sl=el('input',{type:'range',min:'0',max:'100',step:'5','aria-label':name}),tv=el('span',{});
@@ -352,17 +386,20 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
   B.append(el('div',{class:'lab'},name),el('div',{class:'sl'},el('span',{},'0'),sl,tv));}
  if(!over&&cloudOn())B.append(...acctRows());
  if(over)B.append(el('p',{class:'note'},'The mic check, level test and reset are in Settings from the main menu.'));else{
- B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Find my level',()=>openScr('onb'))));
+ B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Find my level',()=>begin({mode:'place'}))));// B-1114: the level picker is gone; "Find my level" is the 1-minute test
  // B-1038: the tutorial tips and the coach marks on each main screen show again
- {const tb=btn('Show the tutorial again',()=>{tipsAgain();toMenu();tourStart(true);},'ghost');tb.id='tipsAgain';B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},tb));}// B-1026: one button: the welcome screen offers a quick pick or the level test
+ {const tb=btn('Show the tips again',()=>{tipsAgain();toMenu();},'ghost');tb.id='tipsAgain';B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},tb));}// B-1116: the hints and story tips come again
  {const ti=el('input',{type:'text',id:'rsWord',autocomplete:'off',autocapitalize:'characters',spellcheck:'false','aria-label':'Type DELETE to confirm',placeholder:'DELETE'}),yes=btn('Yes, delete everything',()=>{if(ti.value.trim().toUpperCase()!='DELETE')return;for(const k of ['tavi-ch1-prog','tavi-stats'])localStorage.removeItem(k);location.reload();},'ghost danger');yes.id='rsYes';yes.disabled=true;
   ti.oninput=()=>{yes.disabled=ti.value.trim().toUpperCase()!='DELETE';};// B-1025: the delete button works only after the word DELETE is typed
   B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Reset progress',()=>{const w=$('rsConf');if(w){w.hidden=false;ti.value='';yes.disabled=true;w.scrollIntoView({block:'nearest'});}},'ghost danger')),
   el('div',{class:'warn',id:'rsConf',hidden:''},el('p',{style:'margin:0 0 8px'},'Delete ALL your stars, records, streak and chord stats on this device? This cannot be undone. Type DELETE to confirm.'),ti,
    el('div',{class:'row'},btn('Cancel',()=>{$('rsConf').hidden=true;},'go'),yes)));}}
- B.append(el('p',{class:'note'},'Tavi '+TAVI_VERSION),el('p',{class:'note'},'Piano sound: Salamander Grand Piano by Alexander Holm (CC BY 3.0).'));};
+ if(!over&&cloudOn())B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Tell us what you think',()=>{fbBack='settings';openScr('feedback');})));
+ B.append(legalLinks(),el('p',{class:'note'},'Tavi '+TAVI_VERSION),el('p',{class:'note'},'Piano sound: Salamander Grand Piano by Alexander Holm (CC BY 3.0).'));};
 // ---------- account (B-1074, B-1077) and admin (B-1076) ----------
-const PRIVACY_URL='https://github.com/matanshuk/tavi-game/blob/main/docs/privacy.md';
+// B-1105: the public pages next to index.html (made by build.py from docs/legal and docs/privacy.md)
+const PRIVACY_URL='privacy.html',ABOUT_URL='about.html';
+const legalLinks=()=>el('p',{class:'note legalLinks'},...[['About','about.html'],['Terms','terms.html'],['Refunds','refunds.html'],['Privacy','privacy.html']].flatMap(([n,u],i)=>[i?' \u00B7 ':'',el('a',{href:u,target:'_blank',rel:'noopener'},n)]));
 const syncText=()=>cloudSt.sync=='busy'?'Saving...':cloudSt.sync=='ok'?'Saved to your account':cloudSt.sync=='offline'?'Offline: your progress will be saved when you are connected':'';
 function acctRows(){const rows=[el('div',{class:'lab'},'Account')];
  if(!cloudSt.user&&!cloudSess){rows.push(el('p',{class:'note'},'Optional. Sign in to keep your stars, badges and streak on every device you play on. The game works the same without it.'),el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Sign in with Google',cloudSignIn,'go')));}
@@ -375,29 +412,57 @@ function acctRows(){const rows=[el('div',{class:'lab'},'Account')];
  rows.push(el('p',{class:'note'},'Privacy: if you sign in, your progress is saved to your account. Everyone sends anonymous play numbers (a random device code, no name or email). The game never records or stores sound, and never asks for your contacts. ',el('a',{href:PRIVACY_URL,target:'_blank',rel:'noopener'},'Read more')));
  return rows;}
 // ---------- Premium (B-1093) ----------
-const TERMS_URL='https://github.com/matanshuk/tavi-game/blob/main/docs/legal/terms.md',REFUNDS_URL='https://github.com/matanshuk/tavi-game/blob/main/docs/legal/refunds.md';
+const TERMS_URL='terms.html',REFUNDS_URL='refunds.html';
 const premTag=()=>premium()?null:el('span',{class:'premTag'},'PREMIUM');// a small gold tag on what needs Premium
 function premPlanText(){if(!premSt.on)return 'Free';if(premSt.plan=='admin')return 'Premium (admin)';if(premSt.plan=='lifetime')return 'Premium, lifetime';
  const d=premSt.exp?new Date(premSt.exp).toLocaleDateString():'';return 'Premium, monthly'+(d?(premSt.status=='canceled'?' · ends '+d:' · renews '+d):'');}
 function premRows(){return [el('p',{class:'note'},'Plan: '+premPlanText()),el('p',{class:'note',id:'premMsg'},premSt.msg),
  el('div',{class:'row'},premSt.on?el('a',{class:'ghost btnLink',href:'https://paddle.net',target:'_blank',rel:'noopener'},'Manage subscription'):btn('Get Premium',()=>openScr('premium'),'go'),btn('Restore purchases',premRestore))];}
-SCR.premium=B=>{$('scrT').textContent='Tavi Premium';
- if(premium()){B.append(el('p',{class:'note'},payOn()?'Premium is active. Every world, chapter and challenge is open. Thank you!':'Everything is open.'),btn('Play the story',()=>openScr('story'),'go'));return;}
- const L=el('ul',{class:'premList'},...['Story chapters 4 to 7 and their bosses','All 9 practice worlds','The daily run and Speed Climb','New things as they come: leaderboard, skins'].map(t=>el('li',{},t)));
- B.append(el('p',{class:'note'},'Chapters 1 to 3, Free practice and every way to play (mic, MIDI, keys, guitar) stay free. Premium opens the rest:'),L);
- if(!cloudSt.user){B.append(el('p',{class:'note'},'Premium belongs to your account, so it works on every device. Sign in first:'),btn('Sign in with Google',cloudSignIn,'go'));}
- else B.append(el('div',{class:'premBuy'},btn(el('span',{},'Monthly',el('small',{},PAY.label.monthly)),()=>payBuy('monthly'),'ghost'),btn(el('span',{},'Lifetime',el('small',{},PAY.label.lifetime)),()=>payBuy('lifetime'),'go')));
- B.append(el('p',{class:'note',id:'premMsg'},premSt.msg),el('p',{class:'note'},'Under 18? Ask a parent before buying. Monthly can be cancelled any time. Payments are handled by Paddle. ',el('a',{href:TERMS_URL,target:'_blank',rel:'noopener'},'Terms'),' · ',el('a',{href:REFUNDS_URL,target:'_blank',rel:'noopener'},'Refunds')),
+// B-1098 / B-1109 / B-1100: one Premium screen for every way in (a locked item, the free week, the chapter 3 high point, the end of the free week):
+// a headline for why it opened, a Free vs Premium table, the two prices (large), the launch bonus, "Continue free" (always), then the small print.
+const premHead=(t,sub,id)=>el('div',{class:'premHead'},el('b',{},t),sub?el('p',{id:id||null},sub):null);
+const priceOf=l=>{const m=/^(\S+)\s*(.*)$/.exec(l||'')||['',l||'',''];return [m[1],m[2]];};
+SCR.premium=B=>{$('scrT').textContent='Tavi Premium';const ctx=premCtx||premCtxLast||{};premCtx=null;premCtxLast=scrKey=='premium'?ctx:null;
+ if(premSt.on||!payOn()){B.append(el('p',{class:'note'},payOn()?'Premium is active. Every world, chapter and challenge is open. Thank you!':'Everything is open.'));
+  if(premSt.founder)B.append(el('div',{class:'founder'},el('img',{src:badgeIcon('founder'),alt:''}),el('span',{},el('b',{},'Founder'),' You bought Premium in the launch weeks. Thank you for being here from the start!')));
+  B.append(btn('Play the story',()=>openScr('story'),'go'));return;}
+ const tl=trialLeft(),teaser=ctx.k=='boss3'||ctx.ch==4;if(teaser)offerMark('b3');
+ // why this screen opened
+ if(ctx.k=='day0')B.append(premHead('You got a free week of Premium!','Everything is open, no card needed.'),el('p',{class:'premClock',id:'premTrial'},'Your free Premium ends in '+fmtLeft(tl)));
+ else if(trialOver())B.append(premHead('Your free week is over','What you have stays free. Premium opens the rest:'));
+ else if(tl>0)B.append(el('p',{class:'premClock',id:'premTrial'},'Your free Premium ends in '+fmtLeft(tl)));
+ if(teaser&&CHAPTERS[4]){const C=CHAPTERS[4];B.append(el('div',{class:'premTeaser'},el('b',{},'Next: Chapter 4, '+C.title),el('small',{},'Boss: '+tc(C.bossName)),el('small',{},'You learn: '+C.learn[tdx(opt.tier)])));}
+ B.append(el('p',{class:'note',id:'premPlayers',hidden:''}));playersShow();// B-1104: only above the threshold
+ // Free vs Premium
+ const rows=[['Story chapters 1-3',1,1],['Chapters 4-7 and bosses',0,1],['Mic, MIDI, keys, guitar',1,1],['Weak drill, Free practice, 1st world',1,1],[(PWORLDS.length-1)+' more practice worlds',0,1],['Daily run, Speed Climb',0,1]];
+ B.append(el('table',{class:'premTbl'},el('thead',{},el('tr',{},el('th',{},''),el('th',{},'Free'),el('th',{},'Premium'))),el('tbody',{},...rows.map(([t,f,p])=>el('tr',{},el('td',{},t),el('td',{class:f?'y':'n','aria-label':f?'yes':'no'},f?'\u2713':'\u2013'),el('td',{class:'y','aria-label':'yes'},'\u2713'))))));
+ // the plans: the price is the main line, the same height
+ const plan=(k,name,extra,cls)=>{const [pr,rest]=priceOf(PAY.label[k]);return btn(el('span',{class:'plan'},el('i',{},name),el('b',{},pr),el('small',{},rest),el('small',{class:'eq'},extra)),()=>payBuy(k),cls);};
+ if(!cloudSt.user)B.append(el('p',{class:'note'},'Premium belongs to your account, so it works on every device. Sign in first:'),btn('Sign in with Google',cloudSignIn,'go'));
+ else B.append(el('div',{class:'premBuy'},plan('monthly','MONTHLY','cancel any time','ghost'),el('div',{class:'bestWrap'},el('em',{class:'best'},'BEST VALUE'),plan('lifetime','LIFETIME','= 4 months','go'))));
+ B.append(el('p',{class:'note premSell'},'Less than one piano lesson. 14-day money-back guarantee.'));
+ if(launchLeft()>0)B.append(el('div',{class:'founder launch'},el('img',{src:badgeIcon('founder'),alt:''}),el('span',{},el('b',{id:'premLaunch'},'Launch bonus ends in '+fmtLeft(launchLeft())),' Buy before then for the Founder badge.')));
+ B.append(btn('Continue free',()=>ctx.from&&ctx.from!='premium'?openScr(ctx.from):toMenu(),'ghost premFree'));
+ B.append(el('p',{class:'note',id:'premMsg'},premSt.msg),el('p',{class:'note'},'Under 18? Ask a parent before buying. Monthly can be cancelled any time. Payments are handled by Paddle. ',el('a',{href:TERMS_URL,target:'_blank',rel:'noopener'},'Terms'),' · ',el('a',{href:REFUNDS_URL,target:'_blank',rel:'noopener'},'Refunds'),' · ',el('a',{href:ABOUT_URL,target:'_blank',rel:'noopener'},'About'),' · ',el('a',{href:PRIVACY_URL,target:'_blank',rel:'noopener'},'Privacy')),
   ...(cloudSt.user?[btn('Restore purchases',premRestore)]:[]));};
 // the screens that show different things for a signed-in player or an admin are built again when that changes
 function cloudChanged(){const c=$('adminCard');if(c)c.hidden=!cloudAdmin();
  const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin()+'|'+premium();const pm=$('premMsg');if(pm)pm.textContent=premSt.msg;const was=cloudSt.sig;cloudSt.sig=sig;
  const s=$('acctSync');if(s)s.textContent=syncText();
  if(sig!=was&&was!==''&&!$('scr').hidden&&!setOver&&(scrKey=='settings'||scrKey=='story'||scrKey=='premium'||scrKey=='practice'||scrKey=='chal')){const p=$('scr').querySelector('.panel'),y=p.scrollTop;openScr(scrKey);p.scrollTop=y;}}
+// B-1111: "Tell us what you think": one box, sent anonymously with a device code (nothing is sent for an empty box)
+SCR.feedback=B=>{$('scrT').textContent='Tell us what you think';
+ if(!cloudOn()){B.append(el('p',{class:'note'},'Feedback needs a connection to our server, and it is switched off in this copy of the game.'));return;}
+ const ta=el('textarea',{id:'fbText',maxlength:String(FEEDBACK_MAX),rows:'6','aria-label':'Your feedback',placeholder:'What do you like? What is confusing? What should we fix or add?'}),cnt=el('p',{class:'note',id:'fbCount'},'0 / '+FEEDBACK_MAX),msg=el('p',{class:'note',id:'fbMsg'}),send=btn('Send',null,'go');
+ send.id='fbSend';ta.oninput=()=>{cnt.textContent=ta.value.length+' / '+FEEDBACK_MAX;msg.textContent='';};
+ send.onclick=async()=>{const t=ta.value.trim();if(!t){msg.textContent='Write a few words first.';return;}send.disabled=true;msg.textContent='Sending...';
+  const ok=await cloudFeedback(t,fbBack||'menu');if(!send.isConnected)return;
+  if(ok){ta.value='';cnt.textContent='0 / '+FEEDBACK_MAX;msg.textContent='Thank you! We read every message.';}else msg.textContent='Could not send it. Check your connection and try again.';send.disabled=false;};
+ B.append(el('p',{class:'sub'},'Every word helps us make Tavi better. It is sent anonymously: no name, no email.'),ta,cnt,send,msg);};
 SCR.admin=B=>{$('scrT').textContent='Admin';
  if(!cloudAdmin()){B.append(el('p',{class:'note'},'This screen is for the game admins.'));return;}
  const box=el('div',{class:'adminBox',style:'display:grid;gap:10px'},el('p',{class:'note'},'Loading the numbers...'));B.append(box,el('p',{class:'note'},'The other admin tools show where they belong: Visit anyway on the story map, Test: the whole party under it, Test: unlock Master and the listening speed in Settings.'));
- cloudAdminStats(14).then(s=>{if(!box.isConnected)return;box.replaceChildren(...adminView(s));});};
+ Promise.all([cloudAdminStats(14),cloudFeedbackList(20)]).then(([s,fb])=>{if(!box.isConnected)return;box.replaceChildren(...adminView(s),...adminFeedback(fb));});};
 function adminView(s){if(!s)return [el('p',{class:'note'},'Could not load the numbers. Check the connection and try again.')];
  const out=[],n=v=>String(v||0),P=s.players||{},R=s.runs||{};
  out.push(el('div',{class:'pstat'},el('div',{},el('b',{},n(P.total)),el('small',{},'players')),el('div',{},el('b',{},n(P.returning)),el('small',{},'came back')),el('div',{},el('b',{},n(R.finished)+' / '+n(R.started)),el('small',{},'runs finished / started'))));
@@ -408,12 +473,32 @@ function adminView(s){if(!s)return [el('p',{class:'note'},'Could not load the nu
  out.push(el('div',{class:'lab'},'Where players stop'),rows.length?el('div',{class:'crows'},...rows):el('p',{class:'note'},'No story runs yet.'));
  const cr=(s.chords||[]).map(x=>el('div',{class:'crow'},el('b',{},x.chord+' · '+x.input),el('span',{class:'vd'},n(x.hit)+' / '+n(x.asked)),el('span',{class:'pc'},Math.round((x.hit||0)/Math.max(1,x.asked||0)*100)+'%')));
  out.push(el('div',{class:'lab'},'Chord hit rate by input'),cr.length?el('div',{class:'crows'},...cr):el('p',{class:'note'},'No chord numbers yet.'));
+ // B-1110: who comes back, the first-run funnel, where the ones who never came back were last seen (new players of the last 4 weeks)
+ const Rt=s.retention,pct=(a,b)=>b?Math.round(a/b*100)+'%':'-';
+ if(Rt){out.push(el('div',{class:'lab'},'Who comes back (new players, last 4 weeks)'),el('div',{class:'pstat',id:'adminRet'},el('div',{},el('b',{},n(Rt.new)),el('small',{},'new players')),el('div',{},el('b',{},pct(Rt.d1,Rt.d1_n)),el('small',{},'back on day 1')),el('div',{},el('b',{},pct(Rt.d7,Rt.d7_n)),el('small',{},'back within 7 days'))));
+  const wk=(Rt.weeks||[]).map(w=>el('div',{class:'crow wk'},el('b',{},'Week of '+String(w.week||'').slice(5)),el('span',{class:'vd'},n(w.new)+' new'),el('span',{class:'pc'},'day 1 '+pct(w.d1,w.d1_n)+' · day 7 '+pct(w.d7,w.d7_n))));
+  if(wk.length)out.push(el('div',{class:'crows'},...wk));}
+ const Fn=s.funnel;
+ if(Fn){const steps=[['Opened the game',Fn.visited],['Started a run',Fn.started],['Finished a run',Fn.finished],['Cleared stage 1',Fn.stage1],['Beat boss 1',Fn.boss1]];
+  out.push(el('div',{class:'lab'},'First-run funnel'),el('div',{class:'crows',id:'adminFunnel'},...steps.map(([t,v])=>el('div',{class:'crow'},el('b',{},t),el('span',{class:'vd'},n(v)),el('span',{class:'pc'},pct(v,Fn.visited))))));}
+ const gone=(s.lastseen||[]).map(g=>el('div',{class:'crow wk'},el('b',{},lastSeenText(g)),el('span',{class:'vd'},n(g.n)+' players')));
+ if(s.lastseen)out.push(el('div',{class:'lab'},'Where players who never came back were last seen'),gone.length?el('div',{class:'crows',id:'adminGone'},...gone):el('p',{class:'note'},'Nobody yet.'));
+ const Pm=s.premium;
+ if(Pm)out.push(el('div',{class:'lab'},'Premium'),el('div',{class:'pstat',id:'adminPrem'},el('div',{},el('b',{},n(Pm.monthly)),el('small',{},'monthly')),el('div',{},el('b',{},n(Pm.lifetime)),el('small',{},'lifetime')),el('div',{},el('b',{},n(Pm.new)),el('small',{},'new this period'))),el('p',{class:'note'},'Cancellations: '+n(Pm.canceled)+' · Refunds: '+n(Pm.refunded)+' (last 14 days)'));
+ out.push(el('p',{class:'note',id:'adminInstalls'},'Added to the home screen: '+n(s.installs)+' (this period)'));
  const M=s.mic||{};out.push(el('p',{class:'note'},'Mic checks: '+n(M.checks)+(M.checks?' · chords heard on average: '+Math.round((M.heard_avg||0)*10)/10:'')));
  return out;}
-SCR.onb=B=>{$('scrT').textContent='Welcome!';let pick_=-1;
- B.append(el('p',{class:'sub'},'How comfortable are you with piano chords? This sets the chords and the tempo. You can change it any time in Settings.'));
- const L=el('div',{class:'list lvls'}),note=el('p',{class:'note tierNote',hidden:''}),go=el('button',{class:'go',hidden:'',on:{click:()=>{opt.tier=pick_;opt.onb=true;saveOpt();toMenu();openScr('story');}}},'Start the story'),cards=[];
- // B-1012: the cards carry only the name; choosing one shows what the level includes and a Start button
- ['New to chords','I know some chords','I play chords well'].forEach((h,i)=>{const c=el('button',{class:'card lvl','aria-pressed':'false',on:{click:()=>{pick_=i;cards.forEach((x,k)=>{x.classList.toggle('hot',k==i);x.setAttribute('aria-pressed',String(k==i));});note.textContent=tierText(i);note.hidden=false;go.hidden=false;go.scrollIntoView({block:'nearest'});}}},el('b',{},h));cards.push(c);L.append(c);});
- L.append(el('button',{class:'card lvl',on:{click:()=>begin({mode:'place'})}},el('b',{},'Not sure? Take the 1-minute test')));
- B.append(L,note,go,el('p',{class:'note'},'The test: play 12 chords at your own pace and we pick the level for you.'),el('p',{class:'note'},'Tip: a MIDI piano is the most accurate. The microphone works with a real piano in Chrome.'));};
+function lastSeenText(g){const st=g.stage==null?'':(+g.stage==3?'boss':'stage '+(+g.stage+1)),at=g.ch?' · ch '+g.ch+(st?' '+st:''):'';
+ return g.kind=='visit'?'Menu, never started a run':g.kind=='run_start'?'Started a run'+at:g.kind=='stage_clear'?'Cleared'+at:g.kind=='run_end'?({win:'Won',lose:'Lost',quit:'Left'}[g.result]||'Ended')+(at||' a run'):g.kind=='mic_check'?'Mic check':String(g.kind||'?');}
+// B-1111: the latest feedback, newest first (admins only: the table is closed to everyone else)
+function adminFeedback(fb){if(!fb)return [];
+ const rows=fb.map(f=>el('div',{class:'fbRow'},el('small',{},String(f.at||'').slice(0,10)+(f.chapter?' · ch '+f.chapter:'')+(f.screen?' · '+f.screen:'')+(f.ver?' · '+f.ver:'')),el('p',{},String(f.txt||''))));
+ return [el('div',{class:'lab'},'Latest feedback'),rows.length?el('div',{class:'fbList',id:'adminFeedback'},...rows):el('p',{class:'note'},'No feedback yet.')];}
+// B-1114: the one question of the first run, and the only thing between opening the game and playing. The level picker is gone (Settings has the level, and the 1-minute test).
+SCR.onb=B=>{$('scrT').textContent='Welcome to TAVI';
+ B.append(el('p',{class:'sub'},'What will you play on?'));
+ const L=el('div',{class:'list lvls fr'});
+ for(const [v,t,d] of [['mic','A piano or keyboard near me','The game listens with your microphone. It will ask to use it.'],
+   ...(NO_MIDI?[]:[['midi','A MIDI keyboard','Plug it in, the game finds it.']]),['keys','No piano right now','Play on the keys on the screen.']])
+  L.append(el('button',{class:'card lvl',type:'button','data-in':v,on:{click:()=>firstRun(v)}},el('b',{},t),el('small',{},d)));
+ B.append(L,el('p',{class:'note frNote'},'You can change this any time in Settings.'));};

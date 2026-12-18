@@ -16,6 +16,8 @@ body{background:#1a1020;color:var(--cream);font:14px/1.5 var(--sk);overflow:hidd
 #ch{pointer-events:none}
 .ov{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;padding:12px;z-index:5;background:rgba(20,10,24,.6)}
 .ov[hidden]{display:none}
+.celp{text-align:center;max-width:380px}#celC{width:192px;height:168px;image-rendering:pixelated;display:block;margin:0 auto}.celp h2{margin:4px 0;font-family:'Pixelify Sans',monospace;font-weight:600;color:#ffb347}.celM{display:flex;justify-content:center;margin:6px 0}.celM img{height:36px;image-rendering:pixelated}.celM:empty{display:none}.celB{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}.celB button{min-width:120px}.celB [hidden]{display:none}/* B-1123 */
+@media (max-height:520px){#celC{width:128px;height:112px}.celM img{height:28px}}
 .skp{text-align:center;max-width:380px}#skC{width:144px;height:144px;image-rendering:pixelated;display:block;margin:0 auto}.skp h2{margin:4px 0;font-family:'Pixelify Sans',monospace;font-weight:600;color:#ffb347}.skd{display:flex;gap:6px;justify-content:center;margin:6px 0 10px}.skd span{width:22px;height:22px;border-radius:4px;background:#3a2a3a;display:grid;place-items:center;font-size:12px}.skd span.on{background:#ff9a3c}.skd span.fz{background:#7fc8ff}.skd span.td{outline:2px solid #ffe066}
 .panel{width:100%;max-width:600px;max-height:100%;overflow:auto;background:var(--cream);color:var(--ink);border:4px solid var(--ink);box-shadow:0 0 0 4px var(--gold),0 0 0 8px var(--ink),10px 10px 0 8px rgba(0,0,0,.45);padding:clamp(12px,3vw,22px);display:grid;gap:12px;text-align:center}
 h1{margin:0;font:clamp(22px,4.6vw,38px)/1.15 var(--px);color:var(--coral);text-shadow:3px 3px 0 var(--ink)}
@@ -177,7 +179,7 @@ h1{color:#c2451f;text-shadow:3px 3px 0 #2b1a12}
 #logo{width:min(100%,512px);height:auto;aspect-ratio:256/96;image-rendering:pixelated;margin:-6px auto 0;display:block}
 #hubInfo{font-size:10px;opacity:.6}
 #hubInfo{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px}
-#hubInfo .kv{white-space:nowrap}#hubInfo i,#hubInfo b{font-style:normal;font-weight:normal}
+#hubInfo .kv{white-space:nowrap}#hubInfo .skRisk{flex-basis:100%;line-height:1.2;text-align:center;white-space:normal;color:#ffb347;opacity:1}/* B-1121: the streak in danger, on its own line */#hubInfo i,#hubInfo b{font-style:normal;font-weight:normal}
 #btns button{min-width:44px;min-height:38px;display:grid;place-items:center;padding:0}
 #btns button img{width:24px;height:24px;image-rendering:pixelated;display:block}
 .chk input[type=checkbox]{appearance:none;-webkit-appearance:none;width:48px;height:24px;flex:none;margin:0;background:var(--ui-toff) center/100% 100% no-repeat;image-rendering:pixelated;cursor:pointer;border:0}
@@ -370,7 +372,7 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
 @media (prefers-reduced-motion:reduce){.jmap .gate.opening img{animation:none}.jmap .mapGlow,.jmap .mapSpark{display:none}}
 body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Settings) stays reachable above the pause panel */
 @media (orientation:landscape) and (max-height:520px){#pz h1{font-size:16px!important;margin:0 0 4px}#pz .pzBtns{flex-direction:row;gap:8px;margin:4px 0 0}#pz .pzBtns button{width:auto;flex:1 1 0;min-width:0;height:40px;min-height:40px;font-size:8px;white-space:nowrap;padding:0 2px}#pz .panel{max-width:min(96vw,460px)}}/* B-1027: on a short screen the three buttons sit in one row so the panel stays clear of the button bar */
-#menu .card.hot b{align-self:center;grid-row:1/span 2;grid-column:2}/* B-1023: the Story card has no subtitle; its name sits in the middle next to the icon */
+#menu .card.hot:not(.hasSub) b{align-self:center;grid-row:1/span 2;grid-column:2}#menu .card.hot.hasSub b{grid-row:1;grid-column:2}#menu .card.hot.hasSub small{grid-row:2;grid-column:2}/* B-1023: the Story card has no subtitle; its name sits in the middle next to the icon */
 @media (orientation:portrait){#menu .card:not(.hot){padding-bottom:14px}}/* B-1046: the label keeps a clear gap above the bottom bevel of the card art at 320 px */
 /* B-1055: no plain white blocks: boxes, rows, inputs and pickers use the parchment / wood look of the kit */
 .res{background:rgba(122,74,38,.12);border:0;outline:3px solid #6b3f20;outline-offset:-3px;padding:10px 12px;color:#3a1e08}
@@ -422,5 +424,63 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
 .premBuy{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
 .premBuy button span{display:flex;flex-direction:column;align-items:center;gap:4px}
 .premBuy button small{font-size:.72em;opacity:.9}
-@media (max-width:360px){.premBuy{grid-template-columns:1fr}}
+
 a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+/* B-1111 feedback, B-1104 players line */
+#playersLine{font-size:10px;opacity:.75;margin:2px 0 0}
+#menu .fbLink{display:block;margin:6px auto 0;min-height:36px;padding:0 14px;font-size:9px;max-width:100%}
+#fbText{text-transform:none;letter-spacing:normal;width:100%;box-sizing:border-box;min-height:140px;resize:vertical;padding:10px;border:3px solid #6b3f20;background:#fff8e6;color:#3a1e08;font:12px/1.5 var(--sk);border-radius:0}
+#fbCount{text-align:right;margin:2px 0 8px}
+#fbMsg{min-height:1.4em;margin-top:8px}
+.fbList{display:grid;gap:8px}
+.fbRow{background:rgba(122,74,38,.12);outline:2px solid #6b3f20;outline-offset:-2px;padding:8px 10px;text-align:left}
+.fbRow small{font:9px var(--px);color:#5a3418;display:block;overflow-wrap:anywhere}
+.fbRow p{margin:6px 0 0;font:12px/1.5 var(--sk);color:#3a1e08;white-space:pre-wrap;overflow-wrap:anywhere}
+.crow.wk{grid-template-columns:minmax(0,1fr) auto}.crow.wk .pc{grid-column:1/-1}
+
+/* B-1098 B-1109 B-1100 Premium screen: table, big prices, launch bonus, Continue free */
+.premHead{margin:0 0 4px;text-align:center}.premHead b{display:block;font-size:.95em;color:#b8431f;line-height:1.3;letter-spacing:.02em}.premHead p{margin:3px 0 0;font-size:.78em;line-height:1.3}
+.premClock{margin:0 0 4px;text-align:center;font-size:.78em;color:#b8431f;line-height:1.3}
+.premTeaser{display:grid;gap:2px;margin:0 0 6px;padding:5px 8px;border:2px solid #b8431f;border-radius:4px;background:rgba(255,255,255,.35);font-size:.76em;line-height:1.3;text-align:left}.premTeaser b{color:#b8431f}.premTeaser small{font-size:.92em}
+.premTbl{width:100%;border-collapse:collapse;margin:0 0 6px;font-size:.74em;line-height:1.25;text-align:left}
+.premTbl th{padding:2px 4px;text-align:center;font-size:.9em;color:#b8431f;width:3.7em}.premTbl th:first-child{width:auto}
+.premTbl td{padding:3px 4px;border-top:1px solid rgba(43,26,18,.22);text-align:left;overflow-wrap:anywhere}.premTbl td.y,.premTbl td.n{text-align:center}.premTbl td.y{color:#2a7a36;font-weight:700}.premTbl td.n{color:#7a5a44}
+.premBuy{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px;align-items:stretch}
+.premBuy>button,.premBuy .bestWrap>button{width:100%;height:100%;min-height:84px;padding:6px 4px}
+.premBuy .bestWrap{position:relative;display:flex;flex-direction:column}
+.premBuy .plan{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.premBuy .plan i{font-style:normal;font-size:9px;letter-spacing:.06em}
+.premBuy .plan b{font-family:'Press Start 2P',monospace;font-size:15px;line-height:1.15;letter-spacing:0;white-space:nowrap}
+.premBuy .plan small{font-size:9px;line-height:1.2;opacity:1}
+.premBuy .best{position:absolute;top:-9px;left:50%;transform:translateX(-50%);padding:1px 6px;border-radius:3px;background:#d4502a;color:#fff4dc;font-style:normal;font-size:.55em;letter-spacing:.05em;white-space:nowrap;z-index:1;pointer-events:none}
+.premSell{text-align:center;margin:2px 0 6px;font-size:.74em}
+.founder{display:flex;gap:8px;align-items:center;margin:0 0 6px;padding:4px 8px;border:2px solid #b8431f;border-radius:4px;background:rgba(255,255,255,.35);font-size:.72em;line-height:1.3;text-align:left}.founder img{width:28px;height:28px;image-rendering:pixelated;flex:none}.founder b{color:#b8431f}
+.premFree{width:100%;margin:2px 0 6px}
+.trialLink{display:block;margin:2px auto 0;padding:4px 10px;font-size:.78em;color:#ffc23d;background:transparent;border:0;cursor:pointer;text-decoration:underline}
+.nd.lk{opacity:.8}
+
+/* ---------- B-1114 B-1119 B-1120: the question screen, Continue on the home screen, the small ask overlay ---------- */
+.card.wide{grid-column:1/-1}
+.askp{max-width:420px}#askB{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}#askB>.wide,#askB>.seg3{grid-column:1/-1}#askB>.wide{justify-self:center;width:min(100%,300px)}
+.askp h2{margin:2px 0;font-family:'Pixelify Sans',monospace;font-weight:600;color:#ffb347}
+.frNote{margin:0}
+.a2h{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;text-align:left;background:rgba(255,244,220,.55);border:3px solid #8a5a32;padding:8px}
+.a2h[hidden]{display:none}.a2h img{width:36px;height:36px;image-rendering:pixelated}
+.a2hT{margin:0;display:grid;gap:3px;font:10px/1.4 var(--sk);color:var(--ink)}.a2hT b{font:9px/1.4 var(--px)}
+.a2hB{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,200px));justify-content:center;gap:6px}.a2hB button{min-height:36px;font-size:9px}.a2hB button[hidden]{display:none}
+.a2h[data-k=ios] .a2hB{grid-template-columns:minmax(0,200px)}
+.list.lvls.fr{grid-auto-rows:auto}.list.lvls.fr .card.lvl small{margin-top:2px}
+.list.lvls.fr .card.lvl{padding-top:24px;padding-bottom:46px}/* CI found the second line 1 px inside the bottom bevel at 932x430 */
+/* B-1119: six cards on the home screen. The odd card out (Settings, no Admin) is a slim wide plank; a short portrait phone drops the tagline so Continue and every card stay on one screen */
+.card.wide:not(.hot){grid-template-columns:auto auto;justify-content:center;justify-items:start;min-height:0;padding:4px 10px 8px;gap:10px}
+.card.wide:not(.hot) img{width:32px;height:32px}
+@media (orientation:portrait) and (max-height:740px){#menu .sub{display:none}#menu .card img{width:32px;height:32px}#menu .card.hot img{width:52px;height:52px}#menu .hub{gap:6px}}
+.trialLink[hidden],#menu .fbLink[hidden]{display:none}/* the display rules above would otherwise show an empty link and leave a gap */
+.card.wide:not(.hot){justify-self:center;width:min(100%,360px)}
+.seg3.goalSeg button{font-size:8px}
+.mcbox .go{font-size:clamp(9px,3vw,12px)}
+@media (orientation:landscape) and (max-height:520px){#menu .card.hot[data-k=fresh] b{font-size:clamp(8px,2.3vh,11px)}}
+/* B-1105: small links to the public pages (About, Terms, Refunds, Privacy) */
+.legalLinks{font:10px/1.8 var(--sk);margin:6px 0 0;text-align:center;opacity:.8}.legalLinks a{color:inherit;padding:0 2px}
+@media (max-height:600px) and (orientation:portrait){#menuLegal{display:none}}/* short phones: the home screen must fit without scrolling (celebrate.js); the links stay in Settings, Premium and the loading screen */
+#boot .legalLinks{position:absolute;left:0;right:0;bottom:10px;color:#fff4dc;margin:0}

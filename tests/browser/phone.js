@@ -188,6 +188,57 @@ const LAND={width:844,height:390},PORT={width:390,height:844};
    if(off.includes('unlock'))ok('B-32: Android: the lock is released back in the menu');else fail('B-32: Android calls after leaving '+JSON.stringify(off));
    await actx.close();}
 
+  // ---- B-1113: "Add to home screen" card: on day 2 (not the first visit), iPhone steps or the Android Install button, never in a run, not as an app, not after two "Not now"
+  {const fs2=require('fs'),QA=path.resolve(__dirname,'..','..','docs','qa','items','B-1113');fs2.mkdirSync(QA,{recursive:true});
+   const mock=require('./cloudMock');
+   const day=()=>Math.floor(Date.now()/86400000);
+   const mk=async(o={})=>{const c=await b.newContext(ios.device(PORT,o.ua?{userAgent:o.ua}:undefined));await c.addInitScript(ios.install);
+     const S=o.mock?await mock.install(c,{}):null;
+     await c.addInitScript(([days,standalone,reset])=>{if(!sessionStorage.getItem('a2h-init')){sessionStorage.setItem('a2h-init','1');
+         const keep=localStorage.getItem('tavi-ch1');if(!keep)localStorage.setItem('tavi-ch1',JSON.stringify({input:'keys',tier:0,onb:true,tips:{off:1},goal:40}));
+         if(days!=null){const d=Math.floor(Date.now()/86400000),D={};for(let i=0;i<days;i++)D[d-i]={n:9,ok:9,cpm:5};localStorage.setItem('tavi-ch1-prog',JSON.stringify({days:D,played:true,told:{1:1}}));}}
+       if(standalone){const mm=window.matchMedia.bind(window);window.matchMedia=q=>/display-mode:\s*standalone/.test(q)?{matches:true,media:q,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}}:mm(q);Object.defineProperty(navigator,'standalone',{get:()=>true});}},[o.days??null,!!o.standalone,0]);
+     const q=await c.newPage();q.on('pageerror',e=>errs.push(String(e)));await q.goto(PAGEURL);await q.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await ios.tap(q);await q.waitForTimeout(500);
+     await q.evaluate(()=>__m.toMenu());await q.waitForTimeout(250);return {c,q,S};};
+   const card=q=>q.evaluate(()=>{const c=document.getElementById('a2h');return c.hidden?null:{k:c.dataset.k,go:!document.getElementById('a2hGo').hidden,txt:c.textContent.replace(/\s+/g,' ')};});
+   // day 1: nothing
+   let t=await mk({days:1});if(!(await card(t.q)))ok('B-1113: no card on the first day');else fail('B-1113: card shown on the first day');await t.c.close();
+   // day 2 on an iPhone: the steps and the icon, no Install button
+   t=await mk({days:2});let cd=await card(t.q);
+   if(cd&&cd.k=='ios'&&!cd.go&&/Share/.test(cd.txt)&&/Add to Home Screen/.test(cd.txt))ok('B-1113: day 2 on an iPhone: the steps (Share, Add to Home Screen) and no Install button');else fail('B-1113: iPhone card '+JSON.stringify(cd));
+   const ic=await t.q.evaluate(()=>{const i=document.getElementById('a2hI');return i.complete&&i.naturalWidth>0&&i.getBoundingClientRect().width>0;});
+   if(ic)ok('B-1113: the card shows the app icon');else fail('B-1113: the card icon did not load');
+   const fitc=await t.q.evaluate(()=>{const c=document.getElementById('a2h').getBoundingClientRect(),pn=document.querySelector('#menu .panel').getBoundingClientRect();return c.left>=pn.left&&c.right<=pn.right&&document.getElementById('a2h').scrollWidth<=document.getElementById('a2h').clientWidth+1;});
+   if(fitc)ok('B-1113: the card fits the screen');else fail('B-1113: the card is wider than the screen');
+   await t.q.screenshot({path:path.join(QA,'iphone-steps-portrait.png')});
+   // never in a run
+   await t.q.evaluate(async()=>{await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:100});__m.a2hShow();});await t.q.waitForTimeout(300);
+   if(!(await card(t.q)))ok('B-1113: no card during a run');else fail('B-1113: card shown during a run');
+   // "Not now" twice: hidden for the visit, back once on the next visit, then never
+   await t.q.evaluate(()=>__m.toMenu());await t.q.waitForTimeout(200);
+   await t.q.click('#a2hX');await t.q.waitForTimeout(150);
+   if(!(await card(t.q))&&await t.q.evaluate(()=>__m.opt.a2hNo==1))ok('B-1113: "Not now" hides it (1 of 2)');else fail('B-1113: first dismissal');
+   await t.q.reload();await t.q.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await t.q.evaluate(()=>__m.toMenu());await t.q.waitForTimeout(250);
+   if(await card(t.q))ok('B-1113: after one dismissal it comes back on the next visit');else fail('B-1113: no card on the next visit after one dismissal');
+   await t.q.click('#a2hX');await t.q.waitForTimeout(150);
+   await t.q.reload();await t.q.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await t.q.evaluate(()=>__m.toMenu());await t.q.waitForTimeout(250);
+   if(!(await card(t.q))&&await t.q.evaluate(()=>__m.opt.a2hNo==2))ok('B-1113: after two dismissals it never comes back');else fail('B-1113: card after two dismissals');
+   await t.c.close();
+   // already installed (standalone): hidden
+   t=await mk({days:3,standalone:true});if(!(await card(t.q)))ok('B-1113: hidden when the game runs as an app (standalone)');else fail('B-1113: card shown in standalone');await t.c.close();
+   // Android Chrome: the install event gives an Install button; accepting counts as an install event
+   t=await mk({days:2,mock:true,ua:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36'});
+   if(!(await card(t.q))||(await card(t.q)).k=='ios')ok('B-1113: Android without the install event shows no iPhone steps');
+   await t.q.evaluate(()=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{window.__prompted=1;};e.userChoice=Promise.resolve({outcome:'accepted'});window.dispatchEvent(e);});await t.q.waitForTimeout(200);
+   cd=await card(t.q);
+   if(cd&&cd.k=='android'&&cd.go)ok('B-1113: Android/Chrome: the card has an Install button ('+cd.txt.slice(0,60)+')');else fail('B-1113: Android card '+JSON.stringify(cd));
+   await t.q.screenshot({path:path.join(QA,'android-install-portrait.png')});
+   await t.q.click('#a2hGo');await t.q.waitForTimeout(300);
+   if(await t.q.evaluate(()=>window.__prompted==1)&&!(await card(t.q)))ok('B-1113: Install opens the browser prompt and the card goes');else fail('B-1113: Install button');
+   await t.q.evaluate(()=>window.dispatchEvent(new Event('appinstalled')));await t.q.waitForTimeout(3600);
+   if(t.S.events.some(e=>e.kind=='install'))ok('B-1113: the install event goes to the admin numbers');else fail('B-1113: no install event sent ('+t.S.events.map(e=>e.kind)+')');
+   await t.c.close();}
+
   await b.close();
   if(errs.length){console.log('page errors:',errs);}
   if(fails.length||errs.length){console.log('PHONE PROBLEMS:');fails.forEach(f=>console.log('  '+f));process.exit(1);}

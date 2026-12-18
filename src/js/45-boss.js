@@ -7,7 +7,7 @@ const BT=[{hp:1,ph:2,def:3,refill:9,bpm:0,win:[.13,.24],key:0,fade:0,heal:0,gap:
 // gap (B-1087): the least time in seconds between two notes of one volley reaching the hero. The volley grows to 3-4 notes as the boss weakens; they used to fly 70 px apart (about .55 s), too fast to play with the mic, so in the last phase they could not be played in time
 function startBoss(){
  const C=G.chap,D=BOSS[C.boss],bt0=BT[tdx(G.tier||0)],bt=C.boss=='static'?{...bt0,ph:bt0.ph+1}:bt0;   // B-1016: Static has one phase more than the others (Easy 3, Medium 4, Hard 5), the last one is the storm
- Object.assign(G,{state:'boss',obs:[],lives:G.run.bossLives||G.run.lives,maxLives:G.run.bossLives||G.run.lives,combo:0,armed:null,queue:[],last:null,last2:null,paused:false,beat0:T,hold:false,ev:null});
+ Object.assign(G,{state:'boss',bossCh:[],obs:[],lives:G.run.bossLives||G.run.lives,maxLives:G.run.bossLives||G.run.lives,combo:0,armed:null,queue:[],last:null,last2:null,paused:false,beat0:T,hold:false,ev:null});
  G.boss={bt,phase:0,seqK:0,bpm0:BPM,kind:C.boss,D,hp:Math.round(D.hp*bt.hp),max:Math.round(D.hp*bt.hp),beat0:T,anim:'b_idle',at:0,next:2.4,streak:0,open:false,seq:null,si:0,st:0,cnt:0,cn:0,x:VX1+140,dead:0,flash:0,act:null,fin:null,lift:0,ring:-9,call:-1};
  if(C.boss=='static'){Object.assign(G.boss,{mech:0,base:0,sw:1});G.world='volcano';G.grey=0;G.stage=0;G.staticT=T;}
  const sq=G.run.seq.join(' ');
@@ -133,12 +133,20 @@ function plate(t){$('oPl').textContent='';}
 function masterCheck(st,box){if(st>=3&&G.tier==2&&!prog.master&&G.mode!='place'&&G.mode!='demo'){prog.master=true;saveProg();badge('master');const p=document.createElement('p');p.className='note';p.innerHTML='<b>Master level unlocked!</b> Jazz chords in every key, very fast. Turn it on in Settings.';box.append(p);}}
 // B-1057: no mistakes = 3 stars, 1-2 mistakes = 2, 3 or more = 1
 function stars(){return G.stats.miss==0?3:G.stats.miss<=2?2:1;}
-function endPanel(s){G.state='menu';G.won=true;const st=stars(),C=G.chap;cloudRunEnd('win',st);$('oX').innerHTML='';const cpm=logRun();
- if(G.mode=='story'){const pc=prog.ch[C.n]||(prog.ch[C.n]={});const r=pc[G.tier]||(pc[G.tier]={stars:0,best:0});r.stars=Math.max(r.stars,st);r.best=Math.max(r.best,G.score);prog.played=true;saveProg();}
+// B-1122: a near miss makes the player retry: with 1 or 2 stars the line says how many misses less give the next star and Retry comes first, next to Next; with 3 stars only Next. B-1112: Share after the boss win.
+function stageButtons(st,C){const x=$('oX'),mk=(cls,t,f)=>{const b=document.createElement('button');b.className=cls;b.type='button';b.textContent=t;b.onclick=f;return b;};
+ const next=CHAPTERS[C.n+1]?mk(st<3?'ghost':'go','Next: Chapter '+(C.n+1),()=>{$('over').hidden=true;begin({mode:'story',ch:C.n+1,how:'story'});}):null;
+ if(st<3){const need=G.stats.miss-(st==2?0:2),p=document.createElement('p');p.className='note';p.id='nearMiss';p.textContent=(need==1?'One miss':need==2?'Two misses':need+' misses')+' less for '+(st+1)+' stars!';
+  x.append(p,mk('go','Retry',()=>{$('over').hidden=true;begin({...G.lastCfg,how:'play',stage:undefined,first:false});}));$('bRetry').hidden=true;}
+ if(next)x.append(next);if(st==3&&next)$('bRetry').hidden=true;
+ const sb=mk('ghost','Share',()=>shareCard(bossCardSpec(C,st,G.tier,G.bossCh||[],G.stats.ok),sb));sb.id='shareBoss';x.append(sb);}
+function endPanel(s){G.state='menu';G.won=true;$('bRetry').hidden=false;const st=stars(),C=G.chap;cloudRunEnd('win',st);$('oX').innerHTML='';const cpm=logRun();
+ if(G.mode=='story'){const pc=prog.ch[C.n]||(prog.ch[C.n]={});const r=pc[G.tier]||(pc[G.tier]={stars:0,best:0});r.stars=Math.max(r.stars,st);r.best=Math.max(r.best,G.score);prog.played=true;saveProg();celeAdd('ch'+C.n);}
  $('oT').textContent=G.mode=='party'?'Party test complete!':'Chapter '+C.n+' complete!';const o=$('oS');o.textContent='';const sp=bStars(st,true);plate('CLEAR!');
  o.append(sp,s+' points · '+G.stats.ok+' chords right · '+G.stats.miss+' missed · '+TIERS[G.tier].name+(cpm?' · '+cpm+' chords/min':''));
  masterCheck(st,$('oX'));badgeRun(st);
- if(G.mode=='story'&&CHAPTERS[C.n+1]){const nb=document.createElement('button');nb.className='go';nb.textContent='Next: Chapter '+(C.n+1);nb.onclick=()=>{$('over').hidden=true;begin({mode:'story',ch:C.n+1,how:'story'});};$('oX').append(nb);}
+ if(G.mode=='story'&&C.n==FREE_CHAPTERS&&payOn()&&!premSt.on&&trialLeft()>0){const p=document.createElement('p');p.className='note';p.textContent='Chapter 4 is in your free week: '+fmtLeft(trialLeft())+' left.';$('oX').append(p);}// B-1100: no paywall while the free week runs
+ if(G.mode=='story')stageButtons(st,C);
  if(G.mode=='story'&&G.tier>0&&st==1){const p=document.createElement('p');p.className='note';p.textContent='That was a tough one. You can switch to '+TIERS[G.tier-1].name+' any time.';const eb=document.createElement('button');eb.className='ghost';eb.textContent='Switch to '+TIERS[G.tier-1].name;eb.onclick=()=>{opt.tier=G.tier-1;saveOpt();eb.textContent='Switched ✓';hubInfo();};$('oX').append(p,eb);}
  if(G.mode=='story'&&G.tier<2&&st==3){const p=document.createElement('p');p.className='note';p.textContent='Three stars! Ready for '+TIERS[G.tier+1].name+'? Same story, harder chords.';const ub=document.createElement('button');ub.className='ghost';ub.textContent='Switch to '+TIERS[G.tier+1].name;ub.onclick=()=>{opt.tier=G.tier+1;saveOpt();ub.textContent='Switched ✓';hubInfo();};$('oX').append(p,ub);}
  $('bRetry').textContent='Play again';G.retry='again';$('over').hidden=false;}

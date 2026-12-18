@@ -20,7 +20,7 @@ function makeRun(cfg){
    bossParty:n==2?['min']:n==6?partyEnd(6):null,partyLate:n==6?partyEnd(6):null,bossHelp:n==3?{sev:false,mag:true}:n>=4?{sev:true,mag:true}:null,helpLate:n>=4?{sev:true,mag:true}:null,gaps:!!C.gaps&&!party,warp:n==7,
    seq:party?['C','F','G','C']:C.seq[tdx(tier)].map(x=>simplify(x,tier,n)),last:!party&&C.last?C.last[tdx(tier)].map(x=>simplify(x,tier,n)):null,fin:C.fin,
    banner:party?[0,1,2].map(i=>['Party test · '+(i+1)+' of 3','Each chord quality calls its own player']):S_.banner,
-   lose:S_.lose,bossLose:S_.bossLose,healed:S_.healed,intro:S_.intro,after:party?{}:S_.after,preboss:S_.preboss,end:S_.end};}
+   lose:S_.lose,bossLose:S_.bossLose,healed:S_.healed,intro:cfg.first&&n==1?S1A:S_.intro,after:party?{}:S_.after,preboss:S_.preboss,end:S_.end};}
  const base={chap:CHAPTERS[1],party:[],help:{sev:false,mag:false},lives:5,tier,lose:'',healed:'',beatBar:true,single:true};
  // running imps are hard to read when it is fast: none on Hard/Master or in Speed climb
  const st=(n,gb,imp=.3,fl=.2)=>[{n,v:80,imp:(tier>=2||cfg.mode=='speed')?0:imp,flower:fl,gb:[gb],P:null}];
@@ -76,7 +76,7 @@ cw.addEventListener('pointerdown',()=>{if(G.paused&&$('cp').hidden)pause(false);
 let beginBusy=false;// B-24: a second tap while the first Play is still starting is ignored
 async function begin(cfg){
  if(beginBusy)return;
- if(needsPremium(cfg)&&!premium()){for(const id of ['over','pz'])$(id).hidden=true;openScr('premium');return;}// B-1093
+ if(needsPremium(cfg)&&!premium()){for(const id of ['over','pz'])$(id).hidden=true;premCtx={k:'lock',ch:cfg.mode=='story'?cfg.ch:0,from:$('scr').hidden?'':scrKey};openScr('premium');return;}// B-1093
  beginBusy=true;
  ensureAudio();try{await ac.resume();}catch(e){}
  if(opt.input=='midi')initMidi();
@@ -86,8 +86,10 @@ async function begin(cfg){
  // B-24: the late bundle (practice worlds, bosses) may still be loading: show the loading screen at once instead of leaving the tapped button looking dead
  if(!allLoaded){document.documentElement.classList.add('boot');try{await ready;}finally{document.documentElement.classList.remove('boot');}}
  beginBusy=false;cloudRunEnd('quit');// a run left by Restart or Again counts as quit
- for(const id of ['menu','over','scr','pz'])$(id).hidden=true;$('bRetry').textContent='Try again';
- if(cfg.mode!='place'&&cfg.mode!='micstage')await streakScreen();
+ for(const id of ['menu','over','scr','pz'])$(id).hidden=true;$('bRetry').textContent='Try again';$('bRetry').hidden=false;
+ if(cfg.first){prog.skSeen=dayNum();prog.fr=1;saveProg();}// B-1114: nothing between the first tap and the first chord (the streak card comes on a later day)
+ else if(cfg.mode!='place'&&cfg.mode!='micstage')await streakScreen();
+ frWant=false;
  G.lastCfg=cfg;const R_=makeRun(cfg);G.run=R_;setBpm(R_.bpm);G.runT0=performance.now();
  Object.assign(G,{eye:false,spLv:null,grey:0,metro:!!(R_.warp&&(cfg.how=='boss'||(cfg.stage||0)>=1)),warpI:0,stageHalf:-1,mode:cfg.mode,tier:R_.tier,score:0,stats:{ok:0,miss:0},seen:{},color:0,colorT:0,last:null,last2:null,ev:null,boss:null,obs:[],paused:false,trail:[],runMiss:{},rtSum:0,lastPick:null,
   buddy:cfg.mode!='place'&&cfg.mode!='micstage'&&BUD.st!='none',world:R_.world,music:R_.music,party:[...R_.party],help:{...R_.help},chap:R_.chap,ch:R_.chap.n,fin:R_.fin||'C',src:R_.src});
@@ -97,7 +99,7 @@ async function begin(cfg){
  if(cfg.mode=='micstage'){G.eye=!isGtr();if(G.eye){buildKb();showKb(true);}else showKb(false);mc.begin();}// B-1049: the eye lights the chord's notes on the keys (piano); guitar shows the shape text in the top bar
  if(cfg.how=='boss'){G.color=G.colorT=.85;if(R_.bossParty)G.party=[...R_.bossParty];if(R_.bossHelp)G.help={...R_.bossHelp};startBoss();}
  else if(cfg.how=='story'){if(cfg.mode=='story'){(prog.told=prog.told||{})[cfg.ch]=1;saveProg();}story(R_.intro,()=>startStage(0));}// B-1031: remembered so the map offers "Skip story" afterwards
- else{if(cfg.how!='story'&&(cfg.stage||0)>=1){if(R_.helpLate)G.help={...R_.helpLate};if(R_.partyLate)G.party=[...R_.partyLate];}startStage(cfg.stage||0);}
+ else{if(cfg.how!='story'&&(cfg.stage||0)>=1){if(R_.helpLate)G.help={...R_.helpLate};if(R_.partyLate)G.party=[...R_.partyLate];}if(cfg.rest)storyRest(()=>startStage(cfg.stage||0));else startStage(cfg.stage||0);}// cfg.rest (B-1114): a level chosen after stage 1 restarts at stage 2 with the story that was still owed
 }
 // ---------- B-1049: mic check stage ----------
 function micStage(){begin({mode:'micstage',tier:1});}
@@ -124,7 +126,7 @@ function micStageEnd(){
  x.append(res,sb);$('bRetry').textContent='Run it again';G.retry='again';$('over').hidden=false;}
 function stageDone(){
  if(G.mode=='micstage')return;// the mic check ends when it has fitted its settings (micStageEnd), not when the last sign is gone
- sfx('stage');markHard(false);cloudStageClear();
+ sfx('stage');markHard(false);cloudStageClear();stageCleared(G.ch,G.stage);
  if(G.run.single){runEnd(true);return;}
  if(G.mode=='story'&&G.ch==1&&G.stage==0&&G.tutor){G.tutor=false;prog.played=true;saveProg();}
  const k=G.stage,nx=()=>{if(k<2)startStage(k+1);else if(G.mode=='party')startBoss();else story(G.run.preboss,startBoss);};
@@ -141,7 +143,7 @@ function runEnd(win){
  if(G.mode=='place'){const okSet=PLACE.filter(n=>!G.runMiss[n]),basic=okSet.filter(n=>PLACE.indexOf(n)<6).length,adv=okSet.length-basic,tier=basic>=5?(adv>=4?2:1):0;
   $('oT').textContent='Your level: '+TIERS[tier].name;plate('LEVEL');o.append('Beginner chords '+basic+'/6 · advanced chords '+adv+'/6');
   const p=document.createElement('p');p.className='note';p.textContent=tier==0?'We start with the basic chords, slowly. You will level up fast.':tier==1?'You know your triads. The story adds more chords and a faster beat.':'Strong! You get 7ths, inversions and a fast tempo.';
-  opt.tier=tier;opt.onb=true;saveOpt();hubInfo();const gb=document.createElement('button');gb.className='go';gb.textContent='Start the story';gb.onclick=()=>{$('over').hidden=true;begin({mode:'story',ch:1,how:'story'});};
+  opt.tier=tier;opt.onb=true;saveOpt();hubInfo();const gb=document.createElement('button');gb.className='go';const back=prog.fr==1&&((prog.sc&&prog.sc[1])||0)>=1;gb.textContent=back?'Back to the story':'Start the story';gb.onclick=()=>{$('over').hidden=true;begin(back?{mode:'story',ch:1,how:'play',stage:1,rest:true}:{mode:'story',ch:1,how:'story'});};// B-1114: the test taken after stage 1 goes on at stage 2
   x.append(p,gb);$('bRetry').textContent='Take the test again';G.retry='again';$('over').hidden=false;return;}
  if(G.mode=='daily'){$('oT').textContent='Daily run #'+(R_.day-20793);const best=prog.daily[R_.day+'.'+G.tier]||0;prog.daily[R_.day+'.'+G.tier]=Math.max(best,G.stats.ok);saveProg();
   o.append(starEl(win?st:1),R_.fam.name+' · '+G.stats.ok+' of '+R_.stages[0].n+(win?'':' (out of hearts)'));
@@ -158,12 +160,35 @@ $('bRetry').onclick=()=>{$('over').hidden=true;if(G.retry=='again'){begin({...G.
 $('bMenu').onclick=()=>toMenu();
 function toMenu(warn){cloudRunEnd('quit');setOver=null;document.documentElement.classList.remove('setOver');mc.leave();stopMic();// B-41: menus hold no microphone, so coming back from another app there never prompts
  $('cp').hidden=true;timers.length=0;G.state='menu';G.won=false;G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
- coachLeave();for(const id of ['over','scr','pz','story','endO'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;tourStart();showKb(false);releaseAll();
+ coachLeave();frWant=false;for(const id of ['over','scr','pz','story','endO','askO','celO'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
  // B-1059: the home scene is always the same: the hero idles, nothing of the run is left over (effects, shake, the run buddy: only the home buddy shows)
  Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1,win:0});Object.assign(G,{buddy:false,vNow:0,shake:0,sdx:0,flash:0,wflash:0,stop:0,slow:0,banner:null,combo:0});fx.length=parts.length=pops.length=shots.length=splats.length=hfx.length=0;
  G.world='meadow';G.music='meadow';G.grey=0;G.metro=0;G.party=[];G.help={sev:false,mag:false};G.color=G.colorT=.2;
- $('warn').hidden=!warn;if(warn)$('warn').textContent=warn;hubInfo();}
+ $('warn').hidden=!warn;if(warn)$('warn').textContent=warn;hubInfo();if(!warn)setTimeout(()=>{const after=()=>{if(!$('menu').hidden&&!playing()&&!goalAsk(offerAuto))offerAuto();};if(!celeShow(after))after();},0);}// B-1123: waiting celebrations come first, then the goal question, then the offer// B-1109: the only place an automatic Premium offer can appear: back on the main menu (not when the caller goes straight on to another screen). B-1120: the daily-goal question comes first (once, after the first boss); the offer follows it
 
+
+// ---------- B-1114: the first run, the "too easy?" question after stage 1; B-1120: the daily-goal question after the first boss ----------
+// One small overlay (#askO): a title, a line and a few buttons, built by the caller.
+function ask(title,text,...kids){$('askT').textContent=title;$('askS').textContent=text;const b=$('askB');b.replaceChildren(...kids);$('askO').hidden=false;}
+const askClose=()=>{$('askO').hidden=true;};
+// The one question of the first run is answered: straight into chapter 1, stage 1, at Easy (no level picker, no map first).
+// TODO(art): while the model loads ("Getting ready to listen...", 65-draw.js) the hero idles; a "listening" hero animation from PixelLab will replace that idle.
+function firstRun(inp){opt.input=inp;opt.inPick=true;opt.tier=0;opt.onb=true;saveOpt();hubInfo();frWant=true;syncRot();begin({mode:'story',ch:1,how:'story',first:true});}
+// After stage 1 of the first run: keep going, jump to Medium or Hard (the run restarts at stage 2 with the story that was owed), or take the 1-minute test.
+function levelAsk(keep){
+ G.state='story';$('btns').hidden=true;if(kb.classList.contains('on')){storyKb=true;showKb(false);}// frozen like a story scene; the on-screen keys come back with the next run or scene
+ const to=t=>()=>{askClose();storyKb=false;opt.tier=t;saveOpt();hubInfo();begin({...G.lastCfg,first:false,how:'play',stage:1,rest:true});};
+ ask('Stage 1 done!','Too easy? Jump ahead. You can change this any time in Settings.',
+  el('button',{class:'go wide',type:'button',on:{click:()=>{askClose();keep();}}},'Keep going on Easy'),
+  el('button',{class:'ghost',type:'button',on:{click:to(1)}},'Medium'),el('button',{class:'ghost',type:'button',on:{click:to(2)}},'Hard'),
+  el('button',{class:'ghost wide',type:'button',on:{click:()=>{askClose();storyKb=false;begin({mode:'place'});}}},'Take the 1-minute test'));}
+// Once, on the first return to the main menu after the first boss fell (and only if the player has not chosen a goal in Settings): "How much a day?" Regular is pre-selected.
+function goalAsk(then){
+ if(opt.goal!=null||!chBeaten(1)||playing())return false;
+ let pick=40;const sg=seg([[20,'Casual','20 chords'],[40,'Regular','40 chords'],[80,'Serious','80 chords']],()=>pick,v=>{pick=v;},'seg3 goalSeg');
+ ask('How much a day?','A goal you can keep beats a big one. It keeps your streak going. You can change it in Settings and Progress.',sg,
+  el('button',{class:'go wide',type:'button',on:{click:()=>{opt.goal=pick;saveOpt();hubInfo();askClose();if(then)then();}}},'Set my goal'));
+ return true;}
 
 // ---------- tap a sign: how to play the chord, and how it sounds ----------
 const QN={'':'major','m':'minor','7':'dominant 7th','m7':'minor 7th','maj7':'major 7th','sus4':'suspended 4th','sus2':'suspended 2nd','7sus4':'7th, suspended 4th','aug':'augmented','dim':'diminished'};

@@ -1,4 +1,4 @@
-// 85-tips.js (story/data): Tips and tutorial. B-1029: a tip only when it helps (first time a thing appears, or after the player lost in that chapter). B-1091: one tutorial, a tour of the home screen the first time (it replaced B-1038's coach marks and in-run tips). What was shown is remembered in opt.tips.
+// 85-tips.js (story/data): Tips and hints. B-1029: a tip only when it helps (first time a thing appears, or after the player lost in that chapter). B-1116: three one-line hints, each once, at the moment its screen first matters (they replaced B-1091's 9-step tour of the home screen). What was shown is remembered in opt.tips.
 // opt.tips = {id:1} for everything shown (opt.tips.off = everything counts as seen: the tests set it); opt.hard = {chapter:1} when the player lost a story run there (cleared when they win it).
 const tipSeen=id=>!!(opt.tips&&(opt.tips[id]||opt.tips.off));
 function tipMark(id){opt.tips=opt.tips||{};if(opt.tips[id])return;opt.tips[id]=1;saveOpt();}
@@ -24,13 +24,12 @@ function coachSay(text,o={}){clearTimeout(coachTimer);coachClear();$('coachT').t
  if(o.target){o.target.classList.add('coachHi');const P=$('scr').hidden?null:$('scr').querySelector('.panel');requestAnimationFrame(()=>{if(!o.target.isConnected)return;o.target.scrollIntoView({block:'nearest'});let r=o.target.getBoundingClientRect(),c=coachEl.getBoundingClientRect();if(P&&r.bottom>c.top-8){P.scrollTop+=r.bottom-c.top+8;r=o.target.getBoundingClientRect();}
   // still covered (the home screen does not scroll): the bubble moves to the top
   if(r.bottom>c.top-4&&r.top<c.bottom+4)coachEl.classList.add('tut');});}}
-// ---------- B-1091: the tutorial: one tour of the home screen, the first time the menu shows after the level is chosen ----------
-// It counts as seen as soon as it starts (leaving the menu ends it); Settings > "Show the tutorial again" plays it again.
-let coachSeq=0,tour=null;
-function tourStart(force){coachHide();if(!force&&(tipSeen('tour')||!opt.onb))return;const seq=++coachSeq;
- setTimeout(()=>{if(seq!==coachSeq||$('menu').hidden)return;tipMark('tour');tour={i:0};
-  const done=()=>{tour=null;coachHide();};
-  const go=()=>{if(!tour)return;const i=tour.i,s=TOUR[i],last=i==TOUR.length-1,tg=s.sel?$('menu').querySelector(s.sel):null;
-   coachSay(s.t,{n:i+1,of:TOUR.length,next:last?"Let's play":'Next \u203A',onNext:()=>{if(last)done();else{tour.i++;go();}},onSkip:done,target:tg});};go();},force?150:700);}
-// leaving the menu (a screen or a run) closes the tour
-function coachLeave(){coachSeq++;tour=null;coachHide();}
+// ---------- B-1116: three hints, each once, the first time its screen opens and it matters; never in a run ----------
+// HINTS (35-data.js) has the texts. story: after the first boss fell (the map is now a journey) · practice: the player has chords they miss · progress: the first streak day.
+// "Show the tips again" (Settings) clears opt.tips, so they come again.
+const HINT_WHEN={story:()=>chBeaten(1),practice:()=>weakList(8).length>=1,progress:()=>streak()>=1};
+let coachSeq=0;
+function hintFor(k){const t=HINTS[k];if(!t||tipSeen('hint.'+k)||playing()||setOver||!HINT_WHEN[k]())return;const seq=++coachSeq;
+ setTimeout(()=>{if(seq!==coachSeq||scrKey!=k||$('scr').hidden||playing())return;tipMark('hint.'+k);coachSay(t,{skip:'Got it'});},500);}
+// leaving a screen (or opening a run) closes a hint
+function coachLeave(){coachSeq++;coachHide();}

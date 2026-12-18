@@ -21,7 +21,7 @@
 </style>
 </head>
 <body>
-<div id="boot" aria-label="Loading"><i></i><i></i><i></i><i></i></div>
+<div id="boot" aria-label="Loading"><i></i><i></i><i></i><i></i><p class="legalLinks"><a href="about.html">About</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="refunds.html">Refunds</a> &middot; <a href="privacy.html">Privacy</a></p></div>
 <div id="stage">
  <div id="box">
   <canvas id="cw" width="640" height="360" aria-label="Tavi game"></canvas>
@@ -38,7 +38,8 @@
     <canvas id="logo" width="256" height="96" aria-label="TAVI"></canvas>
     <p class="sub">A piano chord adventure. Play real chords and bring the music back to the world.</p>
     <div class="hub">
-     <button class="card hot" data-go="story"><img data-ui="card_story" alt=""><b>Story</b></button>
+     <button class="card hot" id="contBtn" type="button"><img data-ui="card_story" alt=""><b id="contT">Continue</b><small id="contS"></small></button>
+     <button class="card" data-go="story"><img data-ui="map_node_open" alt=""><b>Story map</b><small>All 7 worlds</small></button>
      <button class="card" data-go="practice"><img data-ui="card_practice" alt=""><b>Practice</b><small>Worlds and free play</small></button>
      <button class="card" data-go="chal"><img data-ui="card_challenge" alt=""><b>Challenges</b><small>Daily run and more</small></button>
      <button class="card" data-go="progress"><img data-ui="card_progress" alt=""><b>Progress</b><small>Streak and stats</small></button>
@@ -46,6 +47,11 @@
      <button class="card" data-go="admin" id="adminCard" hidden><img data-ui="medal_gold" alt=""><b>Admin</b><small>Numbers and tools</small></button>
     </div>
     <p class="note" id="hubInfo"></p>
+    <p class="note" id="playersLine" hidden></p>
+    <button class="ghost trialLink" id="trialLine" type="button" hidden></button>
+    <button class="ghost fbLink" id="fbHome" type="button" hidden>Tell us what you think</button>
+    <div class="a2h" id="a2h" hidden><img id="a2hI" src="apple-touch-icon.png" alt="" width="36" height="36"><p class="a2hT"><b>Add TAVI to your home screen</b><span id="a2hS"></span></p><div class="a2hB"><button class="go" id="a2hGo" type="button">Install</button><button class="ghost" id="a2hX" type="button">Not now</button></div></div>
+    <p class="legalLinks" id="menuLegal"><a href="about.html" target="_blank" rel="noopener">About</a> &middot; <a href="terms.html" target="_blank" rel="noopener">Terms</a> &middot; <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
     <div class="warn" id="warn" hidden></div>
    </div>
   </div>
@@ -78,7 +84,10 @@
 
   <div class="ov" id="endO" hidden><div class="panel endp"><h1>The End</h1><p class="sub">Thank you for playing</p><p class="note">Harmonia sings again. Keep playing: every chord you practise is a note in its song.</p><button class="go" id="endGo">Continue</button></div></div>
 
+  <div class="ov" id="askO" hidden><div class="panel askp"><h2 id="askT"></h2><p class="sub" id="askS"></p><div id="askB"></div></div></div>
+
   <div class="ov" id="skO" hidden><div class="panel skp"><canvas id="skC" width="96" height="96"></canvas><h2 id="skT"></h2><p class="sub" id="skS"></p><div class="skd" id="skD"></div><button class="go" id="skGo">Let's play</button></div></div>
+  <div class="ov" id="celO" hidden><div class="panel celp"><canvas id="celC" width="128" height="112"></canvas><h2 id="celT"></h2><p class="sub" id="celS"></p><div class="celM" id="celM"></div><div class="celB"><button class="ghost" id="celShare" type="button" hidden>Share</button><button class="go" id="celGo" type="button">Continue</button></div></div></div>
   <div class="ov" id="over" hidden>
    <div class="panel">
     <div id="oB"><div id="oPl">RESULTS</div><div id="oBd"><h1 id="oT">Oops!</h1>

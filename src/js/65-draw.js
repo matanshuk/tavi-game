@@ -70,7 +70,9 @@ function buddySync(){const b=bstate();BUD.st=b.st=='out'?'none':b.st;BUD.n=b.n;B
 function buddyGoal(){const was=BUD.st,ws=BUD.stg;buddySync();if(G.mode!='place')G.buddy=true;
  if(was=='frozen'){BUD.anim='thaw';BUD.at=T;popText('Your buddy thawed!',W/2,112,'#ffb347');}
  else if(BUD.stg>ws||was=='none'){BUD.anim='sb_hatch';BUD.at=T;popText(was=='none'?'Streak started! 🔥':'Your buddy grew!',W/2,112,'#ffb347');}
- else{BUD.anim='happy';BUD.at=T;}}
+ else{BUD.anim='happy';BUD.at=T;}
+ // B-1121: a forgiven day was used and the goal is met again: the buddy saved the streak; the next visit to the menu celebrates it. Milestone days celebrate too.
+ if(was=='frozen')celeAdd('sv'+dayNum(),BUD.n);if(CELE_STREAK.includes(BUD.n))celeAdd('sk'+BUD.n,BUD.n);}
 function buddyReact(ok){if(BUD.st!='alive'||(BUD.anim&&T-BUD.at<.6))return;BUD.anim=ok?'happy':'sad';BUD.at=T;}
 function drawBuddy(){if(!G.buddy)return;const b=BUD,still=playing()&&G.vNow==0;
  const tx=TX-34+Math.sin(T*1.3)*6,ty=FY-100+Math.sin(T*2.6)*4;b.x+=(tx-b.x)*.1;b.y+=(ty-b.y)*.1;const sc=.72,el=T-b.at;
@@ -91,9 +93,10 @@ function homeBuddySpot(){const pn=document.querySelector('#menu .panel'),cr=cw.g
  const pt=(pr.top-cr.top)/k-OY;// no room beside the panel (a phone held upright): fly along the strip of sky above it, the number to the right
  return pt-VY0>=58?{a:[VX0+30,VX1-70],fy:Math.round(VY0+(pt-VY0)/2+22),tm:1}:null;}
 function drawHomeBuddy(){HB=null;if(G.state!='menu'||$('menu').hidden)return;const S=homeBuddySpot();if(!S)return;buddySync();const a=S.a,n=streak(),b=BUD,asleep=n==0,fz=b.st=='frozen',stg=asleep?1:b.stg;
- const lo=a[0]+22,hi=a[1]-22,L=Math.max(0,hi-lo),sp=asleep?0:22,ph=L?(T*sp)%(2*L):0,fw=ph<L,x=asleep?lo:Math.round(lo+(fw?ph:2*L-ph)),fy=S.fy+(asleep?0:Math.round(Math.sin(T*2.6)*3));
- HB=S.tm?{x:x+30,n,y:fy-14,tm:1}:{x,n,y:fy-44};shadow(x,fy+22,14,22);
- if(asleep)spr('sb1',0,x,fy,.8,false,.5);else{const base='sb'+stg;if(fz)spr(base+'_freeze',6,x,fy,.8,!fw);else spr(base,Math.floor(T*8),x,fy,.8,!fw);}}
+ const lo=a[0]+22,hi=a[1]-22,L=Math.max(0,hi-lo),sp=asleep?0:22,ph=L?(T*sp)%(2*L):0,fw=ph<L,sad=!asleep&&!fz&&skRisk()>0,x=asleep?lo:sad?Math.round((lo+hi)/2):Math.round(lo+(fw?ph:2*L-ph)),fy=S.fy+(asleep||sad?0:Math.round(Math.sin(T*2.6)*3));
+ HB=S.tm?{x:x+30,n,y:fy-14,tm:1,sad}:{x,n,y:fy-44,sad};shadow(x,fy+22,14,22);
+ // B-1121: after 18:00 on a day not yet played the buddy sits still and looks sad (the streak is in danger); happy again once the goal is met
+ if(asleep)spr('sb1',0,x,fy,.8,false,.5);else{const base='sb'+stg;if(fz)spr(base+'_freeze',6,x,fy,.8,!fw);else if(sad)spr(base+'_sad',Math.floor(T*6),x,fy,.8,false);else spr(base,Math.floor(T*8),x,fy,.8,!fw);}}
 function drawParty(){
  const still=playing()&&G.vNow==0&&!(G.boss&&G.boss.dead);
  for(const p of PARTY){if(!G.party.includes(p.id))continue;const y=p.fy-(p.y||0)+(still?0:Math.round(Math.sin(T*9+p.ph*6)));shadow(p.x,p.fy,24,p.y||0);
@@ -210,6 +213,7 @@ function drawHud(){
    else if(bCall(b)&&b.si==0)txt('Now echo it!',W/2,160,8,'#ffd56b',3);}
   if(b&&b.kind=='static'&&b.fin&&b.fin.st=='prompt'&&T<b.fin.cnt+4*BEAT-.3){const n=Math.floor((T-b.fin.cnt)/BEAT)+1;txt('STATIC HOLDS G7...',W/2,112,16,'#9fd3ff',4);txt(n>=1&&n<=4?String(n):'...',W/2,148,16,'#fff6c2',4);txt('Then play  '+G.fin+'  on the beat',W/2,176,8,'#fff6c2',3);}
   else if(b&&b.fin&&b.fin.st=='prompt'){const p=1+Math.sin(T*8)*.05;h.save();h.translate(W/2,128);h.scale(p,p);txt('FORTISSIMO!',0,0,16,'#ff8f6b',4);h.restore();txt('Play  '+G.fin,W/2,156,16,'#ffd56b',4);txt(G.party.length?'Everyone together, loud!':'One last chord, loud!',W/2,176,8,'#fff6c2',3);}
+  // TODO(art): while this shows the hero just idles; a "listening" hero animation (PixelLab) will replace that idle (B-1114)
   let lab='';if(inputNow=='mic')lab=!det.ready?(ai.st=='err'?'Listening could not start. Reload the page.':'Getting ready to listen...'):det.best&&det.bestSim>MIC_HUD?'Hearing: '+det.best:'Listening to your '+(isGtr()?'guitar':'piano')+'...';else if(inputNow=='midi')lab='MIDI connected';else if(inputNow=='demo')lab='DEMO · playing by itself';
   if(lab)txt(lab,W/2,H-8,8,'#fff6c2',3);
   if(G.mode=='micstage'&&mc.state=='hold'){const f=front();if(f&&f.sx!=null&&f.st=='come'){const cx=f.sx,cy=f.sy+f.sh*.5,r=Math.max(f.sw,f.sh)*.5+8,a0=-Math.PI/2;h.save();h.lineWidth=5;h.lineCap='round';h.strokeStyle='rgba(30,18,12,.7)';h.beginPath();h.arc(cx,cy,r,0,6.2832);h.stroke();h.strokeStyle='#7be08a';h.beginPath();h.arc(cx,cy,r,a0,a0+6.2832*Math.min(1,mc.hold));h.stroke();h.restore();}}// B-1051: the ring fills while the chord is held; full = the sign breaks

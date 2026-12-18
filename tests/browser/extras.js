@@ -47,14 +47,17 @@ async function open(b,vp,init){
    if(!s.run)console.log('note: AudioContext not running in this browser, music checks that need it are skipped');
    else{
     await p.waitForTimeout(600);s=await st();ok(s.h&&s.want&&s.id=='menu','music plays on the menu once audio runs (track '+s.id+')');
-    // map: any full screen; crossfade menu -> map
-    await p.evaluate(()=>__m.openScr('story'));await p.waitForTimeout(300);s=await st();
-    ok(s.id=='map'&&s.old==1,'opening the map starts the map track and keeps the menu track fading underneath (crossfade: '+s.old+' fading)');
-    await p.waitForTimeout(3200);s=await st();ok(s.id=='map'&&s.old==0,'the faded menu track is stopped and removed after the crossfade (nothing left scheduling)');
+    // B-1107: every menu screen plays the same melody and never restarts it
+    await p.evaluate(()=>{window.__h0=__m.MUSIC.h;});
+    for(const scr of ['story','practice','progress','settings']){await p.evaluate(k=>__m.openScr(k),scr);await p.waitForTimeout(300);s=await st();
+     ok(s.id=='menu'&&s.old==0&&await p.evaluate(()=>__m.MUSIC.h===window.__h0),scr+': the menu melody keeps running (no restart, nothing fading: '+s.old+')');}
     // story scene
     await p.evaluate(()=>{__m.openScr('story');__m.story([['s6','','A quiet scene.']],()=>{});});await p.waitForTimeout(300);s=await st();ok(s.scr=='story'&&s.id=='story','a story scene plays the story track ('+s.id+')');
-    // end card
-    await p.evaluate(()=>{__m.G.state='menu';document.getElementById('story').hidden=true;document.getElementById('endO').hidden=false;});await p.waitForTimeout(300);s=await st();ok(s.scr=='end'&&s.id=='end','the end card plays the end track ('+s.id+')');
+    // end card and a won results board play the menu melody too (B-1107: no separate end track)
+    await p.evaluate(()=>{__m.G.state='menu';document.getElementById('story').hidden=true;document.getElementById('endO').hidden=false;});await p.waitForTimeout(1500);s=await st();ok(s.scr=='menu'&&s.id=='menu','the end card plays the menu melody ('+s.id+')');
+    await p.evaluate(()=>{window.__h0=__m.MUSIC.h;});
+    await p.evaluate(()=>{document.getElementById('endO').hidden=true;__m.G.won=true;document.getElementById('over').hidden=false;});await p.waitForTimeout(500);s=await st();ok(s.id=='menu'&&await p.evaluate(()=>__m.MUSIC.h===window.__h0),'a won results board keeps the same melody running');
+    await p.evaluate(()=>{document.getElementById('over').hidden=true;__m.G.won=false;});
     await p.evaluate(()=>{document.getElementById('endO').hidden=true;__m.toMenu();});await p.waitForTimeout(300);s=await st();ok(s.id=='menu','back on the menu: the menu track ('+s.id+')');
     // silent in stages and boss fights, back after
     await p.evaluate(async()=>{__m.prog.played=true;await __m.begin({mode:'story',ch:1,how:'play',stage:1});});await p.waitForTimeout(1600);s=await st();

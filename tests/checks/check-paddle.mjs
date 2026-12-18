@@ -30,6 +30,13 @@ a = route({ event_type: 'adjustment.updated', data: { action: 'refund', status: 
 ok(a.op === 'revoke' && a.txn === 'txn_1', 'approved refund revokes');
 a = route({ event_type: 'adjustment.created', data: { action: 'chargeback', transaction_id: 'txn_1', subscription_id: 'sub_1' } });
 ok(a.op === 'revoke' && a.sub === 'sub_1', 'chargeback revokes');
+// B-1100: the purchase time travels with the row (Paddle's own time) so the server can tell a launch-bonus Founder from a later buyer
+a = route({ event_type: 'transaction.completed', data: { id: 'txn_9', billed_at: '2026-12-20T10:00:00Z', created_at: '2026-12-20T09:59:00Z', custom_data: { user_id: U } } });
+ok(a.row.purchased_at === '2026-12-20T10:00:00Z', 'lifetime row carries the purchase time');
+a = route({ event_type: 'subscription.created', data: { id: 'sub_9', status: 'active', started_at: '2026-12-21T08:00:00Z', created_at: '2026-12-21T08:00:05Z', custom_data: { user_id: U } } });
+ok(a.row.purchased_at === '2026-12-21T08:00:00Z', 'monthly row carries the start time');
+a = route(sub('updated'));
+ok(!('purchased_at' in a.row), 'an event without a time does not overwrite the stored purchase time with null');
 ok(route({ event_type: 'customer.created', data: {} }).op === 'ignore', 'other events ignored');
 console.log(bad ? bad + ' paddle check(s) failed' : 'paddle webhook: signatures and events OK');
 process.exit(bad ? 1 : 0);

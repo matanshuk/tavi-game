@@ -3,6 +3,7 @@
 //  sign-in: the Sign in button goes to Google through Supabase; the #access_token hash is read and wiped; the local save and the cloud copy are merged and uploaded
 //  events: a visit, a run start, a stage clear and a run end with the right fields (anonymous: a device id only); a mic check
 //  roles: a signed-in non-admin sees none of the admin tools; an admin sees them and the Admin screen shows the mocked numbers
+//  B-1110 return rates and funnel on the Admin screen, B-1111 feedback (send, limits, only an admin sees the list), B-1095 Premium numbers, B-1104 the players line (threshold, rounding, daily cache)
 // Usage: node tests/browser/cloud.js
 require('./guard');
 const path = require('path');
@@ -17,7 +18,7 @@ async function open(b, o, { prog, hash = '', cloud = true } = {}) {
   const S = cloud ? await mock.install(ctx, o) : { reqs: [], events: [] };
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e)));
   S.outside = []; p.on('request', r => { if (/^https?:/.test(r.url())) S.outside.push(r.url()); });
-  await p.addInitScript(([opt, pr]) => { if (!localStorage.getItem('tavi-ch1')) localStorage.setItem('tavi-ch1', JSON.stringify(opt)); if (pr && !localStorage.getItem('tavi-ch1-prog')) localStorage.setItem('tavi-ch1-prog', JSON.stringify(pr)); }, [OPT, prog]);
+  await p.addInitScript(([opt, pr]) => { if (!localStorage.getItem('tavi-ch1')) localStorage.setItem('tavi-ch1', JSON.stringify(opt)); if (pr && !sessionStorage.getItem('tavi-seeded')) { sessionStorage.setItem('tavi-seeded', '1'); localStorage.setItem('tavi-ch1-prog', JSON.stringify(pr.prog || pr)); if (pr.owner) localStorage.setItem('tavi-owner', pr.owner); } }, [OPT, prog]);// seeded once per tab, so a reload by the game (sign-out, B-1106) does not seed it again
   await p.goto(URL + hash); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
   await p.waitForTimeout(300); S.p = p; S.ctx = ctx; return S;
 }
@@ -41,8 +42,10 @@ async function playRun(p, n, end) {
     const S = await open(b, {}, { cloud: false }), p = S.p;
     ok(await p.evaluate(() => !__m.cloudOn()), 'guest: the cloud is off without a config');
     ok(!(await vis(p, '#adminCard')), 'guest: no Admin card on the menu');
+    ok(!(await vis(p, '#fbHome')) && !(await vis(p, '#playersLine')), 'guest: no feedback button and no players line on the menu');
     await p.evaluate(() => __m.openScr('settings')); await p.waitForTimeout(200);
-    ok(!/Account|Sign in|Privacy/.test(await txt(p)), 'guest: Settings has no Account row');
+    ok(!/Account|Sign in|Privacy/.test(await p.evaluate(() => { const c = document.getElementById('scr').cloneNode(true); c.querySelectorAll('.legalLinks').forEach(e => e.remove()); return c.innerText; })), 'guest: Settings has no Account row (the legal links line of B-1105 aside)');
+    ok(!/Tell us what you think/.test(await txt(p)), 'guest: Settings has no feedback button');
     ok(!/Test: unlock Master|listening speed|Listening speed/i.test(await txt(p)), 'guest: no Test: unlock Master and no listening speed in Settings');
     await p.evaluate(() => __m.toMenu()); await playRun(p, 2, 'win'); await p.waitForTimeout(3500);
     ok(S.outside.length == 0, 'guest: nothing is sent anywhere (requests: ' + S.outside.join(',') + ')');
@@ -95,9 +98,24 @@ async function playRun(p, n, end) {
     await p.evaluate(() => __m.cloudSync()); await p.waitForTimeout(500);
     ok(S.progress.prog.cpmBest == 77 && S.reqs.filter(r => r.path.startsWith('/rest/v1/progress') && r.method == 'POST').length > n0, 'a later change is uploaded');
     // sign out, then delete
-    await p.evaluate(() => [...document.querySelectorAll('#scrB button')].find(x => /^Sign out/.test(x.textContent)).click()); await p.waitForTimeout(400);
-    ok(await p.evaluate(() => !localStorage.getItem('tavi-auth') && !__m.cloudSt.user), 'Sign out clears the session');
-    ok(await p.evaluate(() => __m.prog.tot == 150), 'Sign out keeps the progress on the device');
+    ok(await p.evaluate(() => localStorage.getItem('tavi-owner') == 'u-merge'), 'the device progress now belongs to this account (tavi-owner, B-1106)');
+    await p.evaluate(() => { __m.prog.cpmBest = 88; __m.cloudDirty(); });
+    const rl = p.waitForNavigation({ timeout: 10000 }).catch(() => null);
+    await p.evaluate(() => [...document.querySelectorAll('#scrB button')].find(x => /^Sign out/.test(x.textContent)).click()); await rl;
+    await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
+    ok(S.progress.prog.cpmBest == 88, 'Sign out first saves the last change to the account');
+    ok(await p.evaluate(() => !localStorage.getItem('tavi-auth') && !__m.cloudSt.user && !localStorage.getItem('tavi-owner')), 'Sign out clears the session and the owner');
+    ok(await p.evaluate(() => !__m.prog.tot && !(__m.prog.ch && __m.prog.ch[2])), 'after Sign out the device starts over as a fresh guest (the account keeps its progress in the cloud, B-1106)');
+    await S.ctx.close();
+  }
+  // B-1106: another account's progress on the device (its session ended without a sign-out) never reaches the account that signs in next
+  {
+    const other = { ch: { 1: { 1: { stars: 3 } }, 2: { 1: { stars: 3 } }, 7: { 1: { stars: 3 } } }, ch1: {}, daily: {}, lib: {}, tot: 900, played: true };
+    const S = await open(b, { session: true, remote: { v: 1, prog: { tot: 5, ch: { 1: { 1: { stars: 1 } } } }, stats: {} }, user: { id: 'u-b', email: 'b@example.com', name: 'Bee' } }, { prog: { prog: other, owner: 'u-a' } }), p = S.p;
+    await p.waitForFunction(() => __m.cloudSt.sync == 'ok', null, { timeout: 20000 }).catch(() => {});
+    const m = await p.evaluate(() => ({ tot: __m.prog.tot, ch: Object.keys(__m.prog.ch || {}), owner: localStorage.getItem('tavi-owner') }));
+    ok(m.tot == 5 && m.ch.join() == '1' && m.owner == 'u-b', 'a second account on the same device gets only its own progress (' + JSON.stringify(m) + ')');
+    ok(S.progress && S.progress.prog.tot == 5 && !S.progress.prog.ch[7], 'the other account\'s chapters are not uploaded to it');
     await S.ctx.close();
   }
   // delete my cloud data
@@ -110,6 +128,7 @@ async function playRun(p, n, end) {
     await p.evaluate(() => [...document.querySelectorAll('#dlConf button')].find(x => /Yes, delete/.test(x.textContent)).click()); await p.waitForTimeout(600);
     const d = S.reqs.find(r => r.path.includes('delete_my_data'));
     ok(S.deleted && d && /^[0-9a-f]{16}$/.test(d.body.p_did) && await p.evaluate(() => !localStorage.getItem('tavi-auth')), 'after a yes the server deletes the progress and this device\'s play numbers, and the player is signed out');
+    ok(await p.evaluate(() => __m.prog.tot == 5 && !localStorage.getItem('tavi-owner')), 'after Delete my cloud data the progress stays on the device as guest progress (no owner)');
     await S.ctx.close();
   }
 
@@ -145,6 +164,61 @@ async function playRun(p, n, end) {
     await S.ctx.close();
   }
 
+  // ---- B-1111 feedback: send, limits, nothing for an empty box ----
+  {
+    const S = await open(b, {}), p = S.p;
+    ok(await vis(p, '#fbHome'), 'feedback: the button is on the menu when the cloud is on');
+    await p.click('#fbHome'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => document.getElementById('scrT').textContent) == 'Tell us what you think', 'feedback: the button opens the feedback screen');
+    ok(await p.evaluate(() => document.getElementById('fbText').maxLength) == 1000, 'feedback: the box holds at most 1000 characters');
+    await p.click('#fbSend'); await p.waitForTimeout(300);
+    ok(S.feedback.length == 0 && /few words/.test(await txt(p)), 'feedback: an empty box sends nothing and says so');
+    await p.fill('#fbText', '   \n  '); await p.click('#fbSend'); await p.waitForTimeout(300);
+    ok(S.feedback.length == 0, 'feedback: a box with only spaces sends nothing');
+    await p.fill('#fbText', 'The boss is too hard'); await p.click('#fbSend'); await p.waitForFunction(() => /Thank you/.test(document.getElementById('fbMsg').textContent), null, { timeout: 5000 });
+    const f = S.feedback[0], did = await p.evaluate(() => localStorage.getItem('tavi-did'));
+    ok(S.feedback.length == 1 && f.txt == 'The boss is too hard' && f.screen == 'menu' && f.did == did && /^v?\d/.test(f.ver || 'v0') && Object.keys(f).sort().join() == 'chapter,did,screen,txt,ver', 'feedback: one anonymous row (text, device id, screen, version, no name or email): ' + JSON.stringify(f));
+    ok(await p.evaluate(() => document.getElementById('fbText').value) == '', 'feedback: the box is cleared after sending');
+    // the length limit holds even when the box is bypassed
+    await p.evaluate(() => __m.cloudFeedback('x'.repeat(1500), 'menu')); await p.waitForTimeout(300);
+    ok(S.feedback.length == 2 && S.feedback[1].txt.length == 1000, 'feedback: more than 1000 characters are cut to 1000 before sending');
+    ok(await p.evaluate(async () => (await __m.cloudFeedback('', 'menu')) === false) && S.feedback.length == 2, 'feedback: cloudFeedback with an empty text sends nothing');
+    // from Settings
+    await p.evaluate(() => { __m.toMenu(); __m.openScr('settings'); }); await p.waitForTimeout(200);
+    ok(/Tell us what you think/.test(await txt(p)), 'feedback: Settings has the button');
+    await p.evaluate(() => [...document.querySelectorAll('#scrB button')].find(x => /Tell us what you think/.test(x.textContent)).click()); await p.waitForTimeout(200);
+    await p.fill('#fbText', 'From settings'); await p.click('#fbSend'); await p.waitForTimeout(400);
+    ok(S.feedback.length == 3 && S.feedback[2].screen == 'settings', 'feedback: sent from Settings is marked settings');
+    ok(await p.evaluate(() => document.getElementById('bBack').textContent) == '‹ Back', 'feedback: Back returns to Settings when opened from there');
+    // a failing server: the text stays, the player is told
+    S.o.feedbackFail = true; await p.fill('#fbText', 'Will fail'); await p.click('#fbSend'); await p.waitForTimeout(500);
+    ok(/Could not send/.test(await p.evaluate(() => document.getElementById('fbMsg').textContent)) && (await p.evaluate(() => document.getElementById('fbText').value)) == 'Will fail', 'feedback: a failed send keeps the text and says so');
+    ok(!(await p.evaluate(() => { const P = document.querySelector('#scr .panel'); return P.scrollWidth > P.clientWidth + 1; })), 'feedback: no sideways scroll');
+    await S.ctx.close();
+  }
+
+  // ---- B-1104 the players line: hidden below the threshold, rounded number above, cached for a day ----
+  {
+    let S = await open(b, { players: 499 }), p = S.p;
+    ok(S.reqs.some(r => r.path.includes('rpc/player_count')), 'players: the number is asked from the server');
+    ok(!(await vis(p, '#playersLine')) && await p.evaluate(() => __m.playersText()) == '', 'players: 499 is below the threshold, the line is hidden');
+    await S.ctx.close();
+    S = await open(b, { players: 1200 }); p = S.p;
+    ok(await p.evaluate(() => __m.PLAYERS_MIN) == 500, 'players: the threshold is 500');
+    ok(await vis(p, '#playersLine') && (await p.evaluate(() => document.getElementById('playersLine').textContent)) == '1,200+ players', 'players: 1200 shows "1,200+ players" on the menu');
+    ok(!(await vis(p, '#hubInfo .players')), 'players: no made-up number anywhere else');
+    const n0 = S.reqs.filter(r => r.path.includes('rpc/player_count')).length;
+    await p.reload(); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 }); await p.waitForFunction(() => { const e = document.getElementById('playersLine'); return e && !e.hidden && e.offsetParent; }, null, { timeout: 5000 }).catch(() => {});
+    ok(S.reqs.filter(r => r.path.includes('rpc/player_count')).length == n0 && await vis(p, '#playersLine'), 'players: the number is cached for a day (no second request, the line shows at once)');
+    await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('tavi-players')); c.t -= 2 * 86400000; localStorage.setItem('tavi-players', JSON.stringify(c)); }); S.o.players = 1700;
+    await p.reload(); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 }); await p.waitForTimeout(500);
+    ok((await p.evaluate(() => document.getElementById('playersLine').textContent)) == '1,700+ players', 'players: after a day it is asked again');
+    await S.ctx.close();
+    S = await open(b, { players: 0, down: true }); p = S.p;
+    ok(!(await vis(p, '#playersLine')), 'players: offline or unknown, the line stays hidden');
+    await S.ctx.close();
+  }
+
   // ---- offline: nothing breaks ----
   {
     const S = await open(b, { session: true, down: true }), p = S.p;
@@ -167,6 +241,8 @@ async function playRun(p, n, end) {
     ok(!/Visit anyway|visit early/.test(say.t), 'non-admin: the clouds say what hides there but have no Visit anyway (' + say.btn.join('|') + ')');
     await p.evaluate(() => __m.openScr('admin')); await p.waitForTimeout(200);
     ok(/for the game admins/.test(await txt(p)), 'non-admin: the Admin screen refuses');
+    ok(!/Latest feedback/.test(await txt(p)) && !S.reqs.some(r => r.path.includes('/rest/v1/feedback') && r.method == 'GET'), 'non-admin: the Admin screen shows no feedback and the page does not ask for it');
+    ok(await p.evaluate(async () => (await (await fetch('https://tavi-test.supabase.co/rest/v1/feedback')).json()).length) == 0, 'the mocked server gives a non-admin no feedback rows (RLS is on the real one)');
     ok(await p.evaluate(async () => (await fetch('https://tavi-test.supabase.co/rest/v1/rpc/admin_stats', { method: 'POST', body: '{}' })).status) == 403, 'the mocked server refuses admin_stats to a non-admin (RLS is on the real one)');
     await S.ctx.close();
   }
@@ -176,8 +252,13 @@ async function playRun(p, n, end) {
     const stats = { players: { total: 42, returning: 11 }, runs: { started: 120, finished: 80, won: 30 },
       days: Array.from({ length: 14 }, (_, i) => ({ d: '2026-12-' + String(i + 1).padStart(2, '0'), players: i + 1, runs: i * 2 })),
       dropoff: [{ ch: 1, stage: 0, clear: 50, win: 0, lose: 3, quit: 2 }, { ch: 1, stage: 3, clear: 0, win: 30, lose: 9, quit: 4 }],
-      chords: [{ input: 'mic', chord: 'Cmaj7', asked: 100, hit: 71 }, { input: 'keys', chord: 'G7sus4', asked: 20, hit: 20 }], mic: { checks: 6, heard_avg: 4.5 } };
-    const S = await open(b, { session: true, admin: true, stats }), p = S.p;
+      chords: [{ input: 'mic', chord: 'Cmaj7', asked: 100, hit: 71 }, { input: 'keys', chord: 'G7sus4', asked: 20, hit: 20 }], mic: { checks: 6, heard_avg: 4.5 },
+      retention: { new: 200, d1_n: 150, d1: 45, d7_n: 80, d7: 12, weeks: [{ week: '2026-11-30', new: 60, d1_n: 60, d1: 24, d7_n: 60, d7: 9 }, { week: '2026-12-07', new: 140, d1_n: 90, d1: 21, d7_n: 20, d7: 3 }] },
+      funnel: { visited: 200, started: 120, finished: 80, stage1: 50, boss1: 10 },
+      lastseen: [{ kind: 'visit', ch: null, stage: null, result: null, n: 40 }, { kind: 'run_end', ch: '1', stage: '3', result: 'lose', n: 7 }, { kind: 'run_start', ch: '1', stage: '1', result: null, n: 5 }],
+      premium: { monthly: 7, lifetime: 3, new: 4, canceled: 2, refunded: 1 }, installs: 9 };
+    const feedback = [{ at: '2026-12-16T09:30:00Z', txt: 'Great game, but the daily is hard', chapter: 2, screen: 'menu', ver: 'v0.10' }, { at: '2026-12-15T18:00:00Z', txt: 'Mic check helped', chapter: null, screen: 'settings', ver: 'v0.10' }];
+    const S = await open(b, { session: true, admin: true, stats, feedback }), p = S.p;
     await p.waitForFunction(() => __m.cloudSt.admin, null, { timeout: 10000 }); await p.waitForTimeout(400);
     ok(await vis(p, '#adminCard'), 'admin: the Admin card shows on the menu');
     await p.evaluate(() => __m.openScr('settings')); await p.waitForTimeout(300);
@@ -193,8 +274,40 @@ async function playRun(p, n, end) {
     ok(/Ch 1 · stage 1/.test(t) && /Ch 1 · boss/.test(t) && /50 passed/.test(t) && /9 lost · 4 left/.test(t), 'Admin shows where players stop');
     ok(/Cmaj7 · mic/.test(t) && /71%/.test(t) && /G7sus4 · keys/.test(t) && /100%/.test(t), 'Admin shows the hit rate per chord and input');
     ok(await p.evaluate(() => document.querySelectorAll('#scrB .pcol').length) == 14, 'Admin shows a bar per day');
+    const ret = await p.evaluate(() => document.getElementById('adminRet').textContent);
+    ok(/200new players/.test(ret) && /30%back on day 1/.test(ret) && /15%back within 7 days/.test(ret), 'Admin B-1110: new players 200, day 1 = 45 of 150 = 30%, day 7 = 12 of 80 = 15% (rates use the players old enough)');
+    ok(/Week of 11-30/.test(t) && /day 1 40% · day 7 15%/.test(t) && /Week of 12-07/.test(t) && /day 1 23% · day 7 15%/.test(t), 'Admin B-1110: the same by first-visit week');
+    const fun = await p.evaluate(() => document.getElementById('adminFunnel').textContent);
+    ok(/Opened the game200100%/.test(fun) && /Started a run12060%/.test(fun) && /Finished a run8040%/.test(fun) && /Cleared stage 15025%/.test(fun) && /Beat boss 1105%/.test(fun), 'Admin B-1110: the first-run funnel with the share of those who opened the game: ' + fun);
+    const gone = await p.evaluate(() => document.getElementById('adminGone').textContent);
+    ok(/Menu, never started a run40/.test(gone) && /Lost · ch 1 boss7/.test(gone) && /Started a run · ch 1 stage 25/.test(gone), 'Admin B-1110: where players who never came back were last seen: ' + gone);
+    const pm = await p.evaluate(() => document.getElementById('adminPrem').textContent + ' ' + document.getElementById('scrB').textContent);
+    ok(/7monthly/.test(pm) && /3lifetime/.test(pm) && /4new this period/.test(pm) && /Cancellations: 2/.test(pm) && /Refunds: 1/.test(pm), 'Admin B-1095: Premium players, new, cancellations and refunds');
+    ok(await p.evaluate(() => document.getElementById('adminInstalls').textContent) == 'Added to the home screen: 9 (this period)', 'Admin B-1113: installs in the period (one number)');
+    const fb = await p.evaluate(() => [...document.querySelectorAll('#adminFeedback .fbRow')].map(x => x.textContent));
+    ok(fb.length == 2 && /2026-12-16 · ch 2 · menu · v0\.10Great game, but the daily is hard/.test(fb[0]) && /Mic check helped/.test(fb[1]), 'Admin B-1111: the latest feedback is listed, newest first');
+    ok(S.reqs.some(r => r.path.startsWith('/rest/v1/feedback?') && r.method == 'GET' && /order=at\.desc/.test(r.path)), 'Admin B-1111: the list is read newest first');
     ok(await p.evaluate(() => { const P = document.querySelector('#scr .panel'); return P.scrollWidth <= P.clientWidth + 1; }), 'Admin has no sideways scroll');
     await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'screens', 'cloud-admin.png') }).catch(() => {});
+    await S.ctx.close();
+  }
+
+  // ---- phone widths: the menu line and button, the feedback screen, the Admin numbers fit (B-1104, B-1110, B-1111) ----
+  for (const [w, h] of [[320, 640], [375, 700], [430, 900]]) {
+    const stats = { players: { total: 4200, returning: 1100 }, runs: { started: 12000, finished: 8000, won: 3000 }, days: [], dropoff: [], chords: [], mic: { checks: 0, heard_avg: 0 },
+      retention: { new: 2000, d1_n: 1500, d1: 450, d7_n: 800, d7: 120, weeks: [{ week: '2026-11-30', new: 600, d1_n: 600, d1: 240, d7_n: 600, d7: 90 }] },
+      funnel: { visited: 2000, started: 1200, finished: 800, stage1: 500, boss1: 100 },
+      lastseen: [{ kind: 'run_end', ch: '1', stage: '3', result: 'lose', n: 70 }, { kind: 'stage_clear', ch: '3', stage: '2', result: null, n: 12 }], premium: { monthly: 70, lifetime: 30, new: 40, canceled: 20, refunded: 10 } };
+    const feedback = [{ at: '2026-12-16T09:30:00Z', txt: 'A very long message with a_really_long_unbroken_word_that_could_push_the_box_wider_than_the_phone_screen_if_it_was_not_wrapped', chapter: 5, screen: 'settings', ver: 'v0.10 · abcdef1' }];
+    const S = await open(b, { session: true, admin: true, players: 12000, stats, feedback }), p = S.p; await p.setViewportSize({ width: w, height: h });
+    await p.waitForFunction(() => __m.cloudSt.admin, null, { timeout: 10000 }); await p.waitForTimeout(400);
+    const fit = async what => { const bad = await p.evaluate(() => { const out = []; for (const e of document.querySelectorAll('.ov:not([hidden]) button, .ov:not([hidden]) p, .ov:not([hidden]) .crow, .ov:not([hidden]) .fbRow, .ov:not([hidden]) textarea')) { if (e.getClientRects().length == 0) continue; const r = e.getBoundingClientRect(); if (e.scrollWidth > e.clientWidth + 1 || r.right > innerWidth + 1 || r.left < -1) out.push((e.textContent || e.id).slice(0, 30)); } return out.concat(document.documentElement.scrollWidth > innerWidth ? ['page scrolls sideways'] : []); });
+      ok(!bad.length, `layout ${w}x${h}: ${what} fits` + (bad.length ? ' (' + bad.join(' | ') + ')' : '')); };
+    ok((await p.evaluate(() => document.getElementById('playersLine').textContent)) == '12,000+ players', `layout ${w}: players line "${await p.evaluate(() => document.getElementById('playersLine').textContent)}"`);
+    await fit('the menu'); await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1111', `menu-${w}.png`) });
+    await p.click('#fbHome'); await p.waitForTimeout(250); await p.fill('#fbText', 'Some text '.repeat(30)); await fit('the feedback screen'); await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1111', `feedback-${w}.png`) });
+    await p.evaluate(() => { __m.toMenu(); __m.openScr('admin'); }); await p.waitForFunction(() => document.getElementById('adminFeedback'), null, { timeout: 5000 }); await p.waitForTimeout(200);
+    await fit('the Admin screen'); await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1110', `admin-${w}.png`), fullPage: false });
     await S.ctx.close();
   }
 

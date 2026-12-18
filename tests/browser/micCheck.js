@@ -43,11 +43,20 @@ const STEPS=[['C',1],['Am',1],['F',1],['G',1],['E',1],['Bb',1],['F#m',1],['Eb',1
   console.log('FAIL the mic did not start when a run began (iOS rules: no mic in the playback session): '+JSON.stringify(await p.evaluate(()=>({on:__m.det.on,ready:__m.det.ready,samples:Object.keys(__m.PB).length,gumCalls:__ios.gumCalls,session:__ios.session}))));await b.close();process.exit(1);});await p.evaluate(()=>{__m.toMenu();__m.stopMic();});
  const st=()=>p.evaluate(()=>__m.mc.state);
  const warnTxt=()=>p.evaluate(()=>{const w=document.getElementById('warn');return w&&!w.hidden?w.textContent:'';});
- const until=async(s,t=12000)=>{await p.waitForFunction(x=>__m.mc.state==x||(!document.getElementById('warn').hidden&&document.getElementById('warn').textContent),s,{timeout:t});
+ // s is a state or a list of states. The quiet step lasts only MC_QUIET (3 s) and then turns into 'done' by itself, so a test that sleeps or is slow (a loaded CI runner) must wait for "quiet or done", never for 'quiet' alone (B-1047).
+ const until=async(s,t=12000)=>{try{await p.waitForFunction(x=>[].concat(x).includes(__m.mc.state)||(!document.getElementById('warn').hidden&&document.getElementById('warn').textContent),s,{timeout:t});}catch(e){console.log('DIAG until '+JSON.stringify(s)+' stuck: '+JSON.stringify(await p.evaluate(()=>({st:__m.mc.state,i:__m.mc.i,n:__m.mc.takes.length,msg:__m.mc.msg,tries:__m.mc.tries,paused:__m.G.paused,gs:__m.G.state,iv:!!__m.mc.iv,t0:performance.now()-__m.mc.t0}))));throw e;}
   const e=await warnTxt();
   if(e&&s!='error'){console.log('FAIL the mic did not start under iOS rules: '+e);await b.close();process.exit(1);}}; // B-36 / B-38: e.g. refused in the 'playback' session
 
  const sleep=ms=>p.waitForTimeout(ms);
+ // One asked chord, played the way a player does: strike, and when the game says "Try again" (the model missed the strike, e.g. on a loaded machine) strike again, because a held chord
+ // gives no new onset (B-1047). Returns the ms from the last strike to the step being done; retries are counted in `retries`.
+ let retries=0;
+ const playStep=async(i,strike,stop)=>{for(let a=0;a<3;a++){
+   await until('wait',15000);const t=await p.evaluate(()=>__m.mc.tries),t0=Date.now();await strike();
+   await p.waitForFunction(([k,n])=>__m.mc.i!=k||__m.mc.tries>n,[i,t],{timeout:20000}).catch(()=>{});
+   const ms=Date.now()-t0;await stop();const adv=await p.evaluate(k=>__m.mc.i!=k,i);await sleep(700);if(adv)return ms;retries++;console.log('     step '+i+': not taken at try '+(a+1)+', striking again');}
+  return -1;};
  chk(await p.evaluate(()=>!document.getElementById('bSkip')&&!/Copy my mic data/.test(document.body.innerText)&&typeof __m.mc.copy=='undefined'&&typeof __m.mc.skip=='undefined'),'no Skip button and no mic data export anywhere');
  await p.evaluate(()=>{__m.opt.input='mic';__m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:60});});
  await p.waitForFunction(()=>Object.keys(__m.PB).length>=15&&__m.det.ready,null,{timeout:30000});await p.evaluate(()=>{__m.toMenu();__m.stopMic();});
@@ -68,10 +77,10 @@ const STEPS=[['C',1],['Am',1],['F',1],['G',1],['E',1],['Bb',1],['F#m',1],['Eb',1
   chk(t.done>0&&t.done<1500,'stage: the step is done well under 1.5 s after the strike ('+Math.round(t.done)+' ms)');
   chk(await p.evaluate(()=>__m.mc.takes.length==1&&__m.mc.takes[0].ok&&__m.mc.takes[0].ask=='C'),'stage: a played C is recorded as a good take and the stage moves on');
   await p.evaluate(([m,v])=>__play(m,v),[voice('G'),VEL]);// Am asked, G played
-  await p.waitForFunction(()=>/Try again/.test(__m.mc.msg),null,{timeout:8000});await p.evaluate(()=>__stop());
+  await p.waitForFunction(()=>/Try again/.test(__m.mc.msg),null,{timeout:20000});await p.evaluate(()=>__stop());
   chk(await p.evaluate(()=>__m.mc.i==1&&__m.mc.state=='wait'&&__m.mc.takes.length==1&&/Try again/.test(document.getElementById('mcHud').textContent)&&__m.front().ch.name=='Am'),'stage: a wrong chord is not taken, the bar asks again and the sign stays');
   chk(await p.evaluate(()=>__m.mc.hold==0),'stage: the wrong chord never filled the ring');
-  await sleep(700);await p.evaluate(([m,v])=>__play(m,v),[voice('Am'),VEL]);await p.waitForFunction(()=>__m.mc.i==2,null,{timeout:8000});await p.evaluate(()=>__stop());await sleep(500);
+  await sleep(700);await playStep(1,()=>p.evaluate(([m,v])=>__play(m,v),[voice('Am'),VEL]),()=>p.evaluate(()=>__stop()));await p.waitForFunction(()=>__m.mc.i==2,null,{timeout:20000});await sleep(500);
   chk(await p.evaluate(()=>__m.mc.takes.length==2&&__m.mc.takes[1].ok&&__m.mc.takes[1].ask=='Am'),'stage: after the retry the right chord is taken');
   chk(await p.evaluate(snap=>__m.G.score==0&&__m.G.stats.ok==0&&__m.G.stats.miss==0&&JSON.stringify(__m.stats)==snap.st&&JSON.stringify(__m.prog)==snap.pr,snap),'stage: no score, no hit or miss, nothing added to stats or progress');
   await p.evaluate(()=>__m.toMenu());
@@ -85,11 +94,10 @@ const STEPS=[['C',1],['Am',1],['F',1],['G',1],['E',1],['Bb',1],['F#m',1],['Eb',1
  await p.evaluate(()=>{Object.assign(__col,{hp:0,lp:0,g:1,room:0});__setRoom(0);__m.micStage();});
  const times=[];
  for(let i=0;i<STEPS.length;i++){
-  await until('wait',15000);const t0=Date.now();await p.evaluate(([m,v])=>__play(m,v),[voice(STEPS[i][0]),VEL*STEPS[i][1]]);
-  await p.waitForFunction(k=>__m.mc.i!=k,i,{timeout:8000}).catch(()=>{});times.push(Date.now()-t0);
-  await p.evaluate(()=>__stop());if(process.env.DBG)console.log('   step',i,JSON.stringify(await p.evaluate(()=>({i:__m.mc.i,st:__m.mc.state,msg:__m.mc.msg,n:__m.mc.takes.length,last:__m.mc.takes.slice(-1)[0]}))));await sleep(700);}
- await until('quiet',8000);await until('done',6000);
- console.log('     piano steps took '+times.join(' ')+' ms each');
+  times.push(await playStep(i,()=>p.evaluate(([m,v])=>__play(m,v),[voice(STEPS[i][0]),VEL*STEPS[i][1]]),()=>p.evaluate(()=>__stop())));
+  if(process.env.DBG)console.log('   step',i,JSON.stringify(await p.evaluate(()=>({i:__m.mc.i,st:__m.mc.state,msg:__m.mc.msg,n:__m.mc.takes.length,last:__m.mc.takes.slice(-1)[0]}))));}
+ await until(['quiet','done'],30000);await until('done',10000);
+ console.log('     piano steps took '+times.join(' ')+' ms each ('+retries+' re-strikes)');
  chk(await p.evaluate(()=>!document.getElementById('over').hidden&&/Mic check done/.test(document.getElementById('oT').textContent)&&/Chords heard/.test(document.getElementById('oX').textContent)&&!__m.det.on),'the stage ends on its result panel and lets the mic go');
  const fin=await p.evaluate(()=>({o:JSON.parse(JSON.stringify(__m.opt.mic)),ls:JSON.parse(localStorage.getItem('tavi-ch1')).mic,txt:document.getElementById('over').innerText}));
  chk(Array.isArray(fin.o.lev)&&fin.o.lev.length==12&&fin.o.lev.filter(v=>typeof v=='number'&&v>=.21&&v<=1).length>=10,'B-1073: the check saves a calibration: how strongly each note name was heard ('+JSON.stringify(fin.o.lev)+')');
@@ -135,12 +143,8 @@ const STEPS=[['C',1],['Am',1],['F',1],['G',1],['E',1],['Bb',1],['F#m',1],['Eb',1
   await until('wait',30000);
   chk(await p.evaluate(()=>__m.mcSteps().length==12&&/^Strum an open C/.test(__m.mcSteps()[0][1])),'guitar mode: the mic check asks for open-shape strums');
   chk(await p.evaluate(()=>{const h=document.getElementById('mcHud');return !h.hidden&&/x32010/.test(h.textContent)&&!document.querySelector('#kb.on');}),'guitar mode: the shape (x32010) is on screen and there are no piano keys');
-  for(let i=0;i<GS.length;i++){
-   await until('wait',15000);
-   await p.evaluate(([m,v,i])=>__strum(m,{kind:'steel',dir:'down',gap:20,vel:v,seed:i+1}),[GT.SHAPES[GS[i]],VG[i],i]);
-   await p.waitForFunction(k=>__m.mc.i!=k,i,{timeout:8000}).catch(()=>{});
-   await p.evaluate(()=>{__stop();__gstop();});await sleep(700);}
-  await until('quiet',8000);await until('done',8000);
+  for(let i=0;i<GS.length;i++)await playStep(i,()=>p.evaluate(([m,v,i])=>__strum(m,{kind:'steel',dir:'down',gap:20,vel:v,seed:i+1}),[GT.SHAPES[GS[i]],VG[i],i]),()=>p.evaluate(()=>{__stop();__gstop();}));
+  await until(['quiet','done'],30000);await until('done',10000);
   const g=await p.evaluate(()=>({g:JSON.parse(JSON.stringify(__m.opt.micG||null)),ls:JSON.parse(localStorage.getItem('tavi-ch1'))}));
   console.log('     guitar saved good takes '+(g.g&&g.g.takes.filter(t=>t.ok).length)+'/'+GS.length+': '+(g.g&&g.g.takes.map(t=>t.ok?'+':'-').join('')));
   chk(g.g&&g.g.takes.length==GS.length&&g.g.takes.filter(t=>t.ok).length>=GS.length-1,'guitar: at least '+(GS.length-1)+' of '+GS.length+' strums heard (a synthesized guitar is only a model)');

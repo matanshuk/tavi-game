@@ -9,20 +9,22 @@ const BADGES=[['first','First chord','Play your first chord right'],['c100','100
  ['keys12','Every key','Play chords on all 12 roots'],['jazz','Jazz hands','Play 25 chords with 7ths or more'],
  ['speed120','Fast fingers','Reach 120 BPM in Speed climb'],['speed150','Lightning','Reach 150 BPM in Speed climb'],
  ['hard','Hard worker','Get 3 stars on a Hard run'],['master','Maestro','Unlock the Master level'],
- ['ch7','Storyteller','Finish chapter 7'],['allstars','Star collector','3 stars on chapters 1 to 7']];
+ ['ch7','Storyteller','Finish chapter 7'],['allstars','Star collector','3 stars on chapters 1 to 7'],
+ ['founder','Founder','Bought Premium in the launch weeks']];// B-1100: given by the server's word (my_premium().founder), never by the page alone
 // B-1019: a small toast slides in at the side with the badge icon and name for a few seconds (several in a row queue up)
-const badgeKey=(id,got)=>!got?'star_big_empty':/^(master|allstars)$/.test(id)?'medal_gold':/^c/.test(id)?'star_big_full':'medal_silver';
+const badgeKey=(id,got)=>!got?'star_big_empty':/^(master|allstars|founder)$/.test(id)?'medal_gold':/^c/.test(id)?'star_big_full':'medal_silver';
 const badgeIcon=(id,got=true)=>UIK[badgeKey(id,got)]||'';
 const toastQ=[];let toastBusy=false;
 function toastNext(){const el=$('toast');if(!el||toastBusy||!toastQ.length)return;toastBusy=true;const [id,nm]=toastQ.shift();el.replaceChildren();const ic=new Image();ic.src=badgeIcon(id);const t=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent='Badge earned!';b.textContent=nm;t.append(sm,b);el.append(ic,t);el.hidden=false;void el.offsetWidth;el.classList.add('on');
  setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{el.hidden=true;toastBusy=false;toastNext();},450);},3200);}
 function badgeToast(id,nm){toastQ.push([id,nm]);toastNext();}
 function badge(id){prog.badges=prog.badges||{};if(prog.badges[id])return;prog.badges[id]=Date.now();saveProg();const b=BADGES.find(x=>x[0]==id);if(b)badgeToast(id,b[1]);if(typeof sfx=='function')try{sfx('stage');}catch(e){}}
-function badgeChord(name,ok){if(!ok||G.mode=='demo'||(typeof inputNow!='undefined'&&inputNow=='demo'))return;prog.tot=(prog.tot||0)+1;const c=CH[name];prog.roots=prog.roots||{};prog.roots[c.root]=1;if(c.pcs.length>=4)prog.jz=(prog.jz||0)+1;
+function badgeChord(name,ok){if(!ok||G.mode=='demo'||(typeof inputNow!='undefined'&&inputNow=='demo'))return;prog.tot=(prog.tot||0)+1;if(CELE_CHORDS.includes(prog.tot))celeAdd('c'+prog.tot);const c=CH[name];prog.roots=prog.roots||{};prog.roots[c.root]=1;if(c.pcs.length>=4)prog.jz=(prog.jz||0)+1;
  badge('first');if(prog.tot>=100)badge('c100');if(prog.tot>=1000)badge('c1000');if(G.combo>=25)badge('combo25');if(G.combo>=50)badge('combo50');if(Object.keys(prog.roots).length>=12)badge('keys12');if(prog.jz>=25)badge('jazz');if(streak()>=3)badge('streak3');if(streak()>=7)badge('streak7');}
 function badgeRun(st){if(inputNow=='demo')return;if(G.stats.miss==0&&G.stats.ok>=16)badge('clean');if(st>=3&&G.tier>=2)badge('hard');if(G.mode=='speed'){if(BPM>=120)badge('speed120');if(BPM>=150)badge('speed150');}
  if(G.mode=='story'&&G.chap&&G.chap.n==7)badge('ch7');const ok=[1,2,3,4,5,6,7].every(n=>{const pc=prog.ch[n]||{};return [0,1,2,3].some(t=>pc[t]&&pc[t].stars>=3);});if(ok)badge('allstars');}
-function stat(name,ok,rt){badgeChord(name,ok);if(G.trail)G.trail.push(ok?1:0);if(!ok&&G.runMiss)G.runMiss[name]=(G.runMiss[name]||0)+1;if(ok&&rt)G.rtSum=(G.rtSum||0)+rt;if(typeof inputNow!='undefined'&&inputNow=='demo')return;cloudChord(name,ok);const s=stats[name]||(stats[name]=[0,0,0]);if(ok){s[0]++;s[2]+=rt||0;}else s[1]++;s[3]=((s[3]||'')+(ok?1:0)).slice(-RECENT_MAX);saveStats();logDay(ok);}
+function stat(name,ok,rt){badgeChord(name,ok);if(ok&&G.state=='boss'&&G.bossCh&&!G.bossCh.includes(name))G.bossCh.push(name);// B-1112: the chords of the boss fight, for the share card
+ if(G.trail)G.trail.push(ok?1:0);if(!ok&&G.runMiss)G.runMiss[name]=(G.runMiss[name]||0)+1;if(ok&&rt)G.rtSum=(G.rtSum||0)+rt;if(typeof inputNow!='undefined'&&inputNow=='demo')return;cloudChord(name,ok);const s=stats[name]||(stats[name]=[0,0,0]);if(ok){s[0]++;s[2]+=rt||0;}else s[1]++;s[3]=((s[3]||'')+(ok?1:0)).slice(-RECENT_MAX);saveStats();logDay(ok);}
 // B-1088: a weak chord the player has mastered since can be taken off the list (prog.wkOff[chord] = its misses then); a new miss brings it back
 const WK_CLEAR=5;// right in a row (the latest tries) before a weak chord can be removed
 const wkMastered=k=>{const r=stats[k]&&stats[k][3]||'';return r.length>=WK_CLEAR&&!r.slice(-WK_CLEAR).includes('0');};
@@ -46,6 +48,26 @@ function qBeat(t){return G.beat0+Math.ceil((t-G.beat0)/BEAT-1e-6)*BEAT;}
 let STAGES=[{n:8,v:70,imp:0,flower:.35,gb:[4]},{n:10,v:82,imp:.4,flower:.25,gb:[3]},{n:12,v:92,imp:.45,flower:.2,gb:[3,3,2]}];
 let prog={};try{prog=JSON.parse(localStorage.getItem('tavi-ch1-prog')||'{}');}catch(e){}
 const saveProg=()=>{try{localStorage.setItem('tavi-ch1-prog',JSON.stringify(prog));}catch(e){}cloudDirty();};
+// ---------- B-1099: the story map opens one step at a time ----------
+// prog.ch[n][tier].stars is saved only when chapter n's boss falls; prog.sc[n] = how many stages of chapter n were cleared (the boss counts through the stars).
+// prog.lk marks a save made with this rule. A save from before it (no lk) keeps everything it already reached: a chapter it has played (prog.told) is open to the boss.
+function chBeaten(n){const pc=(prog.ch&&prog.ch[n])||{};return [0,1,2,3].some(t=>pc[t]&&pc[t].stars);}
+if(!prog.lk&&!prog.played&&!prog.told&&!prog.tot&&!Object.keys(prog.ch||{}).length){prog.lk=1;saveProg();}
+function stageCleared(n,k){if(G.mode!='story')return;prog.sc=prog.sc||{};if((prog.sc[n]||0)<k+1){prog.sc[n]=k+1;saveProg();}}
+// why chapter n's stage k (0-2, boss = 3) cannot be started yet, or '' when it is open. Progress first (Premium is checked on top of this, when the pin is used); only the first reason is given.
+function storyLock(n,k){if(chBeaten(n))return '';const sc=(prog.sc&&prog.sc[n])||0,old=!prog.lk&&!!(prog.told&&prog.told[n]);
+ if(n>1&&!chBeaten(n-1)&&!sc&&!old)return 'Beat the boss of chapter '+(n-1)+' first';
+ if(k>0&&sc<k&&!old)return k==3?'Clear stage 3 first':'Clear stage '+k+' first';
+ return '';}
+// ---------- B-1119: where "Continue" on the home screen goes ----------
+// The first chapter whose boss has not fallen, at its first stage not cleared (3 = the boss). Same rules as the map: begin() checks Premium, storyLock() is open for this stage by construction.
+// A player who has not started gets "Start your adventure": the first run of B-1114 (cfg.first: Easy, two story lines, the first chord).
+const CH_LAST=7;
+function nextStory(){let n=1;while(n<=CH_LAST&&chBeaten(n))n++;if(n>CH_LAST)return {done:true,label:'Story complete',sub:'Pick any stage on the map'};
+ const k=Math.min(3,(prog.sc&&prog.sc[n])||0),told=!!(prog.told&&prog.told[n]);
+ if(n==1&&k==0&&!told&&!prog.played)return {n,k,fresh:true,label:'Start your adventure',sub:'',cfg:{mode:'story',ch:1,how:'story',first:true}};
+ return {n,k,label:'Continue',sub:'Chapter '+n+' \u00b7 '+(k==3?'Fight the boss':'Stage '+(k+1)),
+  cfg:k==3?{mode:'story',ch:n,how:'boss'}:k==0?{mode:'story',ch:n,how:told?'play':'story'}:{mode:'story',ch:n,how:'play',stage:k}};}
 // ---------- daily log, goal and streak ----------
 function dayRec(d=dayNum()){prog.days=prog.days||{};return prog.days[d]||(prog.days[d]={n:0,ok:0,cpm:0});}
 function logDay(ok){const r=dayRec();r.n++;if(ok)r.ok++;const was=r.n-1<goal()&&r.n>=goal();saveProg();if(was&&typeof popText=='function'){popText('Daily goal reached!',W/2,96,'#7be08a');sfx('stage');buddyGoal();}}
@@ -54,6 +76,9 @@ const goal=()=>opt.goal||40;
 function bstate(){const D=prog.days||{},today=dayNum(),met=d=>D[d]&&D[d].n>=goal();let d=today;while(d>today-3&&!met(d))d--;if(!met(d)||today-d>=3)return{n:0,st:Object.keys(D).some(k=>D[k].n>=goal())?'out':'none'};
  const gap=today-d;let n=0,x=d;while(true){if(met(x)){n++;x--;}else if(met(x-1))x--;else break;}return{n,st:gap>=2?'frozen':'alive',today:gap==0};}
 function streak(){const b=bstate();return b.st=='alive'||b.st=='frozen'?b.n:0;}
+// B-1121: a streak in danger = a streak (alive or frozen) whose goal is not met yet today, after 18:00 local time; gives the streak length (0 = not in danger)
+const hourNow=()=>new Date().getHours(),SK_RISK_HOUR=18;
+function skRisk(){const b=bstate();return (b.st=='alive'||b.st=='frozen')&&!b.today&&b.n>0&&hourNow()>=SK_RISK_HOUR?b.n:0;}
 const bStage=n=>n>=30?4:n>=7?3:n>=3?2:1;
 function logRun(){if(inputNow=='demo'||!G.runT0)return;const min=Math.max(.25,(performance.now()-G.runT0)/60000),cpm=Math.round(G.stats.ok/min);const r=dayRec();r.cpm=Math.max(r.cpm||0,cpm);prog.cpmBest=Math.max(prog.cpmBest||0,cpm);saveProg();return cpm;}
 prog.ch=prog.ch||{};prog.ch1=prog.ch1||{};if(prog.stars&&!prog.ch[1])prog.ch[1]={1:{stars:prog.stars,best:prog.best||0}};prog.daily=prog.daily||{};prog.lib=prog.lib||{};

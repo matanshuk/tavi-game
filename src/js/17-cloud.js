@@ -20,6 +20,7 @@ function mergeProgress(l,r){
  const pa=(l&&l.prog)||{},pb=(r&&r.prog)||{},p=mergeBest(pa,pb),bg={};
  for(const k of Object.keys({...pa.badges,...pb.badges})){const x=(pa.badges||{})[k],y=(pb.badges||{})[k];bg[k]=x&&y?Math.min(x,y):x||y;}
  if(Object.keys(bg).length)p.badges=bg;
+ if(pa.trial0&&pb.trial0)p.trial0=Math.min(pa.trial0,pb.trial0);// B-1100: the free week counts from the earliest first visit on any device (the larger-number rule would give a second device a new week)
  const sa=(l&&l.stats)||{},sb=(r&&r.stats)||{},s={},n=v=>Array.isArray(v)?(v[0]||0)+(v[1]||0):-1;
  for(const k of new Set([...Object.keys(sa),...Object.keys(sb)]))s[k]=n(sb[k])>n(sa[k])?sb[k]:sa[k];
  return {prog:p,stats:s};}
@@ -37,19 +38,26 @@ function cloudToken(){const s=cloudSess;if(!s)return Promise.resolve('');if(s.ex
   if(!r)return s.exp>cloudNow()?s.at:'';
   if(r.ok){const j=await r.json();cloudStore({...s,at:j.access_token,rt:j.refresh_token||s.rt,exp:cloudNow()+(+j.expires_in||3600)});return cloudSess.at;}
   if(r.status>=400&&r.status<500)cloudDrop();return '';}finally{cloudTokP=null;}})());}
-function cloudDrop(){premSt.on=false;premSt.plan='';premSt.checked=false;cloudStore(null);cloudSt.user=null;cloudSt.admin=false;cloudSt.pulled=false;cloudSt.dirty=false;cloudSt.sync='';cloudChanged();}
+function cloudDrop(){premSt.on=false;premSt.founder=false;premSt.plan='';premSt.checked=false;cloudStore(null);cloudSt.user=null;cloudSt.admin=false;cloudSt.pulled=false;cloudSt.dirty=false;cloudSt.sync='';cloudChanged();}
 // the implicit flow brings the tokens back in the page's #hash: read them and wipe the address bar
 function cloudReadHash(){const h=location.hash;if(!/[#&](access_token|error_description)=/.test('#'+h.replace(/^#/,'')))return false;
  const q=new URLSearchParams(h.replace(/^#/,''));try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
  const at=q.get('access_token');if(!at)return false;
  cloudStore({at,rt:q.get('refresh_token')||'',exp:cloudNow()+(+q.get('expires_in')||3600),user:null});return true;}
 function cloudSignIn(){if(!cloudOn())return;const back=location.href.split('#')[0];location.href=CLOUD.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(back);}
-async function cloudSignOut(){const t=await cloudToken();if(t)cloudReq('POST','/auth/v1/logout',{tok:t});cloudDrop();}
+// B-1106: the progress on the device belongs to one account (tavi-owner, set once it has been merged with that account). Signing out saves it to the account, then the
+// device starts over as a fresh guest, so the next person who signs in here never gets it; keepLocal (after "Delete my cloud data") keeps it on the device as guest progress.
+const CLOUD_LOCAL=['tavi-ch1-prog','tavi-stats'],cloudOwner=()=>{try{return localStorage.getItem('tavi-owner')||'';}catch(e){return '';}};
+function cloudSetOwner(id){try{id?localStorage.setItem('tavi-owner',id):localStorage.removeItem('tavi-owner');}catch(e){}}
+async function cloudSignOut(keepLocal){if(!keepLocal&&cloudSt.pulled&&cloudSt.dirty)await cloudPush();const t=await cloudToken();if(t)cloudReq('POST','/auth/v1/logout',{tok:t,keep:true});cloudDrop();cloudSetOwner('');
+ if(keepLocal)return;try{for(const k of CLOUD_LOCAL)localStorage.removeItem(k);}catch(e){}location.reload();}
 async function cloudWho(){const t=await cloudToken();if(!t)return;const r=await cloudReq('GET','/auth/v1/user',{tok:t});if(!r||!r.ok){if(r&&r.status==401)cloudDrop();return;}
  const j=await r.json(),m=j.user_metadata||{};cloudSt.user={id:j.id,email:String(j.email||'').toLowerCase(),name:m.full_name||m.name||''};if(cloudSess){cloudSess.user=cloudSt.user;cloudStore(cloudSess);}}
 async function cloudAdminCheck(){cloudSt.admin=false;const t=await cloudToken();if(!t)return;const r=await cloudReq('POST','/rest/v1/rpc/is_admin',{tok:t,body:{}});cloudSt.admin=!!(r&&r.ok&&(await r.json())===true);}
 // signed in (or still signed in from before): who, whether admin, then the merge with the cloud copy
-async function cloudStart(){cloudSt.user=cloudSess&&cloudSess.user||null;cloudChanged();await cloudWho();if(!cloudSt.user)return;cloudChanged();await Promise.all([cloudAdminCheck(),cloudSync(),premCheck()]);cloudChanged();}
+async function cloudStart(){cloudSt.user=cloudSess&&cloudSess.user||null;cloudChanged();await cloudWho();if(!cloudSt.user)return;
+ const ow=cloudOwner();if(ow&&ow!=cloudSt.user.id){try{for(const k of CLOUD_LOCAL)localStorage.removeItem(k);}catch(e){}cloudSetOwner('');location.reload();return;}// another account's progress is on this device (its session ended without a sign-out): start this account from its own cloud copy
+ cloudChanged();await Promise.all([cloudAdminCheck(),cloudSync(),premCheck()]);cloudChanged();}
 // ---------- progress: pull, merge, apply, push ----------
 const cloudCopy=()=>({v:1,prog:JSON.parse(JSON.stringify(prog)),stats:JSON.parse(JSON.stringify(stats))});
 function cloudApply(m){for(const k of Object.keys(prog))delete prog[k];Object.assign(prog,JSON.parse(JSON.stringify(m.prog)));
@@ -62,7 +70,7 @@ async function cloudSync(){clearTimeout(cloudSyncT);cloudSyncT=0;if(!cloudSt.use
  if(!r||!r.ok){cloudSt.sync='offline';cloudSt.dirty=true;cloudChanged();return;}
  const rows=await r.json(),rd=rows[0]&&rows[0].data;
  if(rd&&rd.prog){const m=mergeProgress({prog,stats},rd);if(JSON.stringify(m.prog)!=JSON.stringify(prog)||JSON.stringify(m.stats)!=JSON.stringify(stats))cloudApply(m);}// merged and applied in one step, nothing the player did in between is lost
- cloudSt.pulled=true;await cloudPush(t);}
+ cloudSt.pulled=true;cloudSetOwner(cloudSt.user.id);await cloudPush(t);}
 async function cloudPush(tok,keep){if(!cloudSt.pulled||!cloudSt.user)return;cloudSt.dirty=false;const t=tok||(cloudSess&&cloudSess.exp-cloudNow()>5?cloudSess.at:'');
  if(!t){cloudSt.dirty=true;cloudSt.sync='offline';cloudChanged();return;}
  const r=await cloudReq('POST','/rest/v1/progress?on_conflict=user_id',{tok:t,keep,prefer:'resolution=merge-duplicates,return=minimal',body:{user_id:cloudSt.user.id,data:cloudCopy(),updated_at:new Date().toISOString()}});
@@ -70,7 +78,7 @@ async function cloudPush(tok,keep){if(!cloudSt.pulled||!cloudSt.user)return;clou
 // saveProg and saveStats call this: a push within 8 s of the first change (saves stay local first; offline it waits for the next try)
 function cloudDirty(){if(!cloudSt.pulled||!cloudSt.user)return;cloudSt.dirty=true;if(!cloudSyncT)cloudSyncT=setTimeout(cloudSync,8000);}
 // "Delete my cloud data": the account's progress and the play numbers sent from this device, then sign out (the local progress stays on the device)
-async function cloudDelete(){const t=await cloudToken();if(!t)return false;const r=await cloudReq('POST','/rest/v1/rpc/delete_my_data',{tok:t,body:{p_did:cloudDid()}});if(!r||!r.ok)return false;await cloudSignOut();return true;}
+async function cloudDelete(){const t=await cloudToken();if(!t)return false;const r=await cloudReq('POST','/rest/v1/rpc/delete_my_data',{tok:t,body:{p_did:cloudDid()}});if(!r||!r.ok)return false;await cloudSignOut(true);return true;}
 // ---------- anonymous play events (B-1075): a random device id, no name or email, numbers only ----------
 function cloudDid(){let d='';try{d=localStorage.getItem('tavi-did')||'';if(!d){const a=new Uint8Array(8);crypto.getRandomValues(a);d=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('tavi-did',d);}}catch(e){d=d||'nostore';}return d;}
 function cloudEvent(kind,data){if(!cloudOn())return;cloudQ.push({did:cloudDid(),kind,data:data||{}});if(cloudQ.length>200)cloudQ.shift();if(cloudQ.length>=20)cloudFlush();else if(!cloudEvT)cloudEvT=setTimeout(cloudFlush,3000);}
@@ -86,10 +94,28 @@ function cloudStageClear(){const e=G.runEv;if(!e||G.mode!='story')return;cloudEv
 function cloudChord(name,ok){const e=G.runEv;if(!e)return;const a=e.ch[name]||(e.ch[name]=[0,0]);a[0]++;if(ok)a[1]++;}
 // ---------- admin numbers (the admin_stats function checks is_admin() on the server) ----------
 async function cloudAdminStats(days){const t=await cloudToken();if(!t)return null;const r=await cloudReq('POST','/rest/v1/rpc/admin_stats',{tok:t,body:{days}});return r&&r.ok?await r.json():null;}
+// B-1111 "Tell us what you think": anonymous like the play events (a device id, the words, where it was sent from); only admins can read the table
+const FEEDBACK_MAX=1000;
+// the chapter the player is in: the first one whose boss has not fallen yet (stars are only saved when a boss falls), 7 when the journey is done
+function fbChapter(){try{for(let n=1;n<=7;n++){const pc=(prog.ch&&prog.ch[n])||{};if(![0,1,2,3].some(t=>pc[t]&&pc[t].stars))return n;}}catch(e){}return 7;}
+async function cloudFeedback(text,screen){const t=String(text||'').trim().slice(0,FEEDBACK_MAX);if(!t||!cloudOn())return false;
+ const tok=await cloudToken(),r=await cloudReq('POST','/rest/v1/feedback',{tok,body:{did:cloudDid(),txt:t,chapter:fbChapter(),screen:String(screen||'').slice(0,32)||null,ver:String(TAVI_VERSION).slice(0,32)},prefer:'return=minimal'});
+ return !!(r&&r.ok);}
+async function cloudFeedbackList(n){const t=await cloudToken();if(!t)return null;const r=await cloudReq('GET','/rest/v1/feedback?select=at,txt,chapter,screen,ver&order=at.desc&limit='+(n||20),{tok:t});return r&&r.ok?await r.json():null;}
+// B-1104: the number of players, from real data only (public player_count(): distinct devices that started a run, rounded down by the server). Shown only from PLAYERS_MIN on.
+// Cached for a day on the device. Below the threshold (or when nothing is known) playersText() is '' and the line stays hidden.
+const PLAYERS_MIN=500,PLAYERS_TTL=86400000;
+const playersSt={n:0};
+function playersText(){return playersSt.n>=PLAYERS_MIN?playersSt.n.toLocaleString('en-US')+'+ players':'';}
+function playersShow(){const e=$('playersLine');if(e){const t=playersText();e.textContent=t;e.hidden=!t;}const q=$('premPlayers');if(q){const t=playersText();q.textContent=t;q.hidden=!t;}}
+async function playersLoad(){if(!cloudOn())return;let c=null;try{c=JSON.parse(localStorage.getItem('tavi-players')||'null');}catch(e){}
+ if(c&&typeof c.n=='number'){playersSt.n=c.n;playersShow();if(Date.now()-c.t<PLAYERS_TTL)return;}
+ const r=await cloudReq('POST','/rest/v1/rpc/player_count',{body:{}});if(!r||!r.ok)return;let n=0;try{n=await r.json();}catch(e){}
+ n=Number.isFinite(+n)&&+n>0?Math.floor(+n):0;playersSt.n=n;try{localStorage.setItem('tavi-players',JSON.stringify({n,t:Date.now()}));}catch(e){}playersShow();}
 // ---------- startup (called from 99-start.js) ----------
 function cloudInit(){if(!cloudOn())return;
  try{cloudSess=JSON.parse(localStorage.getItem('tavi-auth')||'null');}catch(e){cloudSess=null;}
- cloudReadHash();
+ cloudReadHash();trialInit();playersLoad();setInterval(premTick,30000);
  cloudEvent('visit',{ver:TAVI_VERSION,tier:opt.tier,input:opt.input,play:opt.play||'piano'});
  if(cloudSess)cloudStart();
  addEventListener('online',()=>{if(cloudSt.dirty)cloudSync();});
@@ -103,17 +129,42 @@ const PAY=(typeof window!='undefined'&&window.__TAVI_PAY)||{mode:'test',env:'san
  price:{monthly:'pri_01m9v3c33gtjh4wqwtkkkmb00h',lifetime:'pri_01m9v3cj7gc3cqksfjr6fkpvmj'},label:{monthly:'$4.99 a month',lifetime:'$19.99 once, forever'}};
 const payTest=(()=>{try{const q=new URLSearchParams(location.search).get('paytest');if(q=='1')localStorage.setItem('tavi-paytest','1');else if(q=='0')localStorage.removeItem('tavi-paytest');return localStorage.getItem('tavi-paytest')=='1';}catch(e){return false;}})();
 const PADDLE_JS='https://cdn.paddle.com/paddle/v2/paddle.js';
-const premSt={on:false,plan:'',status:'',exp:null,checked:false,msg:''};
+const premSt={on:false,plan:'',status:'',exp:null,checked:false,msg:'',founder:false};
 const payOn=()=>cloudOn()&&!!PAY.token&&!!PAY.price.monthly&&!!PAY.price.lifetime&&(PAY.mode=='live'||payTest);
-const premium=()=>!payOn()||premSt.on;
+const premium=()=>!payOn()||premSt.on||trialLeft()>0;// access: everything while payments are off, once paid, and during the free week (B-1100)
 const FREE_CHAPTERS=3;// story chapters 1-3 are free
-// what needs Premium: story chapters 4-7, the practice worlds (Free practice and the weak-chord drill stay free), the daily run, Speed Climb
+// what needs Premium: story chapters 4-7, the practice worlds except the first (Free practice, the weak-chord drill and the first, Easy world stay free: B-1118), the daily run, Speed Climb
 function needsPremium(cfg){if(!cfg)return false;const m=cfg.mode;
- return (m=='story'&&cfg.ch>FREE_CHAPTERS)||(m=='practice'&&!!cfg.world&&cfg.world!='free')||m=='daily'||m=='speed';}
+ return (m=='story'&&cfg.ch>FREE_CHAPTERS)||(m=='practice'&&!!cfg.world&&cfg.world!='free'&&cfg.world!=PWORLDS[0].id)||m=='daily'||m=='speed';}
+// ---------- the free week, the launch bonus and when Premium is offered (B-1100, B-1109) ----------
+// LAUNCH_END: the one fixed end of the launch bonus (2026-12-31 23:59 Israel time, the same for everyone, never resets). The server has the same date (launch_end() in db/schema.sql); check-data.js keeps the two equal.
+// Whoever bought Premium before it is a Founder: the server decides (my_premium().founder, from the purchase time); the page only shows the badge it is told about.
+// TODO (art, from PixelLab): a Founder skin for the hero. Only the badge exists today; when the skin exists, grant it from premSt.founder like the badge.
+const LAUNCH_END=Date.parse('2026-12-31T23:59:00+02:00'),TRIAL_DAYS=7,TRIAL_MS=TRIAL_DAYS*86400000;
+// reverse trial: everything is open for 7 days from the first visit with payments on (prog.trial0), then it locks. It lives on the device (and the earliest date wins when accounts merge); a purchase is what the server holds.
+function trialInit(){if(payOn()&&!prog.trial0){prog.trial0=Date.now();saveProg();}}
+const trialLeft=()=>payOn()&&prog.trial0?Math.max(0,prog.trial0+TRIAL_MS-Date.now()):0;
+const trialOver=()=>payOn()&&!premSt.on&&!!prog.trial0&&trialLeft()==0;
+const launchLeft=()=>payOn()?Math.max(0,LAUNCH_END-Date.now()):0;
+// "3d 4h", "5h 10m", "12m": a real countdown to a real end (never a timer that restarts)
+function fmtLeft(ms){const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d>0?d+'d '+h+'h':h>0?h+'h '+m+'m':Math.max(1,m)+'m';}
+// the offers: at most one automatic one a day (prog.offerDay), each kind once (prog.off), only when the player comes back to the main menu (never in a run or a story scene), and only for a player who is not Premium.
+//  end: the free week is over · boss3: the chapter 3 boss fell and chapter 4 needs Premium (a player still in the free week gets a note on the results panel instead) · day0: the first boss fell, the free week is running
+let premCtx=null,premCtxLast=null;// what opened the Premium screen: {k:'day0'|'boss3'|'end'|'lock', ch (the chapter tapped), from (the screen to go back to)}
+function offerDue(){if(!payOn()||premSt.on||!opt.onb||prog.offerDay==dayNum())return '';const o=prog.off||{};
+ if(trialOver()&&!o.end&&(prog.played||prog.tot>0))return 'end';
+ if(!premium()&&chBeaten(FREE_CHAPTERS)&&!o.b3)return 'boss3';
+ if(trialLeft()>0&&chBeaten(1)&&!o.d0)return 'day0';
+ return '';}
+function offerMark(k,auto){prog.off=prog.off||{};prog.off[k]=1;if(auto)prog.offerDay=dayNum();saveProg();}
+function offerAuto(){const k=offerDue();if(!k)return false;premCtx={k:k=='boss3'?'boss3':k=='end'?'end':'day0'};offerMark(k=='day0'?'d0':k,true);openScr('premium');return true;}
+function trialShow(){const e=$('trialLine');if(!e)return;const t=premSt.on?'':trialLeft()>0?'Your free Premium ends in '+fmtLeft(trialLeft()):'';e.textContent=t;e.hidden=!t;}
+function premTick(){trialShow();const a=$('premTrial');if(a&&trialLeft()>0)a.textContent='Your free Premium ends in '+fmtLeft(trialLeft());const b=$('premLaunch');if(b&&launchLeft()>0)b.textContent='Launch bonus ends in '+fmtLeft(launchLeft());}
 async function premCheck(){const t=await cloudToken();if(!t){premSt.on=false;return;}
  const r=await cloudReq('POST','/rest/v1/rpc/my_premium',{tok:t,body:{}});if(!r||!r.ok)return;// offline: keep what we knew
  let j={};try{j=await r.json()||{};}catch(e){}
- premSt.on=!!j.premium;premSt.plan=j.plan||'';premSt.status=j.status||'';premSt.exp=j.expires_at||null;premSt.checked=true;}
+ premSt.on=!!j.premium;premSt.plan=j.plan||'';premSt.status=j.status||'';premSt.exp=j.expires_at||null;premSt.checked=true;premSt.founder=!!j.founder;
+ if(premSt.founder)badge('founder');trialShow();}// B-1100: the server says whether this account bought before LAUNCH_END; the badge follows
 let paddleP=null;
 function payLoad(){return paddleP||(paddleP=new Promise((res,rej)=>{if(window.Paddle)return res(window.Paddle);
   const s=document.createElement('script');s.src=PADDLE_JS;s.onload=()=>window.Paddle?res(window.Paddle):rej(new Error('paddle'));s.onerror=()=>rej(new Error('paddle'));document.head.append(s);})
@@ -122,10 +173,20 @@ function payLoad(){return paddleP||(paddleP=new Promise((res,rej)=>{if(window.Pa
 async function payBuy(plan){if(!payOn()||!PAY.price[plan])return;if(!cloudSt.user){cloudSignIn();return;}
  let P;try{P=await payLoad();}catch(e){premSt.msg='Could not open the checkout. Check your connection and try again.';cloudChanged();return;}
  P.Checkout.open({items:[{priceId:PAY.price[plan],quantity:1}],...(cloudSt.user.email?{customer:{email:cloudSt.user.email}}:{}),customData:{user_id:cloudSt.user.id}});}
-function payEvent(e){if(e&&e.name=='checkout.completed')premWait();}
-// Paddle tells our server (webhook) a moment after the payment: ask a few times, then unlock without a reload
-async function premWait(){premSt.msg='Payment received, unlocking...';cloudChanged();
- for(let i=0;i<15;i++){await premCheck();if(premSt.on){premSt.msg='';try{window.Paddle&&window.Paddle.Checkout.close();}catch(e){}cloudChanged();if(scrKey=='premium')openScr('premium');return;}await new Promise(r=>setTimeout(r,2000));}
- premSt.msg='Payment received. Premium can take a minute: tap Restore purchases in Settings.';cloudChanged();}
+function payEvent(e){if(e&&e.name=='checkout.completed')premWait(e.data&&(e.data.transaction_id||e.data.id));}
+// B-1097: right after the payment the game tells the paddle-confirm function (the signed-in player's token and the transaction id); it checks the payment with Paddle and
+// writes the entitlement at once. Meanwhile the game asks the server every 0.5 s for 10 s, then every 2 s (the webhook is the fallback), and the Premium screen says "Unlocking...".
+let premBusy=false;
+async function premConfirm(txn){if(!txn)return false;// asks again (up to 4 times, 2 s apart) while Paddle has not finished the payment; a refusal (403) or a missing answer stops it
+ for(let k=0;k<4&&!premSt.on;k++){if(k)await new Promise(r=>setTimeout(r,2000));const t=await cloudToken();if(!t)return false;
+  const r=await cloudReq('POST','/functions/v1/paddle-confirm',{tok:t,body:{txn}});if(!r)return false;let j={};try{j=await r.json();}catch(e){}
+  if(j.ok){await premCheck();return true;}if(!j.pending)return false;}
+ return false;}
+async function premWait(txn){if(premBusy)return;premBusy=true;premSt.msg='Payment received. Unlocking Premium...';cloudChanged();
+ try{const cf=premConfirm(txn);
+  for(let i=0;i<40;i++){if(i>0)await new Promise(r=>setTimeout(r,i<=20?500:2000));await premCheck();
+   if(premSt.on){premSt.msg='';try{window.Paddle&&window.Paddle.Checkout.close();}catch(e){}cloudChanged();if(scrKey=='premium')openScr('premium');return;}}
+  await cf;
+  premSt.msg='Payment received. Premium can take a minute: tap Restore purchases in Settings.';cloudChanged();}finally{premBusy=false;}}
 async function premRestore(){premSt.msg='Checking...';cloudChanged();await premCheck();premSt.msg=premSt.on?'Premium is active.':'No Premium found on this account.';cloudChanged();}
 
