@@ -14,12 +14,13 @@ async function held(){
   await p.goto('file://'+path.resolve(__dirname,'..','..','index.html'));await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'));
   const r=await p.evaluate(async()=>{__m.opt.input='keys';__m.prog.played=true;await __m.begin({mode:'story',ch:1,how:'play',stage:0});
     let first=null,second=null,t2=0,stillHeld=null;const t0=performance.now();
-    await new Promise(res=>{const iv=setInterval(()=>{const G=__m.G,now=performance.now(),cs=G.obs.filter(o=>o.ch&&o.ch.name=='C');
+    await new Promise(res=>{const iv=setInterval(()=>{const G=__m.G,now=performance.now(),cs=G.obs.filter(o=>o.ch&&o.ch.name=='C');G.lives=9;  // the held C misses the signs in between: keep the hero alive on a slow CI machine
+      if(now-t0>60000){clearInterval(iv);res();return;}
       if(!first){const f=cs.find(o=>G.armed===o);if(f){first=f;for(const m of [60,64,67])__m.press(m);}}
       else if(!second){second=cs.find(o=>o!==first&&G.armed===o)||null;if(second)t2=now;}
       else{if(now-t2>500&&stillHeld===null)stillHeld=second.st;  // 0.5 s into the second sign, C has been held all along
-        if(stillHeld!==null||now-t0>40000){clearInterval(iv);res();}}},15);});
-    if(!second)return {err:'no second C sign came'};
+        if(stillHeld!==null){clearInterval(iv);res();}}},15);});
+    if(!first||!second)return {err:'no '+(first?'second':'first')+' C sign came within 60 s (state '+__m.G.state+')'};
     if(stillHeld!='come')return {err:'held C cleared the second sign ('+stillHeld+')'};
     for(const m of [60,64,67])__m.release(m);await new Promise(r=>setTimeout(r,60));for(const m of [60,64,67])__m.press(m);  // a new strike
     const t1=performance.now();while(second.st=='come'&&performance.now()-t1<1500)await new Promise(r=>setTimeout(r,15));
