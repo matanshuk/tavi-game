@@ -496,7 +496,7 @@ function adminFeedback(fb){if(!fb)return [];
  return [el('div',{class:'lab'},'Latest feedback'),rows.length?el('div',{class:'fbList',id:'adminFeedback'},...rows):el('p',{class:'note'},'No feedback yet.')];}
 // B-1114: the one question of the first run, and the only thing between opening the game and playing. The level picker is gone (Settings has the level, and the 1-minute test).
 SCR.onb=B=>{$('scrT').textContent='Welcome to TAVI';
- B.append(el('p',{class:'sub'},'What will you play on?'));
+ B.append(el('img',{class:'onbLogo',src:'logo.png',alt:'TAVI'}),el('p',{class:'sub'},'What will you play on?'));// B-1139: the logo lives here and on the loading screen, not on the home screen
  const L=el('div',{class:'list lvls fr'});
  for(const [v,t,d] of [['mic','A piano or keyboard near me','The game listens with your microphone. It will ask to use it.'],
    ...(NO_MIDI?[]:[['midi','A MIDI keyboard','Plug it in, the game finds it.']]),['keys','No piano right now','Play on the keys on the screen.']])

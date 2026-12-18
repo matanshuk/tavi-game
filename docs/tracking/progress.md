@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-19 01:15 | feature | TAVI logo moved from the home screen to the loading screen and the first-run welcome | Matan | B-1139 |
 | 2026-12-18 18:30 | feature | Home screen on a computer: back to the narrow, tall board, fits 1280x720 without scrolling | Matan | B-1137 |
 | 2026-12-18 18:21 | bug | Story map: BOSS label and boss pin clear of the gates; layout.js checks it | Matan | B-1136 |
 | 2026-12-18 18:21 | bug | No fi/ffi ligatures in the pixel fonts ("finds" read "Ands") | Matan | B-1135 |

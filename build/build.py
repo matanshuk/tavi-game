@@ -193,6 +193,8 @@ def _icon(sz):# whole-number scale of the 40x40 art, centred on the same teal (s
 for fn,sz in (('icon-512.png',512),('icon-192.png',192),('apple-touch-icon.png',180)): _icon(sz).save(os.path.join(ROOT,fn),'PNG',optimize=True)
 for fn,sz in (('favicon-32.png',32),('favicon-16.png',16)): _ic.convert('RGB').resize((sz,sz),Image.LANCZOS).save(os.path.join(ROOT,fn),'PNG',optimize=True)
 json.dump({'name':'Tavi: Piano Chord Adventure','short_name':'Tavi','start_url':'./index.html','scope':'./','display':'standalone','background_color':'#1a1020','theme_color':'#1a1020','icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'any'}]},open(os.path.join(ROOT,'manifest.webmanifest'),'w'),indent=1)
+# B-1139: the TAVI logo (the home screen's canvas logo, saved once as a PNG) shown on the loading screen and the first-run welcome; it loads before any bundle
+shutil.copyfile(AS+'/logo/logo.png',os.path.join(ROOT,'logo.png'))
 # Fonts (B-23): Press Start 2P, Silkscreen and Pixelify Sans (SIL OFL 1.1, from the npm @fontsource packages), self-hosted in fonts/ next to index.html.
 FONTS=[('Press Start 2P',400,'press-start-2p-latin-400-normal'),('Silkscreen',400,'silkscreen-latin-400-normal'),('Silkscreen',700,'silkscreen-latin-700-normal'),('Pixelify Sans',600,'pixelify-sans-latin-600-normal'),('Pixelify Sans',700,'pixelify-sans-latin-700-normal')]
 os.makedirs(os.path.join(ROOT,'fonts'),exist_ok=True)
