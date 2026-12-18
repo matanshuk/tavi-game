@@ -36,7 +36,7 @@ function grab(name) {
 }
 
 const NAMES = ['GB', 'tdx', 'EASY_GB1', 'EASY_CLOSE', 'gbFor', 'maxRun', 'VERDICT_MIN', 'MASTERED_MIN', 'MASTERED_AT', 'SOLID_AT', 'SHAKY_AT', 'RECENT_MAX', 'VERDICTS', 'chordVerdict', 'chordTrend', 'SCALES', 'SCALE_TRI', 'SCALE_SEV', 'scaleChords', 'COACH_MAX', 'HINTS', 'tipSeen', 'tipMark', 'tipOnce', 'tipSlide', 'LET', 'TYPES', 'RPC', 'pcOf', 'chord', 'SP', 'trans', 'UPG', 'simplify', 'CHAPTERS', 'PWORLDS', 'KEYED_LVL', 'keyLabel', 'FAMOUS',
-  'keyChords', 'PQUAL', 'PQSUS', 'pquals', 'CH', 'invert', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1A', 'S1B', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'I_INTRO', 'I_MIRROR', 'I_JOIN', 'I_BOSS', 'I_END', 'V_INTRO', 'V_AFTER', 'V_BOSS', 'V_END', 'V_MISS', 'ST', 'partyFor', 'partyEnd', 'qc', 'resolves', 'BT', 'STATIC_MECH'];
+  'keyChords', 'PQUAL', 'PQSUS', 'pquals', 'CH', 'invert', 'PLACE', 'SPEED_LV', 'speedPool', 'TIERS', 'BOSS', 'joinTxt', 'poleRounds', 'SCENES', 'WHO', 'S1A', 'S1B', 'S1', 'S4', 'S5', 'END', 'F_INTRO', 'F_CAGE', 'F_JOIN', 'F_BOSS', 'F_END', 'P_INTRO', 'P_BRIDGE', 'P_BOSS', 'P_END', 'C_INTRO', 'C_POLE', 'C_JOIN', 'C_DARK', 'C_BOSS', 'C_END', 'D_INTRO', 'D_AFTER', 'D_BOSS', 'D_END', 'I_INTRO', 'I_MIRROR', 'I_JOIN', 'I_BOSS', 'I_END', 'V_INTRO', 'V_AFTER', 'V_BOSS', 'V_END', 'V_MISS', 'ST', 'partyFor', 'partyEnd', 'qc', 'resolves', 'BT', 'STATIC_MECH', 'EAR_TYPES', 'EAR_SETS', 'EAR_KEYS', 'EAR_DSETS', 'EAR_NS', 'earProg', 'earDegChord'];
 const code = NAMES.map(grab).join(';\n') + ';\n({' + NAMES.join(',') + '})';
 const D = vm.runInNewContext(code, { W: 640, H: 360, GY: 294, FY: 306, TX: 170, opt: { tips: { off: 1 } }, saveOpt() {} });
 
@@ -351,6 +351,20 @@ if (uniq.length) {
   const mt = C.mergeProgress({ prog: { trial0: 2000 }, stats: {} }, { prog: { trial0: 1000 }, stats: {} });
   if (mt.prog.trial0 !== 1000) bad('mergeProgress', 'trial0 takes the earlier date');
   if (C.mergeProgress({ prog: { trial0: 2000 }, stats: {} }, { prog: {}, stats: {} }).prog.trial0 !== 2000) bad('mergeProgress', 'trial0 survives a merge with a save that has none'); }
+{ // B-1138: ear training asks only chord types the engine knows; quick picks use real types; each degree of both keys is a known chord, the right one; a question never repeats a chord back to back
+  const ids = new Set(D.EAR_TYPES.map(t => t.id));
+  for (const t of D.EAR_TYPES) if (!(t.q in D.TYPES)) bad('EAR_TYPES.' + t.id, 'quality "' + t.q + '" is not in TYPES');
+  for (const [n, set] of D.EAR_SETS) { if (set.length < 2) bad('EAR_SETS ' + n, 'a quick pick needs at least 2 types'); for (const id of set) if (!ids.has(id)) bad('EAR_SETS ' + n, 'unknown type ' + id); }
+  for (const [n, set] of D.EAR_DSETS) for (const d of set) if (!(d >= 1 && d <= 7)) bad('EAR_DSETS ' + n, 'degree out of 1..7: ' + d);
+  for (const key of Object.keys(D.EAR_KEYS)) { const K = D.EAR_KEYS[key]; if (K.iv.length !== 7 || K.q.length !== 7 || K.rn.length !== 7) bad('EAR_KEYS.' + key, 'needs 7 degrees');
+    for (let r = 0; r < 12; r++) for (let d = 1; d <= 7; d++) parses(D.earDegChord(r, key, d), 'ear ' + key + ' key in ' + D.SP[r]); }
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b), deg = (r, k) => [1, 2, 3, 4, 5, 6, 7].map(d => D.earDegChord(r, k, d));
+  if (!eq(deg(0, 'major'), D.scaleChords(0, 'major', false))) bad('EAR_KEYS.major', 'must match the major scale chords: ' + deg(0, 'major'));
+  if (!eq(deg(9, 'minor'), D.scaleChords(9, 'minor', false))) bad('EAR_KEYS.minor', 'must match the natural minor scale chords: ' + deg(9, 'minor'));
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const [, pool] of D.EAR_DSETS) for (const len of [3, 4, 5]) for (let i = 0; i < 50; i++) { const p = D.earProg(rnd, pool, len);
+    if (p.length !== len || p.some(d => !pool.includes(d)) || p.some((d, j) => j && d === p[j - 1]) || new Set(p).size < 2) { bad('earProg', 'bad question ' + p + ' from ' + pool); break; } }
+}
 const uniq2 = [...new Set(errs)];
 if (uniq2.length) { console.log(uniq2.length + ' problem(s) in the game data:\n- ' + uniq2.slice(0, 60).join('\n- ')); process.exit(1); }
 console.log('data ok: ' + Object.keys(D.CHAPTERS).length + ' chapters, ' + D.PWORLDS.length + ' practice worlds, ' + D.FAMOUS.length + ' famous progressions, speed levels, level test and practice keys');

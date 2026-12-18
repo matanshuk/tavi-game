@@ -25,6 +25,7 @@ function makeRun(cfg){
  // running imps are hard to read when it is fast: none on Hard/Master or in Speed climb
  const st=(n,gb,imp=.3,fl=.2)=>[{n,v:80,imp:(tier>=2||cfg.mode=='speed')?0:imp,flower:fl,gb:[gb],P:null}];
  if(cfg.mode=='practice'){
+  if(cfg.ear)return earRun(cfg,base,st);// B-1138: Ear training (91-ear.js)
   const pw=PWORLDS.find(w=>w.id==cfg.world),len=cfg.len||24;
   const wt=pw?(pw.lvl>=2&&tier>=3?3:pw.lvl):tier;
   const rk=pw&&pw.lvl>=KEYED_LVL?(cfg.rkey!=null?cfg.rkey:Math.random()*12|0):null;// B-1007: one random key of the 12 for the whole round
@@ -45,7 +46,7 @@ function makeRun(cfg){
 
 // ---------- flow ----------
 // B-1036: practice runs only. The eye shows the current chord's notes on the on-screen keys; with "Stop on each chord" (opt.stopEach, set before the run starts) the world waits at each sign until it is played,.
-function syncPractice(){const ms=G.mode=='micstage',pr=G.mode=='practice'||(ms&&!isGtr());$('bEye').hidden=!pr;$('bSet').hidden=ms;$('bEye').setAttribute('aria-pressed',String(!!G.eye));}
+function syncPractice(){const ms=G.mode=='micstage',pr=(G.mode=='practice'&&!earOn())||(ms&&!isGtr());$('bEye').hidden=!pr;$('bSet').hidden=ms;$('bEye').setAttribute('aria-pressed',String(!!G.eye));}
 $('bEye').onclick=()=>{G.eye=!G.eye;if(G.eye&&!kb.classList.contains('on')){if(!kbEls.size)buildKb();showKb(true);}syncPractice();paintKb();};
 function pause(on){if(setOver)return;G.paused=on;$('pz').hidden=!(on&&playing());if(!on)releaseAll();}
 function togglePause(){pause(!G.paused);}

@@ -13,6 +13,7 @@ function matchNow(c,since){
  return r;
 }
 function judge(dt){
+ if(earOn()){earJudge();return;}// B-1138: an ear training sign is judged in 91-ear.js
  const f=front();hint=new Set();
  if(!f){G.armed=null;return;}
  const dist=f.x-TX-20;
@@ -41,7 +42,7 @@ function comp(M,ib,c,sw){if(!Object.keys(PB).length)return;const v=voicing(c).rh
 function beatTick(){const e=Math.floor((T-G.beat0)/(BEAT/2));if(e===lastE)return;lastE=e;const ib=((e%8)+8)%8;if(ib%2==0)G.pulse=1;
  if(!ac||G.state=='dying')return;const boss=G.state=='boss';if(boss&&G.boss&&(G.boss.dead||G.boss.fin))return;
  if(ib%2==0&&!(boss&&G.boss.kind=='metro'))tone(ib==0?4186:3520,0,.03,inputNow=='mic'?.02:.03,'triangle');
- if(opt.music===false)return;
+ if(opt.music===false||earOn())return;// B-1138: no backing in ear training: its bass would give the chord away
  const mtone=(f,dt,d,v,ty,f2)=>tone(f,dt,d,v,ty,f2,musicBus),mnoise=(dt,d,v,hp)=>noise(dt,d,v,hp,musicBus);
  if(inputNow=='mic')return;   // with the mic only the ticks above: any groove the speakers play is heard by the mic, and hats alone already pushed false chords over the threshold (B-22 test)
  const f=G.armed||front(),c=f?f.ch:G.last,r=c?c.root:0,root=65.4*2**(r/12),M=G.music,sw=BEAT*.17;

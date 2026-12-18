@@ -8,6 +8,8 @@
 
 ## Not started
 
+- **M-1006 · Ear training versus: online rounds, sometimes with bots** · Matan, 2026-12-18: the ear training of B-1138 as a race (the same chord or progression for everyone, the fastest right answer gets the point), as Matan played it with friends. Decided: not on one shared screen; it waits for an online mode, where bots can fill a room when there are not enough players. · **Depends on:** accounts (Supabase) and a realtime channel for rooms. · **Open questions:** matchmaking or invite links, how bots answer (speed and accuracy per level), rewards, Premium or free. · **Not before:** B-1138 has been used for a while.
+
 
 ### M-2 · Multiplayer
 - **What and why:** playing with or against other people, to make practice social and give a reason to come back.

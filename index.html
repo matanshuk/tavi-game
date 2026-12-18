@@ -113,7 +113,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 #rot.show{display:flex}
 #rot .ph{width:56px;height:96px;box-sizing:border-box;border:6px solid #ffc23d;background:#2b1a12;box-shadow:4px 4px 0 #000,inset 0 -10px 0 #1fb5a5;animation:rotTurn 1.8s steps(6) infinite}
 #rot[data-want=landscape] .ph{animation-name:rotTurnL}
-#rot b{display:block;color:#ffc23d;margin-bottom:6px;font-size:var(--fh2)}
+#rot b{display:block;color:#ffc23d;margin-bottom:6px;font:var(--fh2)/1.4 var(--px)}
 @keyframes rotTurn{0%,20%{transform:rotate(90deg)}80%,100%{transform:rotate(0)}}
 @keyframes rotTurnL{0%,20%{transform:rotate(0)}80%,100%{transform:rotate(90deg)}}
 
@@ -208,7 +208,7 @@ h1{color:#c2451f;text-shadow:3px 3px 0 #2b1a12;font:var(--fh1)/1.2 var(--px)}
 #logo{width:min(100%,512px);height:auto;aspect-ratio:256/96;image-rendering:pixelated;margin:-6px auto 0;display:block}
 #hubInfo{font-size:var(--fs);color:#3a1e08}
 #hubInfo{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:var(--fs)}
-#hubInfo .kv{white-space:nowrap}#hubInfo .skRisk{flex-basis:100%;line-height:1.2;text-align:center;white-space:normal;color:#ffb347;opacity:1}/* B-1121: the streak in danger, on its own line */#hubInfo i,#hubInfo b{font-style:normal;font-weight:normal}
+#hubInfo .kv{white-space:nowrap}#hubInfo .skRisk{flex-basis:100%;line-height:1.2;text-align:center;white-space:normal;color:#7a1503;opacity:1}/* B-1121: the streak in danger, on its own line */#hubInfo i,#hubInfo b{font-style:normal;font-weight:normal}
 #btns button{min-width:44px;min-height:38px;display:grid;place-items:center;padding:0;font:600 var(--fbtn)/1.25 var(--pf)}
 #btns button img{width:24px;height:24px;image-rendering:pixelated;display:block}
 .chk input[type=checkbox]{appearance:none;-webkit-appearance:none;width:48px;height:24px;flex:none;margin:0;background:var(--ui-toff) center/100% 100% no-repeat;image-rendering:pixelated;cursor:pointer;border:0}
@@ -573,6 +573,14 @@ html.big .seg button,html.big .seg3 button{padding-left:22px;padding-right:22px}
 @media (orientation:landscape) and (max-height:340px){#menu .card:not(.hot){padding-bottom:11px}#menu .card img{width:18px;height:18px}#menu .card.hot img{width:30px;height:30px}#menu .card.hot,html.big #menu .card.hot{padding-top:6px;padding-bottom:6px}#menu .card.wide:not(.hot){padding-top:6px;padding-bottom:8px}#menu .sub{display:none}}
 @media (orientation:landscape) and (max-height:340px){#menu .hub{gap:2px}#menu .panel{row-gap:0}}
 @media (orientation:landscape) and (max-height:340px){#menu .panel>.hub{gap:2px}}
+/* B-1138: Ear training (91-ear.js): the setup screen and the answer bar under the stage */
+.earMode,.earWhat{justify-content:center}
+.earPad button{min-width:56px;min-height:56px;padding:8px 10px;display:grid;align-content:center;gap:4px;font:var(--fh2)/1.1 var(--px)}.earPad small{font:var(--fs)/1.2 var(--pf)}
+html.big .earPad button{padding:8px 14px}
+#earBar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:stretch;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#120a16;touch-action:manipulation}
+#earBar[hidden]{display:none}
+#earBar button{min-height:44px;min-width:64px;padding:4px 12px;font:600 var(--fbtn)/1.2 var(--pf)}
+#earBar .earDeg{display:grid;align-content:center;gap:2px;min-width:52px;font:var(--fh2)/1.1 var(--px)}#earBar .earDeg small{font:var(--fs)/1.1 var(--pf)}
 </style>
 </head>
 <body>
@@ -656,6 +664,7 @@ html.big .seg button,html.big .seg3 button{padding-left:22px;padding-right:22px}
  </div>
 </div>
 <div id="kb"></div>
+<div id="earBar" hidden></div>
 
 <!-- Images and UI kit come from a script next to this page (written by build/build.py): fetched in parallel, cached between visits. -->
 <script src="tavi-core.js?v=0624abb9"></script>
@@ -980,7 +989,7 @@ function musicPlayer(c,out,id){const T=musicCompile(id),D=T.D,lp=c.createBiquadF
 // the first tap anywhere creates and starts the audio (so the menu music can start without opening a screen first); until then nothing plays: iPhone rules
 addEventListener('click',()=>{if(!ac)ensureAudio();if(ac.state=='suspended')ac.resume().catch(()=>{});},true);
 const MUSIC={id:null,gain:null,h:null,old:[]};
-const musicWanted=()=>!!ac&&ac.state=='running'&&opt.music!==false&&!opt.mute&&!playing()&&G.state!='dying'&&!document.hidden;
+const musicWanted=()=>!!ac&&ac.state=='running'&&opt.music!==false&&!opt.mute&&!playing()&&G.state!='dying'&&!document.hidden&&!earOpen();
 // which track fits the screen (B-1107): a story scene = story, every other screen (home, map, practice, results, the end card...) = menu, so moving between them never restarts the melody
 const musicScreen=()=>G.state=='story'&&!$('story').hidden?'story':'menu';
 function musicRetire(now,tau){const M=MUSIC;if(!M.h)return;M.h.halt();M.gain.gain.cancelScheduledValues(now);M.gain.gain.setValueAtTime(M.gain.gain.value,now);M.gain.gain.setTargetAtTime(0,now,tau);M.old.push({h:M.h,g:M.gain,at:now+tau*6});M.h=M.gain=M.id=null;}
@@ -1331,7 +1340,7 @@ const keyHtml=(m,white)=>white?'<b>'+LET[m%12]+'</b>':'';// B-1027: only the not
 function buildKb(){kb.innerHTML='';kbEls.clear();const WK=[0,2,4,5,7,9,11],top=innerWidth<700?72:84,wh=[];for(let m=60;m<top;m++)if(WK.includes(m%12))wh.push(m);const ww=100/wh.length;
  wh.forEach((m,i)=>{const d=document.createElement('div');d.className='k w';d.style.left=i*ww+'%';d.style.width=ww+'%';d.innerHTML=keyHtml(m,true);d.dataset.m=m;kb.appendChild(d);kbEls.set(m,d);});
  for(let m=60;m<top;m++)if(!WK.includes(m%12)){const i=wh.indexOf(m-1);const d=document.createElement('div');d.className='k b';d.style.left=(i+.66)*ww+'%';d.style.width=ww*.68+'%';d.innerHTML=keyHtml(m,false);d.dataset.m=m;kb.appendChild(d);kbEls.set(m,d);}paintKb();}
-const hintsOn=()=>(opt.hints&&!(playing()&&G.tier>=2))||(!!G.eye&&playing());// B-1036: the eye button shows the notes of the current chord in a practice run, whatever the hints setting says
+const hintsOn=()=>!(playing()&&earOn())&&((opt.hints&&!(playing()&&G.tier>=2))||(!!G.eye&&playing()));// B-1036: the eye button shows the notes of the current chord in a practice run, whatever the hints setting says
 function paintKb(){for(const [m,d] of kbEls){d.classList.toggle('on',held.has(m));d.classList.toggle('hint',hintsOn()&&hint.has(m%12));}}
 const ptr=new Map();
 kb.addEventListener('pointerdown',e=>{const el=e.target.closest('.k');if(!el)return;kb.setPointerCapture(e.pointerId);const m=+el.dataset.m;ptr.set(e.pointerId,m);press(m,'keys');});
@@ -1540,6 +1549,21 @@ const HINTS={
  story:'Your journey: beat each boss to open the next world.',
  practice:'Drill the chords you miss: they are in the weak-chord drill.',
  progress:'Your streak grows when you reach your daily goal. Come back tomorrow!'};
+
+// B-1138: Ear training (Practice > Ear training, 91-ear.js). Tavi plays, the player names what they heard with buttons (no piano or mic needed).
+// EAR_TYPES: the chord types a "Chord types" round can ask (q = the suffix in TYPES); EAR_SETS: the quick picks (Matan's game with friends: major, minor, sus, dim).
+const EAR_TYPES=[{id:'maj',q:'',n:'Major'},{id:'min',q:'m',n:'Minor'},{id:'sus4',q:'sus4',n:'Sus4'},{id:'sus2',q:'sus2',n:'Sus2'},{id:'dim',q:'dim',n:'Dim'},{id:'aug',q:'aug',n:'Aug'},
+ {id:'7',q:'7',n:'7'},{id:'maj7',q:'maj7',n:'Maj7'},{id:'m7',q:'m7',n:'m7'},{id:'m7b5',q:'m7b5',n:'m7b5'},{id:'dim7',q:'dim7',n:'Dim7'}];
+const EAR_SETS=[['Major, minor',['maj','min']],['+ sus, dim',['maj','min','sus4','dim']],['All triads',['maj','min','sus4','sus2','dim','aug']],['7th chords',['7','maj7','m7','m7b5']]];
+// "Progressions": the chord on each degree (1 to 7) of a major or natural-minor key, as a suffix in TYPES and as a Roman numeral
+const EAR_KEYS={major:{iv:[0,2,4,5,7,9,11],q:['','m','m','','','m','dim'],rn:['I','ii','iii','IV','V','vi','vii°']},
+ minor:{iv:[0,2,3,5,7,8,10],q:['m','dim','','m','m','',''],rn:['i','ii°','III','iv','v','VI','VII']}};
+const EAR_DSETS=[['1 4 5',[1,4,5]],['1 4 5 6',[1,4,5,6]],['1 2 4 5 6',[1,2,4,5,6]],['All 7',[1,2,3,4,5,6,7]]];
+const EAR_NS=[12,24];
+// a question of len degrees from the pool (rnd() in [0,1)): never the same chord twice in a row, and never one chord only
+function earProg(rnd,pool,len){for(;;){const out=[];while(out.length<len){const d=pool[Math.floor(rnd()*pool.length)];if(d!==out[out.length-1])out.push(d);}if(new Set(out).size>1||pool.length<2)return out;}}
+// the chord name of degree d (1..7) in a key (root 0..11, 'major' or 'minor')
+function earDegChord(root,key,d){const K=EAR_KEYS[key]||EAR_KEYS.major;return SP[(root+K.iv[d-1])%12]+K.q[d-1];}
 // 40-game.js (gameplay): Game state: chord stats, badges, saved progress, the day log and streak, the run state G, the hero and party, signs and hits, success and fail.
 // chord stats for weak-chord practice (kept on this device)
 let stats={};try{stats=JSON.parse(localStorage.getItem('tavi-stats')||'{}');}catch(e){}
@@ -1921,6 +1945,7 @@ function matchNow(c,since){
  return r;
 }
 function judge(dt){
+ if(earOn()){earJudge();return;}// B-1138: an ear training sign is judged in 91-ear.js
  const f=front();hint=new Set();
  if(!f){G.armed=null;return;}
  const dist=f.x-TX-20;
@@ -1949,7 +1974,7 @@ function comp(M,ib,c,sw){if(!Object.keys(PB).length)return;const v=voicing(c).rh
 function beatTick(){const e=Math.floor((T-G.beat0)/(BEAT/2));if(e===lastE)return;lastE=e;const ib=((e%8)+8)%8;if(ib%2==0)G.pulse=1;
  if(!ac||G.state=='dying')return;const boss=G.state=='boss';if(boss&&G.boss&&(G.boss.dead||G.boss.fin))return;
  if(ib%2==0&&!(boss&&G.boss.kind=='metro'))tone(ib==0?4186:3520,0,.03,inputNow=='mic'?.02:.03,'triangle');
- if(opt.music===false)return;
+ if(opt.music===false||earOn())return;// B-1138: no backing in ear training: its bass would give the chord away
  const mtone=(f,dt,d,v,ty,f2)=>tone(f,dt,d,v,ty,f2,musicBus),mnoise=(dt,d,v,hp)=>noise(dt,d,v,hp,musicBus);
  if(inputNow=='mic')return;   // with the mic only the ticks above: any groove the speakers play is heard by the mic, and hats alone already pushed false chords over the threshold (B-22 test)
  const f=G.armed||front(),c=f?f.ch:G.last,r=c?c.root:0,root=65.4*2**(r/12),M=G.music,sw=BEAT*.17;
@@ -2872,7 +2897,7 @@ function drawObs(o){
  else if(o.type=='swing'){const bk=G.boss?G.boss.kind:'metro';if(!o.dead&&o.x>TX-40){const al=o.x<TX?Math.max(0,(o.x-TX+40)/40):1;if(['willow','bell','shadow','prism','static','jukebox'].includes(bk)){g.globalAlpha=al;drawSwing(o,bk);g.globalAlpha=1;}else fxDraw('x7k',Math.floor(T*12)%6,o.x,FY-38,.8,al);}o.top=FY-80;}
  else if(o.type=='note'){if(!o.dead)drawNote(o.x,o.y,G.boss&&G.boss.kind);o.top=o.y-30;}
  // chord sign: plank above the obstacle, text on the HUD layer
- if(o.st=='come'||(o.st=='ok'&&T-o.t<.4)){const m=META.sign,s=.75,hh=Math.round(m.fh*s);let w=signW(o.ch.name),sy=Math.round(Math.min(o.top-6,FY-70)-hh+(o===G.armed?Math.sin(T*8):0)+(o.sink?Math.round(sk*34):0));
+ const ef=earShown(o);if(o.st=='come'||(o.st=='ok'&&T-o.t<.4)||ef){const m=META.sign,s=earOn()?EAR_SIGN_S:.75,hh=Math.round(m.fh*s);let w=ef?earSignW(ef.nm):signW(earHide(o)?'?':o.ch.name),sy=Math.round(Math.min(o.top-6,FY-70)-hh+(o===G.armed?Math.sin(T*8):0)+(o.sink?Math.round(sk*34):0));
   // the Crystal Prism shows the sign three times (two fake): a stack of three, the true one in a random slot; the lowest slot sits where a normal sign would
   if(o.pr&&o.st=='come'){const P=o.pr,st=hh+2;P.slots=[];for(let k=0;k<3;k++){const y=sy-(2-k)*st,nm=P.names[k],ww=P.echo&&k!=P.slot?signW('??'):signW(nm);P.slots.push({y,w:ww,nm,real:k==P.slot});g.globalAlpha=fade*(k==P.slot||P.echo?1:.62);sign3(g,Math.round(o.x-ww/2),y,ww,hh);}g.globalAlpha=1;sy=P.slots[P.slot].y;w=P.slots[P.slot].w;o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;}
   else{o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;g.globalAlpha=fade;sign3(g,Math.round(o.x-w/2),sy,w,hh);g.globalAlpha=1;}}
@@ -2924,13 +2949,14 @@ function drawHud(){
   if(stroke){h.lineWidth=Math.max(stroke*f/size,2/K*Math.ceil(dpr));h.strokeStyle='#2b1a12';h.lineJoin='miter';h.strokeText(s,x,y);}h.fillStyle=col;h.fillText(s,x,y);};
  const row=(toks,x,y)=>{h.font='8px '+PX;const sp=8,ws=toks.map(t=>h.measureText(t[0]).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(toks.length-1);let cx=x-tot/2;h.textAlign='left';toks.forEach((t,i)=>{txt(t[0],cx,y,8,t[1],3);cx+=ws[i]+sp;});h.textAlign='center';};
  const fb=inputNow=='keys'||inputNow=='midi';
- for(const o of G.obs){if(o.sx==null||!(o.st=='come'||(o.st=='ok'&&T-o.t<.4)))continue;const cx=o.sx,cy=o.sy+o.sh*.56;
+ for(const o of G.obs){const ef=earShown(o);if(o.sx==null||!(o.st=='come'||(o.st=='ok'&&T-o.t<.4)||ef))continue;const cx=o.sx,cy=o.sy+o.sh*.56;
+  if(ef){const sz=ef.nm.length<=3?16:ef.nm.length<=5?12:8;txt(ef.nm,cx,earTxtY(o,sz),sz,ef.col,sz>=12?4:3);continue;}// B-1138: after the answer the ear training sign shows its chord instead of "?"
   if(o.st=='ok'){txt('OK',cx,Math.round(cy+4),8,'#7be08a',3);continue;}
-  const pr=o.pr&&o.pr.slots?o.pr:null,nm=o.ch.name,sz=nm.length<=3?16:nm.length<=5?12:8,armed=o===G.armed;txt(nm,cx,Math.round(cy+sz/2),sz,armed?'#ffd56b':'#fff4dc',sz>=12?4:3);if(o.nz&&o.x-TX-20>110)staticCover(h,cx-o.sw/2,o.sy,o.sw,o.sh,o.nz,o.x);
+  const pr=o.pr&&o.pr.slots?o.pr:null,nm=earHide(o)?'?':o.ch.name,sz=nm.length<=3?16:nm.length<=5?12:8,armed=o===G.armed;txt(nm,cx,earOn()?earTxtY(o,sz):Math.round(cy+sz/2),sz,armed?'#ffd56b':'#fff4dc',sz>=12?4:3);if(o.nz&&o.x-TX-20>110)staticCover(h,cx-o.sw/2,o.sy,o.sw,o.sh,o.nz,o.x);
   if(pr)for(const k of pr.slots){if(k.real)continue;const n2=pr.echo?'?':k.nm,s2=n2.length<=3?16:n2.length<=5?12:8;h.globalAlpha=pr.echo?1:.7;txt(n2,cx,Math.round(k.y+o.sh*.56+s2/2),s2,'#d8d0f0',s2>=12?4:3);h.globalAlpha=1;}
   let shown=false;
   // mistake feedback: right notes in green, missing ones dim, wrong ones in red
-  if(armed&&fb&&!pr){const s=freshPcs(o.armT-.5);for(const [m] of held)s.add(m%12);if(s.size){shown=true;const toks=o.ch.pcs.map(p=>[hintsOn()||s.has(p)?LET[p]:'?',s.has(p)?'#7be08a':'#9a8f99']);for(const p of s)if(!o.ch.pcs.includes(p))toks.push(['x'+LET[p],'#ff6b6b']);row(toks,cx,o.sy+o.sh+11);}}
+  if(armed&&fb&&!pr&&!earOn()){const s=freshPcs(o.armT-.5);for(const [m] of held)s.add(m%12);if(s.size){shown=true;const toks=o.ch.pcs.map(p=>[hintsOn()||s.has(p)?LET[p]:'?',s.has(p)?'#7be08a':'#9a8f99']);for(const p of s)if(!o.ch.pcs.includes(p))toks.push(['x'+LET[p],'#ff6b6b']);row(toks,cx,o.sy+o.sh+11);}}
   if(!shown&&!pr&&o.showNotes&&hintsOn())txt(o.ch.pcs.map(p=>LET[p]).join(' '),cx,o.sy+o.sh+11,8,'#fff4dc',3);
   // time ring: how long until it reaches you
   if(armed&&o.win){const k=Math.max(0,Math.min(1,(o.x-TX-20)/o.win)),rx=cx-o.sw/2-9,ry=cy;h.lineWidth=3;h.strokeStyle='#2b1a12';h.beginPath();h.arc(rx,ry,6,0,7);h.stroke();h.strokeStyle=k>.5?'#7be08a':k>.25?'#ffd56b':'#ff6b4a';h.lineWidth=2;h.beginPath();h.arc(rx,ry,6,-Math.PI/2,-Math.PI/2+k*Math.PI*2);h.stroke();}
@@ -3157,6 +3183,7 @@ function makeRun(cfg){
  // running imps are hard to read when it is fast: none on Hard/Master or in Speed climb
  const st=(n,gb,imp=.3,fl=.2)=>[{n,v:80,imp:(tier>=2||cfg.mode=='speed')?0:imp,flower:fl,gb:[gb],P:null}];
  if(cfg.mode=='practice'){
+  if(cfg.ear)return earRun(cfg,base,st);// B-1138: Ear training (91-ear.js)
   const pw=PWORLDS.find(w=>w.id==cfg.world),len=cfg.len||24;
   const wt=pw?(pw.lvl>=2&&tier>=3?3:pw.lvl):tier;
   const rk=pw&&pw.lvl>=KEYED_LVL?(cfg.rkey!=null?cfg.rkey:Math.random()*12|0):null;// B-1007: one random key of the 12 for the whole round
@@ -3177,7 +3204,7 @@ function makeRun(cfg){
 
 // ---------- flow ----------
 // B-1036: practice runs only. The eye shows the current chord's notes on the on-screen keys; with "Stop on each chord" (opt.stopEach, set before the run starts) the world waits at each sign until it is played,.
-function syncPractice(){const ms=G.mode=='micstage',pr=G.mode=='practice'||(ms&&!isGtr());$('bEye').hidden=!pr;$('bSet').hidden=ms;$('bEye').setAttribute('aria-pressed',String(!!G.eye));}
+function syncPractice(){const ms=G.mode=='micstage',pr=(G.mode=='practice'&&!earOn())||(ms&&!isGtr());$('bEye').hidden=!pr;$('bSet').hidden=ms;$('bEye').setAttribute('aria-pressed',String(!!G.eye));}
 $('bEye').onclick=()=>{G.eye=!G.eye;if(G.eye&&!kb.classList.contains('on')){if(!kbEls.size)buildKb();showKb(true);}syncPractice();paintKb();};
 function pause(on){if(setOver)return;G.paused=on;$('pz').hidden=!(on&&playing());if(!on)releaseAll();}
 function togglePause(){pause(!G.paused);}
@@ -3528,9 +3555,9 @@ addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloud
 $('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
 $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.12 · ef99ec0';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.12 · d55a917';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
-function openScr(k){scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',onb:'settings',feedback:fbBack}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
+function openScr(k){scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',ear:'practice',onb:'settings',feedback:fbBack}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 $('fbHome').onclick=()=>{fbBack='';openScr('feedback');};
 $('trialLine').onclick=()=>openScr('premium');
@@ -3773,7 +3800,8 @@ SCR.practice=B=>{$('scrT').textContent='Practice';
   const shot=()=>{try{img.src=worldShot(w.skin,1,380,320,180).toDataURL();}catch(e){}};allLoaded?shot():ready.then(shot);}}
  const L=el('div',{class:'list'});
  const w=weakList(6);if(w.length){const anyM=w.some(wkMastered);L.append(el('div',{class:'item wkItem'},el('div',{},el('h3',{},'Your weak chords'),el('div',{class:'weak'},...w.map(n=>wkMastered(n)?el('span',{class:'got'},n,el('button',{type:'button',class:'wkX','aria-label':'Remove '+n+' from weak chords',title:'Right '+WK_CLEAR+' times in a row: remove it',on:{click:e=>{e.stopPropagation();wkRemove(n);openScr('practice');}}},'\u00D7')):el('span',{},n))),anyM?el('p',{class:'note'},'\u2713 = right '+WK_CLEAR+' times in a row. Tap \u00D7 to remove it; a new miss brings it back.'):null),el('div',{class:'acts'},btn('Drill them',()=>begin({mode:'practice',world:'free',src:'weak',len:24})))));}// B-1088: a mastered chord gets a remove button
- B.append(el('p',{class:'note'},'Your level: '+TIERS[opt.tier].name+'. Every world has its own level and chord style. Practice never ends in game over.'),stopRow(),el('h2',{class:'sech'},'Practice worlds'),...secs,L,el('button',{class:'go bigfree',on:{click:()=>openScr('free')}},'Free practice',el('small',{},'Pick a scale or random chords, chord types, tempo and length')));};
+ B.append(el('p',{class:'note'},'Your level: '+TIERS[opt.tier].name+'. Every world has its own level and chord style. Practice never ends in game over.'),stopRow(),el('h2',{class:'sech'},'Practice worlds'),...secs,L,el('button',{class:'go bigfree',on:{click:()=>openScr('free')}},'Free practice',el('small',{},'Pick a scale or random chords, chord types, tempo and length')),
+  el('button',{class:'go bigfree earGo',on:{click:()=>openScr('ear')}},'Ear training',el('small',{},'Hidden chords on the signs: hear them, then play or guess them')));};// B-1138
 let FREE={src:'scale',skey:0,scale:'major',key:0,minor:false,sev:false,quals:['maj','min'],bass:'root',len:16,bpm:0};
 try{Object.assign(FREE,JSON.parse(localStorage.getItem('tavi-free')||'{}'));}catch(e){}
 if(FREE.inv)FREE.bass='other';delete FREE.inv;delete FREE.roots;
@@ -3982,6 +4010,103 @@ SCR.onb=B=>{$('scrT').textContent='Welcome to TAVI';
    ...(NO_MIDI?[]:[['midi','A MIDI keyboard','Plug it in, the game finds it.']]),['keys','No piano right now','Play on the keys on the screen.']])
   L.append(el('button',{class:'card lvl',type:'button','data-in':v,on:{click:()=>firstRun(v)}},el('b',{},t),el('small',{},d)));
  B.append(L,el('p',{class:'note frNote'},'You can change this any time in Settings.'));};
+// 91-ear.js (gameplay): B-1138 Ear training (Practice > Ear training) as a game stage. Each sign shows "?" and Tavi plays its chord; the player answers, a right answer reveals the
+// chord and attacks, a miss reveals the chord. "Play it": play what you heard (mic, MIDI or keys). "Guess it": tap the answer in a bar under the stage, no piano needed.
+// What you hear: chord types the player picks (major, minor, sus, dim...), or chords of a key by degree (1-7, the 1 chord sounds first each time). Tables in 35-data.js (EAR_*).
+let EAR={ear:'guess',what:'types',types:['maj','min'],degs:[1,4,5],key:'major',rkey:true,len:12};
+try{Object.assign(EAR,JSON.parse(localStorage.getItem('tavi-ear')||'{}'));}catch(e){}
+const earSave=()=>{try{localStorage.setItem('tavi-ear',JSON.stringify(EAR));}catch(e){}};
+const EAR_WAIT=15,EAR_CH_S=1.3,EAR_REF_S=1;// seconds: how long a sign waits for an answer after its chord, a chord, the 1 chord before it (progressions)
+const earOpen=()=>scrKey=='ear'&&!$('scr').hidden;// the menu music waits while the ear screen is open (20-audio.js musicWanted)
+const earOn=()=>!!(G.run&&G.run.ear)&&G.mode=='practice';
+const earHide=o=>earOn()&&o.st=='come';// the sign shows "?" until it is answered (65-draw.js)
+// after the answer the "?" on the sign becomes the chord and the sign stays a moment: green when right, red when missed
+const EAR_SHOW_S=1.8;
+// ear training signs are taller (scale EAR_SIGN_S, the others .75), and the shown chord gets a wider sign than signW gives, so the name clears the wooden ends (about 19 px each) and the top and bottom edges
+const EAR_SIGN_S=1;
+function earSignW(n){const sz=txtPx(n.length<=3?16:n.length<=5?12:8);return Math.max(72,Math.ceil(n.length*sz+56));}
+// the text baseline that puts the glyphs (Press Start 2P: 7 of 8 rows above a blank row) in the middle of the board (rows 7 to 33 of the 36-px sign)
+const EAR_TXT_DY=0;
+function earTxtY(o,sz){return Math.round(o.sy+o.sh*20/36+txtPx(sz)*9/16)+EAR_TXT_DY;}
+function earShown(o){if(!earOn()||(o.st!='ok'&&o.st!='bad')||o.earT==null||T-o.t>EAR_SHOW_S)return null;return {nm:o.ch.name,col:o.st=='ok'?'#7be08a':'#ff8f6b'};}
+let earVoices=[];
+function earHush(){if(!ac)return;const t=ac.currentTime;for(const v of earVoices){try{v.e.gain.cancelScheduledValues(t);v.e.gain.setTargetAtTime(0,t,.04);v.os.forEach(o=>o.stop(t+.3));}catch(e){}}earVoices=[];}
+// one note (midi m) at t seconds from now for d seconds: the piano samples, else a soft synth until they have loaded
+function earNote(m,t,d,v=.5){const pv=pianoVoice(m,v,t,bus);if(pv){const T_=ac.currentTime+t+d;pv.e.gain.setValueAtTime(v*.9,T_);pv.e.gain.setTargetAtTime(0,T_,.15);pv.os[0].stop(T_+1);earVoices.push(pv);return;}
+ tone(440*2**((m-69)/12),t,d+.4,.05,'triangle');}
+function earPlay(ns,t,d){ns.forEach((m,i)=>earNote(m,t+i*.012,d,i==0&&ns.length>3?.42:.5));}
+// close voicing in root position (no inversions), the root an octave lower in the bass
+function earVoice(root,q){const iv=TYPES[q];let lo=55+((root-55)%12+12)%12;if(lo>62)lo-=12;const rh=iv.map(i=>lo+i);return [lo-12,...rh];}
+function earType(id){return EAR_TYPES.find(t=>t.id==id)||EAR_TYPES[0];}
+const earTypeOf=c=>(EAR_TYPES.find(t=>t.q==c.q)||EAR_TYPES[0]).id;
+// what the answer is called: a type name (Minor) or a degree (6 · vi)
+function earLabel(c){const R=G.run;if(R.earWhat=='prog'){const d=R.earDeg[c.name];return d+' ('+EAR_KEYS[R.earKm].rn[d-1]+')';}return earType(earTypeOf(c)).n;}
+// ---- the run (80-flow.js makeRun calls earRun for a practice cfg with ear set) ----
+function earRun(cfg,base,st){const prog=cfg.what=='prog',km=EAR_KEYS[cfg.key]?cfg.key:'major',key=prog&&cfg.rkey?Math.random()*12|0:0,degOf={};
+ if(prog)for(const d of cfg.degs)degOf[earDegChord(key,km,d)]=d;
+ const src=prog?()=>earProg(Math.random,cfg.degs,4).map(d=>earDegChord(key,km,d)):()=>[0,1,2,3].map(()=>SP[Math.random()*12|0]+earType(pick(cfg.types)).q);
+ const how=cfg.ear=='play'?'Listen, then play it':'Listen, then tap what it is';
+ return {...base,ear:cfg.ear=='play'?'play':'guess',earWhat:prog?'prog':'types',earTypes:cfg.types.slice(),earDegs:cfg.degs.slice().sort(),earKey:key,earKm:km,earDeg:degOf,
+  world:'meadow',music:'meadow',bpm:60,stages:st(cfg.len,4,0,.2),src,free:true,len:cfg.len,stop:true,title:'Ear training',keyName:prog?keyLabel(key):null,
+  banner:[['Ear training',(prog?'Key of '+keyLabel(key)+' '+km+' · ':'')+how]]};}
+// the chord of a sign (after the 1 chord of the key, for progressions); the answer counts only after it has sounded
+function earSound(f){if(!ac)return;earHush();const R=G.run;let t=.05;
+ if(R.earWhat=='prog'){const c=CH[earDegChord(R.earKey,R.earKm,1)];earPlay(earVoice(c.root,c.q),t,EAR_REF_S*.9);t+=EAR_REF_S;}
+ earPlay(earVoice(f.ch.root,f.ch.q),t,EAR_CH_S);f.earT=T+t+.5;f.earBar=0;}
+// called by judge() (50-loop.js) instead of the normal judging in an ear run
+function earJudge(){const f=front();hint=new Set();if(!f){G.armed=null;return;}
+ if(G.armed!==f&&f.x<W-24){G.armed=f;f.armT=T;f.earAt=Math.max(T+.15,G.earFree||0);}
+ if(G.armed!==f)return;
+ if(f.earT==null){if(T>=f.earAt)earSound(f);return;}
+ if(T<f.earT)return;
+ if(!f.earBar){f.earBar=1;if(inputNow=='mic')strikeBar=det.clk;}// the mic must not count the game's own chord: only a strike after it
+ if(G.run.ear=='play'&&matchNow(f.ch,f.earT)){earWin(f);return;}
+ if(T-f.earT>EAR_WAIT)earLose(f);}
+function earWin(f){success(f);if(G.run.ear=='guess'&&G.run.earWhat=='prog')popText(earLabel(f.ch),f.x,FY-124,'#7be08a');G.earFree=T+.9;}
+function earLose(f){fail(f,G.run.earWhat=='prog'?earLabel(f.ch):'Miss');G.earFree=T+2.4;
+ after(.35,()=>{if(earOn()&&ac){earHush();earPlay(earVoice(f.ch.root,f.ch.q),.02,EAR_CH_S);}});}
+// a tap in the answer bar (or a number key): right attacks, wrong shows the chord
+function earPick(a){const f=G.armed;if(!earOn()||G.run.ear!='guess'||G.state!='play'||G.paused||!f||f.st!='come'||f.earT==null)return;
+ const right=G.run.earWhat=='prog'?G.run.earDeg[f.ch.name]==a:earTypeOf(f.ch)==a;right?earWin(f):earLose(f);}
+function earAgain(){const f=G.armed;if(earOn()&&G.state=='play'&&f&&f.st=='come'&&f.earT!=null)earSound(f);}
+function earGiveUp(){const f=G.armed;if(earOn()&&G.state=='play'&&f&&f.st=='come'&&f.earT!=null&&T>=f.earT)earLose(f);}
+// the bar under the stage: Again, and the answers (Guess it) or Show me (Play it); built once per run, shown only while the stage plays
+const earBar=$('earBar');let earBarRun=null;
+function earBarSync(){const on=earOn()&&(G.state=='play'||G.state=='dying');
+ if(on&&earBarRun!==G.run){earBarRun=G.run;const R=G.run;earBar.innerHTML='';
+  const b=(t,f,cls='ghost',s)=>{const x=el('button',{type:'button',class:cls},t,s?el('small',{},s):null);x.addEventListener('pointerdown',e=>{e.preventDefault();f();});x.addEventListener('click',e=>{if(e.detail===0)f();});return x;};
+  earBar.append(b('\u25B6 Again',earAgain,'ghost earAg'));
+  if(R.ear=='guess'){if(R.earWhat=='prog')for(const d of R.earDegs)earBar.append(b(String(d),()=>earPick(d),'ghost earAns earDeg',EAR_KEYS[R.earKm].rn[d-1]));else for(const id of R.earTypes)earBar.append(b(earType(id).n,()=>earPick(id),'ghost earAns'));
+   if(kb.classList.contains('on'))showKb(false);}
+  else earBar.append(b('Show me',earGiveUp,'ghost earGu'));
+  [...earBar.querySelectorAll('.earAns')].forEach((x,i)=>x.dataset.v=String(R.earWhat=='prog'?R.earDegs[i]:R.earTypes[i]));}
+ if(earBar.hidden==on){earBar.hidden=!on;requestAnimationFrame(resize);}
+ if(!on&&!earOn())earBarRun=null;}
+setInterval(earBarSync,150);
+// number keys answer in Guess it (1 = the first button), Enter plays the chord again
+addEventListener('keydown',e=>{if(!earOn()||G.state!='play'||e.repeat)return;const n=/^Digit([1-9])$/.exec(e.code);
+ if(n&&G.run.ear=='guess'){const L=G.run.earWhat=='prog'?G.run.earDegs:G.run.earTypes,a=L[+n[1]-1];if(a!=null)earPick(a);}
+ else if(e.code=='Enter')earAgain();
+ else return;
+ e.preventDefault();e.stopImmediatePropagation();},true);
+// ---- the setup screen ----
+function earDraw(){if(scrKey!='ear')return;const B=$('scrB');B.innerHTML='';SCR.ear(B);}
+function earStart(){earSave();begin({mode:'practice',world:'free',ear:EAR.ear,what:EAR.what,types:EAR.types.slice(),degs:EAR.degs.slice(),key:EAR.key,rkey:EAR.rkey,len:EAR.len});}
+SCR.ear=B=>{$('scrT').textContent='Ear training';const T_=EAR.what=='types';
+ B.append(el('p',{class:'note'},'Every sign hides its chord. Listen: name it right and you attack, miss and the sign shows what it was.'),
+  el('div',{class:'lab'},'How you answer'),seg([['guess','Guess it'],['play','Play it']],()=>EAR.ear,v=>{EAR.ear=v;earSave();earDraw();},'chips earMode'),
+  el('p',{class:'note'},EAR.ear=='play'?'Play the chord you heard on your piano (or the on-screen keys).':'Tap what you heard in the bar under the stage. No piano needed.'),
+  el('div',{class:'lab'},'What you hear'),seg([['types','Chord types'],['prog','Chords in a key']],()=>EAR.what,v=>{EAR.what=v;earSave();earDraw();},'chips earWhat'));
+ const quick=(sets,cur,set)=>{const box=el('div',{class:'chips'});for(const [n,s] of sets){const b=el('button',{type:'button','aria-pressed':String(cur().slice().sort().join()==s.slice().sort().join())},n);b.onclick=()=>{set(s.slice());earSave();earDraw();};box.append(b);}return box;};
+ const toggle=(list,id,min)=>{const i=list.indexOf(id);if(i>=0){if(list.length>min)list.splice(i,1);}else list.push(id);earSave();earDraw();};
+ if(T_){const box=el('div',{class:'chips'});for(const t of EAR_TYPES){const b=el('button',{type:'button','aria-pressed':String(EAR.types.includes(t.id)),'data-v':t.id},t.n);b.onclick=()=>toggle(EAR.types,t.id,2);box.append(b);}
+  B.append(el('div',{class:'lab'},'Quick picks'),quick(EAR_SETS,()=>EAR.types,s=>EAR.types=s),el('div',{class:'lab'},'Chord types on the signs'),box);}
+ else{const K=EAR_KEYS[EAR.key]||EAR_KEYS.major,box=el('div',{class:'chips earPad'});for(let d=1;d<=7;d++){const b=el('button',{type:'button','aria-pressed':String(EAR.degs.includes(d)),'data-v':String(d)},String(d),el('small',{},K.rn[d-1]));b.onclick=()=>toggle(EAR.degs,d,2);box.append(b);}
+  const rk=el('input',{type:'checkbox'});rk.checked=EAR.rkey;rk.onchange=()=>{EAR.rkey=rk.checked;earSave();};
+  B.append(el('div',{class:'lab'},'Key'),seg([['major','Major'],['minor','Minor']],()=>EAR.key,v=>{EAR.key=v;earSave();earDraw();},'chips'),el('label',{class:'chk'},rk,'A new key every round (else C)'),
+   el('p',{class:'note'},'The 1 chord of the key sounds first, then the chord on the sign.'),
+   el('div',{class:'lab'},'Quick picks'),quick(EAR_DSETS,()=>EAR.degs,s=>EAR.degs=s),el('div',{class:'lab'},'Chords on the signs'),box);}
+ B.append(el('div',{class:'lab'},'Signs'),seg(EAR_NS.map(n=>[n,String(n)]),()=>EAR.len,v=>{EAR.len=v;earSave();},'chips'),btn('Start',earStart,'go earStart'));};
 // 99-start.js (shared): Startup calls and the boot reveal; window.__m (used by the tests). Must stay the LAST file.
 
 cloudInit();initMidiIfAllowed();// B-1013: the Connect MIDI button lives only in Settings
@@ -3997,7 +4122,7 @@ requestAnimationFrame(frame);
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={buddySync,homeBuddySpot,hbAt,get OXY(){return [OX,OY,LW]},CHAPTERS,badgeChord,dayNum,buddyGoal,get hb(){return HB},celeAdd,celeShow,celeInfo,shareCard,drawCard,bossCardSpec,celeCardSpec,skRisk,bstate,endPanel,get card(){return CARD;},stageCleared,chBeaten,storyLock,offerDue,offerAuto,trialLeft,trialOver,trialInit,launchLeft,fmtLeft,LAUNCH_END,PWORLDS,cloudFeedback,playersText,PLAYERS_MIN,premWait,premium,needsPremium,premSt,payOn,payBuy,premCheck,premRestore,PAY,weakList,wkRemove,wkMastered,cloudSt,cloudOn,mergeProgress,cloudSync,cloudDirty,cloudStageClear,cloudEvent,nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachLeave,coachSay,hintFor,nextStory,firstRun,levelAsk,goalAsk,pops,stageDone,a2hShow,a2hDue,get a2hEvt(){return a2hEvt;},set a2hEvt(v){a2hEvt=v;},isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={earStart,EAR,earPick,earOn,buddySync,homeBuddySpot,hbAt,get OXY(){return [OX,OY,LW]},CHAPTERS,badgeChord,dayNum,buddyGoal,get hb(){return HB},celeAdd,celeShow,celeInfo,shareCard,drawCard,bossCardSpec,celeCardSpec,skRisk,bstate,endPanel,get card(){return CARD;},stageCleared,chBeaten,storyLock,offerDue,offerAuto,trialLeft,trialOver,trialInit,launchLeft,fmtLeft,LAUNCH_END,PWORLDS,cloudFeedback,playersText,PLAYERS_MIN,premWait,premium,needsPremium,premSt,payOn,payBuy,premCheck,premRestore,PAY,weakList,wkRemove,wkMastered,cloudSt,cloudOn,mergeProgress,cloudSync,cloudDirty,cloudStageClear,cloudEvent,nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachLeave,coachSay,hintFor,nextStory,firstRun,levelAsk,goalAsk,pops,stageDone,a2hShow,a2hDue,get a2hEvt(){return a2hEvt;},set a2hEvt(v){a2hEvt=v;},isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>
