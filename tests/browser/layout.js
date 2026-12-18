@@ -1,6 +1,7 @@
 // Layout check (B-5): visits every HTML screen at phone and desktop sizes and fails when text or elements
 // are out of bounds, text touches the border of its button/panel, or the page scrolls sideways.
 // Usage: node tests/browser/layout.js        (prints screen, width, selector, problem; exit 1 on any problem)
+process.env.TAVI_TEST_TIMEOUT=process.env.TAVI_TEST_TIMEOUT||'600';// 26 screens x 11 sizes plus 6 at Large text (B-1128) take about 4 minutes
 require('./guard'); // hard timeout: a hang fails fast and says which step
 const path=require('path');
 const ios=require('./ios');

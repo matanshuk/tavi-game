@@ -94,7 +94,9 @@ const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails.push(msg);};
   {for(const [w,h,tag] of [[375,667,'375'],[320,568,'320']]){
    const p=await page(1,w,h);
    await p.evaluate(()=>__m.openScr('free'));
-   ok(await p.evaluate(()=>!document.getElementById('scKey').offsetParent&&!document.getElementById('scScale').offsetParent),tag+': off by default: the key and scale pickers are hidden');
+   ok(await p.evaluate(()=>!!document.getElementById('scKey').offsetParent&&!!document.getElementById('scScale').offsetParent),tag+': B-1131: "A scale" is the default, its key and scale pickers show');
+   await p.evaluate(()=>[...document.querySelectorAll('#scrB .seg3 button')].find(b=>b.dataset.v=='random').click());
+   ok(await p.evaluate(()=>!document.getElementById('scKey').offsetParent),tag+': with Random the key and scale pickers are hidden');
    await p.evaluate(()=>[...document.querySelectorAll('#scrB .seg3 button')].find(b=>b.dataset.v=='scale').click());
    const rowOk=await p.evaluate(()=>{const a=document.getElementById('scKey').getBoundingClientRect(),b=document.getElementById('scScale').getBoundingClientRect(),P=document.getElementById('scrB').getBoundingClientRect();return {sameRow:Math.abs(a.top-b.top)<3,inside:a.left>=P.left-1&&b.right<=P.right+1,h:Math.round(a.height)};});
    ok(rowOk.sameRow&&rowOk.inside,tag+': key and scale are two small pickers on one row inside the screen ('+JSON.stringify(rowOk)+')');
