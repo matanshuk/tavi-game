@@ -2897,7 +2897,7 @@ function drawObs(o){
  else if(o.type=='swing'){const bk=G.boss?G.boss.kind:'metro';if(!o.dead&&o.x>TX-40){const al=o.x<TX?Math.max(0,(o.x-TX+40)/40):1;if(['willow','bell','shadow','prism','static','jukebox'].includes(bk)){g.globalAlpha=al;drawSwing(o,bk);g.globalAlpha=1;}else fxDraw('x7k',Math.floor(T*12)%6,o.x,FY-38,.8,al);}o.top=FY-80;}
  else if(o.type=='note'){if(!o.dead)drawNote(o.x,o.y,G.boss&&G.boss.kind);o.top=o.y-30;}
  // chord sign: plank above the obstacle, text on the HUD layer
- const ef=earShown(o);if(o.st=='come'||(o.st=='ok'&&T-o.t<.4)||ef){const m=META.sign,s=.75,hh=Math.round(m.fh*s);let w=ef?signW(ef.nm):signW(earHide(o)?'?':o.ch.name),sy=Math.round(Math.min(o.top-6,FY-70)-hh+(o===G.armed?Math.sin(T*8):0)+(o.sink?Math.round(sk*34):0));
+ const ef=earShown(o);if(o.st=='come'||(o.st=='ok'&&T-o.t<.4)||ef){const m=META.sign,s=.75,hh=Math.round(m.fh*s);let w=ef?earSignW(ef.nm):signW(earHide(o)?'?':o.ch.name),sy=Math.round(Math.min(o.top-6,FY-70)-hh+(o===G.armed?Math.sin(T*8):0)+(o.sink?Math.round(sk*34):0));
   // the Crystal Prism shows the sign three times (two fake): a stack of three, the true one in a random slot; the lowest slot sits where a normal sign would
   if(o.pr&&o.st=='come'){const P=o.pr,st=hh+2;P.slots=[];for(let k=0;k<3;k++){const y=sy-(2-k)*st,nm=P.names[k],ww=P.echo&&k!=P.slot?signW('??'):signW(nm);P.slots.push({y,w:ww,nm,real:k==P.slot});g.globalAlpha=fade*(k==P.slot||P.echo?1:.62);sign3(g,Math.round(o.x-ww/2),y,ww,hh);}g.globalAlpha=1;sy=P.slots[P.slot].y;w=P.slots[P.slot].w;o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;}
   else{o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;g.globalAlpha=fade;sign3(g,Math.round(o.x-w/2),sy,w,hh);g.globalAlpha=1;}}
@@ -3555,7 +3555,7 @@ addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloud
 $('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
 $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.12 · 27e8963';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.12 · 662049d';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
 function openScr(k){scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',ear:'practice',onb:'settings',feedback:fbBack}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
@@ -4022,6 +4022,8 @@ const earOn=()=>!!(G.run&&G.run.ear)&&G.mode=='practice';
 const earHide=o=>earOn()&&o.st=='come';// the sign shows "?" until it is answered (65-draw.js)
 // after the answer the "?" on the sign becomes the chord and the sign stays a moment: green when right, red when missed
 const EAR_SHOW_S=1.8;
+// the shown chord gets a wider sign than signW gives, so the name clears the wooden ends (about 15 px each) with room to spare
+function earSignW(n){const sz=txtPx(n.length<=3?16:n.length<=5?12:8);return Math.max(63,Math.ceil(n.length*sz+46));}
 function earShown(o){if(!earOn()||(o.st!='ok'&&o.st!='bad')||o.earT==null||T-o.t>EAR_SHOW_S)return null;return {nm:o.ch.name,col:o.st=='ok'?'#7be08a':'#ff8f6b'};}
 let earVoices=[];
 function earHush(){if(!ac)return;const t=ac.currentTime;for(const v of earVoices){try{v.e.gain.cancelScheduledValues(t);v.e.gain.setTargetAtTime(0,t,.04);v.os.forEach(o=>o.stop(t+.3));}catch(e){}}earVoices=[];}

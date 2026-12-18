@@ -10,6 +10,8 @@ const earOn=()=>!!(G.run&&G.run.ear)&&G.mode=='practice';
 const earHide=o=>earOn()&&o.st=='come';// the sign shows "?" until it is answered (65-draw.js)
 // after the answer the "?" on the sign becomes the chord and the sign stays a moment: green when right, red when missed
 const EAR_SHOW_S=1.8;
+// the shown chord gets a wider sign than signW gives, so the name clears the wooden ends (about 15 px each) with room to spare
+function earSignW(n){const sz=txtPx(n.length<=3?16:n.length<=5?12:8);return Math.max(63,Math.ceil(n.length*sz+46));}
 function earShown(o){if(!earOn()||(o.st!='ok'&&o.st!='bad')||o.earT==null||T-o.t>EAR_SHOW_S)return null;return {nm:o.ch.name,col:o.st=='ok'?'#7be08a':'#ff8f6b'};}
 let earVoices=[];
 function earHush(){if(!ac)return;const t=ac.currentTime;for(const v of earVoices){try{v.e.gain.cancelScheduledValues(t);v.e.gain.setTargetAtTime(0,t,.04);v.os.forEach(o=>o.stop(t+.3));}catch(e){}}earVoices=[];}
