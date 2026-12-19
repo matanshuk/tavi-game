@@ -55,8 +55,8 @@ function menuExtras(){
     const rg=document.createRange();rg.selectNodeContents(kv);if(new Set([...rg.getClientRects()].map(x=>Math.round(x.top/4))).size>1)out.push(['#hubInfo .kv','setting "'+kv.textContent+'" wraps']);}
   const above=r(sub).top-r(logo).bottom,below=r(hot).top-r(sub).bottom;
   // B-1119: a short portrait phone (and, B-1126, a sideways phone under 340 px tall) drops the tagline so Continue and the five cards stay on one screen
-  if(getComputedStyle(sub).display=='none'){if(!(innerHeight>innerWidth&&innerHeight<=740||innerWidth>innerHeight&&innerHeight<=340))out.push(['#menu .sub','tagline hidden on a screen that has room for it']);}
-  else if(!(innerWidth>innerHeight&&innerHeight<=820&&innerWidth>=760||innerWidth>innerHeight&&innerHeight<=520)&&Math.abs(above-below)>6)out.push(['#menu .sub','tagline not centred between logo and Story button (above '+Math.round(above)+'px, below '+Math.round(below)+'px)']);
+  if(getComputedStyle(sub).display=='none'){if(!(innerHeight>innerWidth&&innerHeight<=740||innerWidth>innerHeight&&(innerHeight<=340||innerHeight>520&&innerHeight<=740)))out.push(['#menu .sub','tagline hidden on a screen that has room for it']);}
+  else if(getComputedStyle(logo).display!='none'&&!(innerWidth>innerHeight&&innerHeight<=820&&innerWidth>=760||innerWidth>innerHeight&&innerHeight<=520)&&Math.abs(above-below)>6)out.push(['#menu .sub','tagline not centred between logo and Story button (above '+Math.round(above)+'px, below '+Math.round(below)+'px)']);
   const b=hot.querySelector('b'),s0=hot.querySelector('small'),s=s0&&!s0.hidden?s0:null,im=hot.querySelector('img');// B-1119: the wide gold card is Continue (a subtitle: where), or "Start your adventure" / "Story complete"
   const mid=e=>r(e).top+r(e).height/2,bs=r(b).top,ss=s?r(s).bottom:r(b).bottom,cy=(bs+ss)/2;
   if(!/^(Continue|Start your adventure|Story complete)/.test(b.textContent))out.push(['.card.hot','the wide card says "'+b.textContent+'", expected Continue, Start your adventure or Story complete']);
@@ -126,6 +126,8 @@ function mapStructure(state){
     gates.forEach((g,j)=>{const gr=r(g.querySelector('img'));if(hit(q,gr))bad('banner of world '+(i+1)+' crosses gate '+(j+1));});
     const f=mp.querySelector('.fin');if(f&&hit(q,r(f)))bad('banner of world '+(i+1)+' crosses the finish');
     pins.forEach((p,k)=>{if(hit(q,r(p)))bad('banner of world '+(i+1)+' covers pin '+(k+1));});});
+  // B-1136: a pin and its label stay clear of every gate and the finish (the BOSS label sat under a gate, a 48 px boss pin touched it)
+  const ends=[...gates,...mp.querySelectorAll('.fin')];pins.forEach((p,k)=>{const lb=p.querySelector('b');ends.forEach((g,j)=>{const gr=r(g.querySelector('img')||g);if(hit(r(p),gr))bad('pin '+(k+1)+' touches gate/finish '+(j+1));if(lb&&hit(r(lb),gr))bad('label of pin '+(k+1)+' ('+lb.textContent+') is under gate/finish '+(j+1));});});
   // B-1058: a gate's opening sits on the road where it crosses into the next world: its centre is level with the boundary (a bit above it) and the road runs through the opening
   const roadX=y=>mp.clientWidth*(.5+.25*Math.sin(y*6.2832/260));// MAP.AMP and MAP.PER of 90-menus.js
   gates.forEach((g,j)=>{const q=r(g),ox=M.left+mp.clientLeft,oy=M.top+mp.clientTop,cy=q.top+q.height/2-oy,cxp=q.left+q.width/2-ox,bound=24+424*(j+1),open=cy+27;

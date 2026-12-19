@@ -57,7 +57,7 @@ $('trialLine').onclick=()=>openScr('premium');
 const starTxt=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
 // ---------- story map (B-1011): a winding road through the 7 worlds, painted in code ----------
 // Layout in CSS px: world i spans MAP.TOP+i*SEC .. +SEC; its banner sits just under the gate, then 4 pins (3 stages + boss); the gate to the next world is on the boundary.
-const MAP={PS:3,SEC:424,TOP:24,PIN0:182,PIN:56,BAN:40,AMP:.25,PER:260,PATHR:13,GATE:[128,80],GATEUP:14,GATEOPEN:27};// B-1058: a gate's box centre sits GATEUP px above the world boundary; its opening (where the road passes) is GATEOPEN px below the box centre, so the road crosses the boundary inside the opening (7 px under it)
+const MAP={PS:3,SEC:424,TOP:24,PIN0:182,PIN:56,BAN:40,AMP:.25,PER:260,PATHR:13,GATE:[128,80],GATEUP:14,GATEOPEN:27,BOSSUP:14};// B-1058: a gate's box centre sits GATEUP px above the world boundary; its opening (where the road passes) is GATEOPEN px below the box centre, so the road crosses the boundary inside the opening (7 px under it). B-1136: the boss pin sits BOSSUP px higher than the even pin spacing, so a 48 px pin keeps clear of the gate below it
 const gateRoadY=y=>y+MAP.GATEOPEN-MAP.GATEUP;// the y where the road runs through the gate opening, for the boundary y
 const mulb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 // g ground [base,dark,light] · p road [fill,edge,speck] (the small scenery is PixelLab art now, B-1042)
@@ -130,7 +130,7 @@ function mapBuild(mp,W,S){
   if(w<S.r0&&ay%6==0)mapPx(c,'#ffd56b',[[Math.round((a+b)/2),ay]]);}
  // scenery beside the road, never on a pin, a banner or a gate
  const occ=[],add=(x,y,w,h)=>occ.push({x,y,w,h}),inRoad=(x,y,w,h,m=6)=>{for(let yy=y;yy<=y+h+5;yy+=6)if(x<cx(yy)+PATHR+m&&x+w>cx(yy)-PATHR-m)return true;return false;};
- for(let i=0;i<7;i++){add((W-196)/2,B(i)+BAN-2,196,122);if(i)add(cx(gateRoadY(B(i)))-66,B(i)-MAP.GATEUP-42,132,84);for(let k=0;k<4;k++){const ny=B(i)+PIN0+k*PIN;add(cx(ny)-30,ny-32,60,78);}}
+ for(let i=0;i<7;i++){add((W-196)/2,B(i)+BAN-2,196,122);if(i)add(cx(gateRoadY(B(i)))-66,B(i)-MAP.GATEUP-42,132,84);for(let k=0;k<4;k++){const ny=B(i)+PIN0+k*PIN-(k==3?MAP.BOSSUP:0);add(cx(ny)-30,ny-32,60,78);}}
  add(cx(B(7))-50,B(7)-36,100,90);
  const ok=(x,y,w,h,g=3,m=6)=>x>=4&&x+w<=W-4&&!inRoad(x,y,w,h,m)&&!occ.some(o=>x<o.x+o.w+g&&x+w>o.x-g&&y<o.y+o.h+g&&y+h>o.y-g);
  const placed=[],bells=[],miss=[];// B-1069: the instruments are placed first in every world and get many more tries, so none is dropped on a narrow screen (miss lists any that still found no spot)
@@ -195,7 +195,7 @@ SCR.story=B=>{$('scrT').textContent='Story';
  for(let i=0;i<6;i++){const open=gopen(i),n=i+1;mp.append(el('button',{class:'gate '+(open?'open':'closed'),'data-after':n,style:'left:'+px(gateRoadY(Bk(i+1)))+';top:'+(Bk(i+1)-MAP.GATEUP)+'px','aria-label':'Gate after chapter '+n+(open?' (open)':' (closed)'),
   on:{click:()=>say(gopen(i)?'The gate is open':'The gate is closed',gopen(i)?'The boss of chapter '+n+' is beaten. On to '+CHN[i+1][1]+'!':'Beat the boss of chapter '+n+' to open it.',Bk(i+1)+34)}},el('img',{src:mapGate(open),alt:''})));}
  mp.append(el('div',{class:'fin'+(bt[6]?' done':''),role:'img','aria-label':bt[6]?'The journey is done':'The end of the journey','style':'left:'+px(Bk(7))+';top:'+Bk(7)+'px'},el('img',{src:mapFinURL(!!bt[6]),alt:''})));
- const nodes=[];for(const [n,nm] of CHN){for(let k=0;k<4;k++)nodes.push({n,k,nm,y:Bk(n-1)+PIN0+k*PIN});}
+ const nodes=[];for(const [n,nm] of CHN){for(let k=0;k<4;k++)nodes.push({n,k,nm,y:Bk(n-1)+PIN0+k*PIN-(k==3?MAP.BOSSUP:0)});}
  nodes.forEach(d=>{const live=!!CHAPTERS[d.n],pc=prog.ch[d.n]||{},done=[0,1,2,3].some(t=>pc[t]&&pc[t].stars),bs=d.k==3;
   const lk=live?storyLock(d.n,d.k):'';// B-1099: progress first (Premium is checked on top, when the pin is used)
   const src=!live||lk?'map_node_locked':bs?'map_node_boss':done?'map_node_done':'map_node_open';
@@ -248,7 +248,7 @@ SCR.story=B=>{$('scrT').textContent='Story';
   {top:'100%',left:'100%',transform:'translate(2px,-30%)'},{top:'100%',left:'0',transform:'translate(calc(-100% - 2px),-30%)'},{top:'0',left:'100%',transform:'translate(2px,-70%)'},{top:'0',left:'0',transform:'translate(calc(-100% - 2px),-70%)'},
   {top:'50%',left:'100%',transform:'translate(14px,-50%)'},{top:'50%',left:'0',transform:'translate(calc(-100% - 14px),-50%)'},{top:'100%',left:'100%',transform:'translate(14px,2px)'},{top:'100%',left:'0',transform:'translate(calc(-100% - 14px),2px)'},
   {top:'0',left:'100%',transform:'translate(14px,-100%)'},{top:'0',left:'0',transform:'translate(calc(-100% - 14px),-100%)'},{top:'100%',left:'50%',transform:'translate(-50%,12px)'},{top:'0',left:'50%',transform:'translate(-50%,calc(-100% - 12px))'}];// B-1126: more places to try, since the labels are bigger now
- function placeLabels(){if(!mp.isConnected||!mp.clientWidth)return;const M=mp.getBoundingClientRect(),pins=[...mp.querySelectorAll('.nd,.here')],pts=mp._pts;
+ function placeLabels(){if(!mp.isConnected||!mp.clientWidth)return;const M=mp.getBoundingClientRect(),pins=[...mp.querySelectorAll('.nd,.here,.gate,.fin')],pts=mp._pts;
   const hit=(a,r,g)=>a.left<r.right+g&&a.right>r.left-g&&a.top<r.bottom+g&&a.bottom>r.top-g;
   const road=r=>{let n=0;for(const [x,y] of pts){const px_=x+M.left,py=y+M.top,dx=Math.max(r.left-px_,0,px_-r.right),dy=Math.max(r.top-py,0,py-r.bottom),d=Math.hypot(dx,dy);if(d<MAP.PATHR+2)n+=MAP.PATHR+2-d;}return n;};// how far the label dips into the road (0 = clear)
   const placed=[];// labels already placed: a label also keeps off the others (the bigger text made neighbours overlap)
@@ -497,7 +497,7 @@ function adminFeedback(fb){if(!fb)return [];
  return [el('div',{class:'lab'},'Latest feedback'),rows.length?el('div',{class:'fbList',id:'adminFeedback'},...rows):el('p',{class:'note'},'No feedback yet.')];}
 // B-1114: the one question of the first run, and the only thing between opening the game and playing. The level picker is gone (Settings has the level, and the 1-minute test).
 SCR.onb=B=>{$('scrT').textContent='Welcome to TAVI';
- B.append(el('p',{class:'sub'},'What will you play on?'));
+ B.append(el('img',{class:'onbLogo',src:'logo.png',alt:'TAVI'}),el('p',{class:'sub'},'What will you play on?'));// B-1139: the logo lives here and on the loading screen, not on the home screen
  const L=el('div',{class:'list lvls fr'});
  for(const [v,t,d] of [['mic','A piano or keyboard near me','The game listens with your microphone. It will ask to use it.'],
    ...(NO_MIDI?[]:[['midi','A MIDI keyboard','Plug it in, the game finds it.']]),['keys','No piano right now','Play on the keys on the screen.']])

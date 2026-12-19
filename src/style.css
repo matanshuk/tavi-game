@@ -11,6 +11,7 @@
 html.big{--fb:22.6px;--fs:17px;--fl:16px;--fbtn:22.6px;--fch:16px;--fh2:24px;--fh1:32px;--fpH:34px;--fpHs:22.6px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
+*,*::before,*::after{font-variant-ligatures:none!important}/* Pixelify Sans has fi/ffi ligatures that read as "A" ("finds" looked like "Ands"); every font shorthand resets this, hence !important */
 /* B-20: no double-tap zoom (pinch-zoom stays), no long-press callout or text selection on a phone */
 *{touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{background:#1a1020;color:var(--cream);overflow:hidden;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-font-smoothing:none;font-smooth:never;font:var(--fb)/1.45 var(--pf)}
@@ -509,13 +510,6 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .legalLinks{margin:6px 0 0;text-align:center;font:var(--fs)/1.8 var(--pf)}.legalLinks a{color:inherit;padding:0 2px;text-decoration:underline}
 @media (max-height:700px) and (orientation:portrait){#menuLegal{display:none}}/* short phones: the home screen must fit without scrolling (celebrate.js); the links stay in Settings, Premium and the loading screen */
 #boot .legalLinks{position:absolute;left:0;right:0;bottom:10px;color:#fff4dc;margin:0}
-/* B-1130: a landscape screen up to 820 px tall (laptops, small desktop windows) gets the two-column home screen too, so it fits without scrolling */
-@media (orientation:landscape) and (min-height:521px) and (max-height:820px) and (min-width:760px){
- #menu .panel{max-width:min(100%,900px);grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:20px;row-gap:6px;align-content:center;align-items:center}
- #menu .panel>*{grid-column:1}
- #menu .panel>.hub{grid-column:2;grid-row:1/span 7}
- #logo{width:min(100%,320px);margin:0 auto}
-}
 
 /* B-1128: Large text: two columns of home cards would not hold the longest word, so they stack */
 html.big .hub{grid-template-columns:1fr}
@@ -550,6 +544,28 @@ html.big .seg button,html.big .seg3 button{padding-left:22px;padding-right:22px}
 @media (orientation:landscape) and (max-height:340px){#menu .card:not(.hot){padding-bottom:11px}#menu .card img{width:18px;height:18px}#menu .card.hot img{width:30px;height:30px}#menu .card.hot,html.big #menu .card.hot{padding-top:6px;padding-bottom:6px}#menu .card.wide:not(.hot){padding-top:6px;padding-bottom:8px}#menu .sub{display:none}}
 @media (orientation:landscape) and (max-height:340px){#menu .hub{gap:2px}#menu .panel{row-gap:0}}
 @media (orientation:landscape) and (max-height:340px){#menu .panel>.hub{gap:2px}}
+/* B-1137: a computer or tablet screen sideways keeps the narrow, tall board (Matan's pick over the wide two-column board); up to 820 px tall it is packed tighter so it fits without scrolling */
+@media (orientation:landscape) and (min-height:521px) and (max-height:820px){
+ #menu .panel{gap:6px}
+ #logo{width:min(100%,290px);margin:-4px auto -6px}
+ #menu .card img{width:30px;height:30px}#menu .card.hot img{width:44px;height:44px}
+ #menu .card:not(.hot){padding-top:0;padding-bottom:12px}#menu .card.hot{padding-top:0;padding-bottom:2px}
+ #menu .hub{gap:6px}
+}
+@media (orientation:landscape) and (min-height:521px) and (max-height:820px){#menu .panel{gap:5px}#menu .trialLink,#menu .fbLink{margin-top:2px;min-height:34px}}/* B-1137: a 720 px laptop screen: the tagline goes (as on short phones) so the board fits with the free-week line and the feedback button */
+@media (orientation:landscape) and (min-height:521px) and (max-height:680px){#menuLegal{display:none}#menu .panel{gap:4px}}/* B-1137: a short laptop window (960x640): the legal links stay in Settings, Premium and the loading screen, as on short phones */
+@media (orientation:landscape) and (min-height:521px){#menu{--fbtn:22.6px;--fs:17px;--fb:22.6px}}/* B-1137: on a computer or tablet the board's text is one step bigger (Matan); the cards keep their size */
+@media (orientation:landscape) and (min-height:521px) and (max-height:740px){#logo{width:min(100%,250px)}#menu .panel{gap:4px}}/* B-1137: 720 px laptop screens: a smaller logo leaves room for the bigger text */
+@media (orientation:landscape) and (min-height:521px) and (max-height:680px){#logo{width:min(100%,200px);margin:-6px auto -8px}#menu{--fs:12px}#menu .hub{gap:4px}}/* B-1137: a 640 px window: smaller logo, the small lines back to small, so the board still fits */
+/* B-1139: the TAVI logo moves from the home screen to the loading screen and the first-run welcome (Matan; as in most mobile games) */
+#menu #logo{display:none}
+html.boot #boot{flex-direction:column;gap:22px}#boot .bootDots{display:flex;gap:10px}
+#boot .bootLogo,.onbLogo{display:block;width:256px;max-width:90vw;height:auto;image-rendering:pixelated}/* whole multiples of the 256x96 logo keep its pixels even */
+@media (min-width:700px) and (min-height:560px){#boot .bootLogo{width:512px}}
+.onbLogo{margin:0 auto}
+@media (max-height:600px){.onbLogo{width:128px}}
+@media (min-height:521px){#menu .panel{padding-top:22px}}/* B-1139: room for the version stamp now that the logo is gone (short phones keep every pixel) */
+@media (orientation:landscape) and (min-height:521px) and (max-height:740px){#menu .sub{display:none}}/* B-1137: a 720 px laptop screen: the tagline goes so the board fits with the free-week line and the feedback button */
 /* B-1138: Ear training (91-ear.js): the setup screen and the answer bar under the stage */
 .earMode,.earWhat{justify-content:center}
 .earPad button{min-width:56px;min-height:56px;padding:8px 10px;display:grid;align-content:center;gap:4px;font:var(--fh2)/1.1 var(--px)}.earPad small{font:var(--fs)/1.2 var(--pf)}

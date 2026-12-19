@@ -209,7 +209,8 @@ async function playRun(p, n, end) {
     ok(!(await vis(p, '#hubInfo .players')), 'players: no made-up number anywhere else');
     const n0 = S.reqs.filter(r => r.path.includes('rpc/player_count')).length;
     await p.reload(); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 }); await p.waitForFunction(() => { const e = document.getElementById('playersLine'); return e && !e.hidden && e.offsetParent; }, null, { timeout: 5000 }).catch(() => {});
-    ok(S.reqs.filter(r => r.path.includes('rpc/player_count')).length == n0 && await vis(p, '#playersLine'), 'players: the number is cached for a day (no second request, the line shows at once)');
+    { const n1 = S.reqs.filter(r => r.path.includes('rpc/player_count')).length, v1 = await vis(p, '#playersLine'), st = await p.evaluate(() => ({ c: localStorage.getItem('tavi-players'), t: document.getElementById('playersLine').textContent, h: document.getElementById('playersLine').hidden }));
+      ok(n1 == n0 && v1, 'players: the number is cached for a day (no second request, the line shows at once)' + (n1 == n0 && v1 ? '' : ' [requests ' + n0 + ' -> ' + n1 + ', visible ' + v1 + ', ' + JSON.stringify(st) + ']')); }
     await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('tavi-players')); c.t -= 2 * 86400000; localStorage.setItem('tavi-players', JSON.stringify(c)); }); S.o.players = 1700;
     await p.reload(); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 }); await p.waitForTimeout(500);
     ok((await p.evaluate(() => document.getElementById('playersLine').textContent)) == '1,700+ players', 'players: after a day it is asked again');

@@ -220,9 +220,12 @@ const LAND={width:844,height:390},PORT={width:390,height:844};
    if(!(await card(t.q))&&await t.q.evaluate(()=>__m.opt.a2hNo==1))ok('B-1113: "Not now" hides it (1 of 2)');else fail('B-1113: first dismissal');
    await t.q.reload();await t.q.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await t.q.evaluate(()=>__m.toMenu());await t.q.waitForTimeout(250);
    if(await card(t.q))ok('B-1113: after one dismissal it comes back on the next visit');else fail('B-1113: no card on the next visit after one dismissal');
-   await t.q.click('#a2hX');await t.q.waitForTimeout(150);
+   // the menu may still shift (fonts, the cloud line) right after a reload, so a click can land beside the button: wait until it is still, and try once more if the dismissal was not counted
+   const notNow=async n=>{for(let k=0;k<2;k++){await t.q.waitForTimeout(400);await t.q.click('#a2hX');if(await t.q.waitForFunction(n=>__m.opt.a2hNo==n,n,{timeout:2000}).then(()=>true,()=>false))return;}};
+   await notNow(2);
    await t.q.reload();await t.q.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});await t.q.evaluate(()=>__m.toMenu());await t.q.waitForTimeout(250);
-   if(!(await card(t.q))&&await t.q.evaluate(()=>__m.opt.a2hNo==2))ok('B-1113: after two dismissals it never comes back');else fail('B-1113: card after two dismissals');
+   {const cd2=await card(t.q),no2=await t.q.evaluate(()=>__m.opt.a2hNo);
+    if(!cd2&&no2==2)ok('B-1113: after two dismissals it never comes back');else fail('B-1113: card after two dismissals (card '+JSON.stringify(cd2)+', a2hNo '+no2+')');}
    await t.c.close();
    // already installed (standalone): hidden
    t=await mk({days:3,standalone:true});if(!(await card(t.q)))ok('B-1113: hidden when the game runs as an app (standalone)');else fail('B-1113: card shown in standalone');await t.c.close();
