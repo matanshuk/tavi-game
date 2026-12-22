@@ -24,6 +24,7 @@ function makeRun(cfg){
  const base={chap:CHAPTERS[1],party:[],help:{sev:false,mag:false},lives:5,tier,lose:'',healed:'',beatBar:true,single:true};
  // running imps are hard to read when it is fast: none on Hard/Master or in Speed climb
  const st=(n,gb,imp=.3,fl=.2)=>[{n,v:80,imp:(tier>=2||cfg.mode=='speed')?0:imp,flower:fl,gb:[gb],P:null}];
+ if(cfg.mode=='race')return raceRun(cfg,base,st);// B-1143 (94-race.js)
  if(cfg.mode=='practice'){
   if(cfg.ear)return earRun(cfg,base,st);// B-1138: Ear training (91-ear.js)
   const pw=PWORLDS.find(w=>w.id==cfg.world),len=cfg.len||24;
@@ -89,12 +90,13 @@ async function begin(cfg){
  beginBusy=false;cloudRunEnd('quit');// a run left by Restart or Again counts as quit
  for(const id of ['menu','over','scr','pz'])$(id).hidden=true;$('bRetry').textContent='Try again';$('bRetry').hidden=false;
  if(cfg.first){prog.skSeen=dayNum();prog.fr=1;saveProg();}// B-1114: nothing between the first tap and the first chord (the streak card comes on a later day)
- else if(cfg.mode!='place'&&cfg.mode!='micstage')await streakScreen();
+ else if(cfg.mode!='place'&&cfg.mode!='micstage'&&cfg.mode!='race')await streakScreen();
+ if(cfg.mode!='race')raceLeave();
  frWant=false;
  G.lastCfg=cfg;const R_=makeRun(cfg);G.run=R_;setBpm(R_.bpm);G.runT0=performance.now();
  Object.assign(G,{eye:false,spLv:null,grey:0,metro:!!(R_.warp&&(cfg.how=='boss'||(cfg.stage||0)>=1)),warpI:0,stageHalf:-1,mode:cfg.mode,tier:R_.tier,score:0,stats:{ok:0,miss:0},seen:{},color:0,colorT:0,last:null,last2:null,ev:null,boss:null,obs:[],paused:false,trail:[],runMiss:{},rtSum:0,lastPick:null,
   buddy:cfg.mode!='place'&&cfg.mode!='micstage'&&BUD.st!='none',world:R_.world,music:R_.music,party:[...R_.party],help:{...R_.help},chap:R_.chap,ch:R_.chap.n,fin:R_.fin||'C',src:R_.src});
- cloudRunStart(cfg);STAGES=R_.stages;G.tutor=cfg.mode=='story'&&cfg.ch==1&&!prog.played;timers.length=0;splats.length=0;shots.length=0;parts.length=0;pops.length=0;
+ metaRun();$('bRestart').hidden=cfg.mode=='race';cloudRunStart(cfg);STAGES=R_.stages;G.tutor=cfg.mode=='story'&&cfg.ch==1&&!prog.played;timers.length=0;splats.length=0;shots.length=0;parts.length=0;pops.length=0;
  for(const k of ['sev','mag']){const x=HELP[k];x.mode=k=='sev'?'home':'hug';x.x=x.hx;x.y=x.hy;}
  if(inputNow=='keys'){buildKb();showKb(true);}
  if(cfg.mode=='micstage'){G.eye=!isGtr();if(G.eye){buildKb();showKb(true);}else showKb(false);mc.begin();}// B-1049: the eye lights the chord's notes on the keys (piano); guitar shows the shape text in the top bar
@@ -127,7 +129,7 @@ function micStageEnd(){
  x.append(res,sb);$('bRetry').textContent='Run it again';G.retry='again';$('over').hidden=false;}
 function stageDone(){
  if(G.mode=='micstage')return;// the mic check ends when it has fitted its settings (micStageEnd), not when the last sign is gone
- sfx('stage');markHard(false);cloudStageClear();stageCleared(G.ch,G.stage);
+ sfx('stage');markHard(false);metaStage();cloudStageClear();stageCleared(G.ch,G.stage);
  if(G.run.single){runEnd(true);return;}
  if(G.mode=='story'&&G.ch==1&&G.stage==0&&G.tutor){G.tutor=false;prog.played=true;saveProg();}
  const k=G.stage,nx=()=>{if(k<2)startStage(k+1);else if(G.mode=='party')startBoss();else story(G.run.preboss,startBoss);};
@@ -154,12 +156,12 @@ function runEnd(win){
  else{$('oT').textContent=R_.title+' complete!';if(G.mode=='lib'){const id=R_.fam.id;prog.lib[id]=Math.max(prog.lib[id]||0,st);saveProg();}
   o.append(starEl(st),R_.fam?R_.fam.name+(R_.fam.heard?' · heard in '+R_.fam.heard:''):'');x.append(res);
   if(weak.length){const wb=document.createElement('button');wb.className='ghost';wb.textContent='Drill my weak chords';wb.onclick=()=>{$('over').hidden=true;begin({mode:'practice',world:'free',src:'weak',len:24,bpm:BPM});};x.append(wb);}}
- masterCheck(st,x);badgeRun(st);
+ masterCheck(st,x);badgeRun(st);metaRunDone(win?st:0);metaResult(x);
  const mb=document.createElement('button');mb.className='ghost';mb.textContent=G.mode=='practice'?'Back to practice':'Back to challenges';mb.onclick=()=>{toMenu();openScr(G.mode=='practice'?'practice':'chal');};x.append(mb);
  $('bRetry').textContent='Again';G.retry='again';$('over').hidden=false;}
 $('bRetry').onclick=()=>{$('over').hidden=true;if(G.retry=='again'){begin({...G.lastCfg,how:G.lastCfg.how=='story'?'story':G.lastCfg.how});return;}if(inputNow=='keys')showKb(true);if(G.retry=='boss'){G.colorT=G.color=.85;startBoss();}else startStage(G.retry);};
 $('bMenu').onclick=()=>toMenu();
-function toMenu(warn){cloudRunEnd('quit');setOver=null;document.documentElement.classList.remove('setOver');mc.leave();stopMic();// B-41: menus hold no microphone, so coming back from another app there never prompts
+function toMenu(warn){raceLeave();onlineBack();cloudRunEnd('quit');setOver=null;document.documentElement.classList.remove('setOver');mc.leave();stopMic();// B-41: menus hold no microphone, so coming back from another app there never prompts
  $('cp').hidden=true;timers.length=0;G.state='menu';G.won=false;G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
  coachLeave();frWant=false;for(const id of ['over','scr','pz','story','endO','askO','celO'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
  // B-1059: the home scene is always the same: the hero idles, nothing of the run is left over (effects, shake, the run buddy: only the home buddy shows)

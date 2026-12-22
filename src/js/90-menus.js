@@ -24,7 +24,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),...(started?[['Today',Math.min(n,g)+' / '+g+(n>=g?' \u2713':'')]]:[]),['Difficulty',TIERS[opt.tier].name]];
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));
  const risk=skRisk();if(risk)h.append(el('span',{class:'kv skRisk',id:'skRisk'},'Play one stage to keep your '+risk+'-day streak'));// B-1121: after 18:00 on a day not yet played
- contShow();a2hShow();const st=document.querySelector('#menu [data-go="settings"]'),ad=$('adminCard');if(st&&ad)st.classList.toggle('wide',ad.hidden);// B-1119: an odd card out takes the whole row
+ contShow();a2hShow();metaSync();const st=document.querySelector('#menu [data-go="settings"]'),ad=$('adminCard');if(st&&ad)st.classList.toggle('wide',ad.hidden);// B-1119: an odd card out takes the whole row
  const fb=$('fbHome');if(fb)fb.hidden=!cloudOn();playersShow();trialShow();}// B-1111 the feedback link and B-1104 the players line show only with the cloud on (and the players line only above its threshold)
 // B-1119: the Continue button (the wide gold card): where the next unfinished story stage is; the Story card beside Practice is the map
 function contShow(){const c=nextStory(),b=$('contBtn');if(!b)return;$('contT').textContent=c.label;const s=$('contS');s.textContent=c.sub;s.hidden=!c.sub;b.classList.toggle('hasSub',!!c.sub);b.dataset.k=c.fresh?'fresh':c.done?'done':'next';}
@@ -50,7 +50,7 @@ $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow(
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
 const TAVI_VERSION='/*VERSION*/';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
-function openScr(k){scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',ear:'practice',onb:'settings',feedback:fbBack}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
+function openScr(k){if(k!='online')onlineBack();scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',ear:'practice',onb:'settings',feedback:fbBack,shop:'club',online:'club',league:'club'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 $('fbHome').onclick=()=>{fbBack='';openScr('feedback');};
 $('trialLine').onclick=()=>openScr('premium');
@@ -447,7 +447,7 @@ SCR.premium=B=>{$('scrT').textContent='Tavi Premium';const ctx=premCtx||premCtxL
  const lk=(u,t)=>el('a',{href:u,target:'_blank',rel:'noopener'},t),rs=cloudSt.user?el('button',{class:'premLinkBtn',type:'button'},'Restore purchases'):null;if(rs)rs.onclick=premRestore;
  B.append(el('p',{class:'note',id:'premMsg'},premSt.msg));cA.append(el('p',{class:'note premFine'},'Under 18? Ask a parent. Paid via Paddle. ',lk(TERMS_URL,'Terms'),' · ',lk(REFUNDS_URL,'Refunds'),' · ',lk(ABOUT_URL,'About'),' · ',lk(PRIVACY_URL,'Privacy'),...(rs?[' · ',rs]:[])));};
 // the screens that show different things for a signed-in player or an admin are built again when that changes
-function cloudChanged(){const c=$('adminCard');if(c)c.hidden=!cloudAdmin();
+function cloudChanged(){metaSync();const c=$('adminCard');if(c)c.hidden=!cloudAdmin();
  const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin()+'|'+premium();const pm=$('premMsg');if(pm)pm.textContent=premSt.msg;const was=cloudSt.sig;cloudSt.sig=sig;
  const s=$('acctSync');if(s)s.textContent=syncText();
  if(sig!=was&&was!==''&&!$('scr').hidden&&!setOver&&(scrKey=='settings'||scrKey=='story'||scrKey=='premium'||scrKey=='practice'||scrKey=='chal')){const p=$('scr').querySelector('.panel'),y=p.scrollTop;openScr(scrKey);p.scrollTop=y;}}

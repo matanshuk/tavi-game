@@ -140,7 +140,7 @@ function stageButtons(st,C){const x=$('oX'),mk=(cls,t,f)=>{const b=document.crea
   x.append(p,mk('go','Retry',()=>{$('over').hidden=true;begin({...G.lastCfg,how:'play',stage:undefined,first:false});}));$('bRetry').hidden=true;}
  if(next)x.append(next);if(st==3&&next)$('bRetry').hidden=true;
  const sb=mk('ghost','Share',()=>shareCard(bossCardSpec(C,st,G.tier,G.bossCh||[],G.stats.ok),sb));sb.id='shareBoss';x.append(sb);}
-function endPanel(s){G.state='menu';G.won=true;$('bRetry').hidden=false;const st=stars(),C=G.chap;cloudRunEnd('win',st);$('oX').innerHTML='';const cpm=logRun();
+function endPanel(s){G.state='menu';G.won=true;$('bRetry').hidden=false;const st=stars(),C=G.chap;cloudRunEnd('win',st);$('oX').innerHTML='';const cpm=logRun();metaBoss(G.chap.n,st);
  if(G.mode=='story'){const pc=prog.ch[C.n]||(prog.ch[C.n]={});const r=pc[G.tier]||(pc[G.tier]={stars:0,best:0});r.stars=Math.max(r.stars,st);r.best=Math.max(r.best,G.score);prog.played=true;saveProg();celeAdd('ch'+C.n);}
  $('oT').textContent=G.mode=='party'?'Party test complete!':'Chapter '+C.n+' complete!';const o=$('oS');o.textContent='';const sp=bStars(st,true);plate('CLEAR!');
  o.append(sp,s+' points · '+G.stats.ok+' chords right · '+G.stats.miss+' missed · '+TIERS[G.tier].name+(cpm?' · '+cpm+' chords/min':''));
@@ -149,4 +149,4 @@ function endPanel(s){G.state='menu';G.won=true;$('bRetry').hidden=false;const st
  if(G.mode=='story')stageButtons(st,C);
  if(G.mode=='story'&&G.tier>0&&st==1){const p=document.createElement('p');p.className='note';p.textContent='That was a tough one. You can switch to '+TIERS[G.tier-1].name+' any time.';const eb=document.createElement('button');eb.className='ghost';eb.textContent='Switch to '+TIERS[G.tier-1].name;eb.onclick=()=>{opt.tier=G.tier-1;saveOpt();eb.textContent='Switched ✓';hubInfo();};$('oX').append(p,eb);}
  if(G.mode=='story'&&G.tier<2&&st==3){const p=document.createElement('p');p.className='note';p.textContent='Three stars! Ready for '+TIERS[G.tier+1].name+'? Same story, harder chords.';const ub=document.createElement('button');ub.className='ghost';ub.textContent='Switch to '+TIERS[G.tier+1].name;ub.onclick=()=>{opt.tier=G.tier+1;saveOpt();ub.textContent='Switched ✓';hubInfo();};$('oX').append(p,ub);}
- $('bRetry').textContent='Play again';G.retry='again';$('over').hidden=false;}
+ metaResult($('oX'));$('bRetry').textContent='Play again';G.retry='again';$('over').hidden=false;}

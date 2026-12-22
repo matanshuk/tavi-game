@@ -14,6 +14,7 @@ function matchNow(c,since){
 }
 function judge(dt){
  if(earOn()){earJudge();return;}// B-1138: an ear training sign is judged in 91-ear.js
+ if(raceWait()){G.armed=null;hint=new Set();return;}// B-1143: before the start and after the end of a race nothing is judged
  const f=front();hint=new Set();
  if(!f){G.armed=null;return;}
  const dist=f.x-TX-20;
@@ -127,7 +128,7 @@ function stepFx(dt){
  for(const s of shots){s.t+=dt;const tx=s.o.x,ty=s.o.type=='note'||s.o.type=='core'?s.o.y:FY-30;const sp=s.n=='x7h'?900:520;const dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy);
   if(s.n=='x7h'){s.tx=tx;s.ty=ty;if(s.t>.25){s.done=1;hitTarget(s.o,s.c,s.mult,s);}}
   else if(d<sp*dt+6){s.done=1;hitTarget(s.o,s.c,s.mult,s);}
-  else{s.x+=dx/d*sp*dt;s.y+=dy/d*sp*dt;if(Math.random()<.8)parts.push({x:s.x,y:s.y+(Math.random()-.5)*8,vx:-40-Math.random()*40,vy:(Math.random()-.5)*30,life:.35,dl:2.9,ng:1,col:s.n=='x7f'?'#9fd3ff':Math.random()<.5?'#ffd56b':'#fff4dc',sz:2});}}
+  else{s.x+=dx/d*sp*dt;s.y+=dy/d*sp*dt;if(Math.random()<.8)parts.push({x:s.x,y:s.y+(Math.random()-.5)*8,vx:-40-Math.random()*40,vy:(Math.random()-.5)*30,life:.35,dl:2.9,ng:1,col:s.n=='x7f'?'#9fd3ff':Math.random()<.5?fxCols(['#ffd56b'])[0]:'#fff4dc',sz:2});}}
  for(let i=shots.length-1;i>=0;i--)if(shots[i].done)shots.splice(i,1);
  for(const f of fx)f.t+=dt;for(let i=fx.length-1;i>=0;i--){const f=fx[i];if(f.t*f.fps>=META[f.n].n)fx.splice(i,1);}
  for(const p of parts){p.life-=dt*(p.dl||1.3);if(!p.ng)p.vy+=200*dt;if(p.note){p.vy-=8*dt;p.x+=Math.sin(T*4+p.ph)*24*dt;}if(p.streak){p.vx*=1-Math.min(1,dt*6);p.vy*=1-Math.min(1,dt*6);}p.x+=p.vx*dt;p.y+=p.vy*dt;}for(let i=parts.length-1;i>=0;i--)if(parts[i].life<=0)parts.splice(i,1);

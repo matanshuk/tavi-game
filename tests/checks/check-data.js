@@ -8,8 +8,8 @@ const BUILD = fs.readFileSync(path.resolve(__dirname, '..', '..', 'build', 'buil
 
 // The chord engine and the game data live in two pure files (definitions only, nothing runs at load), so they
 // must load on their own in an empty context: no DOM, storage, G or opt at load.
-{ const pure = ['10-chords.js', '35-data.js'].map(f => fs.readFileSync(path.join(JS, f), 'utf8')).join('\n');
-  try { vm.runInNewContext(pure, {}, { filename: 'src/js/10-chords.js + 35-data.js' }); }
+{ const pure = ['10-chords.js', '35-data.js', '36-meta.js'].map(f => fs.readFileSync(path.join(JS, f), 'utf8')).join('\n');
+  try { vm.runInNewContext(pure, {}, { filename: 'src/js/10-chords.js + 35-data.js + 36-meta.js' }); }
   catch (e) { console.log('check-data: ' + e.message + ' (10-chords.js / 35-data.js must stay pure: definitions only, nothing that runs DOM or storage code at load)'); process.exit(1); } }
 
 // The other tables (bosses, story scenes, chapter text) live in other files, so the check cuts each named
@@ -364,6 +364,29 @@ if (uniq.length) {
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (const [, pool] of D.EAR_DSETS) for (const len of [3, 4, 5]) for (let i = 0; i < 50; i++) { const p = D.earProg(rnd, pool, len);
     if (p.length !== len || p.some(d => !pool.includes(d)) || p.some((d, j) => j && d === p[j - 1]) || new Set(p).size < 2) { bad('earProg', 'bad question ' + p + ' from ' + pool); break; } }
+}
+// ---- the new layer (B-1140 to B-1146, 36-meta.js): the tables have the shape the code expects and equal the server's (db/schema.sql) ----
+{ const code = ['10-chords.js', '35-data.js', '36-meta.js'].map(f => fs.readFileSync(path.join(JS, f), 'utf8')).join('\n');
+  const M = vm.runInNewContext(code + '\n;({META_LIVE,xpFor,xpLevel,QUESTS,QKINDS,questPick,SHOP,LOOKS,PACKS,NICK_A,NICK_B,raceSrc,raceAuto,raceCode,raceRead,RACE_S})', { btoa, atob });
+  const SQL = fs.readFileSync(path.resolve(__dirname, '..', '..', 'db', 'schema.sql'), 'utf8');
+  const live = /function public\.meta_live\(\)[^$]*\$\$ select (true|false) \$\$/.exec(SQL);
+  if (!live || (live[1] === 'true') !== M.META_LIVE) bad('META_LIVE', 'the page (' + M.META_LIVE + ') and meta_live() in db/schema.sql must be the same');
+  const rows = [...SQL.slice(SQL.indexOf('function public.meta_shop()')).split('$$')[1].matchAll(/\((\d+), '(\w+)', '(\w+)', (\d+), '(\w+)'\)/g)].map(m => [m[2], m[3], +m[4], m[5]].join());
+  if (rows.join('|') !== M.SHOP.map(s => [s.id, s.kind, s.price, s.how].join()).join('|')) bad('SHOP', 'items, order or prices differ from meta_shop() in db/schema.sql');
+  for (const s of M.SHOP) if (!M.LOOKS[s.id] || !(s.kind === 'skin' ? M.LOOKS[s.id].hair && M.LOOKS[s.id].coat : M.LOOKS[s.id].ramp)) bad('LOOKS', s.id + ' has no colours');
+  for (const p of M.PACKS) if (!SQL.includes("when '" + p.id + "' then " + p.coins)) bad('PACKS', p.id + ' differs from meta_test_pack()');
+  if (M.NICK_A.length !== 24 || M.NICK_B.length !== 24 || new Set([...M.NICK_A, ...M.NICK_B]).size !== 48) bad('NICK_A/B', 'the server picks 0 to 23: 24 different words each');
+  for (let l = 1; l < 60; l++) if (M.xpLevel(M.xpFor(l)) !== l || M.xpLevel(M.xpFor(l + 1) - 1) !== l) bad('xpFor', 'level ' + l + ' does not start where it should');
+  if (new Set(M.QUESTS.map(q => q.id)).size !== M.QUESTS.length) bad('QUESTS', 'an id is used twice');
+  const meta = fs.readFileSync(path.join(JS, '92-meta.js'), 'utf8');
+  for (const q of M.QUESTS) { if (!M.QKINDS.includes(q.k) || !(q.n > 0)) bad('QUESTS', q.id + ' is incomplete'); if (!meta.includes("metaEv('" + q.ev + "'")) bad('QUESTS', q.id + ' waits for "' + q.ev + '", which nothing sends'); }
+  for (let d = 20000; d < 20060; d++) for (const k of M.QKINDS) for (const w of [true, false]) { const id = M.questPick(d, k, 0, w), q = M.QUESTS.find(x => x.id === id); if (!q || q.k !== k || (q.need && !w)) bad('questPick', 'day ' + d + ' ' + k + ' gives ' + id); }
+  const rng = seed => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
+  for (let t = 0; t < 4; t++) { const a = M.raceSrc(77, t, rng), b = M.raceSrc(77, t, rng); let last = ''; for (let i = 0; i < 40; i++) { const x = a(), y = b(); if (x.join() !== y.join()) bad('raceSrc', 'the same seed gives other chords'); for (const c of x) { parses(c, 'raceSrc tier ' + t); if (c === last) bad('raceSrc', 'the same chord twice in a row'); last = c; } } }
+  const auto = M.raceAuto(18, M.RACE_S, Math.random); if (!(auto.length >= 8 && auto.length <= 30) || auto.some((v, i) => i && v <= auto[i - 1])) bad('raceAuto', 'unlikely run: ' + auto.join());
+  const run = { seed: 4294967295, tier: 2, inp: 'mic', a: 23, b: 5, skin: 'kit_gold', r: auto }, back = M.raceRead(M.raceCode(run));
+  if (JSON.stringify(back) !== JSON.stringify(run)) bad('raceCode', 'a race link does not come back as it went: ' + JSON.stringify(back));
+  for (const x of ['', 'zzz', btoa('[1,2]'), btoa(JSON.stringify([1, 5, 9, 0, 0, 0, '', []])), btoa(JSON.stringify([1, 5, 0, 0, 0, 0, '<b>', [9999]]))]) if (M.raceRead(x) !== null) bad('raceRead', 'accepts a broken link: ' + x);
 }
 const uniq2 = [...new Set(errs)];
 if (uniq2.length) { console.log(uniq2.length + ' problem(s) in the game data:\n- ' + uniq2.slice(0, 60).join('\n- ')); process.exit(1); }

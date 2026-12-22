@@ -597,6 +597,29 @@ html.big .earPad button{padding:8px 14px}
 #earBar[hidden]{display:none}
 #earBar button{min-height:44px;min-width:64px;padding:4px 12px;font:600 var(--fbtn)/1.2 var(--pf)}
 #earBar .earDeg{display:grid;align-content:center;gap:2px;min-width:52px;font:var(--fh2)/1.1 var(--px)}#earBar .earDeg small{font:var(--fs)/1.1 var(--pf)}
+/* ---- the new layer (B-1140 to B-1146): level bar, quests, shop, race, league ---- */
+.metaBar{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:center;width:100%;margin:6px 0 0;padding:6px 10px;min-height:44px;border:2px solid #7a4a26;background:rgba(122,74,38,.12);cursor:pointer;color:#3a1e08}
+.metaBar[hidden]{display:none}.metaBar .xpBar{flex:1 1 180px}.mbR{display:flex;gap:12px;align-items:center}.mbQ{font:600 var(--fs)/1.3 var(--pf);white-space:nowrap}
+.xpBar{display:flex;align-items:center;gap:8px;min-width:0}
+.xpL{flex:none;min-width:30px;height:30px;padding:0 6px;box-sizing:border-box;display:grid;place-items:center;background:var(--gold);border:2px solid var(--ink);color:var(--ink);font:var(--fch)/1 var(--px)}
+.xpT{position:relative;display:block;flex:1;min-width:0;height:22px;background:#4a2a14;border:2px solid var(--ink);overflow:hidden}
+html.big .xpT{height:28px}.xpT i{position:absolute;left:0;top:0;bottom:0;background:#1f8a7d}.xpT em{position:relative;display:block;text-align:center;color:#fffdf5;text-shadow:1px 1px 0 var(--ink);font:normal var(--fs)/1.5 var(--pf)}
+.coins{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.coins img{image-rendering:pixelated;width:24px;height:24px}.coins b{font:600 var(--fbtn)/1.2 var(--pf)}
+.xpRes{display:grid;gap:6px;padding:4px 6px;color:#3a1e08}.xpRes>b{font:600 var(--fbtn)/1.2 var(--pf);text-align:center}
+.clubTop{display:flex;align-items:center;gap:12px;justify-content:space-between;color:#3a1e08}.clubTop .xpBar,.clubTop .note{flex:1;margin:0}
+.quests{display:grid;gap:8px}.quest{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 10px;background:rgba(122,74,38,.12);color:#3a1e08}.quest>b{grid-column:1/-1;font:600 var(--fb)/1.3 var(--pf)}.quest .xpT:last-child{grid-column:1/-1}.quest.done{background:rgba(255,213,107,.35)}.quest .qSwap{min-height:36px;padding:2px 10px}
+.boxes button,.packs button{min-height:56px}.boxes button:disabled{opacity:.7;cursor:default}.packs{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))!important}
+.signNote{display:grid;gap:8px}.lookPic{image-rendering:pixelated;display:block;flex:none}
+.shopStage{width:100%;max-width:480px;margin:0 auto;display:block;image-rendering:pixelated;border:3px solid var(--ink);box-sizing:border-box}
+.shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.lookPic{max-width:100%;height:auto}.shopItem{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:space-between;gap:5px;padding:10px 8px;background:rgba(122,74,38,.12);border:3px solid transparent;cursor:pointer;text-align:center;color:#3a1e08}.shopItem.sel{border-color:#c2410c;background:rgba(255,213,107,.35)}.shopItem b{font:600 var(--fb)/1.2 var(--pf)}.shopItem small{font:var(--fs)/1.3 var(--pf)}.shopItem button{width:100%;min-height:44px}
+#raceHud{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:14px;padding:4px 14px;background:rgba(30,18,12,.86);border:2px solid #b07a3a;pointer-events:none;color:#fff4dc}
+#raceHud[hidden]{display:none}#raceHud .rS{display:grid;justify-items:center;min-width:64px}#raceHud .rS b{font:var(--fh2)/1.2 var(--px)}#raceHud .rS i{font:normal var(--fs)/1.2 var(--pf);white-space:nowrap}#raceT{font:var(--fh2)/1.2 var(--px);color:#ffc23d;min-width:48px;text-align:center}
+.raceMsg{padding:10px;background:rgba(255,213,107,.45);color:#3a1e08;font:var(--fb)/1.4 var(--pf)}.raceVs{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;color:#3a1e08;font:var(--fb)/1.4 var(--pf);text-align:center}.raceWho{display:grid;justify-items:center;gap:4px}.raceWho b{font:600 var(--fb)/1.2 var(--pf)}
+.roomCode{font:var(--fh1)/1.4 var(--px);text-align:center;color:#6a1f06;user-select:all}.roomRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.roomRow input{min-width:0;min-height:44px;box-sizing:border-box;border:3px solid var(--ink);background:#fffdf5;color:var(--ink);padding:0 10px;font:600 var(--fbtn)/1.2 var(--pf);text-transform:uppercase}
+.invBox{display:flex;gap:12px;align-items:center}.invBox .note{margin:0;text-align:left}
+.lgRow{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:2px 10px;background:rgba(122,74,38,.12);color:#3a1e08;font:var(--fb)/1.3 var(--pf);text-align:left}.lgRow b{font:600 var(--fb)/1 var(--pf)}.lgRow em{font-style:normal;white-space:nowrap}.lgRow.up{border-left:4px solid #1f8a7d}.lgRow.me{background:rgba(255,213,107,.5)}
+#menu .panel{align-content:safe center}#pvBtn[hidden]{display:none}#pvBtn[aria-pressed=true]{border-image-source:var(--ui-gn)}#pvBtn[aria-pressed=true] b{color:#3a1e08;text-shadow:none}/* the admins' switch for the new layer */
+@media (orientation:landscape) and (max-height:520px){#menu .panel:has(#metaBar:not([hidden])) .sub{display:none}#menu .metaBar{margin-top:20px}}/* no room for the tagline next to the level bar */
 </style>
 </head>
 <body>
@@ -606,6 +629,7 @@ html.big .earPad button{padding:8px 14px}
   <canvas id="cw" width="640" height="360" aria-label="Tavi game"></canvas>
   <canvas id="ch"></canvas>
   <div id="mcHud" hidden><b id="mcA"></b><span id="mcB"></span><i id="mcC"></i></div>
+  <div id="raceHud" hidden><span class="rS"><b id="raceMe">0</b><i>You</i></span><b id="raceT"></b><span class="rS"><b id="raceOp">0</b><i id="raceOpN"></i></span></div>
   <div id="btns" hidden><button id="bPause" aria-label="Pause" title="Pause"><img data-ui="icon_pause" alt=""></button><button id="bKb" aria-label="On-screen keys" title="Keys"><img data-ui="icon_keyboard" alt=""></button><button id="bMute" aria-label="Sound" title="Sound"><img data-ui="icon_sound_on" alt=""></button><button id="bEye" aria-label="Show the notes of this chord on the keys" aria-pressed="false" title="Show the notes" hidden><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path fill='%23fff4dc' d='M3 0h6v1h-6zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h1v1h-1zM5 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM4 3h4v1h-4zM11 3h1v1h-1zM0 4h1v1h-1zM4 4h4v1h-4zM11 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM11 5h1v1h-1zM1 6h2v1h-2zM9 6h2v1h-2zM3 7h6v1h-6z'/></svg>" alt=""></button><button id="bSet" aria-label="Settings" title="Settings"><img data-ui="icon_gear" alt=""></button><button id="bMenuTop" aria-label="Main menu" title="Main menu"><img data-ui="icon_home" alt=""></button></div>
 
   <div id="coach" role="status" aria-live="polite" hidden><p id="coachT"></p><div class="coachB"><button class="ghost" id="coachSkip" type="button">Skip</button><button class="go" id="coachNext" type="button">Next ›</button></div></div>
@@ -624,7 +648,9 @@ html.big .earPad button{padding:8px 14px}
      <button class="card" data-go="progress"><img data-ui="card_progress" alt=""><b>Progress</b><small>Streak and stats</small></button>
      <button class="card" data-go="settings"><img data-ui="card_settings" alt=""><b>Settings</b><small>Level, tempo, input</small></button>
      <button class="card" data-go="admin" id="adminCard" hidden><img data-ui="medal_gold" alt=""><b>Admin</b><small>Numbers and tools</small></button>
+     <button class="card" id="pvBtn" type="button" aria-pressed="false" hidden><img data-ui="star_big_full" alt=""><b id="pvT">New: off</b><small>Only admins see this</small></button>
     </div>
+    <button class="metaBar" id="metaBar" type="button" aria-label="Your journey" hidden></button>
     <p class="note" id="hubInfo"></p>
     <p class="note" id="playersLine" hidden></p>
     <button class="ghost trialLink" id="trialLine" type="button" hidden></button>
@@ -1580,6 +1606,62 @@ const EAR_NS=[12,24];
 function earProg(rnd,pool,len){for(;;){const out=[];while(out.length<len){const d=pool[Math.floor(rnd()*pool.length)];if(d!==out[out.length-1])out.push(d);}if(new Set(out).size>1||pool.length<2)return out;}}
 // the chord name of degree d (1..7) in a key (root 0..11, 'major' or 'minor')
 function earDegChord(root,key,d){const K=EAR_KEYS[key]||EAR_KEYS.major;return SP[(root+K.iv[d-1])%12]+K.q[d-1];}
+// 36-meta.js (gameplay): Tables and pure rules of the new layer (B-1140 to B-1146): XP and levels, daily quests, the reward box, the shop, coin packs, nicknames, the league, race opponents. Pure like 35-data.js: definitions only, nothing runs at load, no DOM, storage, G, opt or prog.
+// META_LIVE: false = only the admins (Matan and Bar) see any of it, after they switch it on (metaOn() in 92-meta.js). The server has the same switch, meta_live() in db/schema.sql (check-data.js keeps the two equal).
+const META_LIVE=false;
+// ---- XP and levels (B-1140) ----
+const XP_CHORD=[1,1.5,2,2.5],XP_STAGE=20,XP_BOSS=50,XP_STARS=20,XP_QUEST=20,XP_RACE=[10,12,20];// per right chord at Easy to Master; the first clear of a stage, a boss, the first 3 stars; a quest; a race lost, drawn, won
+const XP_AGAIN=[1,.5,.25];// the same stage or practice world again on the same day pays less each time
+const xpTempo=bpm=>Math.max(.8,Math.min(1.5,bpm/80));// faster is worth more
+const xpFor=l=>(l-1)*60+10*(l-1)*(l-2);// the total XP level l starts at: 60 for level 2, then each level costs 20 more than the one before
+function xpLevel(xp){let l=1;while(xp>=xpFor(l+1))l++;return l;}
+const COINS_LEVEL=50;
+// ---- daily quests (B-1141): one of each kind a day. ev: what counts (metaEv in 92-meta.js); max: the best value counts, not the sum; need: only offered when it can be done ----
+const QUESTS=[
+ {id:'n20',k:'play',t:'Play 20 chords right',ev:'chord',n:20},{id:'n40',k:'play',t:'Play 40 chords right',ev:'chord',n:40},{id:'st2',k:'play',t:'Clear 2 stages',ev:'stage',n:2},{id:'run2',k:'play',t:'Finish 2 runs',ev:'run',n:2},
+ {id:'cb10',k:'skill',t:'Get 10 chords in a row',ev:'combo',n:10,max:1},{id:'cb15',k:'skill',t:'Get 15 chords in a row',ev:'combo',n:15,max:1},{id:'star3',k:'skill',t:'Finish a run with 3 stars',ev:'three',n:1},{id:'fast',k:'skill',t:'Play 10 chords in under 2 seconds each',ev:'fast',n:10},
+ {id:'weak',k:'learn',t:'Play 12 chords in the weak-chord drill',ev:'weak',n:12,need:'weak'},{id:'ear',k:'learn',t:'Get 8 Ear training answers right',ev:'ear',n:8},{id:'min10',k:'learn',t:'Play 10 minor chords',ev:'minor',n:10},{id:'root6',k:'learn',t:'Play chords on 6 different roots',ev:'roots',n:6,max:1}];
+const QKINDS=['play','skill','learn'];
+// the quest of kind k for day d (swap: the next one in line); weak: whether the player has weak chords to drill
+function questPick(d,k,swap,weak){const L=QUESTS.filter(q=>q.k==k&&(!q.need||weak));return L[(d*7+QKINDS.indexOf(k)*3+(swap||0))%L.length].id;}
+const questOf=id=>QUESTS.find(q=>q.id==id);
+// ---- the shop (B-1142): the prices are the server's (meta_shop() in db/schema.sql); check-data.js keeps this table equal to it. how: shop (coins), box (only in a reward box), invite (only for bringing a friend) ----
+const SHOP=[
+ {id:'kit_frost',kind:'skin',n:'Frost',price:150,how:'shop'},{id:'kit_ever',kind:'skin',n:'Evergreen',price:150,how:'shop'},{id:'kit_dusk',kind:'skin',n:'Dusk',price:300,how:'shop'},{id:'kit_gold',kind:'skin',n:'Golden Maestro',price:600,how:'shop'},
+ {id:'e_ice',kind:'fx',n:'Ice notes',price:300,how:'shop'},{id:'e_rose',kind:'fx',n:'Rose notes',price:600,how:'shop'},
+ {id:'kit_night',kind:'skin',n:'Nightfall',price:0,how:'box'},{id:'e_lime',kind:'fx',n:'Lime notes',price:0,how:'box'},
+ {id:'kit_duet',kind:'skin',n:'Duet',price:0,how:'invite'}];
+// how each look is made from the hero's own art: the hair and the coat get a new colour ramp [dark, middle, light]; an effect has a ramp for the notes and the spark colours
+const LOOKS={
+ kit_frost:{hair:['#123a6b','#4fa8e8','#e4f8ff'],coat:['#26324a','#6f86a8']},kit_ever:{hair:['#123b1c','#3fa34a','#d2f59a'],coat:['#3a2413','#8a5a30']},
+ kit_dusk:{hair:['#2c1257','#8a4fd8','#f0c8ff'],coat:['#2a1030','#7a3a78']},kit_gold:{hair:['#7a4a08','#f0b429','#fff6c2'],coat:['#8a8494','#f4f0e6']},
+ kit_night:{hair:['#0c0c16','#34344e','#9a9ac0'],coat:['#4a0c14','#c02a34']},kit_duet:{hair:['#6b1240','#f0609c','#ffd6e8'],coat:['#0c4a4a','#2ab0a4']},
+ e_ice:{ramp:['#1c4f8a','#6bc8ff','#ffffff']},e_rose:{ramp:['#8a1c52','#ff7ab0','#ffffff']},e_lime:{ramp:['#2c6b12','#a4e83c','#ffffff']}};
+const DEAL_OFF=.2;// the deal of the day: 20% off one shop item until midnight UTC
+const dealOf=day=>{const L=SHOP.filter(s=>s.how=='shop');return L[day%L.length].id;};
+const dealPrice=p=>Math.round(p*(1-DEAL_OFF));
+// coin packs: a test purchase only (admins, no real money) until the products exist in Paddle
+const PACKS=[{id:'p1',coins:100,label:'$0.99'},{id:'p2',coins:550,label:'$3.99'},{id:'p3',coins:1200,label:'$7.99'}];
+const FREEZE_MAX=3;
+// ---- names (never typed): two words from these lists ----
+const NICK_A=['Swift','Golden','Quiet','Brave','Sunny','Velvet','Cosmic','Lucky','Gentle','Bold','Misty','Electric','Happy','Silver','Wild','Clever','Dreamy','Mighty','Crystal','Jolly','Midnight','Royal','Dancing','Humming'];
+const NICK_B=['Fox','Otter','Sparrow','Panda','Tiger','Owl','Dolphin','Wolf','Koala','Falcon','Turtle','Lynx','Raven','Badger','Heron','Gecko','Moose','Robin','Puffin','Beaver','Cricket','Hare','Seal','Finch'];
+const nickOf=(a,b)=>(NICK_A[a]||NICK_A[0])+' '+(NICK_B[b]||NICK_B[0]);
+// ---- the weekly league (B-1145) ----
+const LEAGUES=['Bronze','Silver','Gold','Crystal','Harmonia'],LEAGUE_UP=3;
+const weekOf=utcDay=>Math.floor((utcDay+3)/7);// weeks start on Monday (day 0 was a Thursday)
+// ---- the race (B-1143, B-1144) ----
+const RACE_S=60,RACE_BPM=100;
+// a race plays the same chords for both sides: they come from the seed
+function raceSrc(seed,tier,rnd){const r=rnd(seed),P=speedPool(tier);let last='';return ()=>{const o=[];while(o.length<4){const c=P[Math.floor(r()*P.length)];if(c!=last)o.push(last=c);}return o;};}
+// the times (in tenths of a second) an automatic opponent answers at: about `pace` chords a minute, uneven like a person, now and then a stumble
+function raceAuto(pace,secs,r){const t=[];let x=1+r();for(;;){x+=Math.max(.7,60/pace*(.65+r()*.6)+(r()<.08?1.5+r()*2:0));if(x>=secs)return t;t.push(Math.round(x*10));}}
+const RACE_PACE=[16,18,16,14];// chords a minute at Easy to Master, before we know the player's own pace
+// a race in a link: the seed, the level, the input, the name, the look and the gaps between the right answers (tenths of a second)
+function raceCode(d){const g=[];let p=0;for(const t of d.r){g.push(t-p);p=t;}return btoa(JSON.stringify([1,d.seed,d.tier,d.inp=='mic'?1:0,d.a,d.b,d.skin||'',g])).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function raceRead(s){try{const j=JSON.parse(atob(String(s).slice(0,2000).replace(/-/g,'+').replace(/_/g,'/'))),int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
+ if(j[0]!==1||!int(j[1],0,4294967295)||!int(j[2],0,3)||!int(j[4],0,NICK_A.length-1)||!int(j[5],0,NICK_B.length-1)||!Array.isArray(j[7])||j[7].length>200||!j[7].every(v=>int(v,0,RACE_S*10)))return null;
+ let p=0;const r=j[7].map(v=>p+=v);if(p>RACE_S*10)return null;return {seed:j[1],tier:j[2],inp:j[3]?'mic':'keys',a:j[4],b:j[5],skin:LOOKS[j[6]]?j[6]:'',r};}catch(e){return null;}}
 // 40-game.js (gameplay): Game state: chord stats, badges, saved progress, the day log and streak, the run state G, the hero and party, signs and hits, success and fail.
 // chord stats for weak-chord practice (kept on this device)
 let stats={};try{stats=JSON.parse(localStorage.getItem('tavi-stats')||'{}');}catch(e){}
@@ -1597,7 +1679,7 @@ const BADGES=[['first','First chord','Play your first chord right'],['c100','100
 const badgeKey=(id,got)=>!got?'star_big_empty':/^(master|allstars|founder)$/.test(id)?'medal_gold':/^c/.test(id)?'star_big_full':'medal_silver';
 const badgeIcon=(id,got=true)=>UIK[badgeKey(id,got)]||'';
 const toastQ=[];let toastBusy=false;
-function toastNext(){const el=$('toast');if(!el||toastBusy||!toastQ.length)return;toastBusy=true;const [id,nm]=toastQ.shift();el.replaceChildren();const ic=new Image();ic.src=badgeIcon(id);const t=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent='Badge earned!';b.textContent=nm;t.append(sm,b);el.append(ic,t);el.hidden=false;void el.offsetWidth;el.classList.add('on');
+function toastNext(){const el=$('toast');if(!el||toastBusy||!toastQ.length)return;toastBusy=true;const [id,nm,lab,img]=toastQ.shift();el.replaceChildren();const ic=new Image();ic.src=img||badgeIcon(id);const t=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent=lab||'Badge earned!';b.textContent=nm;t.append(sm,b);el.append(ic,t);el.hidden=false;void el.offsetWidth;el.classList.add('on');
  setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{el.hidden=true;toastBusy=false;toastNext();},450);},3200);}
 function badgeToast(id,nm){toastQ.push([id,nm]);toastNext();}
 function badge(id){prog.badges=prog.badges||{};if(prog.badges[id])return;prog.badges[id]=Date.now();saveProg();const b=BADGES.find(x=>x[0]==id);if(b)badgeToast(id,b[1]);if(typeof sfx=='function')try{sfx('stage');}catch(e){}}
@@ -1606,7 +1688,7 @@ function badgeChord(name,ok){if(!ok||G.mode=='demo'||(typeof inputNow!='undefine
 function badgeRun(st){if(inputNow=='demo')return;if(G.stats.miss==0&&G.stats.ok>=16)badge('clean');if(st>=3&&G.tier>=2)badge('hard');if(G.mode=='speed'){if(BPM>=120)badge('speed120');if(BPM>=150)badge('speed150');}
  if(G.mode=='story'&&G.chap&&G.chap.n==7)badge('ch7');const ok=[1,2,3,4,5,6,7].every(n=>{const pc=prog.ch[n]||{};return [0,1,2,3].some(t=>pc[t]&&pc[t].stars>=3);});if(ok)badge('allstars');}
 function stat(name,ok,rt){badgeChord(name,ok);if(ok&&G.state=='boss'&&G.bossCh&&!G.bossCh.includes(name))G.bossCh.push(name);// B-1112: the chords of the boss fight, for the share card
- if(G.trail)G.trail.push(ok?1:0);if(!ok&&G.runMiss)G.runMiss[name]=(G.runMiss[name]||0)+1;if(ok&&rt)G.rtSum=(G.rtSum||0)+rt;if(typeof inputNow!='undefined'&&inputNow=='demo')return;cloudChord(name,ok);const s=stats[name]||(stats[name]=[0,0,0]);if(ok){s[0]++;s[2]+=rt||0;}else s[1]++;s[3]=((s[3]||'')+(ok?1:0)).slice(-RECENT_MAX);saveStats();logDay(ok);}
+ if(G.trail)G.trail.push(ok?1:0);if(!ok&&G.runMiss)G.runMiss[name]=(G.runMiss[name]||0)+1;if(ok&&rt)G.rtSum=(G.rtSum||0)+rt;if(typeof inputNow!='undefined'&&inputNow=='demo')return;cloudChord(name,ok);if(ok)metaChord(name,rt);const s=stats[name]||(stats[name]=[0,0,0]);if(ok){s[0]++;s[2]+=rt||0;}else s[1]++;s[3]=((s[3]||'')+(ok?1:0)).slice(-RECENT_MAX);saveStats();logDay(ok);}
 // B-1088: a weak chord the player has mastered since can be taken off the list (prog.wkOff[chord] = its misses then); a new miss brings it back
 const WK_CLEAR=5;// right in a row (the latest tries) before a weak chord can be removed
 const wkMastered=k=>{const r=stats[k]&&stats[k][3]||'';return r.length>=WK_CLEAR&&!r.slice(-WK_CLEAR).includes('0');};
@@ -1654,9 +1736,10 @@ function nextStory(){let n=1;while(n<=CH_LAST&&chBeaten(n))n++;if(n>CH_LAST)retu
 function dayRec(d=dayNum()){prog.days=prog.days||{};return prog.days[d]||(prog.days[d]={n:0,ok:0,cpm:0});}
 function logDay(ok){const r=dayRec();r.n++;if(ok)r.ok++;const was=r.n-1<goal()&&r.n>=goal();saveProg();if(was&&typeof popText=='function'){popText('Daily goal reached!',W/2,96,'#7be08a');sfx('stage');buddyGoal();}}
 const goal=()=>opt.goal||40;
+const skFrozen=d=>!!(prog.frz&&prog.frz[d]);// B-1141: a missed day covered by a streak freeze from a reward box: it keeps the streak but does not count as a day
 // the streak forgives ONE missed day (the buddy freezes); two missed days in a row and it goes out
-function bstate(){const D=prog.days||{},today=dayNum(),met=d=>D[d]&&D[d].n>=goal();let d=today;while(d>today-3&&!met(d))d--;if(!met(d)||today-d>=3)return{n:0,st:Object.keys(D).some(k=>D[k].n>=goal())?'out':'none'};
- const gap=today-d;let n=0,x=d;while(true){if(met(x)){n++;x--;}else if(met(x-1))x--;else break;}return{n,st:gap>=2?'frozen':'alive',today:gap==0};}
+function bstate(){const D=prog.days||{},today=dayNum(),real=d=>!!D[d]&&D[d].n>=goal(),met=d=>real(d)||skFrozen(d);let d=today;while(d>today-3&&!met(d))d--;if(!met(d)||today-d>=3)return{n:0,st:Object.keys(D).some(k=>D[k].n>=goal())?'out':'none'};
+ const gap=today-d;let n=0,x=d;while(true){if(met(x)){if(real(x))n++;x--;}else if(met(x-1))x--;else break;}return{n,st:gap>=2?'frozen':'alive',today:gap==0};}
 function streak(){const b=bstate();return b.st=='alive'||b.st=='frozen'?b.n:0;}
 // B-1121: a streak in danger = a streak (alive or frozen) whose goal is not met yet today, after 18:00 local time; gives the streak length (0 = not in danger)
 const hourNow=()=>new Date().getHours(),SK_RISK_HOUR=18;
@@ -1727,8 +1810,8 @@ function fire(o,c,mult){
   shots.push({n:kind,x:from.x,y:from.y,o,c,t:0,mult});sfx('swish');
  });
 }
-function muzzle(x,y,kind){const col=kind=='x7f'?['#9fd3ff','#fff']:kind=='claw'?['#c9a2ff','#fff']:['#ffd56b','#fff'];for(let i=0;i<10;i++){const a=(Math.random()-.5)*1.6,s=80+Math.random()*120;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3,dl:3.3,ng:1,col:col[i%2],sz:2});}fx.push({n:'x7e',x,y,t:0,fps:24,sc:.45});}
-function sparks(x,y,n,cols=['#fff','#ffd56b','#fff1a8']){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=120+Math.random()*180;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.28,dl:3.6,ng:1,col:cols[i%cols.length],sz:2,streak:1});}}
+function muzzle(x,y,kind){const col=kind=='x7f'?['#9fd3ff','#fff']:kind=='claw'?['#c9a2ff','#fff']:fxCols(['#ffd56b','#fff']);for(let i=0;i<10;i++){const a=(Math.random()-.5)*1.6,s=80+Math.random()*120;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3,dl:3.3,ng:1,col:col[i%2],sz:2});}fx.push({n:'x7e',x,y,t:0,fps:24,sc:.45});}
+function sparks(x,y,n,cols=fxCols(['#fff','#ffd56b','#fff1a8'])){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=120+Math.random()*180;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.28,dl:3.6,ng:1,col:cols[i%cols.length],sz:2,streak:1});}}
 // every hit: hit-stop, white flash, a push to the right, sparks; everything is over in under 0.3 s
 function impactFx(x,y,big,sc=1){G.stop=Math.max(G.stop,(big?.1:.065)*sc);G.shake=Math.max(G.shake,(big?7:4)*sc);G.sdx=1;G.wflash=Math.max(G.wflash,(big?.16:.08)*sc);fx.push({n:'x7b',x,y,t:0,fps:18,sc:(big?1.5:1.15)*Math.max(.7,sc)});fx.push({n:'x7e',x,y,t:0,fps:22,sc:big?1.1:.75});sparks(x,y,big?26:14);}
 // a rock melts into notes that drift away on the wind
@@ -1767,7 +1850,7 @@ function success(o){
  G.last2=G.last;G.last=c;const mult=bonusFor(c);
  G.score+=(100+Math.min(G.combo,20)*10)*(mult>1?2:1);
  if(G.run.free)G.colorT=Math.min(1,(G.done+1)/STAGES[0].n);else G.colorT=Math.min(G.state=='boss'?1:(G.stage+1)/3*.85,G.colorT+.85/3/STAGES[G.stage].n*(o.type=='flower'?1.6:1));
- stat(c.name,true,T-(o.armT||T));buddyReact(true);hitFx((T-(o.armT||T))<1.1?'perfect':'good',o);
+ stat(c.name,true,T-(o.armT||T));raceHit();buddyReact(true);hitFx((T-(o.armT||T))<1.1?'perfect':'good',o);
  sfx('ok');demoPlay(c);
  if(G.help.mag||G.help.sev)tension(c,mult);
  if(G.mode=='speed'&&G.stats.ok%4==0){setBpm(BPM+4);popText('Faster! '+BPM+' BPM',W/2,96,'#ffd56b');}
@@ -1936,7 +2019,7 @@ function stageButtons(st,C){const x=$('oX'),mk=(cls,t,f)=>{const b=document.crea
   x.append(p,mk('go','Retry',()=>{$('over').hidden=true;begin({...G.lastCfg,how:'play',stage:undefined,first:false});}));$('bRetry').hidden=true;}
  if(next)x.append(next);if(st==3&&next)$('bRetry').hidden=true;
  const sb=mk('ghost','Share',()=>shareCard(bossCardSpec(C,st,G.tier,G.bossCh||[],G.stats.ok),sb));sb.id='shareBoss';x.append(sb);}
-function endPanel(s){G.state='menu';G.won=true;$('bRetry').hidden=false;const st=stars(),C=G.chap;cloudRunEnd('win',st);$('oX').innerHTML='';const cpm=logRun();
+function endPanel(s){G.state='menu';G.won=true;$('bRetry').hidden=false;const st=stars(),C=G.chap;cloudRunEnd('win',st);$('oX').innerHTML='';const cpm=logRun();metaBoss(G.chap.n,st);
  if(G.mode=='story'){const pc=prog.ch[C.n]||(prog.ch[C.n]={});const r=pc[G.tier]||(pc[G.tier]={stars:0,best:0});r.stars=Math.max(r.stars,st);r.best=Math.max(r.best,G.score);prog.played=true;saveProg();celeAdd('ch'+C.n);}
  $('oT').textContent=G.mode=='party'?'Party test complete!':'Chapter '+C.n+' complete!';const o=$('oS');o.textContent='';const sp=bStars(st,true);plate('CLEAR!');
  o.append(sp,s+' points · '+G.stats.ok+' chords right · '+G.stats.miss+' missed · '+TIERS[G.tier].name+(cpm?' · '+cpm+' chords/min':''));
@@ -1945,7 +2028,7 @@ function endPanel(s){G.state='menu';G.won=true;$('bRetry').hidden=false;const st
  if(G.mode=='story')stageButtons(st,C);
  if(G.mode=='story'&&G.tier>0&&st==1){const p=document.createElement('p');p.className='note';p.textContent='That was a tough one. You can switch to '+TIERS[G.tier-1].name+' any time.';const eb=document.createElement('button');eb.className='ghost';eb.textContent='Switch to '+TIERS[G.tier-1].name;eb.onclick=()=>{opt.tier=G.tier-1;saveOpt();eb.textContent='Switched ✓';hubInfo();};$('oX').append(p,eb);}
  if(G.mode=='story'&&G.tier<2&&st==3){const p=document.createElement('p');p.className='note';p.textContent='Three stars! Ready for '+TIERS[G.tier+1].name+'? Same story, harder chords.';const ub=document.createElement('button');ub.className='ghost';ub.textContent='Switch to '+TIERS[G.tier+1].name;ub.onclick=()=>{opt.tier=G.tier+1;saveOpt();ub.textContent='Switched ✓';hubInfo();};$('oX').append(p,ub);}
- $('bRetry').textContent='Play again';G.retry='again';$('over').hidden=false;}
+ metaResult($('oX'));$('bRetry').textContent='Play again';G.retry='again';$('over').hidden=false;}
 // 50-loop.js (gameplay): Judging a played chord, the beat clock and backing music, and the per-frame update.
 // ---------- judging ----------
 // chords count even if pressed up to half a second before the sign is armed.
@@ -1962,6 +2045,7 @@ function matchNow(c,since){
 }
 function judge(dt){
  if(earOn()){earJudge();return;}// B-1138: an ear training sign is judged in 91-ear.js
+ if(raceWait()){G.armed=null;hint=new Set();return;}// B-1143: before the start and after the end of a race nothing is judged
  const f=front();hint=new Set();
  if(!f){G.armed=null;return;}
  const dist=f.x-TX-20;
@@ -2075,7 +2159,7 @@ function stepFx(dt){
  for(const s of shots){s.t+=dt;const tx=s.o.x,ty=s.o.type=='note'||s.o.type=='core'?s.o.y:FY-30;const sp=s.n=='x7h'?900:520;const dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy);
   if(s.n=='x7h'){s.tx=tx;s.ty=ty;if(s.t>.25){s.done=1;hitTarget(s.o,s.c,s.mult,s);}}
   else if(d<sp*dt+6){s.done=1;hitTarget(s.o,s.c,s.mult,s);}
-  else{s.x+=dx/d*sp*dt;s.y+=dy/d*sp*dt;if(Math.random()<.8)parts.push({x:s.x,y:s.y+(Math.random()-.5)*8,vx:-40-Math.random()*40,vy:(Math.random()-.5)*30,life:.35,dl:2.9,ng:1,col:s.n=='x7f'?'#9fd3ff':Math.random()<.5?'#ffd56b':'#fff4dc',sz:2});}}
+  else{s.x+=dx/d*sp*dt;s.y+=dy/d*sp*dt;if(Math.random()<.8)parts.push({x:s.x,y:s.y+(Math.random()-.5)*8,vx:-40-Math.random()*40,vy:(Math.random()-.5)*30,life:.35,dl:2.9,ng:1,col:s.n=='x7f'?'#9fd3ff':Math.random()<.5?fxCols(['#ffd56b'])[0]:'#fff4dc',sz:2});}}
  for(let i=shots.length-1;i>=0;i--)if(shots[i].done)shots.splice(i,1);
  for(const f of fx)f.t+=dt;for(let i=fx.length-1;i>=0;i--){const f=fx[i];if(f.t*f.fps>=META[f.n].n)fx.splice(i,1);}
  for(const p of parts){p.life-=dt*(p.dl||1.3);if(!p.ng)p.vy+=200*dt;if(p.note){p.vy-=8*dt;p.x+=Math.sin(T*4+p.ph)*24*dt;}if(p.streak){p.vx*=1-Math.min(1,dt*6);p.vy*=1-Math.min(1,dt*6);}p.x+=p.vx*dt;p.y+=p.vy*dt;}for(let i=parts.length-1;i>=0;i--)if(parts[i].life<=0)parts.splice(i,1);
@@ -2779,8 +2863,8 @@ function draw(){
  drawBuddy();
  drawHomeBuddy();
  drawHero();
- for(const s of shots){if(s.n=='x7h'){const m=META.x7h,x0=s.x,len=Math.max(20,(s.tx||s.x)-x0);g.drawImage(im.x7h,((T*14|0)%m.n)*m.fw,0,m.fw,m.fh,Math.round(x0),Math.round(s.y-16),Math.round(len),32);}else fxDraw(s.n,(s.t*16)%META[s.n].n,s.x,s.y,s.vis?.4:s.n=='x7f'?.8:.7);}
- for(const f of fx)fxDraw(f.n,f.t*f.fps,f.x,f.y,f.sc);
+ for(const s of shots){if(s.n=='x7h'){const m=META.x7h,x0=s.x,len=Math.max(20,(s.tx||s.x)-x0);g.drawImage(im.x7h,((T*14|0)%m.n)*m.fw,0,m.fw,m.fh,Math.round(x0),Math.round(s.y-16),Math.round(len),32);}else fxDraw(fxSkin(s.n),(s.t*16)%META[s.n].n,s.x,s.y,s.vis?.4:s.n=='x7f'?.8:.7);}
+ for(const f of fx)fxDraw(fxSkin(f.n),f.t*f.fps,f.x,f.y,f.sc);
  for(const p of parts){g.globalAlpha=Math.max(0,Math.min(1,p.life*1.5));g.fillStyle=p.col;const x=Math.round(p.x),y=Math.round(p.y);
   if(p.note){g.fillRect(x,y+8,6,4);g.fillRect(x+4,y,2,10);g.fillRect(x+6,y,4,2);g.fillRect(x+8,y+2,2,2);}
   else if(p.streak){g.fillRect(x,y,2,2);g.fillRect(Math.round(x-p.vx*.02),Math.round(y-p.vy*.02),2,2);}
@@ -2808,7 +2892,7 @@ function drawHero(){
  if(n!='h_listen'&&n!='h_listen0')hero.lsT=0;
  const a=hero.hurt>0&&Math.floor(T*14)%2?.5:1,hop=hero.kt>=0?Math.sin(hero.kt/.35*Math.PI)*12:0;
  shadow(TX+hero.kx,FY,28,hero.y+hop);
- spr(n,fr,TX+hero.kx,FY-hero.y-hop,1,false,a);
+ spr(heroSkin(n),fr,TX+hero.kx,FY-hero.y-hop,1,false,a);
 }
 function streakScreen(){buddySync();const b=bstate(),today=dayNum();if(navigator.webdriver&&!localStorage.getItem('tavi-sk'))return Promise.resolve();
  if(prog.skSeen==today&&!(b.st=='out'&&!prog.outSeen))return Promise.resolve();
@@ -2982,7 +3066,7 @@ function drawHud(){
  {const e=G.ev;if(e&&e.sx!=null&&G.state=='cage'){const cy=e.sy+e.sh*.56,sh=cageShow(e),nm=sh.nm,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,e.sx,Math.round(cy+sz/2),sz,sh.col,4);if(opt.hints&&nm!='?')txt(CH[nm].pcs.map(p=>LET[p]).join(' '),e.sx,e.sy+e.sh+11,8,'#fff4dc',3);txt(sh.lab,e.sx,e.sy-8,8,sh.col,3);}}
  if(playing()||G.state=='dying'||G.state=='win'){
   const ms=G.mode=='micstage';if(!ms){h.textAlign='left';txt(G.score.toLocaleString('en-US'),10,26,16,'#fff6c2',4);h.textAlign='center';}
-  const R_=G.run;if(!ms)txt(G.boss?G.chap.bossName:R_.free?(R_.len<1e6?'CHORD '+Math.min(G.done+1,R_.len)+' / '+R_.len:'ENDLESS')+'  ·  '+acc()+'%'+(R_.keyName?'  ·  KEY '+R_.keyName:''):'',W/2,G.boss?48:32,8,'#fff6c2',3);
+  const R_=G.run;if(!ms&&!raceOn())txt(G.boss?G.chap.bossName:R_.free?(R_.len<1e6?'CHORD '+Math.min(G.done+1,R_.len)+' / '+R_.len:'ENDLESS')+'  ·  '+acc()+'%'+(R_.keyName?'  ·  KEY '+R_.keyName:''):'',W/2,G.boss?48:32,8,'#fff6c2',3);
   if((R_.free&&!ms)||G.mode=='speed'){h.textAlign='right';txt(BPM+' BPM',W-10,42,8,'#fff6c2',3);h.textAlign='center';}
   // B-1028: the combo sits on the hearts' line (hearts are 16 px tall, top 8): same size flame, text centred on the same line, ending just left of the hearts
   if(G.combo>=3){const he=R_.free?W-8:W-24-(G.maxLives-1)*18-8,I=UIIMG.combo_flame,z=16,s=G.combo>=3?'COMBO '+G.combo:'';h.font='8px '+PX;const tw=h.measureText(s).width;
@@ -3198,6 +3282,7 @@ function makeRun(cfg){
  const base={chap:CHAPTERS[1],party:[],help:{sev:false,mag:false},lives:5,tier,lose:'',healed:'',beatBar:true,single:true};
  // running imps are hard to read when it is fast: none on Hard/Master or in Speed climb
  const st=(n,gb,imp=.3,fl=.2)=>[{n,v:80,imp:(tier>=2||cfg.mode=='speed')?0:imp,flower:fl,gb:[gb],P:null}];
+ if(cfg.mode=='race')return raceRun(cfg,base,st);// B-1143 (94-race.js)
  if(cfg.mode=='practice'){
   if(cfg.ear)return earRun(cfg,base,st);// B-1138: Ear training (91-ear.js)
   const pw=PWORLDS.find(w=>w.id==cfg.world),len=cfg.len||24;
@@ -3263,12 +3348,13 @@ async function begin(cfg){
  beginBusy=false;cloudRunEnd('quit');// a run left by Restart or Again counts as quit
  for(const id of ['menu','over','scr','pz'])$(id).hidden=true;$('bRetry').textContent='Try again';$('bRetry').hidden=false;
  if(cfg.first){prog.skSeen=dayNum();prog.fr=1;saveProg();}// B-1114: nothing between the first tap and the first chord (the streak card comes on a later day)
- else if(cfg.mode!='place'&&cfg.mode!='micstage')await streakScreen();
+ else if(cfg.mode!='place'&&cfg.mode!='micstage'&&cfg.mode!='race')await streakScreen();
+ if(cfg.mode!='race')raceLeave();
  frWant=false;
  G.lastCfg=cfg;const R_=makeRun(cfg);G.run=R_;setBpm(R_.bpm);G.runT0=performance.now();
  Object.assign(G,{eye:false,spLv:null,grey:0,metro:!!(R_.warp&&(cfg.how=='boss'||(cfg.stage||0)>=1)),warpI:0,stageHalf:-1,mode:cfg.mode,tier:R_.tier,score:0,stats:{ok:0,miss:0},seen:{},color:0,colorT:0,last:null,last2:null,ev:null,boss:null,obs:[],paused:false,trail:[],runMiss:{},rtSum:0,lastPick:null,
   buddy:cfg.mode!='place'&&cfg.mode!='micstage'&&BUD.st!='none',world:R_.world,music:R_.music,party:[...R_.party],help:{...R_.help},chap:R_.chap,ch:R_.chap.n,fin:R_.fin||'C',src:R_.src});
- cloudRunStart(cfg);STAGES=R_.stages;G.tutor=cfg.mode=='story'&&cfg.ch==1&&!prog.played;timers.length=0;splats.length=0;shots.length=0;parts.length=0;pops.length=0;
+ metaRun();$('bRestart').hidden=cfg.mode=='race';cloudRunStart(cfg);STAGES=R_.stages;G.tutor=cfg.mode=='story'&&cfg.ch==1&&!prog.played;timers.length=0;splats.length=0;shots.length=0;parts.length=0;pops.length=0;
  for(const k of ['sev','mag']){const x=HELP[k];x.mode=k=='sev'?'home':'hug';x.x=x.hx;x.y=x.hy;}
  if(inputNow=='keys'){buildKb();showKb(true);}
  if(cfg.mode=='micstage'){G.eye=!isGtr();if(G.eye){buildKb();showKb(true);}else showKb(false);mc.begin();}// B-1049: the eye lights the chord's notes on the keys (piano); guitar shows the shape text in the top bar
@@ -3301,7 +3387,7 @@ function micStageEnd(){
  x.append(res,sb);$('bRetry').textContent='Run it again';G.retry='again';$('over').hidden=false;}
 function stageDone(){
  if(G.mode=='micstage')return;// the mic check ends when it has fitted its settings (micStageEnd), not when the last sign is gone
- sfx('stage');markHard(false);cloudStageClear();stageCleared(G.ch,G.stage);
+ sfx('stage');markHard(false);metaStage();cloudStageClear();stageCleared(G.ch,G.stage);
  if(G.run.single){runEnd(true);return;}
  if(G.mode=='story'&&G.ch==1&&G.stage==0&&G.tutor){G.tutor=false;prog.played=true;saveProg();}
  const k=G.stage,nx=()=>{if(k<2)startStage(k+1);else if(G.mode=='party')startBoss();else story(G.run.preboss,startBoss);};
@@ -3328,12 +3414,12 @@ function runEnd(win){
  else{$('oT').textContent=R_.title+' complete!';if(G.mode=='lib'){const id=R_.fam.id;prog.lib[id]=Math.max(prog.lib[id]||0,st);saveProg();}
   o.append(starEl(st),R_.fam?R_.fam.name+(R_.fam.heard?' · heard in '+R_.fam.heard:''):'');x.append(res);
   if(weak.length){const wb=document.createElement('button');wb.className='ghost';wb.textContent='Drill my weak chords';wb.onclick=()=>{$('over').hidden=true;begin({mode:'practice',world:'free',src:'weak',len:24,bpm:BPM});};x.append(wb);}}
- masterCheck(st,x);badgeRun(st);
+ masterCheck(st,x);badgeRun(st);metaRunDone(win?st:0);metaResult(x);
  const mb=document.createElement('button');mb.className='ghost';mb.textContent=G.mode=='practice'?'Back to practice':'Back to challenges';mb.onclick=()=>{toMenu();openScr(G.mode=='practice'?'practice':'chal');};x.append(mb);
  $('bRetry').textContent='Again';G.retry='again';$('over').hidden=false;}
 $('bRetry').onclick=()=>{$('over').hidden=true;if(G.retry=='again'){begin({...G.lastCfg,how:G.lastCfg.how=='story'?'story':G.lastCfg.how});return;}if(inputNow=='keys')showKb(true);if(G.retry=='boss'){G.colorT=G.color=.85;startBoss();}else startStage(G.retry);};
 $('bMenu').onclick=()=>toMenu();
-function toMenu(warn){cloudRunEnd('quit');setOver=null;document.documentElement.classList.remove('setOver');mc.leave();stopMic();// B-41: menus hold no microphone, so coming back from another app there never prompts
+function toMenu(warn){raceLeave();onlineBack();cloudRunEnd('quit');setOver=null;document.documentElement.classList.remove('setOver');mc.leave();stopMic();// B-41: menus hold no microphone, so coming back from another app there never prompts
  $('cp').hidden=true;timers.length=0;G.state='menu';G.won=false;G.obs=[];G.boss=null;G.ev=null;G.paused=false;SQ=[];cur=null;SD=null;
  coachLeave();frWant=false;for(const id of ['over','scr','pz','story','endO','askO','celO'])$(id).hidden=true;$('btns').hidden=true;$('menu').hidden=false;showKb(false);releaseAll();
  // B-1059: the home scene is always the same: the hero idles, nothing of the run is left over (effects, shake, the run buddy: only the home buddy shows)
@@ -3547,7 +3633,7 @@ function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('
  const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),...(started?[['Today',Math.min(n,g)+' / '+g+(n>=g?' \u2713':'')]]:[]),['Difficulty',TIERS[opt.tier].name]];
  h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));
  const risk=skRisk();if(risk)h.append(el('span',{class:'kv skRisk',id:'skRisk'},'Play one stage to keep your '+risk+'-day streak'));// B-1121: after 18:00 on a day not yet played
- contShow();a2hShow();const st=document.querySelector('#menu [data-go="settings"]'),ad=$('adminCard');if(st&&ad)st.classList.toggle('wide',ad.hidden);// B-1119: an odd card out takes the whole row
+ contShow();a2hShow();metaSync();const st=document.querySelector('#menu [data-go="settings"]'),ad=$('adminCard');if(st&&ad)st.classList.toggle('wide',ad.hidden);// B-1119: an odd card out takes the whole row
  const fb=$('fbHome');if(fb)fb.hidden=!cloudOn();playersShow();trialShow();}// B-1111 the feedback link and B-1104 the players line show only with the cloud on (and the players line only above its threshold)
 // B-1119: the Continue button (the wide gold card): where the next unfinished story stage is; the Story card beside Practice is the map
 function contShow(){const c=nextStory(),b=$('contBtn');if(!b)return;$('contT').textContent=c.label;const s=$('contS');s.textContent=c.sub;s.hidden=!c.sub;b.classList.toggle('hasSub',!!c.sub);b.dataset.k=c.fresh?'fresh':c.done?'done':'next';}
@@ -3571,9 +3657,9 @@ addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloud
 $('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
 $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.12 · 7ebbc87';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.13 · 061d1cf';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
-function openScr(k){scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',ear:'practice',onb:'settings',feedback:fbBack}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
+function openScr(k){if(k!='online')onlineBack();scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',ear:'practice',onb:'settings',feedback:fbBack,shop:'club',online:'club',league:'club'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 $('fbHome').onclick=()=>{fbBack='';openScr('feedback');};
 $('trialLine').onclick=()=>openScr('premium');
@@ -3970,7 +4056,7 @@ SCR.premium=B=>{$('scrT').textContent='Tavi Premium';const ctx=premCtx||premCtxL
  const lk=(u,t)=>el('a',{href:u,target:'_blank',rel:'noopener'},t),rs=cloudSt.user?el('button',{class:'premLinkBtn',type:'button'},'Restore purchases'):null;if(rs)rs.onclick=premRestore;
  B.append(el('p',{class:'note',id:'premMsg'},premSt.msg));cA.append(el('p',{class:'note premFine'},'Under 18? Ask a parent. Paid via Paddle. ',lk(TERMS_URL,'Terms'),' · ',lk(REFUNDS_URL,'Refunds'),' · ',lk(ABOUT_URL,'About'),' · ',lk(PRIVACY_URL,'Privacy'),...(rs?[' · ',rs]:[])));};
 // the screens that show different things for a signed-in player or an admin are built again when that changes
-function cloudChanged(){const c=$('adminCard');if(c)c.hidden=!cloudAdmin();
+function cloudChanged(){metaSync();const c=$('adminCard');if(c)c.hidden=!cloudAdmin();
  const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin()+'|'+premium();const pm=$('premMsg');if(pm)pm.textContent=premSt.msg;const was=cloudSt.sig;cloudSt.sig=sig;
  const s=$('acctSync');if(s)s.textContent=syncText();
  if(sig!=was&&was!==''&&!$('scr').hidden&&!setOver&&(scrKey=='settings'||scrKey=='story'||scrKey=='premium'||scrKey=='practice'||scrKey=='chal')){const p=$('scr').querySelector('.panel'),y=p.scrollTop;openScr(scrKey);p.scrollTop=y;}}
@@ -4123,9 +4209,286 @@ SCR.ear=B=>{$('scrT').textContent='Ear training';const T_=EAR.what=='types';
    el('p',{class:'note'},'The 1 chord of the key sounds first, then the chord on the sign.'),
    el('div',{class:'lab'},'Quick picks'),quick(EAR_DSETS,()=>EAR.degs,s=>EAR.degs=s),el('div',{class:'lab'},'Chords on the signs'),box);}
  B.append(el('div',{class:'lab'},'Signs'),seg(EAR_NS.map(n=>[n,String(n)]),()=>EAR.len,v=>{EAR.len=v;earSave();},'chips'),btn('Start',earStart,'go earStart'));};
+// 92-meta.js (gameplay): The new layer's switch, XP and levels, daily quests, the reward box, the coins (the server's answer) and the "Your journey" screen (B-1140, B-1141). Tables in 36-meta.js.
+// The switch: until META_LIVE only an admin sees anything, and only after turning it on with the button on the home screen (opt.preview, this device). While it is off nothing is counted and nothing is sent.
+const metaOn=()=>META_LIVE||(cloudAdmin()&&!!opt.preview);
+let WAL=null,walBusy=false;// what the server holds: coins, freezes, items, the look worn, the name (meta_out in db/schema.sql); null = not signed in or not loaded
+const utcDay=()=>Math.floor(Date.now()/864e5),toMidnight=()=>864e5-Date.now()%864e5;
+async function metaCall(fn,args){const t=await cloudToken();if(!t)return null;const r=await cloudReq('POST','/rest/v1/rpc/'+fn,{tok:t,body:args||{}});if(!r)return null;
+ let j=null;try{j=await r.json();}catch(e){}if(!r.ok)return {error:(j&&j.message)||'error'};
+ if(j&&j.coins!=null&&j.code)WAL=j;return j;}
+// ---------- coming in, going out ----------
+let metaWas=false;
+// called whenever the account or the switch may have changed (cloudChanged, hubInfo)
+function metaSync(){const on=metaOn();metaBar();if(on==metaWas)return;metaWas=on;if(on)metaLoad();else WAL=null;}
+async function metaLoad(){if(!metaOn()||walBusy||!cloudSt.user)return;walBusy=true;
+ try{await metaCall('meta_state');await metaPay();await metaFreeze();const g=await metaCall('meta_invite_check');if(g&&g.got)metaToast('A friend\'s gift','+'+g.got+' coins',coinURL());}finally{walBusy=false;}
+ metaBar();metaDraw();if(metaOn())linkOpen();}
+function metaDraw(){if(/^(club|shop|online|league)$/.test(scrKey)&&!$('scr').hidden){const p=$('scr').querySelector('.panel'),y=p.scrollTop;openScr(scrKey);p.scrollTop=y;}}
+// the coins for new levels
+async function metaPay(){if(!WAL||!metaOn())return;const l=xpLevel(prog.xp||0);if(l<=WAL.paid_lv)return;const g=await metaCall('meta_level',{p_level:l});if(g&&g.got)metaToast('Level reward','+'+g.got+' coins',coinURL());metaBar();}
+// a streak that two or more missed days would end is saved with freezes, one for each missed day after the free one (bstate in 40-game.js forgives one)
+async function metaFreeze(){if(!WAL||!WAL.freezes)return;const D=prog.days||{},today=dayNum(),met=d=>D[d]&&D[d].n>=goal()||skFrozen(d);let d=today-1;while(d>today-2-WAL.freezes&&!met(d))d--;
+ const gap=today-1-d;if(!met(d)||gap<2||gap-1>WAL.freezes)return;
+ for(let x=d+1;x<=d+gap-1;x++){const g=await metaCall('meta_freeze',{p_day:x});if(!g||!g.ok)return;(prog.frz=prog.frz||{})[x]=1;saveProg();}
+ metaToast('Streak saved',gap-1+(gap==2?' freeze used':' freezes used'),UIK.medal_silver);buddySync();hubInfo();}
+// ---------- toasts: the badge toast with its own words ----------
+function metaToast(label,text,img){toastQ.push(['',text,label,img]);toastNext();}
+let coinU='';function coinURL(){return coinU||(coinU=mapSprite(12,12,x=>{const P=['...####...','.##yyyy##.','.#yhyyyo#.','#yhy##yyo#','#yhy#y#yo#','#yyy#yyyo#','#y###yyyo#','.#y##yyo#.','.##yooo##.','...####...'],C={'#':'#5a3010',y:'#ffc23d',h:'#fff6c2',o:'#d98a14'};P.forEach((r,j)=>[...r].forEach((c,i)=>{if(C[c]){x.fillStyle=C[c];x.fillRect(i+1,j+1,1,1);}}));}));}
+const coinEl=n=>el('span',{class:'coins'},el('img',{src:coinURL(),alt:'coins',width:24,height:24}),el('b',{},Number(n).toLocaleString('en-US')));
+// ---------- XP (B-1140) ----------
+const metaCounts=()=>metaOn()&&inputNow!='demo'&&G.mode!='place'&&G.mode!='micstage';
+const xpKey=()=>G.mode=='story'?'s'+G.ch+'.'+(G.boss?3:G.stage)+'.'+G.tier:G.mode=='practice'&&!earOn()&&G.lastCfg&&G.lastCfg.src!='weak'?'p'+G.lastCfg.world:'';// what pays less when it is played again today; the weak-chord drill, Ear training, races and the daily run always pay in full
+const xpTimes=k=>((prog.xr||{})[dayNum()]||{})[k]||0;
+function xpAgain(k){if(!k)return;const d=dayNum(),R=prog.xr=prog.xr||{};for(const x in R)if(+x<d-1)delete R[x];const r=R[d]=R[d]||{};r[k]=(r[k]||0)+1;saveProg();}
+function xpAdd(n){if(!(n>0)||!metaOn())return;const was=xpLevel(prog.xp||0);prog.xp=Math.round(((prog.xp||0)+n)*100)/100;
+ const w=weekOf(utcDay()),W_=prog.wx=prog.wx||{};W_[w]=Math.round(((W_[w]||0)+n)*100)/100;if(G.mx)G.mx.xp+=n;saveProg();
+ const l=xpLevel(prog.xp);if(l>was){metaToast('Level up!','Level '+l,UIK.star_big_full);sfx('stage');metaPay();}}
+// called by begin() for every run
+function metaRun(){G.mx=metaCounts()?{xp:0,from:prog.xp||0,roots:{}}:null;}
+// a right chord (from stat() in 40-game.js)
+function metaChord(name,rt){if(!G.mx||!metaCounts())return;const c=CH[name],k=xpKey();
+ xpAdd(XP_CHORD[Math.min(3,G.tier)]*xpTempo(BPM)*(k?XP_AGAIN[Math.min(XP_AGAIN.length-1,xpTimes(k))]:1));
+ metaEv('chord',1);metaEv('combo',G.combo);if(rt&&rt<2)metaEv('fast',1);if(G.lastCfg&&G.lastCfg.src=='weak')metaEv('weak',1);if(earOn())metaEv('ear',1);if(qc(c)=='min')metaEv('minor',1);
+ const q=qToday();q.r=q.r||{};q.r[c.root]=1;metaEv('roots',Object.keys(q.r).length);}
+// a stage is cleared (before stageCleared() saves it)
+function metaStage(){if(!G.mx||G.mode!='story')return;if(((prog.sc&&prog.sc[G.ch])||0)<G.stage+1)xpAdd(XP_STAGE);xpAgain(xpKey());metaEv('stage',1);}
+// a boss fell (before its stars are saved)
+function metaBoss(n,st){if(!G.mx||G.mode!='story')return;const pc=(prog.ch&&prog.ch[n])||{};if(!chBeaten(n))xpAdd(XP_BOSS);if(st==3&&![0,1,2,3].some(t=>pc[t]&&pc[t].stars>=3))xpAdd(XP_STARS);
+ xpAgain(xpKey());metaEv('stage',1);metaRunDone(st);if(n==1)setTimeout(async()=>{if(!cloudSt.user)return;await cloudSync();const g=await metaCall('meta_invite_check');if(g&&g.got)metaToast('A friend\'s gift','+'+g.got+' coins',coinURL());},1500);}
+function metaRunDone(st){if(!G.mx)return;if(G.mode!='story')xpAgain(xpKey());metaEv('run',1);if(st>=3)metaEv('three',1);}
+// the line on the results board: what this run paid, and the level bar
+function metaResult(box){if(!G.mx||!(G.mx.xp>0))return;const a=prog.xp||0;box.prepend(el('div',{class:'xpRes',id:'xpRes'},el('b',{},'+'+Math.round(G.mx.xp)+' XP'),xpBar(a)));}
+function xpBar(xp){const l=xpLevel(xp),a=xpFor(l),b=xpFor(l+1);return el('div',{class:'xpBar',role:'img','aria-label':'Level '+l+', '+Math.floor(xp-a)+' of '+(b-a)+' XP'},el('span',{class:'xpL'},String(l)),el('span',{class:'xpT'},el('i',{style:'width:'+((xp-a)/(b-a)*100).toFixed(1)+'%'}),el('em',{},Math.floor(xp-a)+' / '+(b-a)+' XP')));}
+// ---------- daily quests (B-1141) ----------
+// prog.q[day] = {i:{kind: quest id}, n:{quest id: count}, r: roots played, sw: 1 after the swap}
+function qToday(){const d=dayNum(),Q=prog.q=prog.q||{};for(const x in Q)if(+x<d-1)delete Q[x];
+ if(!Q[d]){const wk=weakList(8).length>=2;Q[d]={i:{},n:{}};for(const k of QKINDS)Q[d].i[k]=questPick(d,k,0,wk);}return Q[d];}
+const qList=()=>{const q=qToday();return QKINDS.map(k=>{const o=questOf(q.i[k])||QUESTS.find(x=>x.k==k);return {...o,at:Math.min(o.n,q.n[o.id]||0)};});};
+const qDone=()=>qList().filter(q=>q.at>=q.n).length;
+function metaEv(ev,n){if(!G.mx&&ev!='test')return;const q=qToday();for(const o of qList()){if(o.ev!=ev||o.at>=o.n)continue;const v=o.max?Math.max(o.at,n):o.at+n;q.n[o.id]=Math.min(o.n,v);
+  if(v>=o.n){xpAdd(XP_QUEST);metaToast('Quest done!',o.t,UIK.medal_gold);if(qDone()==3)metaToast('All 3 quests done','A box is waiting',UIK.medal_gold);}}}
+function qSwap(k){const q=qToday();if(q.sw)return;const wk=weakList(8).length>=2,d=dayNum(),was=q.i[k];for(let s=1;s<6;s++){const id=questPick(d,k,s,wk);if(id!=was){q.i[k]=id;break;}}q.sw=1;saveProg();}
+// ---------- the reward box ----------
+const boxLeft=k=>!!WAL&&(WAL.day!=utcDay()||!(WAL.boxes||[]).includes(k));// WAL.day: the server's day (UTC) of that answer
+let boxBusy=false;
+async function boxOpen(kind){if(boxBusy)return;boxBusy=true;const g=await metaCall('meta_box',{p_kind:kind});boxBusy=false;
+ if(!g||g.error){if(g&&/already/.test(g.error))await metaCall('meta_state');metaToast('The box','Try again later',UIK.medal_bronze);metaDraw();return;}
+ const s=g.item&&SHOP.find(x=>x.id==g.item),lines=['+'+g.got+' coins'];if(g.freeze)lines.push('A streak freeze: it saves your streak for one missed day.');if(s)lines.push(g.dup?s.n+' again, so you got 60 more coins.':'New look: '+s.n+'!');
+ boxShow(lines,s&&!g.dup?s:null);}
+// the chest opens over the screen (the overlay of the celebrations)
+function boxShow(lines,s){$('celT').textContent='You opened the box!';$('celS').textContent=lines.join(' \u00b7 ');$('celM').textContent='';if(s)$('celM').append(lookPic(s.id,2));$('celShare').hidden=true;
+ const c=$('celC'),x=c.getContext('2d');x.imageSmoothingEnabled=false;const t0=performance.now();let run=true;
+ const tick=()=>{if(!run)return;const m=META.chest;x.clearRect(0,0,128,112);if(m&&im.chest){const f=Math.min(m.n-1,Math.floor((performance.now()-t0)/125)),k=Math.min(1.5,96/Math.max(m.fw,m.fh));x.drawImage(im.chest,f*m.fw,0,m.fw,m.fh,Math.round(64-m.fw*k/2),Math.round(100-m.by*k),Math.round(m.fw*k),Math.round(m.fh*k));}requestAnimationFrame(tick);};tick();
+ $('celO').hidden=false;sfx('fanfare');$('celGo').onclick=()=>{run=false;$('celO').hidden=true;metaDraw();};}
+// ---------- the home strip and the admins' button ----------
+function metaBar(){const p=$('pvBtn'),b=$('metaBar');if(!p||!b)return;p.hidden=META_LIVE||!cloudAdmin();$('pvT').textContent='New: '+(opt.preview?'on':'off');p.setAttribute('aria-pressed',String(!!opt.preview));
+ const on=metaOn();b.hidden=!on;if(!on)return;b.replaceChildren(xpBar(prog.xp||0),el('span',{class:'mbR'},WAL?coinEl(WAL.coins):null,el('span',{class:'mbQ'},'Quests '+qDone()+'/3')));}
+$('pvBtn').onclick=()=>{opt.preview=!opt.preview;saveOpt();metaSync();hubInfo();};
+$('metaBar').onclick=()=>{ensureAudio();openScr('club');};
+// ---------- the "Your journey" screen: level, quests, box, and the way to the shop, the races and the league ----------
+const signNote=t=>cloudSt.user?el('p',{class:'note'},'Loading...'):el('div',{class:'signNote'},el('p',{class:'note'},t),btn('Sign in with Google',cloudSignIn,'go'));
+SCR.club=B=>{$('scrT').textContent='Your journey';if(!metaOn()){toMenu();return;}const L=qList(),dn=qDone(),q=qToday();
+ B.append(el('div',{class:'clubTop'},xpBar(prog.xp||0),WAL?coinEl(WAL.coins):null));
+ B.append(el('div',{class:'lab'},'Today\'s quests'),el('div',{class:'quests'},...L.map(o=>el('div',{class:'quest'+(o.at>=o.n?' done':''),'data-q':o.id},el('b',{},o.t),el('span',{class:'xpT'},el('i',{style:'width:'+o.at/o.n*100+'%'}),el('em',{},o.at>=o.n?'Done \u2713 +'+XP_QUEST+' XP':o.at+' / '+o.n)),
+  o.at<o.n&&!q.sw?btn('Swap',()=>{qSwap(o.k);metaDraw();},'ghost qSwap'):null))));
+ if(!cloudSt.user)B.append(signNote('Sign in to open the box, collect coins and play with friends.'));
+ else if(WAL){const bx=(k,t,ready,why)=>{const b=btn(el('span',{},t,el('small',{},why)),()=>boxOpen(k),ready?'go':'ghost');b.disabled=!ready;b.dataset.box=k;return b;},bl=boxLeft('box'),pl=boxLeft('pbox'),nx='Next one in '+fmtLeft(toMidnight()),pr=payOn()?premSt.on:true;
+  B.append(el('div',{class:'row boxes'},bx('box','Daily box',dn==3&&bl,!bl?nx:dn==3?'Open it!':dn+' of 3 quests done'),pr?bx('pbox','Premium box',pl,pl?'One extra box a day':nx):btn(el('span',{},'Premium box',el('small',{},'One extra box a day')),()=>openScr('premium'))),
+   el('p',{class:'note'},'In a box: 20 to 40 coins, always. Chance of a streak freeze 12%, of a new look 8%. You have '+WAL.freezes+' of '+FREEZE_MAX+' streak freezes.'));}
+ else B.append(signNote());
+ const card=(k,img,t,s)=>el('button',{class:'card',type:'button','data-go':k,on:{click:()=>openScr(k)}},el('img',{src:img?UIK[img]:coinURL(),alt:''}),el('b',{},t),el('small',{},s));
+ B.append(el('div',{class:'hub clubHub'},card('shop','','Shop','Looks for your hero'),card('online','card_challenge','Race','Friends and other players'),card('league','card_progress','League','This week\'s table')));};
+// 93-shop.js (gameplay): The looks of the hero and his notes, made from the game's own art by recolouring, and the shop: try on, buy with coins, wear, the deal of the day, coin packs as a test (B-1142). Items in 36-meta.js (SHOP, LOOKS); prices and coins are the server's.
+let tryOn='';// the look being tried in the shop (shown on the shop's stage only)
+const wearing=k=>metaOn()&&WAL?WAL[k]||'':'';
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+// a colour ramp by brightness: ramp([dark, middle, light]) -> l (0 to 255) -> [r,g,b]
+function ramp(cols){const C=cols.map(hexRgb),n=C.length-1;return l=>{const x=Math.max(0,Math.min(.999,l/235))*n,i=x|0,f=x-i;return C[i].map((v,k)=>v+(C[i+1][k]-v)*f);};}
+// the hero's hair is orange to dark red (little blue), the coat is dark blue-grey; skin, eyes, baton and outline stay
+function heroTone(id){const K=LOOKS[id],hair=ramp(K.hair),coat=ramp(K.coat);return (r,g,b,l)=>r>60&&r-b>50&&(b<46||b<g*.7)?hair(l*1.35):Math.abs(r-b)<40&&l>16&&l<100?coat((l-16)*2.8):[r,g,b];}
+// the sprite strip n in the look id (made once); n itself when there is nothing to change
+function lookStrip(n,id){const L=LOOKS[id];if(!L||!im[n])return n;const k=n+'@'+id;if(!im[k]){im[k]=remap(im[n],L.hair?heroTone(id):(f=>(r,g,b,l)=>f(l*1.1))(ramp(L.ramp)));META[k]=META[n];}return k;}
+const heroSkin=n=>lookStrip(n,wearing('skin')),fxLook=()=>LOOKS[wearing('fx')]||null;
+const fxSkin=n=>n=='x7a'||n=='x7b'||n=='x7e'?lookStrip(n,wearing('fx')):n;// the hero's note, its muzzle flash and the hit
+const fxCols=c=>{const L=fxLook();return L?[L.ramp[1],L.ramp[2]]:c;};
+// a still picture of a look: the hero (one idle frame; head: only his head) or the note
+function lookPic(id,sc=2,head){const s=SHOP.find(x=>x.id==id),fx=s&&s.kind=='fx',n=fx?'x7a':'h_idle',m=META[n],c=el('canvas',{class:'lookPic',width:fx?m.fw:40,height:fx?m.fh:head?32:64}),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ const draw=()=>{const k=id?lookStrip(n,id):n;if(im[k])fx?x.drawImage(im[k],0,0,m.fw,m.fh,0,0,m.fw,m.fh):x.drawImage(im[k],0,0,m.fw,m.fh,-26,-16,m.fw,m.fh);};draw();if(!im[n])coreReady.then(draw);c.style.width=c.width*(fx?sc*.75:sc)+'px';return c;}
+// the shop's stage: the hero in the look being tried, attacking now and then with the notes being tried
+function shopStage(){const c=el('canvas',{class:'shopStage',width:240,height:84}),x=c.getContext('2d');x.imageSmoothingEnabled=false;const t0=performance.now();
+ const fr=()=>{if(!c.isConnected&&performance.now()-t0>500)return;requestAnimationFrame(fr);const t=(performance.now()-t0)/1000,s=SHOP.find(q=>q.id==tryOn),sk=s&&s.kind=='skin'?tryOn:wearing('skin'),fx=s&&s.kind=='fx'?tryOn:wearing('fx'),p=t%2.4,at=p>1.2&&p<1.8;
+  x.fillStyle='#2a1a55';x.fillRect(0,0,240,84);x.fillStyle='#3f8a45';x.fillRect(0,72,240,12);x.fillStyle='#6fbf4a';x.fillRect(0,72,240,2);
+  const n=lookStrip(at?'h_attack':'h_idle',sk),m=META[n];if(im[n])x.drawImage(im[n],(at?Math.min(7,Math.floor((p-1.2)*13)):Math.floor(t*5)%m.n)*m.fw,0,m.fw,m.fh,Math.round(60-m.fw/2),Math.round(76-m.by),m.fw,m.fh);
+  if(p>1.4){const f=lookStrip('x7a',fx),q=META[f],X=90+(p-1.4)*170;if(im[f]&&X<230)x.drawImage(im[f],(Math.floor(t*16)%q.n)*q.fw,0,q.fw,q.fh,Math.round(X-q.fw/2),Math.round(40-q.fh/2),q.fw,q.fh);}};fr();return c;}
+let shopMsg='';
+async function shopDo(fn,args,said){shopMsg='...';const g=await metaCall(fn,args);shopMsg=!g?'No connection. Try again.':g.error?({'not enough coins':'Not enough coins yet.','already yours':'You already have it.'}[g.error]||'That did not work. Try again.'):said;if(g&&!g.error&&fn!='meta_wear')sfx('stage');metaBar();if(scrKey=='shop')metaDraw();}
+SCR.shop=B=>{$('scrT').textContent='Shop';if(!metaOn()){toMenu();return;}if(!WAL){B.append(signNote('Sign in to collect coins and keep the looks you buy.'));return;}
+ const have=id=>(WAL.items||[]).includes(id),deal=dealOf(utcDay());
+ B.append(el('div',{class:'clubTop'},el('p',{class:'note',id:'shopMsg'},shopMsg||'Tap a look to try it on.'),coinEl(WAL.coins)),shopStage());shopMsg='';
+ const item=s=>{const own=have(s.id),on=WAL[s.kind]==s.id,pr=s.id==deal?dealPrice(s.price):s.price,act=own?(on?btn('Take off',()=>shopDo('meta_wear',{p_kind:s.kind,p_item:''},'Back to the usual look.')):btn('Wear',()=>shopDo('meta_wear',{p_kind:s.kind,p_item:s.id},'Looking good!'),'go')):
+   s.how=='shop'?btn(coinEl(pr),()=>shopDo('meta_buy',{p_item:s.id},s.n+' is yours!'),WAL.coins>=pr?'go':'ghost'):null;
+  const c=el('div',{class:'shopItem'+(tryOn==s.id?' sel':''),'data-item':s.id,role:'button',tabindex:'0'},lookPic(s.id),el('b',{},s.n),el('small',{},on?'Wearing it':own?'Yours':s.how=='box'?'Only in a box':s.how=='invite'?'Bring a friend':s.id==deal?'Deal of the day, was '+s.price:s.kind=='fx'?'Notes and sparks':'Hero look'),act);
+  c.onclick=e=>{if(e.target.closest('button'))return;tryOn=tryOn==s.id?'':s.id;for(const q of B.querySelectorAll('.shopItem'))q.classList.toggle('sel',q.dataset.item==tryOn);};return c;};
+ B.append(el('p',{class:'note'},'Deal of the day: '+SHOP.find(s=>s.id==deal).n+', 20% off. A new one in '+fmtLeft(toMidnight())+'.'),el('div',{class:'shopGrid'},...SHOP.map(item)));
+ if(cloudAdmin())B.append(el('div',{class:'lab'},'Coin packs (test, no real money)'),el('div',{class:'row packs'},...PACKS.map(p=>btn(el('span',{},p.coins+' coins',el('small',{},p.label)),()=>shopDo('meta_test_pack',{p_pack:p.id},'+'+p.coins+' coins (test).')))));};
+// 94-race.js (gameplay): The one-minute race (B-1143, B-1144): two players, the same chords, most right answers in 60 seconds. The other side is a friend's saved run from a link, your own best run, a live player (a room by code, or "Find a player") or an automatic opponent. Also the links that open the game: a race, a room, an invite.
+// Live play goes over Supabase Realtime broadcast, straight on a WebSocket (no library). Each side judges its own answers on its own device and sends its count, so the distance to the server never costs a point.
+// ---------- the live channel: rtOpen(topic, onMsg(event, data), onState('on'|'off')) -> {send, close} ----------
+function rtOpen(topic,onMsg,onState){let ws=null,ref=1,hb=0,on=false,shut=false;const tp='realtime:'+topic,raw=(topic_,event,payload,j)=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify({topic:topic_,event,payload,ref:String(ref++),join_ref:j?'1':null}));};
+ const off=()=>{clearInterval(hb);if(!shut){shut=true;onState('off');}};
+ try{ws=new WebSocket(CLOUD.url.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(CLOUD.key)+'&vsn=1.0.0');}catch(e){setTimeout(off,0);return {send(){},close(){}};}
+ ws.onopen=()=>{raw(tp,'phx_join',{config:{broadcast:{ack:false,self:false},presence:{enabled:false},private:false}},1);hb=setInterval(()=>raw('phoenix','heartbeat',{}),20000);};
+ ws.onmessage=e=>{if(shut)return;let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m.topic!=tp)return;
+  if(m.event=='phx_reply'&&!on){if(m.payload&&m.payload.status=='ok'){on=true;onState('on');}else{off();ws.close();}}
+  else if(m.event=='phx_error'||m.event=='phx_close')off();
+  else if(m.event=='broadcast'&&m.payload)onMsg(m.payload.event,m.payload.payload||{});};
+ ws.onclose=ws.onerror=off;
+ return {send:(event,payload)=>raw(tp,'broadcast',{type:'broadcast',event,payload},1),close(){if(!shut){raw(tp,'phx_leave',{},1);shut=true;}clearInterval(hb);const w=ws;setTimeout(()=>{try{w.close();}catch(e){}},50);}};}
+// ---------- the race itself ----------
+// RACE: {seed, tier, inp, opp:{a,b,skin,r?|live}, kind:'link'|'best'|'live'|'auto', st:'wait'|'count'|'run'|'end', t0, me:[tenths], on: the other side's count}
+let RACE=null,ROOM=null;// ROOM: {code, host, ch, peer, last, rdy, peerRdy, again, peerAgain, ended}
+const RACE_COUNT_MS=3000,ROOM_LOST_MS=9000,FIND_MS=6000;
+const raceOn=()=>G.mode=='race'&&!!RACE;
+const raceInput=()=>opt.input=='mic'?'mic':'keys';// the mic is slower to answer than keys or MIDI, so strangers only meet players on the same kind
+const raceTier=()=>Math.min(3,opt.tier),meCard=()=>({a:WAL?WAL.na:0,b:WAL?WAL.nb:0,skin:wearing('skin')});
+const newSeed=()=>Math.floor(Math.random()*4294967296);
+const bestKey=(t,i)=>t+i,raceBest=()=>{try{return JSON.parse(localStorage.getItem('tavi-race')||'{}');}catch(e){return {};}};
+function raceStart(o){RACE={st:'wait',me:[],on:0,t0:0,...o};if(o.kind!='live')roomLeave();begin({mode:'race',tier:o.tier,race:1});}
+// the run for makeRun(): the world waits at each sign, no hearts, the chords from the seed
+function raceRun(cfg,base,st){const s=st(1e9,2,0,.25);s[0].v=105;return {...base,world:'pop',music:'pop',bpm:RACE_BPM,stages:s,src:raceSrc(RACE.seed,RACE.tier,rng),free:true,stop:true,title:'Race',banner:[['Race','Most right chords in '+RACE_S+' seconds']]};}
+const raceWait=()=>raceOn()&&RACE.st!='run';// judge() answers nothing before the start and after the end
+function raceHit(){if(!raceOn()||RACE.st!='run')return;RACE.me.push(Math.round((performance.now()-RACE.t0)/100));if(ROOM)ROOM.ch.send('n',{n:RACE.me.length});}
+const raceReady=()=>playing()&&!G.paused&&(inputNow!='mic'||det.ready);
+function raceTick(){roomTick();const h=$('raceHud');if(!raceOn()||!(playing()||G.state=='over')){if(!h.hidden)h.hidden=true;return;}
+ const R=RACE,now=performance.now();
+ if(R.st=='wait'&&raceReady()){if(R.kind!='live')raceGo();else if(ROOM&&!ROOM.rdy){ROOM.rdy=true;ROOM.ch.send('rdy',{});roomGo();}}
+ if(R.st=='count'&&now>=R.t0){R.st='run';G.armed=null;sfx('stage');}
+ const t=(now-R.t0)/1000;
+ if(R.st=='run'){if(R.opp.r)R.on=R.opp.r.filter(x=>x<=t*10).length;if(t>=RACE_S)raceEnd();}
+ if(R.st=='end'&&!R.shown&&(R.kind!='live'||!ROOM||ROOM.ended||now-R.endAt>3000))raceShow();
+ if(R.shown){h.hidden=true;return;}
+ h.hidden=false;$('raceMe').textContent=String(R.me.length);$('raceOp').textContent=String(R.on);$('raceOpN').textContent=R.kind=='best'?'Your best':nickOf(R.opp.a,R.opp.b);
+ $('raceT').textContent=R.st=='wait'?(R.kind=='live'?'Waiting...':'Get ready'):R.st=='count'?String(Math.max(1,Math.ceil(-t))):R.st=='run'?String(Math.max(0,Math.ceil(RACE_S-t))):'Time!';}
+function raceGo(){RACE.st='count';RACE.t0=performance.now()+RACE_COUNT_MS;}
+function raceEnd(){const R=RACE;R.st='end';R.endAt=performance.now();if(ROOM)ROOM.ch.send('end',{n:R.me.length});
+ if(R.me.length){const B=raceBest(),k=bestKey(R.tier,R.inp),b=B[k];if(!b||R.me.length>b.r.length){B[k]={seed:R.seed,r:R.me};try{localStorage.setItem('tavi-race',JSON.stringify(B));}catch(e){}}
+  prog.rc=prog.rc||{};prog.rc.n=(prog.rc.n||0)+1;if(R.me.length>=5){const p=opt.racePace||{};p[k]=p[k]?Math.round((p[k]*2+R.me.length)/3):R.me.length;opt.racePace=p;saveOpt();}saveProg();}}
+// the result, on the usual results board
+function raceShow(){const R=RACE,me=R.me.length,op=R.on,win=me>op,draw=me==op;R.shown=true;G.state='menu';G.won=win;$('btns').hidden=true;showKb(false);releaseAll();cloudRunEnd(win?'win':'lose');
+ if(G.mx)xpAdd(XP_RACE[win?2:draw?1:0]);if(win){prog.rc=prog.rc||{};prog.rc.w=(prog.rc.w||0)+1;}metaRunDone(0);logRun();sfx(win?'fanfare':'stage');
+ $('oT').textContent=win?'You win!':draw?'A draw!':'So close!';if(!win&&!draw&&op-me>3)$('oT').textContent=R.kind=='best'?'Not this time':nickOf(R.opp.a,R.opp.b)+' wins';const o=$('oS'),x=$('oX');x.innerHTML='';const first=R.kind=='best'&&!R.opp.r.length;
+ if(first)$('oT').textContent='First run saved!';o.textContent=first?'You got '+me+'. Now try to beat it.':(R.kind=='best'?'Your best run':nickOf(R.opp.a,R.opp.b))+' got '+op+', you got '+me+'.'+(R.gone?' They left the race.':'');
+ if(ROOM&&!R.gone){const say=el('div',{class:'chips raceSay'},...RACE_SAY.map((t,i)=>btn(t,()=>{if(ROOM)ROOM.ch.send('say',{i});},'ghost')));x.append(el('p',{class:'note',id:'raceSaid'},''),say);
+  const a=btn('Rematch',()=>{if(!ROOM)return;ROOM.again=true;ROOM.ch.send('again',{});a.textContent='Waiting for them...';a.disabled=true;roomAgain();},'go');a.id='raceAgain';x.append(a);}
+ else if(R.kind=='auto'){const a=btn('Rematch',()=>{$('over').hidden=true;raceAutoStart(R.opp);},'go');a.id='raceAgain';x.append(a);}
+ else{const a=btn('Race again',()=>{$('over').hidden=true;raceStart({seed:R.seed,tier:R.tier,inp:R.inp,opp:R.opp,kind:R.kind});},'go');a.id='raceAgain';x.append(a);}
+ if(me){const s=btn('Challenge a friend with this run',()=>shareLink('?race='+raceCode({seed:R.seed,tier:R.tier,inp:R.inp,...meCard(),r:R.me}),'I got '+me+' chords in a minute in TAVI. Beat me!',s));s.id='raceShare';x.append(s);}
+ x.append(btn('Back to Race',()=>{roomLeave();toMenu();openScr('online');}));metaResult(x);
+ $('bRetry').hidden=true;G.retry='again';$('over').hidden=false;}
+const RACE_SAY=['Good game!','Wow!','That was close!','One more?'];// the only things players can say to each other
+function raceAutoStart(opp){const tier=raceTier(),inp=raceInput(),p=(opt.racePace||{})[bestKey(tier,inp)]||RACE_PACE[tier]*(inp=='mic'?.8:1);
+ raceStart({seed:newSeed(),tier,inp,kind:'auto',opp:{...(opp||{a:Math.random()*NICK_A.length|0,b:Math.random()*NICK_B.length|0,skin:Math.random()<.5?'':pick(['kit_frost','kit_ever','kit_dusk'])}),r:raceAuto(p*(.82+Math.random()*.33),RACE_S,Math.random)}});}
+// toMenu() and a new run end the race; a live opponent is told
+function raceLeave(){if(!RACE)return;if(ROOM){ROOM.ch.send('bye',{});roomLeave();}RACE=null;$('raceHud').hidden=true;}
+// ---------- live rooms ----------
+const ROOM_ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';// no 0/O, 1/I/L
+const roomCode=()=>Array.from({length:6},()=>ROOM_ABC[Math.random()*ROOM_ABC.length|0]).join('');
+const roomClean=s=>{const c=String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);return c.length==6?c:'';};
+function roomLeave(){if(!ROOM)return;ROOM.ch.close();ROOM=null;}
+function roomOpen(code,host,found){roomLeave();const r=ROOM={code,host,found,at:performance.now(),peer:null,last:0};
+ r.ch=rtOpen('tavi-room-'+code,(ev,d)=>{if(ROOM===r)roomMsg(ev,d);},s=>{if(ROOM!==r)return;if(s=='on'){r.on=true;roomHi();}else roomLost('The connection was lost.');});onlineDraw();}
+const roomHi=()=>ROOM.ch.send('hi',{...meCard(),host:ROOM.host});
+const okInt=(v,hi)=>Number.isInteger(v)&&v>=0&&v<=hi;
+function roomMsg(ev,d){const r=ROOM;r.last=performance.now();
+ if(ev=='hi'){if(r.peer||!okInt(d.a,NICK_A.length-1)||!okInt(d.b,NICK_B.length-1))return;r.peer={a:d.a,b:d.b,skin:LOOKS[d.skin]?d.skin:''};roomHi();if(r.host)setTimeout(()=>{if(ROOM===r)roomSet();},400);onlineDraw();}
+ else if(!r.peer)return;
+ else if(ev=='set'){if(!r.host&&okInt(d.seed,4294967295)&&okInt(d.tier,3))roomStart(d.seed,d.tier);}
+ else if(ev=='rdy'){r.peerRdy=true;roomGo();}
+ else if(ev=='go'){if(!r.host&&RACE&&RACE.st=='wait')raceGo();}
+ else if(ev=='n'||ev=='end'){if(RACE&&RACE.kind=='live'&&okInt(d.n,300))RACE.on=Math.max(RACE.on,d.n);if(ev=='end')r.ended=true;}
+ else if(ev=='say'){const p=$('raceSaid');if(p&&RACE_SAY[d.i])p.textContent=nickOf(r.peer.a,r.peer.b)+': '+RACE_SAY[d.i];}
+ else if(ev=='again'){r.peerAgain=true;const p=$('raceSaid');if(p&&!r.again)p.textContent=nickOf(r.peer.a,r.peer.b)+' wants a rematch!';roomAgain();}
+ else if(ev=='bye')roomLost('left');}
+function roomSet(){const seed=newSeed(),tier=raceTier();ROOM.ch.send('set',{seed,tier});roomStart(seed,tier);}
+function roomStart(seed,tier){const r=ROOM;r.rdy=r.peerRdy=r.again=r.peerAgain=r.ended=false;r.playing=true;$('over').hidden=true;raceStart({seed,tier,inp:raceInput(),kind:'live',opp:r.peer});}
+function roomGo(){const r=ROOM;if(r&&r.host&&r.rdy&&r.peerRdy&&RACE&&RACE.st=='wait'){r.ch.send('go',{});raceGo();}}
+function roomAgain(){const r=ROOM;if(r&&r.host&&r.again&&r.peerAgain)roomSet();}
+// the other side is gone: in a race it counts as finished, otherwise the Race screen says so
+function roomLost(why){const r=ROOM;if(!r)return;const mid=raceOn()&&RACE.kind=='live'&&!RACE.shown,p=$('raceSaid'),a=$('raceAgain');
+ if(mid){RACE.gone=true;r.ended=true;if(RACE.st=='wait'||RACE.st=='count'){roomLeave();toMenu();onlineMsg='The other player left before the start.';openScr('online');return;}roomLeave();popText('They left the race',W/2,96,'#ffd56b');return;}
+ roomLeave();if(p&&!$('over').hidden){p.textContent='They left the room.';if(a)a.disabled=true;return;}
+ onlineMsg=why=='left'?'The other player left.':why;onlineDraw();}
+function roomTick(){const r=ROOM;if(!r)return;const now=performance.now();
+ if(r.on&&now-(r.beat||0)>2500){r.beat=now;if(r.peer)r.ch.send('hb',{});else roomHi();}// a sign of life; until someone answers, hello again
+ if(r.peer&&now-r.last>ROOM_LOST_MS)roomLost('The other player lost the connection.');
+ if(!r.peer&&r.found&&now-r.at>5000){roomLeave();raceAutoStart();}}
+// ---------- find a player: everyone who looks calls out on one channel per input and level; the lower id opens the room ----------
+let FIND=null;
+function findStart(){findStop();const id=roomCode()+roomCode(),f=FIND={t0:performance.now(),done:false};
+ const to=(code,host)=>{f.done=true;findStop();roomOpen(code,host,true);};
+ f.ch=rtOpen('tavi-find-'+raceInput()+'-'+raceTier(),(ev,d)=>{if(FIND!==f||f.done)return;
+  if(ev=='look'&&typeof d.id=='string'&&id<d.id){const code=roomCode();f.ch.send('take',{to:d.id,code});to(code,true);}
+  else if(ev=='take'&&d.to==id&&roomClean(d.code))to(roomClean(d.code),false);},()=>{});
+ const look=()=>{if(FIND!==f||f.done)return;if(performance.now()-f.t0>FIND_MS){findStop();raceAutoStart();return;}f.ch.send('look',{id});f.tm=setTimeout(look,700);};look();onlineDraw();}
+function findStop(){const f=FIND;if(!f)return;FIND=null;clearTimeout(f.tm);setTimeout(()=>f.ch.close(),300);}
+// ---------- links: ?race= (a friend's run), ?room= (a live room), ?inv= (an invite) ----------
+const LINK_DAYS=7;
+function linkRead(){try{const q=new URLSearchParams(location.search),k=['race','room','inv'].find(x=>q.get(x));if(!k)return;localStorage.setItem('tavi-link',JSON.stringify({k,v:q.get(k).slice(0,2000),t:Date.now()}));
+  q.delete(k);const s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash);}catch(e){}}
+// opened once the new layer is on and the menu shows (kept until then, through a sign-in, for a week)
+async function linkOpen(){let L=null;try{L=JSON.parse(localStorage.getItem('tavi-link')||'null');}catch(e){}if(!L||!metaOn()||playing())return;
+ if(Date.now()-L.t>LINK_DAYS*864e5){localStorage.removeItem('tavi-link');return;}
+ if(L.k!='race'&&!WAL)return;localStorage.removeItem('tavi-link');
+ if(L.k=='race'){const d=raceRead(L.v);if(!d){onlineMsg='This race link is broken. Ask for a new one.';openScr('online');return;}linkRace=d;openScr('online');}
+ else if(L.k=='room'){const c=roomClean(L.v);openScr('online');if(c)roomOpen(c,false);}
+ else{const g=await metaCall('meta_join',{p_code:L.v.slice(0,16)});onlineMsg=!g||g.error?'Could not use the invite. Open the link again.':{ok:'You joined '+nickOf(g.fa,g.fb)+'! Beat the first boss and you both get a gift.',self:'This is your own invite link. Send it to a friend.',already:'You already joined a friend.',old:'Invites are for new players, but you can still race your friend.',unknown:'This invite does not exist.'}[g.join]||'';openScr('online');}}
+async function shareLink(q,text,b){const url=(location.protocol=='https:'?location.origin+location.pathname:GAME_URL)+q,was=b?b.textContent:'',set=t=>{if(b){b.textContent=t;setTimeout(()=>{b.textContent=was;},2500);}};LINK_LAST=url;
+ try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'TAVI',text,url});return;}}catch(e){if(e&&e.name=='AbortError')return;}
+ try{await navigator.clipboard.writeText(text+' '+url);set('Link copied \u2713');}catch(e){set('Could not copy');}}
+let LINK_LAST='',linkRace=null,onlineMsg='';
+// ---------- the Race screen ----------
+function onlineDraw(){if(scrKey=='online'&&!$('scr').hidden&&!playing()){const B=$('scrB');B.innerHTML='';SCR.online(B);}}
+function onlineBack(){findStop();if(ROOM&&!ROOM.playing)roomLeave();}// leaving the screen stops looking and closes an empty room (openScr, toMenu)
+SCR.online=B=>{$('scrT').textContent='Race';if(!metaOn()){toMenu();return;}
+ if(onlineMsg){B.append(el('div',{class:'raceMsg'},onlineMsg));onlineMsg='';}
+ const who=(c,t)=>el('div',{class:'raceWho'},lookPic(c.skin,2),el('b',{},t||nickOf(c.a,c.b)));
+ if(linkRace){const d=linkRace;B.append(el('div',{class:'raceVs'},who(d),el('span',{},d.r.length+' chords in a minute'+(d.inp=='mic'?', on a real piano':'')+', '+TIERS[d.tier].name+'. Can you beat it?')),btn('Take the challenge',()=>{linkRace=null;raceStart({seed:d.seed,tier:d.tier,inp:raceInput(),kind:'link',opp:d});},'go'),btn('Not now',()=>{linkRace=null;onlineDraw();}));return;}
+ if(FIND){B.append(el('p',{class:'sub',id:'raceFind'},'Looking for a player...'),btn('Stop',()=>{findStop();onlineDraw();}));return;}
+ if(ROOM){const r=ROOM;B.append(r.peer?el('div',{class:'raceVs'},who(meCard(),'You'),el('span',{},'against'),who(r.peer)):el('p',{class:'sub'},r.host?(r.found?'Found a player! Starting...':'Your room is open. Send the link and wait here.'):'Joining the room...'));
+  if(!r.peer&&r.host&&!r.found){const s=btn('Send the link',()=>shareLink('?room='+r.code,'Race me in TAVI!',s),'go');B.append(el('div',{class:'roomCode'},r.code),s);}
+  B.append(btn('Leave the room',()=>{roomLeave();onlineDraw();}));return;}
+ B.append(el('p',{class:'note'},'One minute, the same chords for both. Most right answers wins. Level: '+TIERS[raceTier()].name+' (change it in Settings).'));
+ if(!cloudSt.user)B.append(signNote('Sign in to race other players. You can race your own best run and friends\' links without it.'));
+ else if(!WAL)B.append(signNote());
+ else{const inp=el('input',{type:'text',id:'roomIn',maxlength:'6',autocomplete:'off',autocapitalize:'characters',spellcheck:'false','aria-label':'Room code',placeholder:'CODE'}),j=btn('Join',()=>{const c=roomClean(inp.value);if(c)roomOpen(c,false);else inp.focus();});
+  B.append(btn('Find a player',findStart,'go raceFindBtn'),el('div',{class:'lab'},'With a friend, live'),btn('Open a room',()=>roomOpen(roomCode(),true)),el('div',{class:'roomRow'},inp,j));}
+ const best=raceBest()[bestKey(raceTier(),raceInput())];
+ B.append(el('div',{class:'lab'},'Any time'),best?btn('Race your best run ('+best.r.length+')',()=>raceStart({seed:best.seed,tier:raceTier(),inp:raceInput(),kind:'best',opp:{...meCard(),r:best.r}})):btn('Set your first run',()=>raceStart({seed:newSeed(),tier:raceTier(),inp:raceInput(),kind:'best',opp:{...meCard(),r:[]}})),el('p',{class:'note'},'After a race you can send it to a friend as a challenge. They play the same chords whenever they like.'));
+ if(WAL){const a=pickBox('nickA','First word',NICK_A.map((n,i)=>[i,n]),()=>WAL.na,v=>nickSave(+v,WAL.nb)),b=pickBox('nickB','Second word',NICK_B.map((n,i)=>[i,n]),()=>WAL.nb,v=>nickSave(WAL.na,+v)),
+   s=btn('Invite a friend',()=>shareLink('?inv='+WAL.code,'Play TAVI with me, a piano chord adventure!',s));s.id='invBtn';
+  B.append(el('div',{class:'lab'},'Your name in races and the league'),el('div',{class:'row'},a,b),el('div',{class:'lab'},'Bring a friend'),el('div',{class:'invBox'},lookPic('kit_duet',2),el('p',{class:'note'},'When your friend beats the first boss, you get the Duet look (it is not in the shop) and they get 100 coins.'+(WAL.friends?' Friends so far: '+WAL.friends+'.':''))),s);}};
+async function nickSave(a,b){await metaCall('meta_nick',{p_a:a,p_b:b});}
+setInterval(raceTick,100);
+// 95-league.js (gameplay): The weekly league (B-1145): the table of the week in groups of up to 15 by XP, the friends' table, this week against last week. The server puts the groups together and decides who moves up (league_sync in db/schema.sql).
+let LG=null,lgBusy=false;
+async function leagueLoad(){if(lgBusy)return;lgBusy=true;const g=await metaCall('league_sync',{p_xp:Math.floor((prog.wx||{})[weekOf(utcDay())]||0)});lgBusy=false;LG=g&&!g.error?g:{bad:1};if(scrKey=='league'&&!$('scr').hidden)leagueDraw();}
+const leagueRows=L=>el('div',{class:'crows lgRows'},...L.map((r,i)=>el('div',{class:'lgRow'+(r.me?' me':'')+(i<LEAGUE_UP&&r.xp>0?' up':'')},el('b',{},String(i+1)),lookPic(r.skin,1,true),el('span',{},nickOf(r.na,r.nb)+(r.me?' (you)':'')),el('em',{},r.xp+' XP'))));
+function leagueDraw(){const B=$('lgBox');if(!B)return;B.replaceChildren();
+ if(!LG){B.append(el('p',{class:'note'},'Loading the table...'));return;}
+ if(LG.bad){B.append(el('p',{class:'note'},'Could not load the table. Check your connection.'),btn('Try again',()=>{LG=null;leagueDraw();leagueLoad();}));return;}
+ if(LG.out){B.append(el('p',{class:'note'},'You are not in the league. Your XP and level go on as usual.'),btn('Join the league',async()=>{await metaCall('league_leave',{p_out:false});LG=null;leagueDraw();leagueLoad();},'go'));return;}
+ const w=weekOf(utcDay()),now=Math.floor((prog.wx||{})[w]||0),was=Math.floor((prog.wx||{})[w-1]||0);
+ B.append(el('div',{class:'lab'},LEAGUES[LG.league]+' league \u00b7 ends in '+fmtLeft(Math.max(0,LG.ends*1000-Date.now()))),leagueRows(LG.rows||[]),
+  el('p',{class:'note'},LG.league<LEAGUES.length-1?'The top '+LEAGUE_UP+' move up to '+LEAGUES[LG.league+1]+'. Nobody moves down.':'This is the highest league.'));
+ if(LG.last)B.append(el('p',{class:'note'},'Last week: place '+LG.last.rank+' in '+LEAGUES[LG.last.league]+' with '+LG.last.xp+' XP'+(LG.last.up?'. You moved up!':'.')));
+ B.append(el('div',{class:'lab'},'You this week'),el('p',{class:'note'},now+' XP. Last week: '+was+' XP.'+(was?(now>=was?' You are ahead of yourself!':' '+(was-now)+' to go to pass it.'):'')));
+ B.append(el('div',{class:'lab'},'Friends'),(LG.friends||[]).length>1?leagueRows(LG.friends):el('p',{class:'note'},'Invite a friend from the Race screen and you will see each other here.'),btn('Leave the league',async()=>{await metaCall('league_leave',{p_out:true});LG=null;leagueDraw();leagueLoad();},'ghost lgLeave'));}
+SCR.league=B=>{$('scrT').textContent='League';if(!metaOn()){toMenu();return;}if(!cloudSt.user){B.append(signNote('Sign in to join the weekly league.'));return;}
+ const box=el('div',{id:'lgBox',style:'display:grid;gap:10px'});B.append(box);LG=null;leagueDraw();leagueLoad();};
 // 99-start.js (shared): Startup calls and the boot reveal; window.__m (used by the tests). Must stay the LAST file.
 
-cloudInit();initMidiIfAllowed();// B-1013: the Connect MIDI button lives only in Settings
+linkRead();cloudInit();initMidiIfAllowed();// B-1013: the Connect MIDI button lives only in Settings
 midiStatus();resize();coreReady.then(()=>{G.color=.2;});hubInfo();
 if(!opt.onb)openScr('onb');
 requestAnimationFrame(frame);
@@ -4138,7 +4501,7 @@ requestAnimationFrame(frame);
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={earStart,EAR,earPick,earOn,buddySync,homeBuddySpot,hbAt,get OXY(){return [OX,OY,LW]},CHAPTERS,badgeChord,dayNum,buddyGoal,get hb(){return HB},celeAdd,celeShow,celeInfo,shareCard,drawCard,bossCardSpec,celeCardSpec,skRisk,bstate,endPanel,get card(){return CARD;},stageCleared,chBeaten,storyLock,offerDue,offerAuto,trialLeft,trialOver,trialInit,launchLeft,fmtLeft,LAUNCH_END,PWORLDS,cloudFeedback,playersText,PLAYERS_MIN,premWait,premium,needsPremium,premSt,payOn,payBuy,premCheck,premRestore,PAY,weakList,wkRemove,wkMastered,cloudSt,cloudOn,mergeProgress,cloudSync,cloudDirty,cloudStageClear,cloudEvent,nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachLeave,coachSay,hintFor,nextStory,firstRun,levelAsk,goalAsk,pops,stageDone,a2hShow,a2hDue,get a2hEvt(){return a2hEvt;},set a2hEvt(v){a2hEvt=v;},isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={metaOn,metaSync,metaFreeze,metaEv,metaDraw,qToday,qList,questPick,xpLevel,xpFor,xpAdd,weekOf,utcDay,raceCode,raceRead,raceStart,raceAuto,raceSrc,lookStrip,heroSkin,nickOf,linkOpen,get WAL(){return WAL;},get RACE(){return RACE;},get ROOM(){return ROOM;},get linkLast(){return LINK_LAST;},im,earStart,EAR,earPick,earOn,buddySync,homeBuddySpot,hbAt,get OXY(){return [OX,OY,LW]},CHAPTERS,badgeChord,dayNum,buddyGoal,get hb(){return HB},celeAdd,celeShow,celeInfo,shareCard,drawCard,bossCardSpec,celeCardSpec,skRisk,bstate,endPanel,get card(){return CARD;},stageCleared,chBeaten,storyLock,offerDue,offerAuto,trialLeft,trialOver,trialInit,launchLeft,fmtLeft,LAUNCH_END,PWORLDS,cloudFeedback,playersText,PLAYERS_MIN,premWait,premium,needsPremium,premSt,payOn,payBuy,premCheck,premRestore,PAY,weakList,wkRemove,wkMastered,cloudSt,cloudOn,mergeProgress,cloudSync,cloudDirty,cloudStageClear,cloudEvent,nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachLeave,coachSay,hintFor,nextStory,firstRun,levelAsk,goalAsk,pops,stageDone,a2hShow,a2hDue,get a2hEvt(){return a2hEvt;},set a2hEvt(v){a2hEvt=v;},isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>

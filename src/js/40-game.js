@@ -15,7 +15,7 @@ const BADGES=[['first','First chord','Play your first chord right'],['c100','100
 const badgeKey=(id,got)=>!got?'star_big_empty':/^(master|allstars|founder)$/.test(id)?'medal_gold':/^c/.test(id)?'star_big_full':'medal_silver';
 const badgeIcon=(id,got=true)=>UIK[badgeKey(id,got)]||'';
 const toastQ=[];let toastBusy=false;
-function toastNext(){const el=$('toast');if(!el||toastBusy||!toastQ.length)return;toastBusy=true;const [id,nm]=toastQ.shift();el.replaceChildren();const ic=new Image();ic.src=badgeIcon(id);const t=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent='Badge earned!';b.textContent=nm;t.append(sm,b);el.append(ic,t);el.hidden=false;void el.offsetWidth;el.classList.add('on');
+function toastNext(){const el=$('toast');if(!el||toastBusy||!toastQ.length)return;toastBusy=true;const [id,nm,lab,img]=toastQ.shift();el.replaceChildren();const ic=new Image();ic.src=img||badgeIcon(id);const t=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent=lab||'Badge earned!';b.textContent=nm;t.append(sm,b);el.append(ic,t);el.hidden=false;void el.offsetWidth;el.classList.add('on');
  setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{el.hidden=true;toastBusy=false;toastNext();},450);},3200);}
 function badgeToast(id,nm){toastQ.push([id,nm]);toastNext();}
 function badge(id){prog.badges=prog.badges||{};if(prog.badges[id])return;prog.badges[id]=Date.now();saveProg();const b=BADGES.find(x=>x[0]==id);if(b)badgeToast(id,b[1]);if(typeof sfx=='function')try{sfx('stage');}catch(e){}}
@@ -24,7 +24,7 @@ function badgeChord(name,ok){if(!ok||G.mode=='demo'||(typeof inputNow!='undefine
 function badgeRun(st){if(inputNow=='demo')return;if(G.stats.miss==0&&G.stats.ok>=16)badge('clean');if(st>=3&&G.tier>=2)badge('hard');if(G.mode=='speed'){if(BPM>=120)badge('speed120');if(BPM>=150)badge('speed150');}
  if(G.mode=='story'&&G.chap&&G.chap.n==7)badge('ch7');const ok=[1,2,3,4,5,6,7].every(n=>{const pc=prog.ch[n]||{};return [0,1,2,3].some(t=>pc[t]&&pc[t].stars>=3);});if(ok)badge('allstars');}
 function stat(name,ok,rt){badgeChord(name,ok);if(ok&&G.state=='boss'&&G.bossCh&&!G.bossCh.includes(name))G.bossCh.push(name);// B-1112: the chords of the boss fight, for the share card
- if(G.trail)G.trail.push(ok?1:0);if(!ok&&G.runMiss)G.runMiss[name]=(G.runMiss[name]||0)+1;if(ok&&rt)G.rtSum=(G.rtSum||0)+rt;if(typeof inputNow!='undefined'&&inputNow=='demo')return;cloudChord(name,ok);const s=stats[name]||(stats[name]=[0,0,0]);if(ok){s[0]++;s[2]+=rt||0;}else s[1]++;s[3]=((s[3]||'')+(ok?1:0)).slice(-RECENT_MAX);saveStats();logDay(ok);}
+ if(G.trail)G.trail.push(ok?1:0);if(!ok&&G.runMiss)G.runMiss[name]=(G.runMiss[name]||0)+1;if(ok&&rt)G.rtSum=(G.rtSum||0)+rt;if(typeof inputNow!='undefined'&&inputNow=='demo')return;cloudChord(name,ok);if(ok)metaChord(name,rt);const s=stats[name]||(stats[name]=[0,0,0]);if(ok){s[0]++;s[2]+=rt||0;}else s[1]++;s[3]=((s[3]||'')+(ok?1:0)).slice(-RECENT_MAX);saveStats();logDay(ok);}
 // B-1088: a weak chord the player has mastered since can be taken off the list (prog.wkOff[chord] = its misses then); a new miss brings it back
 const WK_CLEAR=5;// right in a row (the latest tries) before a weak chord can be removed
 const wkMastered=k=>{const r=stats[k]&&stats[k][3]||'';return r.length>=WK_CLEAR&&!r.slice(-WK_CLEAR).includes('0');};
@@ -72,9 +72,10 @@ function nextStory(){let n=1;while(n<=CH_LAST&&chBeaten(n))n++;if(n>CH_LAST)retu
 function dayRec(d=dayNum()){prog.days=prog.days||{};return prog.days[d]||(prog.days[d]={n:0,ok:0,cpm:0});}
 function logDay(ok){const r=dayRec();r.n++;if(ok)r.ok++;const was=r.n-1<goal()&&r.n>=goal();saveProg();if(was&&typeof popText=='function'){popText('Daily goal reached!',W/2,96,'#7be08a');sfx('stage');buddyGoal();}}
 const goal=()=>opt.goal||40;
+const skFrozen=d=>!!(prog.frz&&prog.frz[d]);// B-1141: a missed day covered by a streak freeze from a reward box: it keeps the streak but does not count as a day
 // the streak forgives ONE missed day (the buddy freezes); two missed days in a row and it goes out
-function bstate(){const D=prog.days||{},today=dayNum(),met=d=>D[d]&&D[d].n>=goal();let d=today;while(d>today-3&&!met(d))d--;if(!met(d)||today-d>=3)return{n:0,st:Object.keys(D).some(k=>D[k].n>=goal())?'out':'none'};
- const gap=today-d;let n=0,x=d;while(true){if(met(x)){n++;x--;}else if(met(x-1))x--;else break;}return{n,st:gap>=2?'frozen':'alive',today:gap==0};}
+function bstate(){const D=prog.days||{},today=dayNum(),real=d=>!!D[d]&&D[d].n>=goal(),met=d=>real(d)||skFrozen(d);let d=today;while(d>today-3&&!met(d))d--;if(!met(d)||today-d>=3)return{n:0,st:Object.keys(D).some(k=>D[k].n>=goal())?'out':'none'};
+ const gap=today-d;let n=0,x=d;while(true){if(met(x)){if(real(x))n++;x--;}else if(met(x-1))x--;else break;}return{n,st:gap>=2?'frozen':'alive',today:gap==0};}
 function streak(){const b=bstate();return b.st=='alive'||b.st=='frozen'?b.n:0;}
 // B-1121: a streak in danger = a streak (alive or frozen) whose goal is not met yet today, after 18:00 local time; gives the streak length (0 = not in danger)
 const hourNow=()=>new Date().getHours(),SK_RISK_HOUR=18;
@@ -145,8 +146,8 @@ function fire(o,c,mult){
   shots.push({n:kind,x:from.x,y:from.y,o,c,t:0,mult});sfx('swish');
  });
 }
-function muzzle(x,y,kind){const col=kind=='x7f'?['#9fd3ff','#fff']:kind=='claw'?['#c9a2ff','#fff']:['#ffd56b','#fff'];for(let i=0;i<10;i++){const a=(Math.random()-.5)*1.6,s=80+Math.random()*120;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3,dl:3.3,ng:1,col:col[i%2],sz:2});}fx.push({n:'x7e',x,y,t:0,fps:24,sc:.45});}
-function sparks(x,y,n,cols=['#fff','#ffd56b','#fff1a8']){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=120+Math.random()*180;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.28,dl:3.6,ng:1,col:cols[i%cols.length],sz:2,streak:1});}}
+function muzzle(x,y,kind){const col=kind=='x7f'?['#9fd3ff','#fff']:kind=='claw'?['#c9a2ff','#fff']:fxCols(['#ffd56b','#fff']);for(let i=0;i<10;i++){const a=(Math.random()-.5)*1.6,s=80+Math.random()*120;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3,dl:3.3,ng:1,col:col[i%2],sz:2});}fx.push({n:'x7e',x,y,t:0,fps:24,sc:.45});}
+function sparks(x,y,n,cols=fxCols(['#fff','#ffd56b','#fff1a8'])){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=120+Math.random()*180;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.28,dl:3.6,ng:1,col:cols[i%cols.length],sz:2,streak:1});}}
 // every hit: hit-stop, white flash, a push to the right, sparks; everything is over in under 0.3 s
 function impactFx(x,y,big,sc=1){G.stop=Math.max(G.stop,(big?.1:.065)*sc);G.shake=Math.max(G.shake,(big?7:4)*sc);G.sdx=1;G.wflash=Math.max(G.wflash,(big?.16:.08)*sc);fx.push({n:'x7b',x,y,t:0,fps:18,sc:(big?1.5:1.15)*Math.max(.7,sc)});fx.push({n:'x7e',x,y,t:0,fps:22,sc:big?1.1:.75});sparks(x,y,big?26:14);}
 // a rock melts into notes that drift away on the wind
@@ -185,7 +186,7 @@ function success(o){
  G.last2=G.last;G.last=c;const mult=bonusFor(c);
  G.score+=(100+Math.min(G.combo,20)*10)*(mult>1?2:1);
  if(G.run.free)G.colorT=Math.min(1,(G.done+1)/STAGES[0].n);else G.colorT=Math.min(G.state=='boss'?1:(G.stage+1)/3*.85,G.colorT+.85/3/STAGES[G.stage].n*(o.type=='flower'?1.6:1));
- stat(c.name,true,T-(o.armT||T));buddyReact(true);hitFx((T-(o.armT||T))<1.1?'perfect':'good',o);
+ stat(c.name,true,T-(o.armT||T));raceHit();buddyReact(true);hitFx((T-(o.armT||T))<1.1?'perfect':'good',o);
  sfx('ok');demoPlay(c);
  if(G.help.mag||G.help.sev)tension(c,mult);
  if(G.mode=='speed'&&G.stats.ok%4==0){setBpm(BPM+4);popText('Faster! '+BPM+' BPM',W/2,96,'#ffd56b');}

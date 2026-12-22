@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-22 23:52 | feature | Progression layer, seen only by admins behind a button on the main menu: XP and levels, daily quests with a box and streak freezes, skin shop with coins, races (link, live room, find a player), weekly league, invites; v0.13 | Matan | PR, B-1140..B-1146 |
 | 2026-12-19 01:15 | feature | TAVI logo moved from the home screen to the loading screen and the first-run welcome | Matan | B-1139 |
 | 2026-12-18 18:30 | feature | Home screen on a computer: back to the narrow, tall board, fits 1280x720 without scrolling | Matan | B-1137 |
 | 2026-12-18 18:21 | bug | Story map: BOSS label and boss pin clear of the gates; layout.js checks it | Matan | B-1136 |
