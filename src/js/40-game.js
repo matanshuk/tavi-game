@@ -143,13 +143,13 @@ function fire(o,c,mult){
   if(HELP.mag.mode=='fire')shots.push({n:'x7a',x:HELP.mag.x+12,y:HELP.mag.y-18,o,c,t:0,vis:1});
   if(HELP.sev.mode=='dive')shots.push({n:'x7a',x:HELP.sev.x,y:HELP.sev.y-20,o,c,t:0,vis:1});
   if(kind=='claw'){fx.push({n:'x7g',x:o.x,y:FY-30,t:0,fps:14,sc:1.1});sfx('swish');after(.18,()=>hitTarget(o,c,mult));return;}
-  shots.push({n:kind,x:from.x,y:from.y,o,c,t:0,mult});sfx('swish');
+  shots.push({n:kind,x:from.x,y:from.y,o,c,t:0,mult,pt:!!p});sfx('swish');
  });
 }
 function muzzle(x,y,kind){const col=kind=='x7f'?['#9fd3ff','#fff']:kind=='claw'?['#c9a2ff','#fff']:fxCols(['#ffd56b','#fff']);for(let i=0;i<10;i++){const a=(Math.random()-.5)*1.6,s=80+Math.random()*120;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3,dl:3.3,ng:1,col:col[i%2],sz:2});}fx.push({n:'x7e',x,y,t:0,fps:24,sc:.45});}
 function sparks(x,y,n,cols=fxCols(['#fff','#ffd56b','#fff1a8'])){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=120+Math.random()*180;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.28,dl:3.6,ng:1,col:cols[i%cols.length],sz:2,streak:1});}}
 // every hit: hit-stop, white flash, a push to the right, sparks; everything is over in under 0.3 s
-function impactFx(x,y,big,sc=1){G.stop=Math.max(G.stop,(big?.1:.065)*sc);G.shake=Math.max(G.shake,(big?7:4)*sc);G.sdx=1;G.wflash=Math.max(G.wflash,(big?.16:.08)*sc);fx.push({n:'x7b',x,y,t:0,fps:18,sc:(big?1.5:1.15)*Math.max(.7,sc)});fx.push({n:'x7e',x,y,t:0,fps:22,sc:big?1.1:.75});sparks(x,y,big?26:14);}
+function impactFx(x,y,big,sc=1){G.stop=Math.max(G.stop,(big?.1:.065)*sc);G.shake=Math.max(G.shake,(big?7:4)*sc);G.sdx=1;G.wflash=Math.max(G.wflash,(big?.16:.08)*sc);if(!atkNow){fx.push({n:'x7b',x,y,t:0,fps:18,sc:(big?1.5:1.15)*Math.max(.7,sc)});fx.push({n:'x7e',x,y,t:0,fps:22,sc:big?1.1:.75});sparks(x,y,big?26:14);}}
 // a rock melts into notes that drift away on the wind
 function dissolve(o){const m=META[o.rock],s=o.rock=='rock1'?.8:.9,w=m.fw*s*.7,hh=(m.by-m.ty)*s;
  for(let i=0;i<16;i++)parts.push({x:o.x+(Math.random()-.5)*w,y:FY-4-Math.random()*hh,vx:25+Math.random()*70,vy:-25-Math.random()*45,life:1.5,dl:.75,ng:1,note:1,ph:Math.random()*6,col:i%3?'#fff4dc':'#ffd56b'});
@@ -158,6 +158,7 @@ function addSplat(x,R){splats.push({x,d:G.dist,R,t:T});}
 function hitTarget(o,c,mult=1,s){
  if(s&&s.vis){sparks(o.x,o.type=='note'?o.y:FY-30,8,['#ff8f8f','#9fd3ff','#fff']);return;}
  if(!o||o.dead||o.hit)return;o.hit=1;const big=mult>1;
+ if(o.type=='duel'){duelLand(o);return;}
  if(o.type=='imp'){o.dead=T;o.flash=.12;o.kb=big?26:18;impactFx(o.x,FY-30,big);sfx(big?'big':'impact');addSplat(o.x,big?120:85);after(.1,()=>fx.push({n:'x7d',x:o.x+14,y:FY-40,t:0,fps:14,sc:.9}));}
  else if(o.type=='rock'||o.type=='gap'){o.dead=T;impactFx(o.x,FY-24,big,.75);dissolve(o);sfx('crumble');addSplat(o.x,big?110:75);if(o.gap&&o.gap.st=='open'){o.gap.st='float';o.gap.t=T;}}
  else if(o.type=='plank'){o.hitT=T;const gp=o.gap;gp.st='built';gp.t=T;impactFx(o.x+44,GY+4,big,.7);sfx('impact');addSplat(o.x+40,big?120:90);for(let i=0;i<10;i++)parts.push({x:o.x+16+Math.random()*56,y:GY+2,vx:(Math.random()-.5)*60,vy:-40-Math.random()*40,life:.6,dl:1.6,col:i%2?'#ffd56b':'#fff4dc',sz:2});}
@@ -191,9 +192,9 @@ function success(o){
  if(G.help.mag||G.help.sev)tension(c,mult);
  if(G.mode=='speed'&&G.stats.ok%4==0){setBpm(BPM+4);popText('Faster! '+BPM+' BPM',W/2,96,'#ffd56b');}
  // no jumping at all: every obstacle, the boss pendulum too, is answered with an attack
- fire(o,c,mult);
+ if(raceOn())o.dead=T;else fire(o,c,mult);// B-1149: in a duel the hit flies to the other hero (duelStrike)
  if(mult>1)popText('Resolved! x2',TX+20,FY-118,'#ffd56b');
- popText(o.type=='flower'?(G.world=='forest'?'Glow!':G.world=='city'?'Light up!':G.world=='swamp'?'Firefly!':G.world=='isles'?'Sparkle!':'Bloom!'):o.type=='rock'?'Poof!':o.type=='swing'?'Blocked!':o.type=='gap'?(G.world=='isles'?'Growing...':'Lifted...'):o.type=='plank'?(G.world=='isles'?'Ping!':'Landed!'):'Nice!',o.x,FY-96,'#fff6c2');
+ if(!raceOn())popText(o.type=='flower'?(G.world=='forest'?'Glow!':G.world=='city'?'Light up!':G.world=='swamp'?'Firefly!':G.world=='isles'?'Sparkle!':'Bloom!'):o.type=='rock'?'Poof!':o.type=='swing'?'Blocked!':o.type=='gap'?(G.world=='isles'?'Growing...':'Lifted...'):o.type=='plank'?(G.world=='isles'?'Ping!':'Landed!'):'Nice!',o.x,FY-96,'#fff6c2');
 }
 function demoPlay(c){if(inputNow!='demo'||!ac)return;for(const pc of c.pcs){const v=noteOn(60+pc,.5);setTimeout(()=>noteOff(v),420);}}
 function fail(o,why){
@@ -211,5 +212,5 @@ function gameOver(){if(G.state!='dying')return;markHard(true);cloudRunEnd('lose'
  if(G.mode=='daily'||G.mode=='speed'){runEnd(false);return;}
  $('oT').textContent='Out of hearts';plate('OOPS');$('oS').textContent=wasBoss?G.run.bossLose:G.run.lose+' Try stage '+(G.stage+1)+' again.';$('oX').innerHTML='';G.retry=wasBoss?'boss':G.stage;$('bRetry').textContent='Try again';$('over').hidden=false;}
 function popText(t,x,y,c){pops.push({t,x,y,c,life:1});}
-const hfx=[];function hitFx(k,o){if(o&&o.sx!=null)hfx.push({k,x:o.sx,y:o.sy+o.sh*.5,t:T});}
+const hfx=[];function hitFx(k,o){if(!raceOn()&&o&&o.sx!=null)hfx.push({k,x:o.sx,y:o.sy+o.sh*.5,t:T});}
 function burst(x,y,n,cols){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=40+Math.random()*110;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:1,col:cols[i%cols.length]});}}

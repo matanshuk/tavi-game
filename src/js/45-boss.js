@@ -117,7 +117,7 @@ function finaleUpdate(b){const f=b.fin,C=CH[G.fin];
 function fortissimo(b){
  const cp=coreXY(b),tx=cp.x,ty=cp.y,C=CH[G.fin],tgt=()=>({type:'core',x:tx,y:ty,dmg:0,fin:1});
  hero.atk=.45;muzzle(TX+26,FY-46,'x7a');shots.push({n:'x7a',x:TX+26,y:FY-46,o:tgt(),c:C,t:0,mult:3});
- for(const p of PARTY){if(!G.party.includes(p.id))continue;p.atk=.5;const kind=p.q=='m'?'x7f':p.q=='aug'?'x7h':'claw';const fr={x:p.x+18,y:p.fy-38};muzzle(fr.x,fr.y,kind);if(kind=='claw')fx.push({n:'x7g',x:tx,y:ty,t:0,fps:14,sc:1.4});else shots.push({n:kind,x:fr.x,y:fr.y,o:tgt(),c:C,t:0,mult:3});}
+ for(const p of PARTY){if(!G.party.includes(p.id))continue;p.atk=.5;const kind=p.q=='m'?'x7f':p.q=='aug'?'x7h':'claw';const fr={x:p.x+18,y:p.fy-38};muzzle(fr.x,fr.y,kind);if(kind=='claw')fx.push({n:'x7g',x:tx,y:ty,t:0,fps:14,sc:1.4});else shots.push({pt:1,n:kind,x:fr.x,y:fr.y,o:tgt(),c:C,t:0,mult:3});}
  if(G.help.sev){const s=HELP.sev;s.mode='dive';s.t=T;shots.push({n:'x7a',x:s.x,y:s.y-20,o:tgt(),c:C,t:0,vis:1});}
  if(G.help.mag){const m=HELP.mag;m.mode='re';m.t=T;fx.push({n:'x7j',x:m.hx,y:m.hy-20,t:0,fps:12,sc:1});}
  if(b.kind=='static')for(let i=1;i<5;i++)after(i*.12,()=>burst(tx+(i%2?-30:30),ty-20+i*8,22,['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff','#fff']));

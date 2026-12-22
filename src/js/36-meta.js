@@ -42,13 +42,30 @@ const nickOf=(a,b)=>(NICK_A[a]||NICK_A[0])+' '+(NICK_B[b]||NICK_B[0]);
 // ---- the weekly league (B-1145) ----
 const LEAGUES=['Bronze','Silver','Gold','Crystal','Harmonia'],LEAGUE_UP=3;
 const weekOf=utcDay=>Math.floor((utcDay+3)/7);// weeks start on Monday (day 0 was a Thursday)
-// ---- the race (B-1143, B-1144) ----
+// ---- the duel (B-1143, B-1144, B-1149) ----
+// Two heroes, 100 health each, the same row of signs. A right chord hits the other hero; whoever is down first loses, and after 60 seconds the healthier one wins.
+// Everything is worked out from the times of the right answers, so both devices (and a friend's saved duel) always reach the same result.
 const RACE_S=60,RACE_BPM=100;
+const DUEL={hp:100,base:[5,5.5,6.5,8],mic:1.2,// a hit by level (a harder level answers slower and hits harder), and more when listening through the mic, which answers later
+ quick:2.5,fast:1.25,// an answer within 2.5 seconds of the last one
+ pips:5,heavy:2,slow:10,// every 5th answer in a row is a heavy hit; a pause of 10 seconds empties the row
+ low:35,rage:1.3};// under 35 health the hits get stronger: a duel is open until the end
+// a, b: {r: [tenths], tier, mic}; the state after `upto` tenths: health, hits, the row (0 to 4), the kind of the last hit, and when someone went down
+function duelState(a,b,upto){const S=[a,b].map(p=>({r:p.r,hit:DUEL.base[p.tier]*(p.mic?DUEL.mic:1),hp:DUEL.hp,n:0,row:0,at:0,kind:''}));let over=null;
+ for(;;){const t=Math.min(...S.map(p=>p.n<p.r.length?p.r[p.n]:1e9));if(t>upto||over!=null)break;
+  const now=S.map(p=>p.n<p.r.length&&p.r[p.n]==t),low=S.map(p=>p.hp<DUEL.low);
+  S.forEach((p,i)=>{if(!now[i])return;const gap=(t-p.at)/10;if(gap>DUEL.slow)p.row=0;p.row++;p.n++;p.at=t;p.kind=p.row==DUEL.pips?'heavy':gap<=DUEL.quick?'fast':'hit';if(p.row==DUEL.pips)p.row=0;
+   S[1-i].hp-=p.hit*(p.kind=='heavy'?DUEL.heavy:p.kind=='fast'?DUEL.fast:1)*(low[i]?DUEL.rage:1);});
+  if(S.some(p=>p.hp<=0))over=t;}
+ return {hp:S.map(p=>Math.max(0,Math.round(p.hp))),n:S.map(p=>p.n),row:S.map(p=>p.row),kind:S.map(p=>p.kind),at:S.map(p=>p.at),over};}
+const duelWin=s=>Math.sign(s.hp[0]-s.hp[1]||s.at[1]-s.at[0]);// 1: the first player won, 0: a draw, -1: lost; with equal health whoever got there first
+// how strong the next automatic opponent is: close to the player, easier after a loss and harder after a win
+const duelNext=(adj,won)=>Math.max(.7,Math.min(1.3,(adj||.9)*(won>0?1.06:won<0?.9:1)));
 // a race plays the same chords for both sides: they come from the seed
 function raceSrc(seed,tier,rnd){const r=rnd(seed),P=speedPool(tier);let last='';return ()=>{const o=[];while(o.length<4){const c=P[Math.floor(r()*P.length)];if(c!=last)o.push(last=c);}return o;};}
 // the times (in tenths of a second) an automatic opponent answers at: about `pace` chords a minute, uneven like a person, now and then a stumble
 function raceAuto(pace,secs,r){const t=[];let x=1+r();for(;;){x+=Math.max(.7,60/pace*(.65+r()*.6)+(r()<.08?1.5+r()*2:0));if(x>=secs)return t;t.push(Math.round(x*10));}}
-const RACE_PACE=[16,18,16,14];// chords a minute at Easy to Master, before we know the player's own pace
+const RACE_PACE=[12,13,12,10];// chords a minute at Easy to Master, before we know the player's own pace: a gentle first duel
 // a race in a link: the seed, the level, the input, the name, the look and the gaps between the right answers (tenths of a second)
 function raceCode(d){const g=[];let p=0;for(const t of d.r){g.push(t-p);p=t;}return btoa(JSON.stringify([1,d.seed,d.tier,d.inp=='mic'?1:0,d.a,d.b,d.skin||'',g])).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function raceRead(s){try{const j=JSON.parse(atob(String(s).slice(0,2000).replace(/-/g,'+').replace(/_/g,'/'))),int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;

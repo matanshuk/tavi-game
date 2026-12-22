@@ -65,8 +65,8 @@ function menuExtras(){
   { const q=r(hot); for(const e of [b,s].filter(Boolean)){const t=r(e); if(t.left<q.left+6||t.right>q.right-6||t.bottom>q.bottom-6)out.push(['.card.hot','"'+e.textContent+'" touches the edge of the Continue button']);} }
   // the home screen has to show every card without scrolling (B-1119: six cards)
   { const pn=document.querySelector('#menu .panel'); if(innerHeight>innerWidth&&pn.scrollHeight>pn.clientHeight+4&&!document.getElementById('a2h').offsetParent)out.push(['#menu .panel','the home screen scrolls ('+pn.scrollHeight+' > '+pn.clientHeight+') in portrait']); }
-  // B-1046: in portrait the label of a small card keeps a visible gap above the bottom bevel of the plank art (the art is thicker than the CSS border, so measure from the outer edge: at least 18 px)
-  if(innerHeight>innerWidth)for(const cd of document.querySelectorAll('#menu .card:not(.hot):not([hidden])')){const bb=cd.querySelector('b');if(bb&&r(cd).bottom-r(bb).bottom<18)out.push(['#menu .card','label "'+bb.textContent+'" is only '+Math.round(r(cd).bottom-r(bb).bottom)+' px above the card bottom (need 18)']);}
+  // B-1046: in portrait the label of a small card keeps a visible gap above the bottom bevel of the plank art (measured from the outer edge: at least 14 px; 18 until B-1148 evened out the button art)
+  if(innerHeight>innerWidth)for(const cd of document.querySelectorAll('#menu .card:not(.hot):not([hidden])')){const bb=cd.querySelector('b');if(bb&&r(cd).bottom-r(bb).bottom<14)out.push(['#menu .card','label "'+bb.textContent+'" is only '+Math.round(r(cd).bottom-r(bb).bottom)+' px above the card bottom (need 14)']);}
   // B-1046: the Test build button in Settings is checked by the general text-fit rules (one line at 320)
   if(/browser will ask/i.test(document.getElementById('menu').textContent))out.push(['#menu','"Your browser will ask" line is still there']);
   if(document.querySelector('#menu .midiBtn,#menu .midiNote,#midiBtn'))out.push(['#menu','B-1013: the MIDI button must be only in Settings']);
@@ -189,9 +189,9 @@ function inspect(PAD,ART){
       const art=box.matches('button')&&getComputedStyle(box).borderImageSource!='none'&&box.getBoundingClientRect().width>=160?ART:0,PX=PAD+art;
       const bad=[];if(dl<PX-.5)bad.push('left '+dl.toFixed(1)+(art?', art needs '+PX:''));if(dr<PX-.5)bad.push('right '+dr.toFixed(1)+(art?', art needs '+PX:''));
       if(!panel&&dt<PAD-.5)bad.push('top '+dt.toFixed(1));if(!panel&&db<PAD-.5)bad.push('bottom '+db.toFixed(1));
-      // plank art (btn_*_normal.png, 96x32 px, slice 5 stretched into the border width): measured insets of the corner ornaments and the bottom bevel
+      // plank art (btn_*_normal.png, 96x30 px after build.py evens it out, slice 5 stretched into the border width): measured insets of the corner ornaments and the bottom bevel
       if(box.matches('.lvl')){const R=box.getBoundingClientRect(),bw=parseFloat(getComputedStyle(box).borderLeftWidth),cw=R.width-2*bw,chh=R.height-2*bw,CLR=8;
-        const bb=bt_,lx=bw+7/86*cw+CLR,tp=bw+2/22*chh+CLR,bt=bw+5/22*chh+CLR;
+        const bb=bt_,lx=bw+7/86*cw+CLR,tp=bw+3/20*chh+CLR,bt=tp;
         if(l-R.left<lx-.5)bad.push('left '+(l-R.left).toFixed(1)+' < ornament '+lx.toFixed(0));
         if(R.right-r<lx-.5)bad.push('right '+(R.right-r).toFixed(1)+' < ornament '+lx.toFixed(0));
         if(t-R.top<tp-.5)bad.push('top '+(t-R.top).toFixed(1)+' < '+tp.toFixed(0));
@@ -256,6 +256,7 @@ function typeExtras(){
         for(const [sel,msg] of await p.evaluate('('+inspect.toString()+')('+PAD+','+ART+')'))bad.push([nm,SZ,sel,msg]);
         for(const [sel,msg] of await p.evaluate('('+titleExtras.toString()+')()'))bad.push([nm,SZ,sel,msg]);
         for(const [sel,msg] of await p.evaluate('('+typeExtras.toString()+')()'))bad.push([nm,SZ,sel,msg]);// B-1124/B-1125/B-1126: type scale, size, contrast
+        for(const [sel,msg] of await p.evaluate('('+require('./centre').toString()+')()'))bad.push([nm,SZ,sel,msg]);// B-1148: text in the middle of its button
         if(nm=='story map')for(const [sel,msg] of await p.evaluate('('+mapExtras.toString()+')()'))bad.push([nm,SZ,sel,msg]);
         if(nm.startsWith('results')){const rb=await p.evaluate(()=>['bRetry','bMenu'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return Math.round(r.width);}));// B-1028: the results buttons keep their normal size
           if(rb.some(x=>x>300))bad.push([nm,SZ,'#bRetry,#bMenu','results buttons stretch ('+rb.join(' / ')+' px wide, max 300)']);

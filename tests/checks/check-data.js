@@ -367,7 +367,7 @@ if (uniq.length) {
 }
 // ---- the new layer (B-1140 to B-1146, 36-meta.js): the tables have the shape the code expects and equal the server's (db/schema.sql) ----
 { const code = ['10-chords.js', '35-data.js', '36-meta.js'].map(f => fs.readFileSync(path.join(JS, f), 'utf8')).join('\n');
-  const M = vm.runInNewContext(code + '\n;({META_LIVE,xpFor,xpLevel,QUESTS,QKINDS,questPick,SHOP,LOOKS,PACKS,NICK_A,NICK_B,raceSrc,raceAuto,raceCode,raceRead,RACE_S})', { btoa, atob });
+  const M = vm.runInNewContext(code + '\n;({META_LIVE,xpFor,xpLevel,QUESTS,QKINDS,questPick,SHOP,LOOKS,PACKS,NICK_A,NICK_B,duelState,duelWin,duelNext,raceSrc,raceAuto,raceCode,raceRead,RACE_S})', { btoa, atob });
   const SQL = fs.readFileSync(path.resolve(__dirname, '..', '..', 'db', 'schema.sql'), 'utf8');
   const live = /function public\.meta_live\(\)[^$]*\$\$ select (true|false) \$\$/.exec(SQL);
   if (!live || (live[1] === 'true') !== M.META_LIVE) bad('META_LIVE', 'the page (' + M.META_LIVE + ') and meta_live() in db/schema.sql must be the same');
@@ -384,6 +384,14 @@ if (uniq.length) {
   const rng = seed => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
   for (let t = 0; t < 4; t++) { const a = M.raceSrc(77, t, rng), b = M.raceSrc(77, t, rng); let last = ''; for (let i = 0; i < 40; i++) { const x = a(), y = b(); if (x.join() !== y.join()) bad('raceSrc', 'the same seed gives other chords'); for (const c of x) { parses(c, 'raceSrc tier ' + t); if (c === last) bad('raceSrc', 'the same chord twice in a row'); last = c; } } }
   const auto = M.raceAuto(18, M.RACE_S, Math.random); if (!(auto.length >= 8 && auto.length <= 30) || auto.some((v, i) => i && v <= auto[i - 1])) bad('raceAuto', 'unlikely run: ' + auto.join());
+  // B-1149: a duel is worth playing: both sides always work out the same result, it ends in a sensible time, and a player of any pace wins a bit more than half against the automatic opponent
+  { const side = (r, tier = 1, mic = false) => ({ r, tier, mic }), rr = rng(5);
+    for (let i = 0; i < 200; i++) { const a = side(M.raceAuto(10 + rr() * 20, 60, rr), i % 4), b = side(M.raceAuto(10 + rr() * 20, 60, rr), (i >> 2) % 4, i % 3 == 0), x = M.duelState(a, b, 600), y = M.duelState(b, a, 600); if (x.hp[0] !== y.hp[1] || x.hp[1] !== y.hp[0] || x.over !== y.over) { bad('duelState', 'the two sides see different results'); break; } }
+    if (M.duelState(side([]), side([]), 600).hp.join() !== '100,100') bad('duelState', 'nobody played, somebody is hurt');
+    for (const [name, tier, pace] of [['a beginner', 0, 7], ['a usual player', 1, 15], ['a strong player', 2, 26], ['a master', 3, 20]]) { let adj, win = 0, sec = 0, close = 0; const N = 600; for (let i = 0; i < N; i++) { const me = side(M.raceAuto(pace * (.88 + rr() * .24), 60, rr), tier), op = side(M.raceAuto(pace * (adj || .9) * (.88 + rr() * .24), 60, rr), tier), s = M.duelState(me, op, 600), w = M.duelWin(s); adj = M.duelNext(adj, w); if (w > 0) { win++; if (s.hp[0] < 50) close++; } sec += (s.over == null ? 600 : s.over) / 10; }
+      if (process.env.DUEL) console.log('duel, ' + name + ': wins ' + (win / N * 100).toFixed(0) + '%, close ones ' + (close / win * 100).toFixed(0) + '%, ' + (sec / N).toFixed(0) + ' s');
+      if (win / N < .5 || win / N > .72 || sec / N < 18) bad('duelNext', name + ' wins ' + (win / N * 100).toFixed(0) + '% in ' + (sec / N).toFixed(0) + ' s (wanted 50 to 72%, at least 18 s)'); }
+  }
   const run = { seed: 4294967295, tier: 2, inp: 'mic', a: 23, b: 5, skin: 'kit_gold', r: auto }, back = M.raceRead(M.raceCode(run));
   if (JSON.stringify(back) !== JSON.stringify(run)) bad('raceCode', 'a race link does not come back as it went: ' + JSON.stringify(back));
   for (const x of ['', 'zzz', btoa('[1,2]'), btoa(JSON.stringify([1, 5, 9, 0, 0, 0, '', []])), btoa(JSON.stringify([1, 5, 0, 0, 0, 0, '<b>', [9999]]))]) if (M.raceRead(x) !== null) bad('raceRead', 'accepts a broken link: ' + x);

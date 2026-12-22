@@ -19,8 +19,8 @@
 @font-face{font-family:"Press Start 2P";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/press-start-2p-latin-400-normal.woff2?v=5c7e04d0) format("woff2")}
 @font-face{font-family:"Silkscreen";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/silkscreen-latin-400-normal.woff2?v=5eef6cee) format("woff2")}
 @font-face{font-family:"Silkscreen";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/silkscreen-latin-700-normal.woff2?v=658004a4) format("woff2")}
-@font-face{font-family:"Pixelify Sans";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-600-normal.woff2?v=7bf48d1b) format("woff2")}
-@font-face{font-family:"Pixelify Sans";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-700-normal.woff2?v=5b3cdeca) format("woff2")}
+@font-face{font-family:"Pixelify Sans";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-600-normal.woff2?v=92f3c864) format("woff2")}
+@font-face{font-family:"Pixelify Sans";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-700-normal.woff2?v=e8aa5d5e) format("woff2")}
 /* VOICE: an indie pixel storybook where music is the world.
    IDEA: Chapter 1, the Major Meadow lost its color; the kid conductor paints it back chord by chord.
    PICTURE: the pixel stage itself (PixelLab sprites, Gemini story frames) scaled crisp.
@@ -248,7 +248,7 @@ input[type=range]::-moz-range-track{background:transparent}
 .card.hot img{grid-row:span 2;width:64px;height:64px}.card.hot b{font-size:var(--fbtn);line-height:1.2}
 .card:not(.hot) small{display:none}
 /* level choice (welcome): title with the subtitle under it, same height, text left */
-.card.lvl{grid-template-columns:1fr;grid-column:auto;justify-items:start;text-align:left;align-content:center;gap:3px;padding:18px max(30px,10%) 38px}/* clears the corner ornaments and the bottom bevel of the plank art by 8px */
+.card.lvl{grid-template-columns:1fr;grid-column:auto;justify-items:start;text-align:left;align-content:center;gap:3px;padding:28px max(30px,10%)}/* clears the corner ornaments and the bottom bevel of the plank art by 8px */
 .card.lvl b{font-size:var(--fbtn);line-height:1.4}
 .card.lvl small{display:block;color:#fffdf5}.card.lvl.hot small{color:#5a3010}
 .list.lvls{grid-auto-rows:1fr}
@@ -265,7 +265,7 @@ input[type=range]::-moz-range-track{background:transparent}
 .chips button{min-height:calc(var(--fbtn)*1.25 + 26px);font:600 var(--fbtn)/1.25 var(--pf)}
 .ghost{min-height:calc(var(--fbtn)*1.25 + 28px);font:600 var(--fbtn)/1.25 var(--pf)}
 .seg3.tiers button{padding:12px 22px}/* B-25: subtitle never touches the bottom edge */
-.seg3 button{padding-top:8px;padding-bottom:12px}.seg3 button small{text-wrap:balance}
+.seg3 button{padding-top:10px;padding-bottom:10px}.seg3 button small{text-wrap:balance}
 .mcbox .go{padding:8px 22px;font-size:var(--fbtn);line-height:1.5}
 button small{display:block;margin-top:3px;font:var(--fs)/1.25 var(--pf)}
 .seg button small,.seg3 button small,.card small{color:inherit}
@@ -354,10 +354,10 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
  #menu .panel>.hub{grid-column:2;grid-row:1/span 6;gap:6px}
  #logo{width:min(100%,300px);margin:0 auto}
  #menu .sub{font-size:var(--fs);line-height:1.4}
- #menu .card{padding:6px 8px 11px;border-width:7px;border-image-width:7px}
+ #menu .card{padding:9px 8px;border-width:7px;border-image-width:7px}
  #menu .card img{width:24px;height:24px}#menu .card.hot img{width:38px;height:38px}
  #menu .card b{font-size:var(--fbtn)}#menu .card.hot b{font-size:var(--fbtn)}
- #menu .card.hot{padding:4px 8px 8px}
+ #menu .card.hot{padding:6px 8px}
  #hubInfo{font-size:var(--fs)}
 }
  /* every other menu screen: the same wide panel, a slim header, more columns */
@@ -403,7 +403,7 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
 body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Settings) stays reachable above the pause panel */
 @media (orientation:landscape) and (max-height:520px){#pz h1{margin:0 0 4px;font-size:var(--fh1)!important}#pz .pzBtns{flex-direction:row;gap:8px;margin:4px 0 0}#pz .pzBtns button{width:auto;flex:1 1 0;min-width:0;height:40px;min-height:40px;white-space:nowrap;padding:0 2px;font-size:var(--fbtn)}#pz .panel{max-width:min(96vw,460px)}}/* B-1027: on a short screen the three buttons sit in one row so the panel stays clear of the button bar */
 #menu .card.hot:not(.hasSub) b{align-self:center;grid-row:1/span 2;grid-column:2}#menu .card.hot.hasSub b{grid-row:1;grid-column:2}#menu .card.hot.hasSub small{grid-row:2;grid-column:2}/* B-1023: the Story card has no subtitle; its name sits in the middle next to the icon */
-@media (orientation:portrait){#menu .card:not(.hot){padding-bottom:14px}}/* B-1046: the label keeps a clear gap above the bottom bevel of the card art at 320 px */
+@media (orientation:portrait){#menu .card:not(.hot){padding-top:10px;padding-bottom:10px}}/* B-1046: the label keeps a clear gap above the bottom bevel of the card art at 320 px */
 /* B-1055: no plain white blocks: boxes, rows, inputs and pickers use the parchment / wood look of the kit */
 .res{background:rgba(122,74,38,.12);border:0;outline:3px solid #6b3f20;outline-offset:-3px;padding:10px 12px;color:#3a1e08;font:var(--fb)/1.4 var(--pf)}
 .res b{color:#5e2610;font-family:var(--pf);font-weight:700}
@@ -459,7 +459,7 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 /* B-1111 feedback, B-1104 players line */
 #playersLine{margin:2px 0 0;font-size:var(--fs)}
 #menu .fbLink{display:block;margin:6px auto 0;min-height:36px;padding:0 14px;max-width:100%;font-size:var(--fbtn)}
-#menu .card:not(.hot){padding-top:4px;padding-bottom:24px}/* B-1130: the label sits inside the card art, clear of the thick bottom bevel */
+#menu .card:not(.hot){padding-top:14px;padding-bottom:14px}/* B-1130: the label sits inside the card art, clear of the thick bottom bevel */
 #fbText{text-transform:none;width:100%;box-sizing:border-box;min-height:140px;resize:vertical;padding:10px;border:3px solid #6b3f20;background:#fff8e6;color:#3a1e08;border-radius:0;font:var(--fb)/1.4 var(--pf)}
 #fbCount{text-align:right;margin:2px 0 8px}
 #fbMsg{min-height:1.4em;margin-top:8px}
@@ -477,7 +477,7 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .premTbl th{padding:2px 4px;text-align:center;font-size:var(--fs);color:#7a2408;width:4.4em}.premTbl th:first-child{width:auto}
 .premTbl td{padding:3px 4px;border-top:1px solid rgba(43,26,18,.22);text-align:left;overflow-wrap:anywhere}.premTbl td.y,.premTbl td.n{text-align:center}.premTbl td.y{color:#1f5a28;font-weight:700}.premTbl td.n{color:#5a3418}
 .premBuy{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 0;align-items:stretch}
-.premBuy>button,.premBuy .bestWrap>button{width:100%;height:100%;min-height:112px;padding:10px 12px 20px}/* B-1129: room inside the card art's thick bevel and corner ornaments, so every line sits in the middle */
+.premBuy>button,.premBuy .bestWrap>button{width:100%;height:100%;min-height:112px;padding:15px 12px}/* B-1129: room inside the card art's thick bevel and corner ornaments, so every line sits in the middle */
 .premBuy .bestWrap{position:relative;display:flex;flex-direction:column}.premBuy .bestWrap>button{flex:1 1 auto}
 .premBuy .plan{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;text-align:center}
 .premBuy .plan i{font:normal var(--fl)/1.2 var(--sk)}
@@ -502,7 +502,7 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
  .premCols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
  .premCol{display:grid;gap:5px;align-content:center;min-width:0}
  .premTbl{font-size:var(--fs)}.premTbl td{padding:1px 4px}.premCol .premHead p{margin-top:1px}
- .premBuy{margin-top:8px}.premBuy>button,.premBuy .bestWrap>button{min-height:92px;padding:8px 10px 16px}
+ .premBuy{margin-top:8px}.premBuy>button,.premBuy .bestWrap>button{min-height:92px;padding:12px 10px}
  .premBuyCol .founder{font-size:var(--fs);padding:3px 6px}.premBuyCol .premFree{min-height:36px;margin:0}.premSell{margin:0}
 }
 #menu .trialLink{display:block;margin:6px auto 0;min-height:40px;padding:0 16px;max-width:100%;color:#3a1e08;text-shadow:1px 1px 0 rgba(255,240,190,.6);border-width:10px;border-image:var(--ui-gn) 5 fill / 10px stretch;font:600 var(--fs)/1.3 var(--pf)}#menu .trialLink:hover{border-image-source:var(--ui-gh)}/* B-1130: the free-week line is a gold button with dark text, as clear as the other buttons */
@@ -519,9 +519,9 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .a2hB{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,200px));justify-content:center;gap:6px}.a2hB button{min-height:36px;font-size:var(--fbtn)}.a2hB button[hidden]{display:none}
 .a2h[data-k=ios] .a2hB{grid-template-columns:minmax(0,200px)}
 .list.lvls.fr{grid-auto-rows:auto}.list.lvls.fr .card.lvl small{margin-top:2px}
-.list.lvls.fr .card.lvl{padding-top:24px;padding-bottom:46px}/* CI found the second line 1 px inside the bottom bevel at 932x430 */
+.list.lvls.fr .card.lvl{padding-top:35px;padding-bottom:35px}/* CI found the second line 1 px inside the bottom bevel at 932x430 */
 /* B-1119: six cards on the home screen. The odd card out (Settings, no Admin) is a slim wide plank; a short portrait phone drops the tagline so Continue and every card stay on one screen */
-.card.wide:not(.hot){grid-template-columns:auto auto;justify-content:center;justify-items:start;min-height:0;padding:7px 10px 9px;gap:10px}
+.card.wide:not(.hot){grid-template-columns:auto auto;justify-content:center;justify-items:start;min-height:0;padding:8px 10px;gap:10px}
 .card.wide:not(.hot) img{width:32px;height:32px}
 @media (orientation:portrait) and (max-height:740px){#menu .sub{display:none;font-size:var(--fs);line-height:1.4}#menu .card img{width:32px;height:32px}#menu .card.hot img{width:52px;height:52px}#menu .hub{gap:6px}}
 .trialLink[hidden],#menu .trialLink[hidden],#menu .fbLink[hidden]{display:none}/* the display rules above would otherwise show an empty link and leave a gap */
@@ -537,34 +537,34 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 /* B-1128: Large text: two columns of home cards would not hold the longest word, so they stack */
 html.big .hub{grid-template-columns:1fr}
 @media (orientation:portrait) and (max-height:600px){#menu .panel{gap:6px}}/* B-1126: bigger text, and the home screen still fits a 568 px phone */
-#menu .card.wide:not(.hot){padding-top:8px;padding-bottom:12px}/* B-1126: the Settings plank keeps its label clear of the top ornaments */
-@media (orientation:portrait) and (max-height:700px){#menu .panel{gap:5px}#menu .card:not(.hot){padding-top:2px;padding-bottom:19px}#menu .card.hot{padding-top:2px;padding-bottom:6px}#logo{margin-top:-10px}#menu .fbLink{min-height:32px;margin-top:2px}#menu .trialLink{margin-top:2px;min-height:34px}}/* B-1126: bigger text, the home screen still fits a 667 px and a 568 px phone */
-@media (orientation:portrait) and (max-height:600px){#menu .card img{width:26px;height:26px}#menu .card.hot img{width:42px;height:42px}#menu .card.wide:not(.hot){padding-top:7px;padding-bottom:10px}#menu .card:not(.hot){padding-bottom:17px}#menu .panel{padding-top:0;padding-bottom:4px}#menu .hub{gap:4px}#logo{width:min(100%,420px);margin-top:-14px}}
+#menu .card.wide:not(.hot){padding-top:10px;padding-bottom:10px}/* B-1126: the Settings plank keeps its label clear of the top ornaments */
+@media (orientation:portrait) and (max-height:700px){#menu .panel{gap:5px}#menu .card:not(.hot){padding-top:11px;padding-bottom:11px}#menu .card.hot{padding-top:4px;padding-bottom:4px}#logo{margin-top:-10px}#menu .fbLink{min-height:32px;margin-top:2px}#menu .trialLink{margin-top:2px;min-height:34px}}/* B-1126: bigger text, the home screen still fits a 667 px and a 568 px phone */
+@media (orientation:portrait) and (max-height:600px){#menu .card img{width:26px;height:26px}#menu .card.hot img{width:42px;height:42px}#menu .card.wide:not(.hot){padding-top:9px;padding-bottom:9px}#menu .card:not(.hot){padding-top:10px;padding-bottom:10px}#menu .panel{padding-top:0;padding-bottom:4px}#menu .hub{gap:4px}#logo{width:min(100%,420px);margin-top:-14px}}
 @media (orientation:landscape) and (max-height:420px){.premHead p{display:none}.premTbl td{padding:0 4px;line-height:1.15}.premTbl th{padding:0 4px}}/* B-1126: a 375 px tall phone held sideways: the table says what the line under the title said */
-@media (orientation:landscape) and (max-height:520px){#menu .card.wide:not(.hot){padding-top:7px;padding-bottom:10px}}
+@media (orientation:landscape) and (max-height:520px){#menu .card.wide:not(.hot){padding-top:9px;padding-bottom:9px}}
 @media (orientation:landscape) and (max-height:520px){#menu .panel{row-gap:2px}#menu .hub{gap:4px}}
 @media (orientation:landscape) and (max-height:520px){#menu .fbLink{min-height:30px;margin-top:2px}#menu .trialLink{min-height:32px;margin-top:2px}}
 @media (orientation:landscape) and (max-height:520px){#menu .panel{padding-bottom:1px}#menu .card img{width:22px;height:22px}}
-@media (orientation:portrait) and (max-height:600px){#scr .panel:has(.premCols){gap:4px}#scr .panel:has(.premCols) .top{row-gap:2px}.premBuy>button,.premBuy .bestWrap>button{min-height:96px;padding:8px 10px 18px}.premBuy{margin-top:4px}.premFine{line-height:1.25}.premSell{margin:0 0 2px}.founder{margin:0 0 3px;padding:3px 8px}.premFree{margin:0 0 3px}}/* B-1126: the Premium screen on a 568 px phone */
+@media (orientation:portrait) and (max-height:600px){#scr .panel:has(.premCols){gap:4px}#scr .panel:has(.premCols) .top{row-gap:2px}.premBuy>button,.premBuy .bestWrap>button{min-height:96px;padding:13px 10px}.premBuy{margin-top:4px}.premFine{line-height:1.25}.premSell{margin:0 0 2px}.founder{margin:0 0 3px;padding:3px 8px}.premFree{margin:0 0 3px}}/* B-1126: the Premium screen on a 568 px phone */
 .premBuy{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}/* the longer price ($19.99) gets the wider plank */
 @media (max-width:360px){.premBuy>button,.premBuy .bestWrap>button{padding-left:4px;padding-right:4px}}
 /* B-1128: Large text: what the bigger words need beyond the type scale */
 .card.hot{padding-right:22px}
 html.big .chips button{padding:0 22px}
 html.big .row{grid-template-columns:1fr}
-html.big .card.lvl{padding-top:30px;padding-bottom:66px}html.big .list.lvls.fr .card.lvl{padding-top:32px;padding-bottom:72px}
+html.big .card.lvl{padding-top:48px;padding-bottom:48px}html.big .list.lvls.fr .card.lvl{padding-top:52px;padding-bottom:52px}
 html.big #scr .top{grid-template-rows:auto auto;row-gap:6px}html.big #scr .top>h2{grid-area:2/1/3/-1}
 html.big .badges{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
 html.big #oBd h1{font-size:22.6px}html.big #over #oBd h1{font-size:22.6px}
 html.big .jmap .nd b{font-size:12px}/* the map is a picture of fixed size: its pin labels stay at 12 px */
 html.big .pstat{grid-template-columns:1fr}
 #menu .card.hot{padding-right:22px}
-@media (orientation:portrait) and (max-height:700px){#menu .card.hot{padding-top:6px;padding-bottom:8px}}
+@media (orientation:portrait) and (max-height:700px){#menu .card.hot{padding-top:7px;padding-bottom:7px}}
 #scr .panel{grid-auto-rows:max-content}/* the Menu / title row keeps its full height when the screen is long (the title overlapped the stats on Progress) */
-html.big #menu .card.hot{padding-top:12px}
+html.big #menu .card.hot{padding-top:6px;padding-bottom:6px}
 html.big .seg button,html.big .seg3 button{padding-left:22px;padding-right:22px}
-@media (orientation:landscape) and (max-height:520px){#menu .card:not(.hot){padding-top:4px;padding-bottom:14px}}/* B-1130 gave the label 24 px under it; on a short sideways phone it needs the room more */
-@media (orientation:landscape) and (max-height:340px){#menu .card:not(.hot){padding-bottom:11px}#menu .card img{width:18px;height:18px}#menu .card.hot img{width:30px;height:30px}#menu .card.hot,html.big #menu .card.hot{padding-top:6px;padding-bottom:6px}#menu .card.wide:not(.hot){padding-top:6px;padding-bottom:8px}#menu .sub{display:none}}
+@media (orientation:landscape) and (max-height:520px){#menu .card:not(.hot){padding-top:9px;padding-bottom:9px}}/* B-1130 gave the label 24 px under it; on a short sideways phone it needs the room more */
+@media (orientation:landscape) and (max-height:340px){#menu .card:not(.hot){padding-top:9px;padding-bottom:9px}#menu .card img{width:18px;height:18px}#menu .card.hot img{width:30px;height:30px}#menu .card.hot,html.big #menu .card.hot{padding-top:6px;padding-bottom:6px}#menu .card.wide:not(.hot){padding-top:7px;padding-bottom:7px}#menu .sub{display:none}}
 @media (orientation:landscape) and (max-height:340px){#menu .hub{gap:2px}#menu .panel{row-gap:0}}
 @media (orientation:landscape) and (max-height:340px){#menu .panel>.hub{gap:2px}}
 /* B-1137: a computer or tablet screen sideways keeps the narrow, tall board (Matan's pick over the wide two-column board); up to 820 px tall it is packed tighter so it fits without scrolling */
@@ -572,7 +572,7 @@ html.big .seg button,html.big .seg3 button{padding-left:22px;padding-right:22px}
  #menu .panel{gap:6px}
  #logo{width:min(100%,290px);margin:-4px auto -6px}
  #menu .card img{width:30px;height:30px}#menu .card.hot img{width:44px;height:44px}
- #menu .card:not(.hot){padding-top:0;padding-bottom:12px}#menu .card.hot{padding-top:0;padding-bottom:2px}
+ #menu .card:not(.hot){padding-top:9px;padding-bottom:9px}#menu .card.hot{padding-top:1px;padding-bottom:1px}
  #menu .hub{gap:6px}
 }
 @media (orientation:landscape) and (min-height:521px) and (max-height:820px){#menu .panel{gap:5px}#menu .trialLink,#menu .fbLink{margin-top:2px;min-height:34px}}/* B-1137: a 720 px laptop screen: the tagline goes (as on short phones) so the board fits with the free-week line and the feedback button */
@@ -612,14 +612,33 @@ html.big .xpT{height:28px}.xpT i{position:absolute;left:0;top:0;bottom:0;backgro
 .signNote{display:grid;gap:8px}.lookPic{image-rendering:pixelated;display:block;flex:none}
 .shopStage{width:100%;max-width:480px;margin:0 auto;display:block;image-rendering:pixelated;border:3px solid var(--ink);box-sizing:border-box}
 .shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.lookPic{max-width:100%;height:auto}.shopItem{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:space-between;gap:5px;padding:10px 8px;background:rgba(122,74,38,.12);border:3px solid transparent;cursor:pointer;text-align:center;color:#3a1e08}.shopItem.sel{border-color:#c2410c;background:rgba(255,213,107,.35)}.shopItem b{font:600 var(--fb)/1.2 var(--pf)}.shopItem small{font:var(--fs)/1.3 var(--pf)}.shopItem button{width:100%;min-height:44px}
-#raceHud{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:14px;padding:4px 14px;background:rgba(30,18,12,.86);border:2px solid #b07a3a;pointer-events:none;color:#fff4dc}
-#raceHud[hidden]{display:none}#raceHud .rS{display:grid;justify-items:center;min-width:64px}#raceHud .rS b{font:var(--fh2)/1.2 var(--px)}#raceHud .rS i{font:normal var(--fs)/1.2 var(--pf);white-space:nowrap}#raceT{font:var(--fh2)/1.2 var(--px);color:#ffc23d;min-width:48px;text-align:center}
-.raceMsg{padding:10px;background:rgba(255,213,107,.45);color:#3a1e08;font:var(--fb)/1.4 var(--pf)}.raceVs{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;color:#3a1e08;font:var(--fb)/1.4 var(--pf);text-align:center}.raceWho{display:grid;justify-items:center;gap:4px}.raceWho b{font:600 var(--fb)/1.2 var(--pf)}
+/* the duel: two health bars that empty towards the outside, heads, the row to a heavy hit */
+#raceHud{position:absolute;inset:0;z-index:3;pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 10px;align-items:start;align-content:start;max-width:720px;margin:0 auto;padding:6px 10px}
+#raceHud[hidden]{display:none}.dS{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 6px;align-items:center}.dS.op{grid-template-columns:minmax(0,1fr) 44px}.dS.op .dP{order:2}.dP{grid-row:span 2;width:44px;height:38px;overflow:hidden;background:#4a2a5e;border:2px solid #ffc23d;display:grid;place-items:center}.dS.op .dP{grid-area:1/2/3/3}.dS.op .dB{grid-area:1/1}.dS.op .dR{grid-area:2/1;justify-content:flex-start;flex-direction:row-reverse}.op .lookPic{transform:scaleX(-1)}
+.dB{display:block;height:18px;background:#3a1420;border:2px solid #fff4dc;outline:2px solid #2b1a12;overflow:hidden}.dB i{display:block;height:100%;background:#5fc46a;transition:width .25s steps(5)}.op .dB{transform:scaleX(-1)}.low .dB i{background:#ff5a3c;animation:lowB .5s steps(2) infinite}@keyframes lowB{50%{background:#ffc23d}}
+.dR{display:flex;gap:4px}.dR i{width:12px;height:8px;background:rgba(43,26,18,.75);border:1px solid #fff4dc}.dR i.on{background:#ffc23d}
+#raceT{font:var(--fh2)/38px var(--px);color:#fff4dc;text-shadow:2px 2px 0 #2b1a12;min-width:52px;text-align:center}#raceBig{position:absolute;left:0;right:0;top:24%;text-align:center;font:48px/1.2 var(--px);color:#ffc23d;text-shadow:4px 4px 0 #2b1a12}
+.dRes{display:flex;gap:12px;justify-content:center;align-items:center}.dW{display:grid;justify-items:center;gap:3px}.dW .dB{width:72px;height:12px}.dN{display:block;margin-top:4px;font:var(--fs)/1.3 var(--pf)}
+.raceSay{display:flex;gap:8px;justify-content:center}.raceSay button{width:48px;height:44px;border:0;background:rgba(122,74,38,.16);font-size:24px;line-height:44px;padding:0;cursor:pointer}#raceSaid{min-height:32px;margin:0;font-size:26px;line-height:32px;text-align:center}#raceSaid:empty{display:none}.go.call{animation:hintBob .6s steps(2) infinite}
+.duelVs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;justify-items:center;padding:14px 8px 10px;color:#fff4dc;background:linear-gradient(#2a1a55 78%,#6fbf4a 78%,#3f8a45 82%);border:3px solid var(--ink)}.duelVs .dV{display:grid;justify-items:center;gap:8px;min-width:0}.duelVs b{font:600 var(--fb)/1.2 var(--pf);color:#fff4dc;text-shadow:1px 1px 0 #1a1020;text-align:center}.duelVs em{font:normal var(--fh1)/1 var(--px);color:#ffc23d;text-shadow:3px 3px 0 #1a1020}.lookPic.none{filter:brightness(0) opacity(.55)}.wait .none{animation:waitB .8s steps(2) infinite}@keyframes waitB{50%{opacity:.35}}
+.raceMsg{padding:10px;background:rgba(255,213,107,.45);color:#3a1e08;font:var(--fb)/1.4 var(--pf)}
 .roomCode{font:var(--fh1)/1.4 var(--px);text-align:center;color:#6a1f06;user-select:all}.roomRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.roomRow input{min-width:0;min-height:44px;box-sizing:border-box;border:3px solid var(--ink);background:#fffdf5;color:var(--ink);padding:0 10px;font:600 var(--fbtn)/1.2 var(--pf);text-transform:uppercase}
-.invBox{display:flex;gap:12px;align-items:center}.invBox .note{margin:0;text-align:left}
+.invBox{display:flex;gap:12px;align-items:center;justify-content:center;color:#3a1e08}.duelFriend{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;align-items:center}.nickRow{grid-template-columns:1fr 1fr}
 .lgRow{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:2px 10px;background:rgba(122,74,38,.12);color:#3a1e08;font:var(--fb)/1.3 var(--pf);text-align:left}.lgRow b{font:600 var(--fb)/1 var(--pf)}.lgRow em{font-style:normal;white-space:nowrap}.lgRow.up{border-left:4px solid #1f8a7d}.lgRow.me{background:rgba(255,213,107,.5)}
 #menu .panel{align-content:safe center}#pvBtn[hidden]{display:none}#pvBtn[aria-pressed=true]{border-image-source:var(--ui-gn)}#pvBtn[aria-pressed=true] b{color:#3a1e08;text-shadow:none}/* the admins' switch for the new layer */
 @media (orientation:landscape) and (max-height:520px){#menu .panel:has(#metaBar:not([hidden])) .sub{display:none}#menu .metaBar{margin-top:20px}}/* no room for the tagline next to the level bar */
+#menu .card:not(.hot):not(.wide) b{margin-bottom:-.2em}/* B-1148: the empty strip under the letters doesn't count when icon and label are centred */
+@media (max-width:400px){html.big .seg button,html.big .seg3 button{padding-left:10px;padding-right:10px}}
+#menu .card.hot:not(.hasSub){row-gap:0}.earPad button,html.big .earPad button{padding-top:12px}
+#a2h .go,#a2h .ghost{padding-left:6px;padding-right:6px}@media (max-width:400px){html.big .panel button.ghost:not(.midiBtn):not(.lvTog):not(.imp):not(.qSwap){padding-left:12px;padding-right:12px}}
+.quest{grid-template-columns:minmax(0,1fr) 44px}.quest .qSwap,html.big .panel .quest button.qSwap{min-height:40px;padding:0;font-size:20px;line-height:1}.bxT{display:flex;gap:8px;align-items:center;justify-content:center}.chestPic{width:32px;height:28px;flex:none}.boxInfo{display:flex;gap:14px;align-items:center;justify-content:center;color:#3a1e08;font:600 var(--fb)/1.3 var(--pf)}.oddsB{width:32px;height:32px;padding:0;border:2px solid #7a4a26;background:rgba(255,244,220,.6);color:#3a1e08;font:600 var(--fb)/1 var(--pf);cursor:pointer}#odds[hidden]{display:none}
+.shopItem{position:relative}.shopItem.own{background:rgba(95,196,106,.22)}.deal{position:absolute;top:4px;left:4px;z-index:1;padding:3px 6px;background:#c2410c;color:#fff;font:600 var(--fs)/1.2 var(--pf)}.deal small{display:block;font:var(--fs)/1.2 var(--pf)}.getIt{display:flex;gap:6px;align-items:center;justify-content:center;min-height:44px;font:var(--fs)/1.2 var(--pf)}.getIt img{width:24px;height:24px;image-rendering:pixelated}#shopMsg{min-height:1.4em}
+.lgHead{display:flex;align-items:center;justify-content:center;gap:10px;color:#3a1e08}.lgHead img{width:36px;height:36px;image-rendering:pixelated}.lgHead b{font:var(--fh2)/1.2 var(--px)}.lgHead span{font:600 var(--fb)/1.2 var(--pf)}.lgCut{border-top:3px dashed #1f8a7d;color:#145c53;text-align:center;padding-top:2px;font:600 var(--fs)/1.3 var(--pf)}.lgLeave{justify-self:center}
+.clubHub{grid-template-columns:repeat(3,minmax(0,1fr))!important}.clubHub .card{grid-template-columns:1fr;justify-items:center;text-align:center}#menu .clubHub .card,#scrB .clubHub .card{padding-top:10px;padding-bottom:4px}
+#duelCh{position:relative;grid-column:1/-1;justify-self:center;margin-top:4px;display:grid;justify-items:center;gap:6px;min-width:150px;box-sizing:border-box;padding:12px 18px 10px;border:8px solid;border-image:var(--ui-wn) 5 fill/8px stretch;color:#fff4dc}#duelCh[hidden]{display:none}#duelCh b{font:32px/1 var(--px);text-shadow:3px 3px 0 #2b1a12}#duelCh b.pop{animation:chPop .18s steps(3)}@keyframes chPop{0%{transform:scale(1.35)}}#duelCh span{display:flex;gap:10px;min-height:16px;font:16px/1 var(--px)}#duelCh span:empty{display:none}#duelCh span i{font-style:normal;text-shadow:2px 2px 0 #2b1a12}#duelCh .ok{color:#8df29c}#duelCh .no{color:#ff9a8a}#duelCh small{position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);padding:8px 10px;background:rgba(43,26,18,.7);white-space:nowrap;font:16px/1 var(--px)}#duelCh small:empty{display:none}
+.shopItem{grid-template-rows:auto 1fr auto}.shopItem b{align-self:center}.shopItem button,html.big .shopItem button{height:48px;padding:0}.shopItem .coins{transform:translateY(2px)}.invBox{flex-wrap:nowrap}.invBox button{min-width:0;flex:0 1 auto}@media (max-width:340px){html.big .invBox .lookPic{display:none}}@media (max-width:400px){.invBox{gap:4px}.invBox .coins{gap:2px}#scrB .clubHub .card{padding-left:0;padding-right:0}html.big #scrB .clubHub .card b{font-size:16px}}
+#scrB .raceFindBtn{width:100%;max-width:440px;justify-self:center}.duelVs{width:100%;max-width:560px;box-sizing:border-box;justify-self:center}
+@media (orientation:landscape) and (max-height:520px){.quests{grid-template-columns:repeat(3,minmax(0,1fr))}.quest{align-content:space-between}.shopStage{max-width:260px}.duelVs{padding:6px 8px 6px}.duelVs .lookPic{height:84px;width:auto}.duelVs .dV{gap:2px}.nickRow{max-width:440px;width:100%;justify-self:center}}
 </style>
 </head>
 <body>
@@ -629,7 +648,7 @@ html.big .xpT{height:28px}.xpT i{position:absolute;left:0;top:0;bottom:0;backgro
   <canvas id="cw" width="640" height="360" aria-label="Tavi game"></canvas>
   <canvas id="ch"></canvas>
   <div id="mcHud" hidden><b id="mcA"></b><span id="mcB"></span><i id="mcC"></i></div>
-  <div id="raceHud" hidden><span class="rS"><b id="raceMe">0</b><i>You</i></span><b id="raceT"></b><span class="rS"><b id="raceOp">0</b><i id="raceOpN"></i></span></div>
+  <div id="raceHud" hidden></div>
   <div id="btns" hidden><button id="bPause" aria-label="Pause" title="Pause"><img data-ui="icon_pause" alt=""></button><button id="bKb" aria-label="On-screen keys" title="Keys"><img data-ui="icon_keyboard" alt=""></button><button id="bMute" aria-label="Sound" title="Sound"><img data-ui="icon_sound_on" alt=""></button><button id="bEye" aria-label="Show the notes of this chord on the keys" aria-pressed="false" title="Show the notes" hidden><img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path fill='%23fff4dc' d='M3 0h6v1h-6zM1 1h2v1h-2zM9 1h2v1h-2zM0 2h1v1h-1zM5 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM4 3h4v1h-4zM11 3h1v1h-1zM0 4h1v1h-1zM4 4h4v1h-4zM11 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM11 5h1v1h-1zM1 6h2v1h-2zM9 6h2v1h-2zM3 7h6v1h-6z'/></svg>" alt=""></button><button id="bSet" aria-label="Settings" title="Settings"><img data-ui="icon_gear" alt=""></button><button id="bMenuTop" aria-label="Main menu" title="Main menu"><img data-ui="icon_home" alt=""></button></div>
 
   <div id="coach" role="status" aria-live="polite" hidden><p id="coachT"></p><div class="coachB"><button class="ghost" id="coachSkip" type="button">Skip</button><button class="go" id="coachNext" type="button">Next ›</button></div></div>
@@ -709,7 +728,7 @@ html.big .xpT{height:28px}.xpT i{position:absolute;left:0;top:0;bottom:0;backgro
 <div id="earBar" hidden></div>
 
 <!-- Images and UI kit come from a script next to this page (written by build/build.py): fetched in parallel, cached between visits. -->
-<script src="tavi-core.js?v=0624abb9"></script>
+<script src="tavi-core.js?v=2c9df180"></script>
 <script>
 {
 // 00-boot.js (shared): Shared setup: the image and UI tables from the core bundle, the bundle list, loadScript, the canvases and the layout sizes.
@@ -1650,13 +1669,30 @@ const nickOf=(a,b)=>(NICK_A[a]||NICK_A[0])+' '+(NICK_B[b]||NICK_B[0]);
 // ---- the weekly league (B-1145) ----
 const LEAGUES=['Bronze','Silver','Gold','Crystal','Harmonia'],LEAGUE_UP=3;
 const weekOf=utcDay=>Math.floor((utcDay+3)/7);// weeks start on Monday (day 0 was a Thursday)
-// ---- the race (B-1143, B-1144) ----
+// ---- the duel (B-1143, B-1144, B-1149) ----
+// Two heroes, 100 health each, the same row of signs. A right chord hits the other hero; whoever is down first loses, and after 60 seconds the healthier one wins.
+// Everything is worked out from the times of the right answers, so both devices (and a friend's saved duel) always reach the same result.
 const RACE_S=60,RACE_BPM=100;
+const DUEL={hp:100,base:[5,5.5,6.5,8],mic:1.2,// a hit by level (a harder level answers slower and hits harder), and more when listening through the mic, which answers later
+ quick:2.5,fast:1.25,// an answer within 2.5 seconds of the last one
+ pips:5,heavy:2,slow:10,// every 5th answer in a row is a heavy hit; a pause of 10 seconds empties the row
+ low:35,rage:1.3};// under 35 health the hits get stronger: a duel is open until the end
+// a, b: {r: [tenths], tier, mic}; the state after `upto` tenths: health, hits, the row (0 to 4), the kind of the last hit, and when someone went down
+function duelState(a,b,upto){const S=[a,b].map(p=>({r:p.r,hit:DUEL.base[p.tier]*(p.mic?DUEL.mic:1),hp:DUEL.hp,n:0,row:0,at:0,kind:''}));let over=null;
+ for(;;){const t=Math.min(...S.map(p=>p.n<p.r.length?p.r[p.n]:1e9));if(t>upto||over!=null)break;
+  const now=S.map(p=>p.n<p.r.length&&p.r[p.n]==t),low=S.map(p=>p.hp<DUEL.low);
+  S.forEach((p,i)=>{if(!now[i])return;const gap=(t-p.at)/10;if(gap>DUEL.slow)p.row=0;p.row++;p.n++;p.at=t;p.kind=p.row==DUEL.pips?'heavy':gap<=DUEL.quick?'fast':'hit';if(p.row==DUEL.pips)p.row=0;
+   S[1-i].hp-=p.hit*(p.kind=='heavy'?DUEL.heavy:p.kind=='fast'?DUEL.fast:1)*(low[i]?DUEL.rage:1);});
+  if(S.some(p=>p.hp<=0))over=t;}
+ return {hp:S.map(p=>Math.max(0,Math.round(p.hp))),n:S.map(p=>p.n),row:S.map(p=>p.row),kind:S.map(p=>p.kind),at:S.map(p=>p.at),over};}
+const duelWin=s=>Math.sign(s.hp[0]-s.hp[1]||s.at[1]-s.at[0]);// 1: the first player won, 0: a draw, -1: lost; with equal health whoever got there first
+// how strong the next automatic opponent is: close to the player, easier after a loss and harder after a win
+const duelNext=(adj,won)=>Math.max(.7,Math.min(1.3,(adj||.9)*(won>0?1.06:won<0?.9:1)));
 // a race plays the same chords for both sides: they come from the seed
 function raceSrc(seed,tier,rnd){const r=rnd(seed),P=speedPool(tier);let last='';return ()=>{const o=[];while(o.length<4){const c=P[Math.floor(r()*P.length)];if(c!=last)o.push(last=c);}return o;};}
 // the times (in tenths of a second) an automatic opponent answers at: about `pace` chords a minute, uneven like a person, now and then a stumble
 function raceAuto(pace,secs,r){const t=[];let x=1+r();for(;;){x+=Math.max(.7,60/pace*(.65+r()*.6)+(r()<.08?1.5+r()*2:0));if(x>=secs)return t;t.push(Math.round(x*10));}}
-const RACE_PACE=[16,18,16,14];// chords a minute at Easy to Master, before we know the player's own pace
+const RACE_PACE=[12,13,12,10];// chords a minute at Easy to Master, before we know the player's own pace: a gentle first duel
 // a race in a link: the seed, the level, the input, the name, the look and the gaps between the right answers (tenths of a second)
 function raceCode(d){const g=[];let p=0;for(const t of d.r){g.push(t-p);p=t;}return btoa(JSON.stringify([1,d.seed,d.tier,d.inp=='mic'?1:0,d.a,d.b,d.skin||'',g])).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function raceRead(s){try{const j=JSON.parse(atob(String(s).slice(0,2000).replace(/-/g,'+').replace(/_/g,'/'))),int=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
@@ -1807,13 +1843,13 @@ function fire(o,c,mult){
   if(HELP.mag.mode=='fire')shots.push({n:'x7a',x:HELP.mag.x+12,y:HELP.mag.y-18,o,c,t:0,vis:1});
   if(HELP.sev.mode=='dive')shots.push({n:'x7a',x:HELP.sev.x,y:HELP.sev.y-20,o,c,t:0,vis:1});
   if(kind=='claw'){fx.push({n:'x7g',x:o.x,y:FY-30,t:0,fps:14,sc:1.1});sfx('swish');after(.18,()=>hitTarget(o,c,mult));return;}
-  shots.push({n:kind,x:from.x,y:from.y,o,c,t:0,mult});sfx('swish');
+  shots.push({n:kind,x:from.x,y:from.y,o,c,t:0,mult,pt:!!p});sfx('swish');
  });
 }
 function muzzle(x,y,kind){const col=kind=='x7f'?['#9fd3ff','#fff']:kind=='claw'?['#c9a2ff','#fff']:fxCols(['#ffd56b','#fff']);for(let i=0;i<10;i++){const a=(Math.random()-.5)*1.6,s=80+Math.random()*120;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3,dl:3.3,ng:1,col:col[i%2],sz:2});}fx.push({n:'x7e',x,y,t:0,fps:24,sc:.45});}
 function sparks(x,y,n,cols=fxCols(['#fff','#ffd56b','#fff1a8'])){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=120+Math.random()*180;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.28,dl:3.6,ng:1,col:cols[i%cols.length],sz:2,streak:1});}}
 // every hit: hit-stop, white flash, a push to the right, sparks; everything is over in under 0.3 s
-function impactFx(x,y,big,sc=1){G.stop=Math.max(G.stop,(big?.1:.065)*sc);G.shake=Math.max(G.shake,(big?7:4)*sc);G.sdx=1;G.wflash=Math.max(G.wflash,(big?.16:.08)*sc);fx.push({n:'x7b',x,y,t:0,fps:18,sc:(big?1.5:1.15)*Math.max(.7,sc)});fx.push({n:'x7e',x,y,t:0,fps:22,sc:big?1.1:.75});sparks(x,y,big?26:14);}
+function impactFx(x,y,big,sc=1){G.stop=Math.max(G.stop,(big?.1:.065)*sc);G.shake=Math.max(G.shake,(big?7:4)*sc);G.sdx=1;G.wflash=Math.max(G.wflash,(big?.16:.08)*sc);if(!atkNow){fx.push({n:'x7b',x,y,t:0,fps:18,sc:(big?1.5:1.15)*Math.max(.7,sc)});fx.push({n:'x7e',x,y,t:0,fps:22,sc:big?1.1:.75});sparks(x,y,big?26:14);}}
 // a rock melts into notes that drift away on the wind
 function dissolve(o){const m=META[o.rock],s=o.rock=='rock1'?.8:.9,w=m.fw*s*.7,hh=(m.by-m.ty)*s;
  for(let i=0;i<16;i++)parts.push({x:o.x+(Math.random()-.5)*w,y:FY-4-Math.random()*hh,vx:25+Math.random()*70,vy:-25-Math.random()*45,life:1.5,dl:.75,ng:1,note:1,ph:Math.random()*6,col:i%3?'#fff4dc':'#ffd56b'});
@@ -1822,6 +1858,7 @@ function addSplat(x,R){splats.push({x,d:G.dist,R,t:T});}
 function hitTarget(o,c,mult=1,s){
  if(s&&s.vis){sparks(o.x,o.type=='note'?o.y:FY-30,8,['#ff8f8f','#9fd3ff','#fff']);return;}
  if(!o||o.dead||o.hit)return;o.hit=1;const big=mult>1;
+ if(o.type=='duel'){duelLand(o);return;}
  if(o.type=='imp'){o.dead=T;o.flash=.12;o.kb=big?26:18;impactFx(o.x,FY-30,big);sfx(big?'big':'impact');addSplat(o.x,big?120:85);after(.1,()=>fx.push({n:'x7d',x:o.x+14,y:FY-40,t:0,fps:14,sc:.9}));}
  else if(o.type=='rock'||o.type=='gap'){o.dead=T;impactFx(o.x,FY-24,big,.75);dissolve(o);sfx('crumble');addSplat(o.x,big?110:75);if(o.gap&&o.gap.st=='open'){o.gap.st='float';o.gap.t=T;}}
  else if(o.type=='plank'){o.hitT=T;const gp=o.gap;gp.st='built';gp.t=T;impactFx(o.x+44,GY+4,big,.7);sfx('impact');addSplat(o.x+40,big?120:90);for(let i=0;i<10;i++)parts.push({x:o.x+16+Math.random()*56,y:GY+2,vx:(Math.random()-.5)*60,vy:-40-Math.random()*40,life:.6,dl:1.6,col:i%2?'#ffd56b':'#fff4dc',sz:2});}
@@ -1855,9 +1892,9 @@ function success(o){
  if(G.help.mag||G.help.sev)tension(c,mult);
  if(G.mode=='speed'&&G.stats.ok%4==0){setBpm(BPM+4);popText('Faster! '+BPM+' BPM',W/2,96,'#ffd56b');}
  // no jumping at all: every obstacle, the boss pendulum too, is answered with an attack
- fire(o,c,mult);
+ if(raceOn())o.dead=T;else fire(o,c,mult);// B-1149: in a duel the hit flies to the other hero (duelStrike)
  if(mult>1)popText('Resolved! x2',TX+20,FY-118,'#ffd56b');
- popText(o.type=='flower'?(G.world=='forest'?'Glow!':G.world=='city'?'Light up!':G.world=='swamp'?'Firefly!':G.world=='isles'?'Sparkle!':'Bloom!'):o.type=='rock'?'Poof!':o.type=='swing'?'Blocked!':o.type=='gap'?(G.world=='isles'?'Growing...':'Lifted...'):o.type=='plank'?(G.world=='isles'?'Ping!':'Landed!'):'Nice!',o.x,FY-96,'#fff6c2');
+ if(!raceOn())popText(o.type=='flower'?(G.world=='forest'?'Glow!':G.world=='city'?'Light up!':G.world=='swamp'?'Firefly!':G.world=='isles'?'Sparkle!':'Bloom!'):o.type=='rock'?'Poof!':o.type=='swing'?'Blocked!':o.type=='gap'?(G.world=='isles'?'Growing...':'Lifted...'):o.type=='plank'?(G.world=='isles'?'Ping!':'Landed!'):'Nice!',o.x,FY-96,'#fff6c2');
 }
 function demoPlay(c){if(inputNow!='demo'||!ac)return;for(const pc of c.pcs){const v=noteOn(60+pc,.5);setTimeout(()=>noteOff(v),420);}}
 function fail(o,why){
@@ -1875,7 +1912,7 @@ function gameOver(){if(G.state!='dying')return;markHard(true);cloudRunEnd('lose'
  if(G.mode=='daily'||G.mode=='speed'){runEnd(false);return;}
  $('oT').textContent='Out of hearts';plate('OOPS');$('oS').textContent=wasBoss?G.run.bossLose:G.run.lose+' Try stage '+(G.stage+1)+' again.';$('oX').innerHTML='';G.retry=wasBoss?'boss':G.stage;$('bRetry').textContent='Try again';$('over').hidden=false;}
 function popText(t,x,y,c){pops.push({t,x,y,c,life:1});}
-const hfx=[];function hitFx(k,o){if(o&&o.sx!=null)hfx.push({k,x:o.sx,y:o.sy+o.sh*.5,t:T});}
+const hfx=[];function hitFx(k,o){if(!raceOn()&&o&&o.sx!=null)hfx.push({k,x:o.sx,y:o.sy+o.sh*.5,t:T});}
 function burst(x,y,n,cols){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=40+Math.random()*110;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:1,col:cols[i%cols.length]});}}
 // 45-boss.js (gameplay): Bosses: the metronome, the echo willow and the giant bell; the finale, victory screen and the results panel.
 // ---------- bosses: the metronome (sprites), the echo willow and the giant bell (drawn in code) ----------
@@ -1996,7 +2033,7 @@ function finaleUpdate(b){const f=b.fin,C=CH[G.fin];
 function fortissimo(b){
  const cp=coreXY(b),tx=cp.x,ty=cp.y,C=CH[G.fin],tgt=()=>({type:'core',x:tx,y:ty,dmg:0,fin:1});
  hero.atk=.45;muzzle(TX+26,FY-46,'x7a');shots.push({n:'x7a',x:TX+26,y:FY-46,o:tgt(),c:C,t:0,mult:3});
- for(const p of PARTY){if(!G.party.includes(p.id))continue;p.atk=.5;const kind=p.q=='m'?'x7f':p.q=='aug'?'x7h':'claw';const fr={x:p.x+18,y:p.fy-38};muzzle(fr.x,fr.y,kind);if(kind=='claw')fx.push({n:'x7g',x:tx,y:ty,t:0,fps:14,sc:1.4});else shots.push({n:kind,x:fr.x,y:fr.y,o:tgt(),c:C,t:0,mult:3});}
+ for(const p of PARTY){if(!G.party.includes(p.id))continue;p.atk=.5;const kind=p.q=='m'?'x7f':p.q=='aug'?'x7h':'claw';const fr={x:p.x+18,y:p.fy-38};muzzle(fr.x,fr.y,kind);if(kind=='claw')fx.push({n:'x7g',x:tx,y:ty,t:0,fps:14,sc:1.4});else shots.push({pt:1,n:kind,x:fr.x,y:fr.y,o:tgt(),c:C,t:0,mult:3});}
  if(G.help.sev){const s=HELP.sev;s.mode='dive';s.t=T;shots.push({n:'x7a',x:s.x,y:s.y-20,o:tgt(),c:C,t:0,vis:1});}
  if(G.help.mag){const m=HELP.mag;m.mode='re';m.t=T;fx.push({n:'x7j',x:m.hx,y:m.hy-20,t:0,fps:12,sc:1});}
  if(b.kind=='static')for(let i=1;i<5;i++)after(i*.12,()=>burst(tx+(i%2?-30:30),ty-20+i*8,22,['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff','#fff']));
@@ -2051,7 +2088,7 @@ function judge(dt){
  const dist=f.x-TX-20;
  const win=f.type=='note'||f.type=='swing'?250:STAGES[G.stage].v*2.1;
  // signs can be played as soon as they are on screen (not only when close); falling notes and swings keep their short window
- const early=f.type!='note'&&f.type!='swing'&&f.x<W-24;
+ const early=f.type!='note'&&f.type!='swing'&&(f.x<W-24||raceOn());
  if((dist<win||early)&&G.armed!==f){G.armed=f;f.armT=T;f.win=Math.max(win,dist);}
  if(G.armed===f){hint=new Set(f.ch.pcs);
   if(G.mode=='micstage')return;// B-1049: the mic check (mc in 25-mic.js) hears the chord, not the judge
@@ -2103,15 +2140,16 @@ function update(rdt){
  const S=STAGES[Math.min(G.stage,2)];
  // first time ever: the world waits at the first two signs until the chord is played
  G.hold=G.state=='play'&&G.obs.some(o=>(o.tut||G.run.stop)&&o.st=='come'&&o.x<=TX+130);// B-1036: with "Stop on each chord" (practice) every sign waits like the first two ever do
- const v=(G.state=='play'&&!G.hold)||(G.state=='cage'&&G.ev&&G.ev.x>TX+210)?S.v:0;G.vNow=v;
- G.dist+=v*dt;G.runPh+=dt*12*Math.min(1.25,v/78);
+ const v=!raceOn()&&((G.state=='play'&&!G.hold)||(G.state=='cage'&&G.ev&&G.ev.x>TX+210))?S.v:0;G.vNow=v;
+ G.dist+=G.vNow*dt;G.runPh+=dt*12*Math.min(1.25,v/78);
  beatTick();
  if(G.state=='play'){
+  if(raceOn())duelSpawn();
   if(G.run.warp){const j=G.done>=Math.ceil(S.n/2)?1:0;if(j!=G.stageHalf)setStageWorld(G.stage,j);}
   const trav=(VX1+40-TX-20)/S.v,come=G.obs.filter(o=>o.st=='come').length;
   if(!G.nextArr)G.nextArr=qBeat(T+trav);
   if(G.hold)G.nextArr+=dt;else if(G.wasHold)G.nextArr=qBeat(G.nextArr);G.wasHold=G.hold;
-  if(T>=G.nextArr-trav&&G.done+come<S.n){spawn(G.nextArr);let gb=S.gb[G.gi++%S.gb.length];if(!G.queue.length&&G.src)G.queue=[...G.src()];const lo=G.obs[G.obs.length-1],nx=G.queue[0];if(lo&&lo.ch&&nx){const need=signW(lo.ch.name)/2+signW(nx)/2+14;gb=Math.max(gb,Math.ceil(need/(S.v*BEAT)));}G.nextArr+=gb*BEAT;if(G.run.warp&&!G.metro)warpTempo();}
+  if(!raceOn()&&T>=G.nextArr-trav&&G.done+come<S.n){spawn(G.nextArr);let gb=S.gb[G.gi++%S.gb.length];if(!G.queue.length&&G.src)G.queue=[...G.src()];const lo=G.obs[G.obs.length-1],nx=G.queue[0];if(lo&&lo.ch&&nx){const need=signW(lo.ch.name)/2+signW(nx)/2+14;gb=Math.max(gb,Math.ceil(need/(S.v*BEAT)));}G.nextArr+=gb*BEAT;if(G.run.warp&&!G.metro)warpTempo();}
   for(const o of G.obs){o.x-=v*dt;if(o.type=='imp'&&o.st=='come'&&v>0)o.x-=20*dt;if(o.kb){o.x+=o.kb*dt*8;o.kb=Math.max(0,o.kb-dt*60);}}
   judge(dt);
   for(const o of G.obs)if(o.st!='come'&&!o.counted){o.counted=true;G.done++;}
@@ -2157,10 +2195,11 @@ function stepHelpers(dt){
 function stepFx(dt){
  if(G.world=='forest'||G.world=='indigo'||G.world=='jazz')stepRain(dt);
  for(const s of shots){s.t+=dt;const tx=s.o.x,ty=s.o.type=='note'||s.o.type=='core'?s.o.y:FY-30;const sp=s.n=='x7h'?900:520;const dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy);
-  if(s.n=='x7h'){s.tx=tx;s.ty=ty;if(s.t>.25){s.done=1;hitTarget(s.o,s.c,s.mult,s);}}
-  else if(d<sp*dt+6){s.done=1;hitTarget(s.o,s.c,s.mult,s);}
-  else{s.x+=dx/d*sp*dt;s.y+=dy/d*sp*dt;if(Math.random()<.8)parts.push({x:s.x,y:s.y+(Math.random()-.5)*8,vx:-40-Math.random()*40,vy:(Math.random()-.5)*30,life:.35,dl:2.9,ng:1,col:s.n=='x7f'?'#9fd3ff':Math.random()<.5?fxCols(['#ffd56b'])[0]:'#fff4dc',sz:2});}}
+  if(s.n=='x7h'){s.tx=tx;s.ty=ty;if(s.t>.25){s.done=1;atkLand(s,()=>hitTarget(s.o,s.c,s.mult,s));}}
+  else if(d<sp*dt+6){s.done=1;atkLand(s,()=>hitTarget(s.o,s.c,s.mult,s));}
+  else{s.x+=dx/d*sp*dt;s.y+=dy/d*sp*dt;if(!shotSkin(s)&&Math.random()<.8)parts.push({x:s.x,y:s.y+(Math.random()-.5)*8,vx:-40-Math.random()*40,vy:(Math.random()-.5)*30,life:.35,dl:2.9,ng:1,col:s.n=='x7f'?'#9fd3ff':Math.random()<.5?fxCols(['#ffd56b'])[0]:'#fff4dc',sz:2});}}
  for(let i=shots.length-1;i>=0;i--)if(shots[i].done)shots.splice(i,1);
+ atkStep(dt);
  for(const f of fx)f.t+=dt;for(let i=fx.length-1;i>=0;i--){const f=fx[i];if(f.t*f.fps>=META[f.n].n)fx.splice(i,1);}
  for(const p of parts){p.life-=dt*(p.dl||1.3);if(!p.ng)p.vy+=200*dt;if(p.note){p.vy-=8*dt;p.x+=Math.sin(T*4+p.ph)*24*dt;}if(p.streak){p.vx*=1-Math.min(1,dt*6);p.vy*=1-Math.min(1,dt*6);}p.x+=p.vx*dt;p.y+=p.vy*dt;}for(let i=parts.length-1;i>=0;i--)if(parts[i].life<=0)parts.splice(i,1);
  for(const p of pops){p.life-=dt*.8;p.y-=20*dt;}for(let i=pops.length-1;i>=0;i--)if(pops[i].life<=0)pops.splice(i,1);
@@ -2855,7 +2894,8 @@ function draw(){
    for(let j=0;j<3;j++){const rb=.86+j*.07,keep=.85-j*.3,step=4/(r*rb);for(let a=0;a<6.283;a+=step){const hsh=Math.abs(Math.sin(a*91.7+j*13.1+s.d*.37)*43758.5)%1;if(hsh>keep)continue;const px=Math.round((x+Math.cos(a)*r*rb)/4)*4,py=Math.round((y+Math.sin(a)*r*rb*.74)/4)*4;cx.rect(px-2,py-2,4,4);}}}
   cx.fillStyle='#000';cx.fill();cx.globalCompositeOperation='source-over';g.drawImage(cl,VX0,VY0);}
  for(const o of G.obs)if(o.type=='plank')drawGap(o);
- for(const o of G.obs)drawObs(o);
+ if(!raceOn())for(const o of G.obs)drawObs(o);// a duel shows its chords on the plank (duelHud)
+ drawRival();
  if(G.ev&&G.state=='cage')drawCageSign(G.ev);
  drawRopes();
  if(G.boss)drawBoss();
@@ -2863,7 +2903,8 @@ function draw(){
  drawBuddy();
  drawHomeBuddy();
  drawHero();
- for(const s of shots){if(s.n=='x7h'){const m=META.x7h,x0=s.x,len=Math.max(20,(s.tx||s.x)-x0);g.drawImage(im.x7h,((T*14|0)%m.n)*m.fw,0,m.fw,m.fh,Math.round(x0),Math.round(s.y-16),Math.round(len),32);}else fxDraw(fxSkin(s.n),(s.t*16)%META[s.n].n,s.x,s.y,s.vis?.4:s.n=='x7f'?.8:.7);}
+ for(const s of shots){if(atkShot(s))continue;if(s.n=='x7h'){const m=META.x7h,x0=s.x,len=Math.max(20,(s.tx||s.x)-x0);g.drawImage(im.x7h,((T*14|0)%m.n)*m.fw,0,m.fw,m.fh,Math.round(x0),Math.round(s.y-16),Math.round(len),32);}else fxDraw(s.own===false?s.n:fxSkin(s.n),(s.t*16)%META[s.n].n,s.x,s.y,s.vis?.4:s.n=='x7f'?.8:.7);}
+ atkDraw();
  for(const f of fx)fxDraw(fxSkin(f.n),f.t*f.fps,f.x,f.y,f.sc);
  for(const p of parts){g.globalAlpha=Math.max(0,Math.min(1,p.life*1.5));g.fillStyle=p.col;const x=Math.round(p.x),y=Math.round(p.y);
   if(p.note){g.fillRect(x,y+8,6,4);g.fillRect(x+4,y,2,10);g.fillRect(x+6,y,4,2);g.fillRect(x+8,y+2,2,2);}
@@ -2890,6 +2931,7 @@ function drawHero(){
  else if(still&&inputNow=='mic'&&!det.ready&&ai.st!='err'&&im.h_listen){const t=T-(hero.lsT||(hero.lsT=T));if(t<.3&&im.h_listen0){n='h_listen0';fr=Math.floor(t*10);}else{n='h_listen';fr=Math.floor(t*6);}}// B-1114: while the model gets ready the hero listens, hand at his ear
  else if(still||(!playing()&&G.state!='dying'))n='h_idle',fr=Math.floor(T*5);
  if(n!='h_listen'&&n!='h_listen0')hero.lsT=0;
+ {const p=duelPose();if(p)[n,fr]=p;}
  const a=hero.hurt>0&&Math.floor(T*14)%2?.5:1,hop=hero.kt>=0?Math.sin(hero.kt/.35*Math.PI)*12:0;
  shadow(TX+hero.kx,FY,28,hero.y+hop);
  spr(heroSkin(n),fr,TX+hero.kx,FY-hero.y-hop,1,false,a);
@@ -3049,7 +3091,7 @@ function drawHud(){
   if(stroke){h.lineWidth=Math.max(stroke*f/size,2/K*Math.ceil(dpr));h.strokeStyle='#2b1a12';h.lineJoin='miter';h.strokeText(s,x,y);}h.fillStyle=col;h.fillText(s,x,y);};
  const row=(toks,x,y)=>{h.font='8px '+PX;const sp=8,ws=toks.map(t=>h.measureText(t[0]).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(toks.length-1);let cx=x-tot/2;h.textAlign='left';toks.forEach((t,i)=>{txt(t[0],cx,y,8,t[1],3);cx+=ws[i]+sp;});h.textAlign='center';};
  const fb=inputNow=='keys'||inputNow=='midi';
- for(const o of G.obs){const ef=earShown(o);if(o.sx==null||!(o.st=='come'||(o.st=='ok'&&T-o.t<.4)||ef))continue;const cx=o.sx,cy=o.sy+o.sh*.56;
+ for(const o of G.obs){const ef=earShown(o);if(raceOn()||o.sx==null||!(o.st=='come'||(o.st=='ok'&&T-o.t<.4)||ef))continue;const cx=o.sx,cy=o.sy+o.sh*.56;
   if(ef){const sz=ef.nm.length<=3?16:ef.nm.length<=5?12:8;txt(ef.nm,cx,earTxtY(o,sz),sz,ef.col,sz>=12?4:3);continue;}// B-1138: after the answer the ear training sign shows its chord instead of "?"
   if(o.st=='ok'){txt('OK',cx,Math.round(cy+4),8,'#7be08a',3);continue;}
   const pr=o.pr&&o.pr.slots?o.pr:null,nm=earHide(o)?'?':o.ch.name,sz=nm.length<=3?16:nm.length<=5?12:8,armed=o===G.armed;txt(nm,cx,earOn()?earTxtY(o,sz):Math.round(cy+sz/2),sz,armed?'#ffd56b':'#fff4dc',sz>=12?4:3);if(o.nz&&o.x-TX-20>110)staticCover(h,cx-o.sw/2,o.sy,o.sw,o.sh,o.nz,o.x);
@@ -3065,11 +3107,11 @@ function drawHud(){
   if(e.ph=='ans'||(e.ph=='call'&&T>=e.t))txt(e.ph=='ans'?'Copy the real Auggie!':'Auggie plays...',e.x,FY-176,8,e.ph=='ans'?'#ffd56b':'#bfe6ff',3);}}
  {const e=G.ev;if(e&&e.sx!=null&&G.state=='cage'){const cy=e.sy+e.sh*.56,sh=cageShow(e),nm=sh.nm,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,e.sx,Math.round(cy+sz/2),sz,sh.col,4);if(opt.hints&&nm!='?')txt(CH[nm].pcs.map(p=>LET[p]).join(' '),e.sx,e.sy+e.sh+11,8,'#fff4dc',3);txt(sh.lab,e.sx,e.sy-8,8,sh.col,3);}}
  if(playing()||G.state=='dying'||G.state=='win'){
-  const ms=G.mode=='micstage';if(!ms){h.textAlign='left';txt(G.score.toLocaleString('en-US'),10,26,16,'#fff6c2',4);h.textAlign='center';}
-  const R_=G.run;if(!ms&&!raceOn())txt(G.boss?G.chap.bossName:R_.free?(R_.len<1e6?'CHORD '+Math.min(G.done+1,R_.len)+' / '+R_.len:'ENDLESS')+'  ·  '+acc()+'%'+(R_.keyName?'  ·  KEY '+R_.keyName:''):'',W/2,G.boss?48:32,8,'#fff6c2',3);
+  const ms=G.mode=='micstage'||raceOn();if(!ms){h.textAlign='left';txt(G.score.toLocaleString('en-US'),10,26,16,'#fff6c2',4);h.textAlign='center';}
+  const R_=G.run;if(!ms)txt(G.boss?G.chap.bossName:R_.free?(R_.len<1e6?'CHORD '+Math.min(G.done+1,R_.len)+' / '+R_.len:'ENDLESS')+'  ·  '+acc()+'%'+(R_.keyName?'  ·  KEY '+R_.keyName:''):'',W/2,G.boss?48:32,8,'#fff6c2',3);
   if((R_.free&&!ms)||G.mode=='speed'){h.textAlign='right';txt(BPM+' BPM',W-10,42,8,'#fff6c2',3);h.textAlign='center';}
   // B-1028: the combo sits on the hearts' line (hearts are 16 px tall, top 8): same size flame, text centred on the same line, ending just left of the hearts
-  if(G.combo>=3){const he=R_.free?W-8:W-24-(G.maxLives-1)*18-8,I=UIIMG.combo_flame,z=16,s=G.combo>=3?'COMBO '+G.combo:'';h.font='8px '+PX;const tw=h.measureText(s).width;
+  if(G.combo>=3&&!raceOn()){const he=R_.free?W-8:W-24-(G.maxLives-1)*18-8,I=UIIMG.combo_flame,z=16,s=G.combo>=3?'COMBO '+G.combo:'';h.font='8px '+PX;const tw=h.measureText(s).width;
    h.textAlign='right';txt(s,he,20,8,G.combo>=10?'#ff9f4a':'#ffd56b',3);h.textAlign='center';
    if(I&&I.complete){h.imageSmoothingEnabled=false;h.drawImage(I,(Math.floor(T*12)%6)*32,0,32,32,Math.round(he-tw-z-3),8,z,z);}}
   if(G.hold&&!ms&&Math.floor(T*2)%2==0)txt('Play the chord on the sign',W/2,100,8,'#fff6c2',3);
@@ -3080,14 +3122,14 @@ function drawHud(){
   if(b&&b.kind=='static'&&b.fin&&b.fin.st=='prompt'&&T<b.fin.cnt+4*BEAT-.3){const n=Math.floor((T-b.fin.cnt)/BEAT)+1;txt('STATIC HOLDS G7...',W/2,112,16,'#9fd3ff',4);txt(n>=1&&n<=4?String(n):'...',W/2,148,16,'#fff6c2',4);txt('Then play  '+G.fin+'  on the beat',W/2,176,8,'#fff6c2',3);}
   else if(b&&b.fin&&b.fin.st=='prompt'){const p=1+Math.sin(T*8)*.05;h.save();h.translate(W/2,128);h.scale(p,p);txt('FORTISSIMO!',0,0,16,'#ff8f6b',4);h.restore();txt('Play  '+G.fin,W/2,156,16,'#ffd56b',4);txt(G.party.length?'Everyone together, loud!':'One last chord, loud!',W/2,176,8,'#fff6c2',3);}
   let lab='';if(inputNow=='mic')lab=!det.ready?(ai.st=='err'?'Listening could not start. Reload the page.':'Getting ready to listen...'):det.best&&det.bestSim>MIC_HUD?'Hearing: '+det.best:'Listening to your '+(isGtr()?'guitar':'piano')+'...';else if(inputNow=='midi')lab='MIDI connected';else if(inputNow=='demo')lab='DEMO · playing by itself';
-  if(lab)txt(lab,W/2,H-8,8,'#fff6c2',3);
+  if(lab&&!(raceOn()&&(inputNow!='mic'||det.ready)))txt(lab,W/2,H-8,8,'#fff6c2',3);
   if(G.mode=='micstage'&&mc.state=='hold'){const f=front();if(f&&f.sx!=null&&f.st=='come'){const cx=f.sx,cy=f.sy+f.sh*.5,r=Math.max(f.sw,f.sh)*.5+8,a0=-Math.PI/2;h.save();h.lineWidth=5;h.lineCap='round';h.strokeStyle='rgba(30,18,12,.7)';h.beginPath();h.arc(cx,cy,r,0,6.2832);h.stroke();h.strokeStyle='#7be08a';h.beginPath();h.arc(cx,cy,r,a0,a0+6.2832*Math.min(1,mc.hold));h.stroke();h.restore();}}// B-1051: the ring fills while the chord is held; full = the sign breaks
  }
  h.imageSmoothingEnabled=false;for(let i=hfx.length-1;i>=0;i--){const f=hfx[i],a=T-f.t,fr=Math.floor(a/.06);if(fr>=6||a<0){hfx.splice(i,1);continue;}const I=UIIMG['fx_'+f.k];if(I&&I.complete)h.drawImage(I,fr*64,0,64,64,Math.round(f.x-48),Math.round(f.y-48),96,96);
   if(a<.3){h.globalAlpha=1-a/.3;txt(f.k=='perfect'?'PERFECT':f.k=='good'?'GOOD':'MISS',f.x,Math.round(f.y-40-a*30),8,f.k=='perfect'?'#ffd56b':f.k=='good'?'#7be0b4':'#c9c0c9',3);h.globalAlpha=1;}}
  for(const p of pops){h.globalAlpha=Math.min(1,p.life*2);txt(p.t,p.x,p.y,8,p.c,3);}h.globalAlpha=1;
  if(HB){h.globalAlpha=HB.n?1:.6;if(HB.tm)h.textAlign='left';txt(String(HB.n),HB.x,HB.y,16,HB.n?'#ffd56b':'#c9c0c9',4);h.textAlign='center';h.globalAlpha=1;}
- if(G.banner&&T-G.banner.t<2.8&&playing()){const k=(T-G.banner.t)/2.8,boss=G.state=='boss'||G.banner.boss,pl=UIIMG[boss?'banner_boss':'banner_plaque'];h.globalAlpha=k<.1?k*10:k>.8?(1-k)*5:1;
+ if(G.banner&&T-G.banner.t<2.8&&playing()&&!raceOn()){const k=(T-G.banner.t)/2.8,boss=G.state=='boss'||G.banner.boss,pl=UIIMG[boss?'banner_boss':'banner_plaque'];h.globalAlpha=k<.1?k*10:k>.8?(1-k)*5:1;
   const drop=k<.1?Math.round((1-k*10)*-24):0;h.imageSmoothingEnabled=false;if(pl&&pl.complete)h.drawImage(pl,W/2-208,106+drop,416,83);else{h.fillStyle='rgba(20,10,24,.9)';h.fillRect(W/2-200,116,400,58);}
   const cy=106+(boss?35:33)*1.3+drop;h.font='8px '+PX;let L1=G.banner.b,L2='';if(h.measureText(L1).width>296){const w=L1.split(' ');let a='';for(const x of w){if(h.measureText(a+' '+x).width>296&&a){break;}a=(a?a+' ':'')+x;}L2=L1.slice(a.length+1);L1=a;}
   h.font='16px '+PX;const tw=h.measureText(G.banner.a).width,ts=tw>300?12:16;
@@ -3657,7 +3699,7 @@ addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloud
 $('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
 $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.13 · 061d1cf';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.13 · 3b56f33';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
 function openScr(k){if(k!='online')onlineBack();scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',ear:'practice',onb:'settings',feedback:fbBack,shop:'club',online:'club',league:'club'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
@@ -4274,10 +4316,10 @@ const boxLeft=k=>!!WAL&&(WAL.day!=utcDay()||!(WAL.boxes||[]).includes(k));// WAL
 let boxBusy=false;
 async function boxOpen(kind){if(boxBusy)return;boxBusy=true;const g=await metaCall('meta_box',{p_kind:kind});boxBusy=false;
  if(!g||g.error){if(g&&/already/.test(g.error))await metaCall('meta_state');metaToast('The box','Try again later',UIK.medal_bronze);metaDraw();return;}
- const s=g.item&&SHOP.find(x=>x.id==g.item),lines=['+'+g.got+' coins'];if(g.freeze)lines.push('A streak freeze: it saves your streak for one missed day.');if(s)lines.push(g.dup?s.n+' again, so you got 60 more coins.':'New look: '+s.n+'!');
+ const s=g.item&&SHOP.find(x=>x.id==g.item),lines=['+'+(g.got+(g.dup?60:0))+' coins'];if(g.freeze)lines.push('\u2744 Streak freeze');if(s&&!g.dup)lines.push(s.n+'!');
  boxShow(lines,s&&!g.dup?s:null);}
 // the chest opens over the screen (the overlay of the celebrations)
-function boxShow(lines,s){$('celT').textContent='You opened the box!';$('celS').textContent=lines.join(' \u00b7 ');$('celM').textContent='';if(s)$('celM').append(lookPic(s.id,2));$('celShare').hidden=true;
+function boxShow(lines,s){$('celT').textContent='Box open!';$('celS').textContent=lines.join(' \u00b7 ');$('celM').textContent='';if(s)$('celM').append(lookPic(s.id,2));$('celShare').hidden=true;
  const c=$('celC'),x=c.getContext('2d');x.imageSmoothingEnabled=false;const t0=performance.now();let run=true;
  const tick=()=>{if(!run)return;const m=META.chest;x.clearRect(0,0,128,112);if(m&&im.chest){const f=Math.min(m.n-1,Math.floor((performance.now()-t0)/125)),k=Math.min(1.5,96/Math.max(m.fw,m.fh));x.drawImage(im.chest,f*m.fw,0,m.fw,m.fh,Math.round(64-m.fw*k/2),Math.round(100-m.by*k),Math.round(m.fw*k),Math.round(m.fh*k));}requestAnimationFrame(tick);};tick();
  $('celO').hidden=false;sfx('fanfare');$('celGo').onclick=()=>{run=false;$('celO').hidden=true;metaDraw();};}
@@ -4288,17 +4330,19 @@ $('pvBtn').onclick=()=>{opt.preview=!opt.preview;saveOpt();metaSync();hubInfo();
 $('metaBar').onclick=()=>{ensureAudio();openScr('club');};
 // ---------- the "Your journey" screen: level, quests, box, and the way to the shop, the races and the league ----------
 const signNote=t=>cloudSt.user?el('p',{class:'note'},'Loading...'):el('div',{class:'signNote'},el('p',{class:'note'},t),btn('Sign in with Google',cloudSignIn,'go'));
+const chestPic=()=>{const c=el('canvas',{class:'chestPic',width:32,height:28}),x=c.getContext('2d');x.imageSmoothingEnabled=false;const d=()=>{const m=META.chest;if(im.chest&&m){const k=28/(m.by-m.ty);x.drawImage(im.chest,0,m.ty,m.fw,m.by-m.ty,16-m.fw*k/2,0,m.fw*k,28);}};d();if(!im.chest)ready.then(d);return c;};
 SCR.club=B=>{$('scrT').textContent='Your journey';if(!metaOn()){toMenu();return;}const L=qList(),dn=qDone(),q=qToday();
  B.append(el('div',{class:'clubTop'},xpBar(prog.xp||0),WAL?coinEl(WAL.coins):null));
- B.append(el('div',{class:'lab'},'Today\'s quests'),el('div',{class:'quests'},...L.map(o=>el('div',{class:'quest'+(o.at>=o.n?' done':''),'data-q':o.id},el('b',{},o.t),el('span',{class:'xpT'},el('i',{style:'width:'+o.at/o.n*100+'%'}),el('em',{},o.at>=o.n?'Done \u2713 +'+XP_QUEST+' XP':o.at+' / '+o.n)),
-  o.at<o.n&&!q.sw?btn('Swap',()=>{qSwap(o.k);metaDraw();},'ghost qSwap'):null))));
- if(!cloudSt.user)B.append(signNote('Sign in to open the box, collect coins and play with friends.'));
- else if(WAL){const bx=(k,t,ready,why)=>{const b=btn(el('span',{},t,el('small',{},why)),()=>boxOpen(k),ready?'go':'ghost');b.disabled=!ready;b.dataset.box=k;return b;},bl=boxLeft('box'),pl=boxLeft('pbox'),nx='Next one in '+fmtLeft(toMidnight()),pr=payOn()?premSt.on:true;
-  B.append(el('div',{class:'row boxes'},bx('box','Daily box',dn==3&&bl,!bl?nx:dn==3?'Open it!':dn+' of 3 quests done'),pr?bx('pbox','Premium box',pl,pl?'One extra box a day':nx):btn(el('span',{},'Premium box',el('small',{},'One extra box a day')),()=>openScr('premium'))),
-   el('p',{class:'note'},'In a box: 20 to 40 coins, always. Chance of a streak freeze 12%, of a new look 8%. You have '+WAL.freezes+' of '+FREEZE_MAX+' streak freezes.'));}
+ B.append(el('div',{class:'quests'},...L.map(o=>el('div',{class:'quest'+(o.at>=o.n?' done':''),'data-q':o.id},el('b',{},o.t),el('span',{class:'xpT'},el('i',{style:'width:'+o.at/o.n*100+'%'}),el('em',{},o.at>=o.n?'\u2713':o.at+' / '+o.n)),
+  o.at<o.n&&!q.sw?el('button',{class:'ghost qSwap',type:'button','aria-label':'Another quest',on:{click:()=>{qSwap(o.k);metaDraw();}}},'\u21bb'):null))));
+ if(!cloudSt.user)B.append(signNote('Sign in to open the box'));
+ else if(WAL){const bx=(k,t,ready,why)=>{const b=btn(el('span',{class:'bxT'},chestPic(),el('span',{},t,why?el('small',{},why):null)),()=>boxOpen(k),ready?'go':'ghost');b.disabled=!ready;b.dataset.box=k;return b;},bl=boxLeft('box'),pl=boxLeft('pbox'),nx=fmtLeft(toMidnight()),pr=payOn()?premSt.on:true;
+  const odds=el('p',{class:'note',id:'odds',hidden:''},'In every box: 20 to 40 coins. Streak freeze 12%, new look 8%.');
+  B.append(el('div',{class:'row boxes'},bx('box','Daily box',dn==3&&bl,!bl?nx:dn==3?'':dn+' / 3'),pr?bx('pbox','Premium box',pl,pl?'':nx):btn(el('span',{class:'bxT'},chestPic(),el('span',{},'Premium box')),()=>openScr('premium'))),
+   el('div',{class:'boxInfo'},el('span',{'aria-label':'Streak freezes'},'\u2744 '+WAL.freezes+' / '+FREEZE_MAX),el('button',{type:'button',class:'oddsB','aria-label':'What is in a box',on:{click:()=>{odds.hidden=!odds.hidden;}}},'?')),odds);}
  else B.append(signNote());
- const card=(k,img,t,s)=>el('button',{class:'card',type:'button','data-go':k,on:{click:()=>openScr(k)}},el('img',{src:img?UIK[img]:coinURL(),alt:''}),el('b',{},t),el('small',{},s));
- B.append(el('div',{class:'hub clubHub'},card('shop','','Shop','Looks for your hero'),card('online','card_challenge','Race','Friends and other players'),card('league','card_progress','League','This week\'s table')));};
+ const card=(k,img,t)=>el('button',{class:'card',type:'button','data-go':k,on:{click:()=>openScr(k)}},el('img',{src:img?UIK[img]:coinURL(),alt:''}),el('b',{},t));
+ B.append(el('div',{class:'hub clubHub'},card('shop','','Shop'),card('online','card_challenge','Duel'),card('league','card_progress','League')));};
 // 93-shop.js (gameplay): The looks of the hero and his notes, made from the game's own art by recolouring, and the shop: try on, buy with coins, wear, the deal of the day, coin packs as a test (B-1142). Items in 36-meta.js (SHOP, LOOKS); prices and coins are the server's.
 let tryOn='';// the look being tried in the shop (shown on the shop's stage only)
 const wearing=k=>metaOn()&&WAL?WAL[k]||'':'';
@@ -4313,27 +4357,30 @@ const heroSkin=n=>lookStrip(n,wearing('skin')),fxLook=()=>LOOKS[wearing('fx')]||
 const fxSkin=n=>n=='x7a'||n=='x7b'||n=='x7e'?lookStrip(n,wearing('fx')):n;// the hero's note, its muzzle flash and the hit
 const fxCols=c=>{const L=fxLook();return L?[L.ramp[1],L.ramp[2]]:c;};
 // a still picture of a look: the hero (one idle frame; head: only his head) or the note
-function lookPic(id,sc=2,head){const s=SHOP.find(x=>x.id==id),fx=s&&s.kind=='fx',n=fx?'x7a':'h_idle',m=META[n],c=el('canvas',{class:'lookPic',width:fx?m.fw:40,height:fx?m.fh:head?32:64}),x=c.getContext('2d');x.imageSmoothingEnabled=false;
- const draw=()=>{const k=id?lookStrip(n,id):n;if(im[k])fx?x.drawImage(im[k],0,0,m.fw,m.fh,0,0,m.fw,m.fh):x.drawImage(im[k],0,0,m.fw,m.fh,-26,-16,m.fw,m.fh);};draw();if(!im[n])coreReady.then(draw);c.style.width=c.width*(fx?sc*.75:sc)+'px';return c;}
+function lookPic(id,sc=2,head){const s=SHOP.find(x=>x.id==id),fx=s&&s.kind=='fx',n=fx?'x7a':'h_idle',m=META[n],c=el('canvas',{class:'lookPic',width:40,height:head?32:64}),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ const draw=()=>{const k=id?lookStrip(n,id):n;if(im[k])fx?x.drawImage(im[k],3*m.fw+42,0,40,64,0,0,40,64):x.drawImage(im[k],0,0,m.fw,m.fh,-26,-16,m.fw,m.fh);};draw();if(!im[n])coreReady.then(draw);c.style.width=c.width*sc+'px';return c;}
 // the shop's stage: the hero in the look being tried, attacking now and then with the notes being tried
+const SHOP_FLY=260;// px a second on the shop's stage
 function shopStage(){const c=el('canvas',{class:'shopStage',width:240,height:84}),x=c.getContext('2d');x.imageSmoothingEnabled=false;const t0=performance.now();
  const fr=()=>{if(!c.isConnected&&performance.now()-t0>500)return;requestAnimationFrame(fr);const t=(performance.now()-t0)/1000,s=SHOP.find(q=>q.id==tryOn),sk=s&&s.kind=='skin'?tryOn:wearing('skin'),fx=s&&s.kind=='fx'?tryOn:wearing('fx'),p=t%2.4,at=p>1.2&&p<1.8;
   x.fillStyle='#2a1a55';x.fillRect(0,0,240,84);x.fillStyle='#3f8a45';x.fillRect(0,72,240,12);x.fillStyle='#6fbf4a';x.fillRect(0,72,240,2);
   const n=lookStrip(at?'h_attack':'h_idle',sk),m=META[n];if(im[n])x.drawImage(im[n],(at?Math.min(7,Math.floor((p-1.2)*13)):Math.floor(t*5)%m.n)*m.fw,0,m.fw,m.fh,Math.round(60-m.fw/2),Math.round(76-m.by),m.fw,m.fh);
-  if(p>1.4){const f=lookStrip('x7a',fx),q=META[f],X=90+(p-1.4)*170;if(im[f]&&X<230)x.drawImage(im[f],(Math.floor(t*16)%q.n)*q.fw,0,q.fw,q.fh,Math.round(X-q.fw/2),Math.round(40-q.fh/2),q.fw,q.fh);}};fr();return c;}
+  // the look's own attack (96-attacks.js) flies to the right and lands; without a look it is the usual note
+  const X=90+(p-1.4)*SHOP_FLY,A=ATKS[sk],E=210;if(p>1.4&&X<E){if(A)ATK_FLY[sk](x,X,40,p-1.4,1,false,atkCols(sk,fx));else{const f=lookStrip('x7a',fx),q=META[f];if(im[f])x.drawImage(im[f],(Math.floor(t*16)%q.n)*q.fw,0,q.fw,q.fh,Math.round(X-q.fw/2),Math.round(40-q.fh/2),q.fw,q.fh);}}
+  const k=(p-1.4-(E-90)/SHOP_FLY)/(ATK_HIT_S*1.2);if(A&&k>0&&k<1)ATK_LAND[sk](x,E-12,44,k,74,false,atkCols(sk,fx));};fr();return c;}
 let shopMsg='';
-async function shopDo(fn,args,said){shopMsg='...';const g=await metaCall(fn,args);shopMsg=!g?'No connection. Try again.':g.error?({'not enough coins':'Not enough coins yet.','already yours':'You already have it.'}[g.error]||'That did not work. Try again.'):said;if(g&&!g.error&&fn!='meta_wear')sfx('stage');metaBar();if(scrKey=='shop')metaDraw();}
-SCR.shop=B=>{$('scrT').textContent='Shop';if(!metaOn()){toMenu();return;}if(!WAL){B.append(signNote('Sign in to collect coins and keep the looks you buy.'));return;}
+async function shopDo(fn,args,said){shopMsg='...';const g=await metaCall(fn,args);shopMsg=!g?'No connection':g.error?({'not enough coins':'Not enough coins','already yours':'Already yours'}[g.error]||'Try again'):said;if(g&&!g.error&&fn!='meta_wear')sfx('stage');metaBar();if(scrKey=='shop')metaDraw();}
+SCR.shop=B=>{$('scrT').textContent='Shop';if(!metaOn()){toMenu();return;}if(!WAL){B.append(signNote('Sign in to shop'));return;}
  const have=id=>(WAL.items||[]).includes(id),deal=dealOf(utcDay());
- B.append(el('div',{class:'clubTop'},el('p',{class:'note',id:'shopMsg'},shopMsg||'Tap a look to try it on.'),coinEl(WAL.coins)),shopStage());shopMsg='';
- const item=s=>{const own=have(s.id),on=WAL[s.kind]==s.id,pr=s.id==deal?dealPrice(s.price):s.price,act=own?(on?btn('Take off',()=>shopDo('meta_wear',{p_kind:s.kind,p_item:''},'Back to the usual look.')):btn('Wear',()=>shopDo('meta_wear',{p_kind:s.kind,p_item:s.id},'Looking good!'),'go')):
-   s.how=='shop'?btn(coinEl(pr),()=>shopDo('meta_buy',{p_item:s.id},s.n+' is yours!'),WAL.coins>=pr?'go':'ghost'):null;
-  const c=el('div',{class:'shopItem'+(tryOn==s.id?' sel':''),'data-item':s.id,role:'button',tabindex:'0'},lookPic(s.id),el('b',{},s.n),el('small',{},on?'Wearing it':own?'Yours':s.how=='box'?'Only in a box':s.how=='invite'?'Bring a friend':s.id==deal?'Deal of the day, was '+s.price:s.kind=='fx'?'Notes and sparks':'Hero look'),act);
-  c.onclick=e=>{if(e.target.closest('button'))return;tryOn=tryOn==s.id?'':s.id;for(const q of B.querySelectorAll('.shopItem'))q.classList.toggle('sel',q.dataset.item==tryOn);};return c;};
- B.append(el('p',{class:'note'},'Deal of the day: '+SHOP.find(s=>s.id==deal).n+', 20% off. A new one in '+fmtLeft(toMidnight())+'.'),el('div',{class:'shopGrid'},...SHOP.map(item)));
- if(cloudAdmin())B.append(el('div',{class:'lab'},'Coin packs (test, no real money)'),el('div',{class:'row packs'},...PACKS.map(p=>btn(el('span',{},p.coins+' coins',el('small',{},p.label)),()=>shopDo('meta_test_pack',{p_pack:p.id},'+'+p.coins+' coins (test).')))));};
-// 94-race.js (gameplay): The one-minute race (B-1143, B-1144): two players, the same chords, most right answers in 60 seconds. The other side is a friend's saved run from a link, your own best run, a live player (a room by code, or "Find a player") or an automatic opponent. Also the links that open the game: a race, a room, an invite.
-// Live play goes over Supabase Realtime broadcast, straight on a WebSocket (no library). Each side judges its own answers on its own device and sends its count, so the distance to the server never costs a point.
+ B.append(el('div',{class:'clubTop'},el('p',{class:'note',id:'shopMsg'},shopMsg),coinEl(WAL.coins)),shopStage());shopMsg='';
+ const item=s=>{const own=have(s.id),on=WAL[s.kind]==s.id,off=s.id==deal&&!own,pr=off?dealPrice(s.price):s.price,act=own?btn(on?'\u2713 On':'Wear',()=>shopDo('meta_wear',{p_kind:s.kind,p_item:on?'':s.id},''),on?'ghost':'go'):
+   s.how=='shop'?btn(coinEl(pr),()=>shopDo('meta_buy',{p_item:s.id},'\u2713 '+s.n),WAL.coins>=pr?'go':'ghost'):el('span',{class:'getIt'},s.how=='box'?chestPic():el('img',{src:UIK.icon_lock,alt:''}),s.how=='box'?'In a box':'Invite a friend');
+  const c=el('div',{class:'shopItem'+(tryOn==s.id?' sel':'')+(own?' own':''),'data-item':s.id,role:'button',tabindex:'0'},off?el('span',{class:'deal'},'-20%',el('small',{},fmtLeft(toMidnight()))):null,lookPic(s.id),el('b',{},s.n),act);
+ c.onclick=e=>{if(e.target.closest('button'))return;tryOn=tryOn==s.id?'':s.id;for(const q of B.querySelectorAll('.shopItem'))q.classList.toggle('sel',q.dataset.item==tryOn);};return c;};
+ B.append(el('div',{class:'shopGrid'},...SHOP.map(item)));
+ if(cloudAdmin())B.append(el('div',{class:'lab'},'Test packs (no payment)'),el('div',{class:'row packs'},...PACKS.map(p=>btn(el('span',{},p.coins+' coins',el('small',{},p.label)),()=>shopDo('meta_test_pack',{p_pack:p.id},'+'+p.coins+' coins')))));};
+// 94-race.js (gameplay): The duel (B-1143, B-1144, B-1149): two heroes on one stage, the same chords, every right answer hits the other one (rules: DUEL and duelState in 36-meta.js). The other side is a friend's saved duel from a link, a live player (a room by code, or "Find a rival") or an automatic opponent. Also the links that open the game: a duel, a room, an invite.
+// Live play goes over Supabase Realtime broadcast, straight on a WebSocket (no library). Each side judges its own answers on its own device and sends their times, so the distance to the server never costs a point and both sides work out the same result.
 // ---------- the live channel: rtOpen(topic, onMsg(event, data), onState('on'|'off')) -> {send, close} ----------
 function rtOpen(topic,onMsg,onState){let ws=null,ref=1,hb=0,on=false,shut=false;const tp='realtime:'+topic,raw=(topic_,event,payload,j)=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify({topic:topic_,event,payload,ref:String(ref++),join_ref:j?'1':null}));};
  const off=()=>{clearInterval(hb);if(!shut){shut=true;onState('off');}};
@@ -4345,89 +4392,116 @@ function rtOpen(topic,onMsg,onState){let ws=null,ref=1,hb=0,on=false,shut=false;
   else if(m.event=='broadcast'&&m.payload)onMsg(m.payload.event,m.payload.payload||{});};
  ws.onclose=ws.onerror=off;
  return {send:(event,payload)=>raw(tp,'broadcast',{type:'broadcast',event,payload},1),close(){if(!shut){raw(tp,'phx_leave',{},1);shut=true;}clearInterval(hb);const w=ws;setTimeout(()=>{try{w.close();}catch(e){}},50);}};}
-// ---------- the race itself ----------
-// RACE: {seed, tier, inp, opp:{a,b,skin,r?|live}, kind:'link'|'best'|'live'|'auto', st:'wait'|'count'|'run'|'end', t0, me:[tenths], on: the other side's count}
+// ---------- the duel itself ----------
+// RACE: {seed, tier, inp, me:[tenths], opp:{a,b,skin,tier,mic,r:[tenths]}, kind:'link'|'live'|'auto', st:'wait'|'count'|'run'|'end', t0, s: duelState, seen: hits already shown}
 let RACE=null,ROOM=null;// ROOM: {code, host, ch, peer, last, rdy, peerRdy, again, peerAgain, ended}
-const RACE_COUNT_MS=3000,ROOM_LOST_MS=9000,FIND_MS=6000;
+const RACE_COUNT_MS=3000,ROOM_LOST_MS=9000,FIND_MS=6000,DUEL_END_MS=2200,RIVAL_X=W-86;
 const raceOn=()=>G.mode=='race'&&!!RACE;
-const raceInput=()=>opt.input=='mic'?'mic':'keys';// the mic is slower to answer than keys or MIDI, so strangers only meet players on the same kind
-const raceTier=()=>Math.min(3,opt.tier),meCard=()=>({a:WAL?WAL.na:0,b:WAL?WAL.nb:0,skin:wearing('skin')});
+const raceInput=()=>opt.input=='mic'?'mic':'keys';
+const raceTier=()=>Math.min(3,opt.tier),meCard=()=>({a:WAL?WAL.na:0,b:WAL?WAL.nb:0,skin:wearing('skin'),tier:raceTier(),mic:raceInput()=='mic'});
 const newSeed=()=>Math.floor(Math.random()*4294967296);
-const bestKey=(t,i)=>t+i,raceBest=()=>{try{return JSON.parse(localStorage.getItem('tavi-race')||'{}');}catch(e){return {};}};
-function raceStart(o){RACE={st:'wait',me:[],on:0,t0:0,...o};if(o.kind!='live')roomLeave();begin({mode:'race',tier:o.tier,race:1});}
-// the run for makeRun(): the world waits at each sign, no hearts, the chords from the seed
-function raceRun(cfg,base,st){const s=st(1e9,2,0,.25);s[0].v=105;return {...base,world:'pop',music:'pop',bpm:RACE_BPM,stages:s,src:raceSrc(RACE.seed,RACE.tier,rng),free:true,stop:true,title:'Race',banner:[['Race','Most right chords in '+RACE_S+' seconds']]};}
+const paceKey=()=>raceTier()+raceInput();
+function raceStart(o){RACE={st:'wait',me:[],t0:0,seen:[0,0],atk:-9,hurt:-9,...o,tier:raceTier(),inp:raceInput()};if(RACE.opp.skin==meCard().skin)RACE.opp={...RACE.opp,skin:RACE.opp.skin=='kit_frost'?'kit_dusk':'kit_frost'};RACE.s=duelState(duelMe(),RACE.opp,0);if(o.kind!='live')roomLeave();$('raceHud').replaceChildren();begin({mode:'race',tier:RACE.tier,race:1});}
+const duelMe=()=>({r:RACE.me,tier:RACE.tier,mic:RACE.inp=='mic'});
+// the run for makeRun(): the arena stands still, the signs wait in G.obs as always but are shown on the plank in the middle; no hearts, the chords from the seed
+function raceRun(cfg,base,st){const s=st(1e9,2,1,0);s[0].v=150;s[0].imp=1;return {...base,world:'pop',music:'pop',bpm:RACE_BPM,stages:s,src:raceSrc(RACE.seed,RACE.tier,rng),free:true,stop:true,beatBar:false,title:'Duel'};}
+// the chord to play and the next one are always ready: an answer never waits for a sign to arrive
+function duelSpawn(){if(G.state!='play')return;G.obs=G.obs.filter(o=>o.st=='come');while(G.obs.length<2){if(!G.queue.length)G.queue=[...G.src()];spawn(T);G.obs[G.obs.length-1].x=W+G.spawned;}if($('duelCh'))duelSign();}
 const raceWait=()=>raceOn()&&RACE.st!='run';// judge() answers nothing before the start and after the end
-function raceHit(){if(!raceOn()||RACE.st!='run')return;RACE.me.push(Math.round((performance.now()-RACE.t0)/100));if(ROOM)ROOM.ch.send('n',{n:RACE.me.length});}
+function raceHit(){if(!raceOn()||RACE.st!='run')return;RACE.me.push(Math.round((performance.now()-RACE.t0)/100));if(ROOM)ROOM.ch.send('n',{r:RACE.me});}
 const raceReady=()=>playing()&&!G.paused&&(inputNow!='mic'||det.ready);
+const raceNow=()=>Math.min(RACE_S*10,Math.round((performance.now()-RACE.t0)/100));
 function raceTick(){roomTick();const h=$('raceHud');if(!raceOn()||!(playing()||G.state=='over')){if(!h.hidden)h.hidden=true;return;}
  const R=RACE,now=performance.now();
  if(R.st=='wait'&&raceReady()){if(R.kind!='live')raceGo();else if(ROOM&&!ROOM.rdy){ROOM.rdy=true;ROOM.ch.send('rdy',{});roomGo();}}
  if(R.st=='count'&&now>=R.t0){R.st='run';G.armed=null;sfx('stage');}
- const t=(now-R.t0)/1000;
- if(R.st=='run'){if(R.opp.r)R.on=R.opp.r.filter(x=>x<=t*10).length;if(t>=RACE_S)raceEnd();}
- if(R.st=='end'&&!R.shown&&(R.kind!='live'||!ROOM||ROOM.ended||now-R.endAt>3000))raceShow();
+ if(R.st=='run'||R.st=='end'){R.s=duelState(duelMe(),R.opp,R.st=='end'?R.endT:raceNow());
+  if(R.s.n[0]>R.seen[0])duelStrike(0,R.s.kind[0]);if(R.s.n[1]>R.seen[1])duelStrike(1,R.s.kind[1]);R.seen=[...R.s.n];}
+ if(R.st=='run'&&(R.s.over!=null||now-R.t0>=RACE_S*1000))raceEnd();
+ if(R.st=='end'&&!R.shown&&now-R.endAt>DUEL_END_MS&&(R.kind!='live'||!ROOM||ROOM.ended||now-R.endAt>4000))raceShow();
  if(R.shown){h.hidden=true;return;}
- h.hidden=false;$('raceMe').textContent=String(R.me.length);$('raceOp').textContent=String(R.on);$('raceOpN').textContent=R.kind=='best'?'Your best':nickOf(R.opp.a,R.opp.b);
- $('raceT').textContent=R.st=='wait'?(R.kind=='live'?'Waiting...':'Get ready'):R.st=='count'?String(Math.max(1,Math.ceil(-t))):R.st=='run'?String(Math.max(0,Math.ceil(RACE_S-t))):'Time!';}
+ duelHud(h);}
+// two health bars with the heads, the row that fills up to a heavy hit, the clock
+function duelHud(h){const R=RACE;h.hidden=false;
+ if(!h.children.length){const side=(c,k)=>el('div',{class:'dS '+k},el('span',{class:'dP'},lookPic(c.skin,1,true)),el('span',{class:'dB'},el('i')),el('span',{class:'dR'},...Array.from({length:DUEL.pips-1},()=>el('i'))));
+  h.append(side(meCard(),'me'),el('b',{id:'raceT'}),side(R.opp,'op'),el('b',{id:'raceBig'}),el('div',{id:'duelCh'},el('b'),el('span'),el('small')));}
+ h.querySelectorAll('.dS').forEach((d,i)=>{d.querySelector('.dB i').style.width=R.s.hp[i]+'%';d.classList.toggle('low',R.s.hp[i]<DUEL.low);d.querySelectorAll('.dR i').forEach((p,k)=>p.classList.toggle('on',k<R.s.row[i]));});
+ const t=(performance.now()-R.t0)/1000,big=R.st=='wait'?'...':R.st=='count'?String(Math.max(1,Math.ceil(-t))):R.st=='end'?(R.s.over!=null?'K.O.':'TIME'):'';
+ $('raceT').textContent=String(R.st=='run'?Math.max(0,Math.ceil(RACE_S-t)):R.st=='end'?Math.ceil(RACE_S-R.endT/10):RACE_S);$('raceBig').textContent=big;duelSign();}// (also every frame, from duelSpawn)
+// the plank in the middle: the chord to play now with its notes (as on any sign: only when they are shown), and the next one, small. Notes still held from the last chord don't count against this one
+function duelSign(){const q=G.obs.filter(o=>o.st=='come').sort((a,b)=>a.x-b.x),o=RACE.st=='run'&&q[0],p=$('duelCh');p.hidden=!o;if(!o)return;const [b,s,n]=p.children;
+ if(b.textContent!=o.ch.name){b.textContent=o.ch.name;b.className='';void b.offsetWidth;b.className='pop';}n.textContent=q[1]?q[1].ch.name:'';
+ const fb=inputNow!='mic'&&G.armed===o?freshPcs(o.armT-.5):new Set(),show=o.showNotes&&hintsOn();
+ const t=show||fb.size?o.ch.pcs.map(x=>[show||fb.has(x)?LET[x]:'?',fb.has(x)?'ok':'']).concat([...fb].filter(x=>!o.ch.pcs.includes(x)).map(x=>['x'+LET[x],'no'])):[],k=t.join();if(s.dataset.k!=k){s.dataset.k=k;s.replaceChildren(...t.map(x=>el('i',{class:x[1]},x[0])));}}
+// a hit as you see it: 0: the note flies from my hero to the other one, 1: the other way
+function duelStrike(i,kind){const big=kind=='heavy',o={type:'duel',x:i?TX:RIVAL_X,y:FY-34,who:1-i,big};if(i)RACE.atk=T;else hero.atk=.45;
+ after(.12,()=>{if(!raceOn())return;const x=i?RIVAL_X-26:TX+26;muzzle(x,FY-46,big?'x7f':'x7a');shots.push({n:big?'x7f':'x7a',x,y:FY-46,o,c:null,t:0,mult:1,own:!i});});}
+function duelLand(o){impactFx(o.x,FY-34,o.big,o.big?1:.6);sfx(o.big?'big':'impact');if(!raceOn())return;if(o.who){RACE.hurt=T;}else{hero.hurt=.4;hero.kx=o.big?-16:-8;}}
+// the other hero, facing mine (called by draw())
+function drawRival(){if(!raceOn()||!playing()&&G.state!='over')return;const R=RACE,e=R.st=='end',w=duelWin(R.s);let n='h_idle',f=Math.floor(T*5+2);
+ if(e&&w<0){n='h_victory';f=Math.floor(T*8)%8;}else if(e&&w>0&&im.h_lose){n='h_lose';f=Math.min(7,Math.floor((performance.now()-R.endAt)/100));}
+ else if(T-R.hurt<.4){n='h_hurt';f=Math.floor((T-R.hurt)*14);}else if(T-R.atk<.45){n='h_attack';f=Math.min(7,Math.floor((T-R.atk)/.45*8));}
+ const kx=T-R.hurt<.3?Math.round((1-(T-R.hurt)/.3)*8):0;shadow(RIVAL_X+kx,FY,28);spr(lookStrip(n,R.opp.skin),f,RIVAL_X+kx,FY,1,true,1,T-R.hurt<.1?.1:0);}
+// my hero after the last hit: [strip, frame], or null
+const duelPose=()=>{if(!raceOn()||RACE.st!='end')return null;const w=duelWin(RACE.s);return w>0?['h_victory',Math.floor(T*8)%8]:w<0&&im.h_lose?['h_lose',Math.min(7,Math.floor((performance.now()-RACE.endAt)/100))]:null;};
 function raceGo(){RACE.st='count';RACE.t0=performance.now()+RACE_COUNT_MS;}
-function raceEnd(){const R=RACE;R.st='end';R.endAt=performance.now();if(ROOM)ROOM.ch.send('end',{n:R.me.length});
- if(R.me.length){const B=raceBest(),k=bestKey(R.tier,R.inp),b=B[k];if(!b||R.me.length>b.r.length){B[k]={seed:R.seed,r:R.me};try{localStorage.setItem('tavi-race',JSON.stringify(B));}catch(e){}}
-  prog.rc=prog.rc||{};prog.rc.n=(prog.rc.n||0)+1;if(R.me.length>=5){const p=opt.racePace||{};p[k]=p[k]?Math.round((p[k]*2+R.me.length)/3):R.me.length;opt.racePace=p;saveOpt();}saveProg();}}
-// the result, on the usual results board
-function raceShow(){const R=RACE,me=R.me.length,op=R.on,win=me>op,draw=me==op;R.shown=true;G.state='menu';G.won=win;$('btns').hidden=true;showKb(false);releaseAll();cloudRunEnd(win?'win':'lose');
- if(G.mx)xpAdd(XP_RACE[win?2:draw?1:0]);if(win){prog.rc=prog.rc||{};prog.rc.w=(prog.rc.w||0)+1;}metaRunDone(0);logRun();sfx(win?'fanfare':'stage');
- $('oT').textContent=win?'You win!':draw?'A draw!':'So close!';if(!win&&!draw&&op-me>3)$('oT').textContent=R.kind=='best'?'Not this time':nickOf(R.opp.a,R.opp.b)+' wins';const o=$('oS'),x=$('oX');x.innerHTML='';const first=R.kind=='best'&&!R.opp.r.length;
- if(first)$('oT').textContent='First run saved!';o.textContent=first?'You got '+me+'. Now try to beat it.':(R.kind=='best'?'Your best run':nickOf(R.opp.a,R.opp.b))+' got '+op+', you got '+me+'.'+(R.gone?' They left the race.':'');
- if(ROOM&&!R.gone){const say=el('div',{class:'chips raceSay'},...RACE_SAY.map((t,i)=>btn(t,()=>{if(ROOM)ROOM.ch.send('say',{i});},'ghost')));x.append(el('p',{class:'note',id:'raceSaid'},''),say);
-  const a=btn('Rematch',()=>{if(!ROOM)return;ROOM.again=true;ROOM.ch.send('again',{});a.textContent='Waiting for them...';a.disabled=true;roomAgain();},'go');a.id='raceAgain';x.append(a);}
- else if(R.kind=='auto'){const a=btn('Rematch',()=>{$('over').hidden=true;raceAutoStart(R.opp);},'go');a.id='raceAgain';x.append(a);}
- else{const a=btn('Race again',()=>{$('over').hidden=true;raceStart({seed:R.seed,tier:R.tier,inp:R.inp,opp:R.opp,kind:R.kind});},'go');a.id='raceAgain';x.append(a);}
- if(me){const s=btn('Challenge a friend with this run',()=>shareLink('?race='+raceCode({seed:R.seed,tier:R.tier,inp:R.inp,...meCard(),r:R.me}),'I got '+me+' chords in a minute in TAVI. Beat me!',s));s.id='raceShare';x.append(s);}
- x.append(btn('Back to Race',()=>{roomLeave();toMenu();openScr('online');}));metaResult(x);
- $('bRetry').hidden=true;G.retry='again';$('over').hidden=false;}
-const RACE_SAY=['Good game!','Wow!','That was close!','One more?'];// the only things players can say to each other
-function raceAutoStart(opp){const tier=raceTier(),inp=raceInput(),p=(opt.racePace||{})[bestKey(tier,inp)]||RACE_PACE[tier]*(inp=='mic'?.8:1);
- raceStart({seed:newSeed(),tier,inp,kind:'auto',opp:{...(opp||{a:Math.random()*NICK_A.length|0,b:Math.random()*NICK_B.length|0,skin:Math.random()<.5?'':pick(['kit_frost','kit_ever','kit_dusk'])}),r:raceAuto(p*(.82+Math.random()*.33),RACE_S,Math.random)}});}
+function raceEnd(){const R=RACE;R.st='end';R.endAt=performance.now();R.endT=R.s.over!=null?R.s.over:RACE_S*10;if(R.gone)R.endT=raceNow();if(ROOM)ROOM.ch.send('end',{r:R.me});sfx('big');
+ prog.rc=prog.rc||{};prog.rc.n=(prog.rc.n||0)+1;if(R.me.length>=4&&R.endT>150){const v=Math.round(R.me.length/(R.endT/600)),p=opt.racePace||{},k=paceKey();p[k]=p[k]?Math.round((p[k]*2+v)/3):v;opt.racePace=p;saveOpt();}saveProg();}
+// the result, on the usual results board: two heroes and what is left of their health
+function raceShow(){const R=RACE,res=R.gone?1:duelWin(R.s),hp=R.s.hp;R.shown=true;R.res=res;G.state='menu';G.won=res>0;$('btns').hidden=true;showKb(false);releaseAll();cloudRunEnd(res>0?'win':'lose');
+ if(G.mx&&(R.me.length||res>0))xpAdd(XP_RACE[res+1]);if(res>0)prog.rc.w=(prog.rc.w||0)+1;if(R.kind=='auto'){opt.duelAdj=duelNext(opt.duelAdj,res);saveOpt();}metaRunDone(0);logRun();sfx(res>0?'fanfare':'stage');
+ $('oT').textContent=res>0?'You win!':res?'So close!':'Draw!';const x=$('oX');x.innerHTML='';
+ const who=(c,i,k)=>el('span',{class:'dW '+k},lookPic(c.skin,1,true),el('span',{class:'dB'},el('i',{style:'width:'+hp[i]+'%'})));
+ $('oS').replaceChildren(el('span',{class:'dRes'},who(meCard(),0,'me'),el('span',{class:'dW op'},...who(R.opp,1).childNodes)),el('span',{class:'dN'},R.gone?'They left':nickOf(R.opp.a,R.opp.b)));
+ const live=ROOM&&!R.gone;
+ if(live)x.append(el('div',{class:'raceSay'},...RACE_SAY.map((t,i)=>el('button',{type:'button','aria-label':RACE_SAID[i],on:{click:()=>{if(ROOM)ROOM.ch.send('say',{i});}}},t))),el('p',{class:'note',id:'raceSaid'},''));
+ const a=btn('Rematch',()=>{if(live){if(!ROOM)return;ROOM.again=true;ROOM.ch.send('again',{});a.textContent='...';a.disabled=true;roomAgain();return;}
+  $('over').hidden=true;if(R.kind=='auto')raceAutoStart(R.opp);else raceStart({seed:R.seed,opp:R.opp,kind:R.kind});},'go');a.id='raceAgain';if(!R.gone)x.append(a);
+ if(R.found||R.kind=='auto'){const f=btn('New rival',()=>{toMenu();openScr('online');findStart();},R.gone?'go':'ghost');f.id='raceNew';x.append(f);}
+ if(R.me.length&&!R.found&&R.kind!='auto'){const s=btn('Challenge a friend',()=>shareLink('?race='+raceCode({seed:R.seed,tier:R.tier,inp:R.inp,...meCard(),r:R.me}),'Beat me in a TAVI duel!',s));s.id='raceShare';x.append(s);}
+ metaResult(x);$('bRetry').hidden=true;G.retry='again';$('over').hidden=false;}
+const RACE_SAY=['\u{1F44F}','\u{1F62E}','\u{1F605}','\u{1F525}'],RACE_SAID=['Well played','Wow','That was close','Again'];// the only things players can say to each other
+function raceAutoStart(opp){const t=raceTier(),inp=raceInput(),p=(opt.racePace||{})[paceKey()]||RACE_PACE[t]*(inp=='mic'?.8:1);
+ raceStart({seed:newSeed(),kind:'auto',opp:{...(opp||{a:Math.random()*NICK_A.length|0,b:Math.random()*NICK_B.length|0,skin:Math.random()<.5?'':pick(['kit_frost','kit_ever','kit_dusk'])}),tier:t,mic:inp=='mic',r:raceAuto(p*(opt.duelAdj||.9)*(.88+Math.random()*.24),RACE_S,Math.random)}});}
 // toMenu() and a new run end the race; a live opponent is told
-function raceLeave(){if(!RACE)return;if(ROOM){ROOM.ch.send('bye',{});roomLeave();}RACE=null;$('raceHud').hidden=true;}
+function raceLeave(){if(!RACE)return;if(ROOM){ROOM.ch.send('bye',{});roomLeave();}RACE=null;$('raceHud').hidden=true;$('raceHud').replaceChildren();}
 // ---------- live rooms ----------
 const ROOM_ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';// no 0/O, 1/I/L
 const roomCode=()=>Array.from({length:6},()=>ROOM_ABC[Math.random()*ROOM_ABC.length|0]).join('');
 const roomClean=s=>{const c=String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);return c.length==6?c:'';};
 function roomLeave(){if(!ROOM)return;ROOM.ch.close();ROOM=null;}
 function roomOpen(code,host,found){roomLeave();const r=ROOM={code,host,found,at:performance.now(),peer:null,last:0};
- r.ch=rtOpen('tavi-room-'+code,(ev,d)=>{if(ROOM===r)roomMsg(ev,d);},s=>{if(ROOM!==r)return;if(s=='on'){r.on=true;roomHi();}else roomLost('The connection was lost.');});onlineDraw();}
+ r.ch=rtOpen('tavi-room-'+code,(ev,d)=>{if(ROOM===r)roomMsg(ev,d);},s=>{if(ROOM!==r)return;if(s=='on'){r.on=true;roomHi();}else roomLost('off');});onlineDraw();}
 const roomHi=()=>ROOM.ch.send('hi',{...meCard(),host:ROOM.host});
-const okInt=(v,hi)=>Number.isInteger(v)&&v>=0&&v<=hi;
+const okInt=(v,hi)=>Number.isInteger(v)&&v>=0&&v<=hi,okRun=r=>Array.isArray(r)&&r.length<=200&&r.every((t,i)=>okInt(t,RACE_S*10+5)&&(!i||t>=r[i-1]));
 function roomMsg(ev,d){const r=ROOM;r.last=performance.now();
- if(ev=='hi'){if(r.peer||!okInt(d.a,NICK_A.length-1)||!okInt(d.b,NICK_B.length-1))return;r.peer={a:d.a,b:d.b,skin:LOOKS[d.skin]?d.skin:''};roomHi();if(r.host)setTimeout(()=>{if(ROOM===r)roomSet();},400);onlineDraw();}
+ if(ev=='hi'){if(r.peer||!okInt(d.a,NICK_A.length-1)||!okInt(d.b,NICK_B.length-1))return;r.peer={a:d.a,b:d.b,skin:LOOKS[d.skin]?d.skin:'',tier:okInt(d.tier,3)?d.tier:0,mic:!!d.mic};roomHi();if(r.host)setTimeout(()=>{if(ROOM===r)roomSet();},400);onlineDraw();}
  else if(!r.peer)return;
- else if(ev=='set'){if(!r.host&&okInt(d.seed,4294967295)&&okInt(d.tier,3))roomStart(d.seed,d.tier);}
+ else if(ev=='set'){if(!r.host&&okInt(d.seed,4294967295))roomStart(d.seed);}
  else if(ev=='rdy'){r.peerRdy=true;roomGo();}
  else if(ev=='go'){if(!r.host&&RACE&&RACE.st=='wait')raceGo();}
- else if(ev=='n'||ev=='end'){if(RACE&&RACE.kind=='live'&&okInt(d.n,300))RACE.on=Math.max(RACE.on,d.n);if(ev=='end')r.ended=true;}
- else if(ev=='say'){const p=$('raceSaid');if(p&&RACE_SAY[d.i])p.textContent=nickOf(r.peer.a,r.peer.b)+': '+RACE_SAY[d.i];}
- else if(ev=='again'){r.peerAgain=true;const p=$('raceSaid');if(p&&!r.again)p.textContent=nickOf(r.peer.a,r.peer.b)+' wants a rematch!';roomAgain();}
+ else if(ev=='n'||ev=='end'){if(RACE&&RACE.kind=='live'&&okRun(d.r)&&d.r.length>=RACE.opp.r.length)RACE.opp.r=d.r;if(ev=='end')r.ended=true;}
+ else if(ev=='say'){const p=$('raceSaid');if(p&&RACE_SAY[d.i])p.textContent=RACE_SAY[d.i];}
+ else if(ev=='again'){r.peerAgain=true;const a=$('raceAgain');if(a&&!r.again)a.classList.add('call');roomAgain();}
  else if(ev=='bye')roomLost('left');}
-function roomSet(){const seed=newSeed(),tier=raceTier();ROOM.ch.send('set',{seed,tier});roomStart(seed,tier);}
-function roomStart(seed,tier){const r=ROOM;r.rdy=r.peerRdy=r.again=r.peerAgain=r.ended=false;r.playing=true;$('over').hidden=true;raceStart({seed,tier,inp:raceInput(),kind:'live',opp:r.peer});}
+function roomSet(){const seed=newSeed();ROOM.ch.send('set',{seed});roomStart(seed);}
+function roomStart(seed){const r=ROOM;r.rdy=r.peerRdy=r.again=r.peerAgain=r.ended=false;r.playing=true;$('over').hidden=true;raceStart({seed,kind:'live',found:r.found,opp:{...r.peer,r:[]}});}
 function roomGo(){const r=ROOM;if(r&&r.host&&r.rdy&&r.peerRdy&&RACE&&RACE.st=='wait'){r.ch.send('go',{});raceGo();}}
 function roomAgain(){const r=ROOM;if(r&&r.host&&r.again&&r.peerAgain)roomSet();}
-// the other side is gone: in a race it counts as finished, otherwise the Race screen says so
-function roomLost(why){const r=ROOM;if(!r)return;const mid=raceOn()&&RACE.kind=='live'&&!RACE.shown,p=$('raceSaid'),a=$('raceAgain');
- if(mid){RACE.gone=true;r.ended=true;if(RACE.st=='wait'||RACE.st=='count'){roomLeave();toMenu();onlineMsg='The other player left before the start.';openScr('online');return;}roomLeave();popText('They left the race',W/2,96,'#ffd56b');return;}
- roomLeave();if(p&&!$('over').hidden){p.textContent='They left the room.';if(a)a.disabled=true;return;}
- onlineMsg=why=='left'?'The other player left.':why;onlineDraw();}
+// the other side is gone: whoever stays in a duel wins it (unless it was my own connection that broke: then the health decides)
+function roomLost(why){const r=ROOM;if(!r)return;const mid=raceOn()&&RACE.kind=='live'&&!RACE.shown,a=$('raceAgain'),off=why=='off';r.ended=true;roomLeave();
+ if(mid){if(RACE.st=='wait'||RACE.st=='count'){toMenu();onlineMsg=off?'No connection':'They left';openScr('online');return;}if(RACE.st=='run'){RACE.gone=!off;raceEnd();}return;}
+ if(a&&!$('over').hidden){a.textContent='They left';a.disabled=true;return;}
+ onlineMsg=off?'No connection':'They left';onlineDraw();}
 function roomTick(){const r=ROOM;if(!r)return;const now=performance.now();
  if(r.on&&now-(r.beat||0)>2500){r.beat=now;if(r.peer)r.ch.send('hb',{});else roomHi();}// a sign of life; until someone answers, hello again
- if(r.peer&&now-r.last>ROOM_LOST_MS)roomLost('The other player lost the connection.');
+ if(r.peer&&now-r.last>ROOM_LOST_MS)roomLost('left');
  if(!r.peer&&r.found&&now-r.at>5000){roomLeave();raceAutoStart();}}
-// ---------- find a player: everyone who looks calls out on one channel per input and level; the lower id opens the room ----------
+// ---------- find a player: everyone who looks calls out on one channel (the hits even out levels and inputs); the lower id opens the room ----------
 let FIND=null;
 function findStart(){findStop();const id=roomCode()+roomCode(),f=FIND={t0:performance.now(),done:false};
  const to=(code,host)=>{f.done=true;findStop();roomOpen(code,host,true);};
- f.ch=rtOpen('tavi-find-'+raceInput()+'-'+raceTier(),(ev,d)=>{if(FIND!==f||f.done)return;
+ f.ch=rtOpen('tavi-find',(ev,d)=>{if(FIND!==f||f.done)return;
   if(ev=='look'&&typeof d.id=='string'&&id<d.id){const code=roomCode();f.ch.send('take',{to:d.id,code});to(code,true);}
   else if(ev=='take'&&d.to==id&&roomClean(d.code))to(roomClean(d.code),false);},()=>{});
  const look=()=>{if(FIND!==f||f.done)return;if(performance.now()-f.t0>FIND_MS){findStop();raceAutoStart();return;}f.ch.send('look',{id});f.tm=setTimeout(look,700);};look();onlineDraw();}
@@ -4440,9 +4514,9 @@ function linkRead(){try{const q=new URLSearchParams(location.search),k=['race','
 async function linkOpen(){let L=null;try{L=JSON.parse(localStorage.getItem('tavi-link')||'null');}catch(e){}if(!L||!metaOn()||playing())return;
  if(Date.now()-L.t>LINK_DAYS*864e5){localStorage.removeItem('tavi-link');return;}
  if(L.k!='race'&&!WAL)return;localStorage.removeItem('tavi-link');
- if(L.k=='race'){const d=raceRead(L.v);if(!d){onlineMsg='This race link is broken. Ask for a new one.';openScr('online');return;}linkRace=d;openScr('online');}
+ if(L.k=='race'){const d=raceRead(L.v);if(!d){onlineMsg='This link is broken';openScr('online');return;}linkRace=d;openScr('online');}
  else if(L.k=='room'){const c=roomClean(L.v);openScr('online');if(c)roomOpen(c,false);}
- else{const g=await metaCall('meta_join',{p_code:L.v.slice(0,16)});onlineMsg=!g||g.error?'Could not use the invite. Open the link again.':{ok:'You joined '+nickOf(g.fa,g.fb)+'! Beat the first boss and you both get a gift.',self:'This is your own invite link. Send it to a friend.',already:'You already joined a friend.',old:'Invites are for new players, but you can still race your friend.',unknown:'This invite does not exist.'}[g.join]||'';openScr('online');}}
+ else{const g=await metaCall('meta_join',{p_code:L.v.slice(0,16)});onlineMsg=!g||g.error?'No connection. Open the link again.':{ok:'You joined '+nickOf(g.fa,g.fb)+'! Beat the first boss: a gift for you both.',self:'This is your own link',already:'You already joined a friend',old:'Invites are for new players',unknown:'This link is broken'}[g.join]||'';openScr('online');}}
 async function shareLink(q,text,b){const url=(location.protocol=='https:'?location.origin+location.pathname:GAME_URL)+q,was=b?b.textContent:'',set=t=>{if(b){b.textContent=t;setTimeout(()=>{b.textContent=was;},2500);}};LINK_LAST=url;
  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'TAVI',text,url});return;}}catch(e){if(e&&e.name=='AbortError')return;}
  try{await navigator.clipboard.writeText(text+' '+url);set('Link copied \u2713');}catch(e){set('Could not copy');}}
@@ -4450,42 +4524,98 @@ let LINK_LAST='',linkRace=null,onlineMsg='';
 // ---------- the Race screen ----------
 function onlineDraw(){if(scrKey=='online'&&!$('scr').hidden&&!playing()){const B=$('scrB');B.innerHTML='';SCR.online(B);}}
 function onlineBack(){findStop();if(ROOM&&!ROOM.playing)roomLeave();}// leaving the screen stops looking and closes an empty room (openScr, toMenu)
-SCR.online=B=>{$('scrT').textContent='Race';if(!metaOn()){toMenu();return;}
+// two heroes face to face; without a second one a dark figure waits
+const duelPic=o=>{const c=lookPic(o?o.skin:'',2);if(!o)c.classList.add('none');return c;};
+const duelVs=(me,op,cls='')=>el('div',{class:'duelVs '+cls},el('span',{class:'dV'},duelPic(me),me.nm===false?null:el('b',{},nickOf(me.a,me.b))),el('em',{},'VS'),el('span',{class:'dV op'},duelPic(op),op?el('b',{},nickOf(op.a,op.b)):null));
+SCR.online=B=>{$('scrT').textContent='Duel';if(!metaOn()){toMenu();return;}
  if(onlineMsg){B.append(el('div',{class:'raceMsg'},onlineMsg));onlineMsg='';}
- const who=(c,t)=>el('div',{class:'raceWho'},lookPic(c.skin,2),el('b',{},t||nickOf(c.a,c.b)));
- if(linkRace){const d=linkRace;B.append(el('div',{class:'raceVs'},who(d),el('span',{},d.r.length+' chords in a minute'+(d.inp=='mic'?', on a real piano':'')+', '+TIERS[d.tier].name+'. Can you beat it?')),btn('Take the challenge',()=>{linkRace=null;raceStart({seed:d.seed,tier:d.tier,inp:raceInput(),kind:'link',opp:d});},'go'),btn('Not now',()=>{linkRace=null;onlineDraw();}));return;}
- if(FIND){B.append(el('p',{class:'sub',id:'raceFind'},'Looking for a player...'),btn('Stop',()=>{findStop();onlineDraw();}));return;}
- if(ROOM){const r=ROOM;B.append(r.peer?el('div',{class:'raceVs'},who(meCard(),'You'),el('span',{},'against'),who(r.peer)):el('p',{class:'sub'},r.host?(r.found?'Found a player! Starting...':'Your room is open. Send the link and wait here.'):'Joining the room...'));
-  if(!r.peer&&r.host&&!r.found){const s=btn('Send the link',()=>shareLink('?room='+r.code,'Race me in TAVI!',s),'go');B.append(el('div',{class:'roomCode'},r.code),s);}
-  B.append(btn('Leave the room',()=>{roomLeave();onlineDraw();}));return;}
- B.append(el('p',{class:'note'},'One minute, the same chords for both. Most right answers wins. Level: '+TIERS[raceTier()].name+' (change it in Settings).'));
- if(!cloudSt.user)B.append(signNote('Sign in to race other players. You can race your own best run and friends\' links without it.'));
- else if(!WAL)B.append(signNote());
- else{const inp=el('input',{type:'text',id:'roomIn',maxlength:'6',autocomplete:'off',autocapitalize:'characters',spellcheck:'false','aria-label':'Room code',placeholder:'CODE'}),j=btn('Join',()=>{const c=roomClean(inp.value);if(c)roomOpen(c,false);else inp.focus();});
-  B.append(btn('Find a player',findStart,'go raceFindBtn'),el('div',{class:'lab'},'With a friend, live'),btn('Open a room',()=>roomOpen(roomCode(),true)),el('div',{class:'roomRow'},inp,j));}
- const best=raceBest()[bestKey(raceTier(),raceInput())];
- B.append(el('div',{class:'lab'},'Any time'),best?btn('Race your best run ('+best.r.length+')',()=>raceStart({seed:best.seed,tier:raceTier(),inp:raceInput(),kind:'best',opp:{...meCard(),r:best.r}})):btn('Set your first run',()=>raceStart({seed:newSeed(),tier:raceTier(),inp:raceInput(),kind:'best',opp:{...meCard(),r:[]}})),el('p',{class:'note'},'After a race you can send it to a friend as a challenge. They play the same chords whenever they like.'));
- if(WAL){const a=pickBox('nickA','First word',NICK_A.map((n,i)=>[i,n]),()=>WAL.na,v=>nickSave(+v,WAL.nb)),b=pickBox('nickB','Second word',NICK_B.map((n,i)=>[i,n]),()=>WAL.nb,v=>nickSave(WAL.na,+v)),
-   s=btn('Invite a friend',()=>shareLink('?inv='+WAL.code,'Play TAVI with me, a piano chord adventure!',s));s.id='invBtn';
-  B.append(el('div',{class:'lab'},'Your name in races and the league'),el('div',{class:'row'},a,b),el('div',{class:'lab'},'Bring a friend'),el('div',{class:'invBox'},lookPic('kit_duet',2),el('p',{class:'note'},'When your friend beats the first boss, you get the Duet look (it is not in the shop) and they get 100 coins.'+(WAL.friends?' Friends so far: '+WAL.friends+'.':''))),s);}};
-async function nickSave(a,b){await metaCall('meta_nick',{p_a:a,p_b:b});}
+ const me={...meCard(),nm:WAL?undefined:false};
+ if(linkRace){const d=linkRace;B.append(duelVs(me,d),btn('Fight!',()=>{linkRace=null;raceStart({seed:d.seed,kind:'link',opp:{...d,mic:d.inp=='mic'}});},'go'),btn('Not now',()=>{linkRace=null;onlineDraw();}));return;}
+ if(FIND){B.append(duelVs(me,null,'wait'),btn('Cancel',()=>{findStop();onlineDraw();}));return;}
+ if(ROOM){const r=ROOM;B.append(duelVs(me,r.peer,r.peer?'':'wait'));
+  if(!r.peer&&r.host&&!r.found){const s=btn('Send the link',()=>shareLink('?room='+r.code,'Duel me in TAVI!',s),'go');B.append(el('div',{class:'roomCode'},r.code),s);}
+  B.append(btn('Cancel',()=>{roomLeave();onlineDraw();}));return;}
+ B.append(duelVs(me,null));
+ if(!WAL){B.append(signNote('Sign in to duel'));return;}
+ const inp=el('input',{type:'text',id:'roomIn',maxlength:'6',autocomplete:'off',autocapitalize:'characters',spellcheck:'false','aria-label':'Room code',placeholder:'CODE'}),j=btn('Join',()=>{const c=roomClean(inp.value);if(c)roomOpen(c,false);else inp.focus();}),
+  a=pickBox('nickA','First word of your name',NICK_A.map((n,i)=>[i,n]),()=>WAL.na,v=>nickSave(+v,WAL.nb)),b=pickBox('nickB','Second word of your name',NICK_B.map((n,i)=>[i,n]),()=>WAL.nb,v=>nickSave(WAL.na,+v)),
+  s=btn('Invite a friend',()=>shareLink('?inv='+WAL.code,'Play TAVI with me, a piano chord adventure!',s));s.id='invBtn';
+ B.append(el('div',{class:'row nickRow'},a,b),btn('Find a rival',findStart,'go raceFindBtn'),el('div',{class:'duelFriend'},btn('Play a friend',()=>roomOpen(roomCode(),true)),el('div',{class:'roomRow'},inp,j)),
+  el('div',{class:'invBox'},lookPic('kit_duet',1),s,coinEl('+100')));};
+async function nickSave(a,b){await metaCall('meta_nick',{p_a:a,p_b:b});onlineDraw();}
 setInterval(raceTick,100);
 // 95-league.js (gameplay): The weekly league (B-1145): the table of the week in groups of up to 15 by XP, the friends' table, this week against last week. The server puts the groups together and decides who moves up (league_sync in db/schema.sql).
 let LG=null,lgBusy=false;
 async function leagueLoad(){if(lgBusy)return;lgBusy=true;const g=await metaCall('league_sync',{p_xp:Math.floor((prog.wx||{})[weekOf(utcDay())]||0)});lgBusy=false;LG=g&&!g.error?g:{bad:1};if(scrKey=='league'&&!$('scr').hidden)leagueDraw();}
-const leagueRows=L=>el('div',{class:'crows lgRows'},...L.map((r,i)=>el('div',{class:'lgRow'+(r.me?' me':'')+(i<LEAGUE_UP&&r.xp>0?' up':'')},el('b',{},String(i+1)),lookPic(r.skin,1,true),el('span',{},nickOf(r.na,r.nb)+(r.me?' (you)':'')),el('em',{},r.xp+' XP'))));
+// the rows; after the third a line shows where the way up to the next league begins
+const leagueRows=(L,up)=>el('div',{class:'crows lgRows'},...L.flatMap((r,i)=>[up&&i==LEAGUE_UP?el('div',{class:'lgCut'},'\u25b2 '+up):null,el('div',{class:'lgRow'+(r.me?' me':'')+(up&&i<LEAGUE_UP&&r.xp>0?' up':'')},el('b',{},String(i+1)),lookPic(r.skin,1,true),el('span',{},nickOf(r.na,r.nb)),el('em',{},r.xp+' XP'))]));
 function leagueDraw(){const B=$('lgBox');if(!B)return;B.replaceChildren();
- if(!LG){B.append(el('p',{class:'note'},'Loading the table...'));return;}
- if(LG.bad){B.append(el('p',{class:'note'},'Could not load the table. Check your connection.'),btn('Try again',()=>{LG=null;leagueDraw();leagueLoad();}));return;}
- if(LG.out){B.append(el('p',{class:'note'},'You are not in the league. Your XP and level go on as usual.'),btn('Join the league',async()=>{await metaCall('league_leave',{p_out:false});LG=null;leagueDraw();leagueLoad();},'go'));return;}
- const w=weekOf(utcDay()),now=Math.floor((prog.wx||{})[w]||0),was=Math.floor((prog.wx||{})[w-1]||0);
- B.append(el('div',{class:'lab'},LEAGUES[LG.league]+' league \u00b7 ends in '+fmtLeft(Math.max(0,LG.ends*1000-Date.now()))),leagueRows(LG.rows||[]),
-  el('p',{class:'note'},LG.league<LEAGUES.length-1?'The top '+LEAGUE_UP+' move up to '+LEAGUES[LG.league+1]+'. Nobody moves down.':'This is the highest league.'));
- if(LG.last)B.append(el('p',{class:'note'},'Last week: place '+LG.last.rank+' in '+LEAGUES[LG.last.league]+' with '+LG.last.xp+' XP'+(LG.last.up?'. You moved up!':'.')));
- B.append(el('div',{class:'lab'},'You this week'),el('p',{class:'note'},now+' XP. Last week: '+was+' XP.'+(was?(now>=was?' You are ahead of yourself!':' '+(was-now)+' to go to pass it.'):'')));
- B.append(el('div',{class:'lab'},'Friends'),(LG.friends||[]).length>1?leagueRows(LG.friends):el('p',{class:'note'},'Invite a friend from the Race screen and you will see each other here.'),btn('Leave the league',async()=>{await metaCall('league_leave',{p_out:true});LG=null;leagueDraw();leagueLoad();},'ghost lgLeave'));}
-SCR.league=B=>{$('scrT').textContent='League';if(!metaOn()){toMenu();return;}if(!cloudSt.user){B.append(signNote('Sign in to join the weekly league.'));return;}
+ if(!LG){B.append(el('p',{class:'note'},'...'));return;}
+ if(LG.bad){B.append(el('p',{class:'note'},'No connection'),btn('Try again',()=>{LG=null;leagueDraw();leagueLoad();}));return;}
+ if(LG.out){B.append(el('p',{class:'note'},'You left the league'),btn('Join',async()=>{await metaCall('league_leave',{p_out:false});LG=null;leagueDraw();leagueLoad();},'go'));return;}
+ B.append(el('div',{class:'lgHead'},el('img',{src:UIK[LG.league==0?'medal_bronze':LG.league==1?'medal_silver':'medal_gold'],alt:''}),el('b',{},LEAGUES[LG.league]),el('span',{},fmtLeft(Math.max(0,LG.ends*1000-Date.now())))));
+ if(LG.last&&LG.last.up)B.append(el('div',{class:'raceMsg'},'\u25b2 You moved up!'));
+ B.append(leagueRows(LG.rows||[],LEAGUES[LG.league+1]));
+ if((LG.friends||[]).length>1)B.append(el('div',{class:'lab'},'Friends'),leagueRows(LG.friends));
+ B.append(btn('Leave',async()=>{await metaCall('league_leave',{p_out:true});LG=null;leagueDraw();leagueLoad();},'ghost lgLeave'));}
+SCR.league=B=>{$('scrT').textContent='League';if(!metaOn()){toMenu();return;}if(!cloudSt.user){B.append(signNote('Sign in to join'));return;}
  const box=el('div',{id:'lgBox',style:'display:grid;gap:10px'});B.append(box);LG=null;leagueDraw();leagueLoad();};
+// 96-attacks.js (gameplay): The special attack of every hero look (B-1150): what flies to the target and what happens where it lands, drawn in code as pixel art. Looks only: speed, damage and judging are the same for every hero, so nobody buys an advantage. Colours come from the look, or from the notes the player wears (LOOKS in 36-meta.js).
+// little pictures: a dark, b middle, c light, o outline, . empty
+const ATK_ART={
+ shard:['....oo..........','..oobcoo........','oobbccccoooo....','abbbbccccccccoo.','oaabbbbccccoo...','..ooaabboo......','....oooo........'],
+ spike:['....o....','...oco...','...oco...','..obcco..','..obcco..','..obbco..','.oabbcco.','.oabbcco.','oaabbbcco','oaabbbbco'],
+ leaf:['....ooo..','..oobcco.','.obbbcbo.','oabbcbbo.','oabcbbo..','oaabboo..','.oooo....'],
+ moon:['....oooo....','..oobbo.....','.obbbo......','.obcbo......','obbcbo......','obbcbo......','obbccbo.....','.obbcbbo...o','.oabbccboooo','..oabbbbbbo.','...ooaaaoo..','.....ooo....'],
+ star:['...o...','..oco..','..oco..','occccco','..oco..','..oco..','...o...'],
+ note:['...ooooooo','...obcccco','...oboooco','...obo.oco','...obo.oco','.ooobooaco','obbbobbbbo','obbbobbbbo','.ooo..ooo.'],
+ bat0:['oo.........oo','obo..o.o..obo','obboobobooobo','.obbbbbbbbbo.','.obobcbcbobo.','..o.obbbo.o..','.....ooo.....'],
+ bat1:['....o...o....','....obobo....','.ooobbbbbooo.','obbbbcbcbbbbo','obobobbbobobo','oo.o.ooo.o.oo','.............'],
+ heart:['.ooo...ooo.','obbbo.obbbo','obcbbobbbbo','obcbbbbbbbo','oabbbbbbbao','.oabbbbbao.','..oabbbao..','...oabao...','....oao....','.....o.....']};
+const ATKS={
+ kit_frost:{cols:['#1c4f8a','#6bc8ff','#ffffff']},kit_ever:{cols:['#1d5a24','#5cc452','#e2ffa0']},kit_dusk:{cols:['#4a1f8c','#a868f0','#f6dcff']},
+ kit_gold:{cols:['#a05c08','#ffc23d','#fffbe0']},kit_night:{cols:['#5c0a14','#e02c3c','#ffd0c0']},kit_duet:{cols:['#a01c5c','#ff6cac','#ffe4f0'],two:['#0c5a58','#2ec4b4','#d8fff6']}};
+const atkCols=(id,fx)=>LOOKS[fx]?LOOKS[fx].ramp:ATKS[id].cols;
+// one little picture, its middle at x, y; flip: mirrored, up: upside down
+function atkArt(c,n,x,y,cols,flip,up,s=1){const A=ATK_ART[n],w=A[0].length,h=A.length,C={a:cols[0],b:cols[1],c:cols[2],o:'#1a1020'};x=Math.round(x-w*s/2);y=Math.round(y-h*s/2);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=C[A[j][i]];if(k){c.fillStyle=k;const X=flip?w-1-i:i,Y=up?h-1-j:j,x0=Math.round(X*s),y0=Math.round(Y*s);c.fillRect(x+x0,y+y0,Math.round((X+1)*s)-x0,Math.round((Y+1)*s)-y0);}}}
+const atkDot=(c,x,y,s,col)=>{c.fillStyle=col;c.fillRect(Math.round(x-s/2),Math.round(y-s/2),s,s);};
+// what flies: c canvas, x y where it is now, t seconds since it left, dir 1 to the right or -1, big: a heavy hit
+const ATK_FLY={
+ // a spear of ice with frost falling off it
+ kit_frost(c,x,y,t,dir,big,C){for(let i=1;i<8;i++)atkDot(c,x-dir*(6+i*6),y+Math.sin(i*2.4+t*20)*4+i*.6,i<4?3:2,C[i%2+1]);if(big){atkArt(c,'shard',x-dir*9,y-9,C,dir<0);atkArt(c,'shard',x-dir*9,y+9,C,dir<0);}atkArt(c,'shard',x,y,C,dir<0,false,big?2:1.5);},
+ // leaves circling each other
+ kit_ever(c,x,y,t,dir,big,C){const n=big?7:5;for(let i=0;i<n;i++){const a=t*16*dir+i*6.28/n,r=big?15:11,k=Math.floor(t*14+i)%4;atkArt(c,'leaf',x+Math.cos(a)*r,y+Math.sin(a)*r*.8,C,k%2,k>1);}for(let i=1;i<6;i++)atkDot(c,x-dir*(12+i*6),y+Math.sin(t*18+i)*7,2,C[1+i%2]);},
+ // a spinning moon that leaves stars behind
+ kit_dusk(c,x,y,t,dir,big,C){for(let i=1;i<5;i++){const px=x-dir*i*13,py=y+Math.sin(i*2+t*4)*6;if(i%2)atkArt(c,'star',px,py,C);else atkDot(c,px,py,3,C[2]);}const k=Math.floor(t*18)%4;atkArt(c,'moon',x,y,C,k==1||k==2,k>1,big?2.5:2);},
+ // a line of music: staff lines in a wave with three notes on it
+ kit_gold(c,x,y,t,dir,big,C){for(let l=-2;l<=2;l++)for(let i=0;i<22;i++){const px=x-dir*(i*2-6),py=y+l*4+Math.sin(i*.35-t*16)*4;c.globalAlpha=Math.max(0,1-i/22);atkDot(c,px,py,2,C[l?1:2]);}c.globalAlpha=1;for(let i=0;i<(big?4:3);i++)atkArt(c,'note',x-dir*i*12,y+Math.sin(i*2.1-t*16)*5-3,C,false,false,big&&!i?1.5:1);},
+ // bats
+ kit_night(c,x,y,t,dir,big,C){for(let i=1;i<7;i++)atkDot(c,x-dir*(14+i*5),y+Math.sin(i*1.7+t*9)*8,2,i%2?C[1]:'#1a1020');const N=big?[[0,0,2],[-15,-12,1],[-17,11,1],[-30,-3,1]]:[[0,0,1.5],[-14,-10,1],[-16,9,1]];N.forEach(([a,b,s],i)=>atkArt(c,'bat'+(Math.floor(t*14+i)%2),x+dir*a,y+b+Math.sin(t*20+i*2)*2,[C[0],i?'#8a3a5c':'#a84468',C[2]],false,false,s));},
+ // two ribbons round each other, a heart in front
+ kit_duet(c,x,y,t,dir,big,C){const D=ATKS.kit_duet.two;for(let i=0;i<24;i++){const px=x-dir*i*2,a=i*.36-t*18,r=(big?11:8)*Math.min(1,i/5);c.globalAlpha=Math.max(0,1-i/26);const f=Math.cos(a)>0;atkDot(c,px,y+Math.sin(a)*r*(f?1:1),3,C[f?1:0]);atkDot(c,px,y-Math.sin(a)*r,3,D[f?0:1]);}c.globalAlpha=1;atkArt(c,'heart',x+dir*3,y,C,false,false,big?2:1.5);}};
+// where it lands: k 0 to 1 (over ATK_HIT_S seconds), ground: the floor's y
+const ATK_HIT_S=.5;
+const ATK_LAND={
+ // spikes of ice shoot out of the ground, then fall apart
+ kit_frost(c,x,y,k,ground,big,C){const up=k<.25?k/.25:1,out=k>.6?(k-.6)/.4:0,N=big?[-28,-16,0,15,27]:[-17,0,16];c.save();c.beginPath();c.rect(x-60,ground-90,120,90);c.clip();N.forEach((d,i)=>{const s=d?1.5+(i%2)*.5:big?4:3,h=10*s;atkArt(c,'spike',x+d,ground-h/2+h*(1-up)+out*h,C,i%2,false,s);});c.restore();for(let i=0;i<14;i++){const a=i*.449+3.14,r=8+k*(big?46:34);if(k<.85)atkDot(c,x+Math.cos(a)*r,y+Math.sin(a)*r+k*k*22,k<.4?3:2,C[1+i%2]);}},
+ // vines whip up round the target, leaves fly
+ kit_ever(c,x,y,k,ground,big,C){const h=(big?58:46)*Math.min(1,k/.35),fade=k>.7?(1-k)/.3:1;c.globalAlpha=fade;for(let s=0;s<2;s++)for(let i=0;i<h;i+=2){const w=13*Math.sin(Math.PI*Math.min(1,i/54+.12)),px=x+Math.sin(i*.17+s*3.14)*w;atkDot(c,px,ground-i,4,'#1a1020');atkDot(c,px,ground-i,3,C[s?0:1]);if(i%12==6)atkArt(c,'leaf',px+(s?-6:6),ground-i,C,!!s);}for(let i=0;i<8;i++){const a=i*.785,r=6+k*34;atkArt(c,'leaf',x+Math.cos(a+k*2)*r,y+Math.sin(a+k*2)*r*.8,C,i%2,i%3==0);}c.globalAlpha=1;},
+ // everything is pulled in, then a ring of stars bursts out
+ kit_dusk(c,x,y,k,ground,big,C){const R=big?44:34;if(k<.35){const q=1-k/.35;for(let i=0;i<16;i++){const a=i*.393+k*9;atkDot(c,x+Math.cos(a)*R*q,y+Math.sin(a)*R*q,3,C[i%3]);}pxDisc(c,x,y,Math.round(4+(1-q)*(big?14:10)),C[0]);pxDisc(c,x,y,Math.round(2+(1-q)*6),'#1a1020');}else{const q=(k-.35)/.65;c.globalAlpha=1-q*q;for(let i=0;i<8;i++){const a=i*.785-q,r=6+q*R;atkArt(c,'star',x+Math.cos(a)*r,y+Math.sin(a)*r,C,false,false,big&&i%2?2:1);}for(let i=0;i<28;i++){const a=i*.2244;atkDot(c,x+Math.cos(a)*R*q*.7,y+Math.sin(a)*R*q*.7,3,C[1]);}if(q<.5)atkArt(c,'moon',x,y-q*20,C,false,false,2);c.globalAlpha=1;}},
+ // a pillar of light comes down from above
+ kit_gold(c,x,y,k,ground,big,C){const w=(big?46:34)*(k<.2?k/.2:k>.6?(1-k)/.4:1),top=ground-170;for(const [f,col,al] of [[1,C[1],.35],[.66,C[1],.6],[.34,C[2],.95]]){const W=Math.round(w*f/2)*2;c.globalAlpha=al;c.fillStyle=col;c.fillRect(Math.round(x-W/2),top,W,170);}c.globalAlpha=1;c.fillStyle=C[2];c.fillRect(Math.round(x-w*.75),ground-3,Math.round(w*1.5),3);for(let i=0;i<5;i++)atkArt(c,'note',x+(i-2)*(big?15:12),ground-10-((k*70+i*23)%72),C,false,false,1);},
+ // red lightning, twice, and the bats scatter
+ kit_night(c,x,y,k,ground,big,C){const on=k<.18||(k>.3&&k<.5),v=k<.25?0:1;if(on){let px=x+(v?14:-12),py=ground-150;const P=[[px,py]];for(let i=1;i<9;i++)P.push([i==8?x:x+Math.sin(i*4.7+v*2)*13,py+i*18.7]);for(const [w,col] of [[big?11:8,C[0]],[big?7:5,C[1]],[2,C[2]]])for(let i=0;i<8;i++){const [a,b]=P[i],[d,e]=P[i+1];for(let j=0;j<10;j++)atkDot(c,a+(d-a)*j/10,b+(e-b)*j/10,w,col);}pxDisc(c,x,ground-12,big?20:14,C[1]);pxDisc(c,x,ground-12,big?12:8,C[2]);}for(let i=0;i<(big?7:5);i++){const a=-2.8+i*(big?.42:.6),r=8+k*62;c.globalAlpha=1-k*k;atkArt(c,'bat'+(Math.floor(k*9+i)%2),x+Math.cos(a)*r,y+Math.sin(a)*r,[C[0],'#8a3a5c',C[2]],false,false,1);}c.globalAlpha=1;},
+ // two hearts meet and burst into small ones
+ kit_duet(c,x,y,k,ground,big,C){const D=ATKS.kit_duet.two,s=big?3:2;if(k<.3){const d=26*(1-k/.3);atkArt(c,'heart',x-d,y,C,false,false,s);atkArt(c,'heart',x+d,y,D,false,false,s);}else{const q=(k-.3)/.7;c.globalAlpha=1-q*q;for(let i=0;i<30;i++){const a=i*.2094,r=10+q*(big?44:32);atkDot(c,x+Math.cos(a)*r,y+Math.sin(a)*r,3,i%2?C[1]:D[1]);}for(let i=0;i<(big?10:7);i++){const a=i*6.28/(big?10:7)-1.57,r=6+q*36;atkArt(c,'heart',x+Math.cos(a)*r,y+Math.sin(a)*r-q*8,i%2?D:C);}c.globalAlpha=1;}}};
+// whose attack a shot is: my look, or the other hero's in a duel; '' for the usual note (no look, a party member, a helper's shot)
+const shotSkin=s=>{if(s.vis||s.pt||(s.n!='x7a'&&s.o.type!='duel'))return '';const id=s.own===false?(RACE?RACE.opp.skin:''):wearing('skin');return ATKS[id]?id:'';};
+const lands=[];let atkNow='';// lands: attacks that have just arrived; atkNow: set while a shot of a look hits, so the usual orange blast is left out
+function atkLand(s,fn){const id=shotSkin(s);atkNow=id;fn();atkNow='';if(id)lands.push({id,x:s.o.x,y:s.o.type=='note'||s.o.type=='core'?s.o.y:FY-30,t:0,big:s.n=='x7f'||s.mult>1,cols:atkCols(id,s.own===false?'':wearing('fx'))});}
+function atkStep(dt){for(const l of lands)l.t+=dt;for(let i=lands.length-1;i>=0;i--)if(lands[i].t>=ATK_HIT_S)lands.splice(i,1);}
+function atkShot(s){const id=shotSkin(s);if(!id)return false;ATK_FLY[id](g,s.x,s.y,s.t,s.own===false?-1:1,s.n=='x7f'||s.mult>1,atkCols(id,s.own===false?'':wearing('fx')));return true;}
+function atkDraw(){for(const l of lands)ATK_LAND[l.id](g,Math.round(l.x),l.y,l.t/ATK_HIT_S,Math.max(FY,l.y),l.big,l.cols);}
 // 99-start.js (shared): Startup calls and the boot reveal; window.__m (used by the tests). Must stay the LAST file.
 
 linkRead();cloudInit();initMidiIfAllowed();// B-1013: the Connect MIDI button lives only in Settings
@@ -4501,7 +4631,7 @@ requestAnimationFrame(frame);
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={metaOn,metaSync,metaFreeze,metaEv,metaDraw,qToday,qList,questPick,xpLevel,xpFor,xpAdd,weekOf,utcDay,raceCode,raceRead,raceStart,raceAuto,raceSrc,lookStrip,heroSkin,nickOf,linkOpen,get WAL(){return WAL;},get RACE(){return RACE;},get ROOM(){return ROOM;},get linkLast(){return LINK_LAST;},im,earStart,EAR,earPick,earOn,buddySync,homeBuddySpot,hbAt,get OXY(){return [OX,OY,LW]},CHAPTERS,badgeChord,dayNum,buddyGoal,get hb(){return HB},celeAdd,celeShow,celeInfo,shareCard,drawCard,bossCardSpec,celeCardSpec,skRisk,bstate,endPanel,get card(){return CARD;},stageCleared,chBeaten,storyLock,offerDue,offerAuto,trialLeft,trialOver,trialInit,launchLeft,fmtLeft,LAUNCH_END,PWORLDS,cloudFeedback,playersText,PLAYERS_MIN,premWait,premium,needsPremium,premSt,payOn,payBuy,premCheck,premRestore,PAY,weakList,wkRemove,wkMastered,cloudSt,cloudOn,mergeProgress,cloudSync,cloudDirty,cloudStageClear,cloudEvent,nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachLeave,coachSay,hintFor,nextStory,firstRun,levelAsk,goalAsk,pops,stageDone,a2hShow,a2hDue,get a2hEvt(){return a2hEvt;},set a2hEvt(v){a2hEvt=v;},isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={SHOP,tryLook(id){tryOn=id;},ATKS,ATK_FLY,ATK_LAND,atkCols,shotSkin,lands,metaOn,metaSync,metaFreeze,metaEv,metaDraw,qToday,qList,questPick,xpLevel,xpFor,xpAdd,weekOf,utcDay,raceCode,raceRead,raceStart,raceAuto,raceSrc,lookStrip,heroSkin,nickOf,linkOpen,get WAL(){return WAL;},get RACE(){return RACE;},get ROOM(){return ROOM;},get linkLast(){return LINK_LAST;},im,earStart,EAR,earPick,earOn,buddySync,homeBuddySpot,hbAt,get OXY(){return [OX,OY,LW]},CHAPTERS,badgeChord,dayNum,buddyGoal,get hb(){return HB},celeAdd,celeShow,celeInfo,shareCard,drawCard,bossCardSpec,celeCardSpec,skRisk,bstate,endPanel,get card(){return CARD;},stageCleared,chBeaten,storyLock,offerDue,offerAuto,trialLeft,trialOver,trialInit,launchLeft,fmtLeft,LAUNCH_END,PWORLDS,cloudFeedback,playersText,PLAYERS_MIN,premWait,premium,needsPremium,premSt,payOn,payBuy,premCheck,premRestore,PAY,weakList,wkRemove,wkMastered,cloudSt,cloudOn,mergeProgress,cloudSync,cloudDirty,cloudStageClear,cloudEvent,nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachLeave,coachSay,hintFor,nextStory,firstRun,levelAsk,goalAsk,pops,stageDone,a2hShow,a2hDue,get a2hEvt(){return a2hEvt;},set a2hEvt(v){a2hEvt=v;},isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>

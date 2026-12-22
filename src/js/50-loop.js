@@ -20,7 +20,7 @@ function judge(dt){
  const dist=f.x-TX-20;
  const win=f.type=='note'||f.type=='swing'?250:STAGES[G.stage].v*2.1;
  // signs can be played as soon as they are on screen (not only when close); falling notes and swings keep their short window
- const early=f.type!='note'&&f.type!='swing'&&f.x<W-24;
+ const early=f.type!='note'&&f.type!='swing'&&(f.x<W-24||raceOn());
  if((dist<win||early)&&G.armed!==f){G.armed=f;f.armT=T;f.win=Math.max(win,dist);}
  if(G.armed===f){hint=new Set(f.ch.pcs);
   if(G.mode=='micstage')return;// B-1049: the mic check (mc in 25-mic.js) hears the chord, not the judge
@@ -72,15 +72,16 @@ function update(rdt){
  const S=STAGES[Math.min(G.stage,2)];
  // first time ever: the world waits at the first two signs until the chord is played
  G.hold=G.state=='play'&&G.obs.some(o=>(o.tut||G.run.stop)&&o.st=='come'&&o.x<=TX+130);// B-1036: with "Stop on each chord" (practice) every sign waits like the first two ever do
- const v=(G.state=='play'&&!G.hold)||(G.state=='cage'&&G.ev&&G.ev.x>TX+210)?S.v:0;G.vNow=v;
- G.dist+=v*dt;G.runPh+=dt*12*Math.min(1.25,v/78);
+ const v=!raceOn()&&((G.state=='play'&&!G.hold)||(G.state=='cage'&&G.ev&&G.ev.x>TX+210))?S.v:0;G.vNow=v;
+ G.dist+=G.vNow*dt;G.runPh+=dt*12*Math.min(1.25,v/78);
  beatTick();
  if(G.state=='play'){
+  if(raceOn())duelSpawn();
   if(G.run.warp){const j=G.done>=Math.ceil(S.n/2)?1:0;if(j!=G.stageHalf)setStageWorld(G.stage,j);}
   const trav=(VX1+40-TX-20)/S.v,come=G.obs.filter(o=>o.st=='come').length;
   if(!G.nextArr)G.nextArr=qBeat(T+trav);
   if(G.hold)G.nextArr+=dt;else if(G.wasHold)G.nextArr=qBeat(G.nextArr);G.wasHold=G.hold;
-  if(T>=G.nextArr-trav&&G.done+come<S.n){spawn(G.nextArr);let gb=S.gb[G.gi++%S.gb.length];if(!G.queue.length&&G.src)G.queue=[...G.src()];const lo=G.obs[G.obs.length-1],nx=G.queue[0];if(lo&&lo.ch&&nx){const need=signW(lo.ch.name)/2+signW(nx)/2+14;gb=Math.max(gb,Math.ceil(need/(S.v*BEAT)));}G.nextArr+=gb*BEAT;if(G.run.warp&&!G.metro)warpTempo();}
+  if(!raceOn()&&T>=G.nextArr-trav&&G.done+come<S.n){spawn(G.nextArr);let gb=S.gb[G.gi++%S.gb.length];if(!G.queue.length&&G.src)G.queue=[...G.src()];const lo=G.obs[G.obs.length-1],nx=G.queue[0];if(lo&&lo.ch&&nx){const need=signW(lo.ch.name)/2+signW(nx)/2+14;gb=Math.max(gb,Math.ceil(need/(S.v*BEAT)));}G.nextArr+=gb*BEAT;if(G.run.warp&&!G.metro)warpTempo();}
   for(const o of G.obs){o.x-=v*dt;if(o.type=='imp'&&o.st=='come'&&v>0)o.x-=20*dt;if(o.kb){o.x+=o.kb*dt*8;o.kb=Math.max(0,o.kb-dt*60);}}
   judge(dt);
   for(const o of G.obs)if(o.st!='come'&&!o.counted){o.counted=true;G.done++;}
@@ -126,10 +127,11 @@ function stepHelpers(dt){
 function stepFx(dt){
  if(G.world=='forest'||G.world=='indigo'||G.world=='jazz')stepRain(dt);
  for(const s of shots){s.t+=dt;const tx=s.o.x,ty=s.o.type=='note'||s.o.type=='core'?s.o.y:FY-30;const sp=s.n=='x7h'?900:520;const dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy);
-  if(s.n=='x7h'){s.tx=tx;s.ty=ty;if(s.t>.25){s.done=1;hitTarget(s.o,s.c,s.mult,s);}}
-  else if(d<sp*dt+6){s.done=1;hitTarget(s.o,s.c,s.mult,s);}
-  else{s.x+=dx/d*sp*dt;s.y+=dy/d*sp*dt;if(Math.random()<.8)parts.push({x:s.x,y:s.y+(Math.random()-.5)*8,vx:-40-Math.random()*40,vy:(Math.random()-.5)*30,life:.35,dl:2.9,ng:1,col:s.n=='x7f'?'#9fd3ff':Math.random()<.5?fxCols(['#ffd56b'])[0]:'#fff4dc',sz:2});}}
+  if(s.n=='x7h'){s.tx=tx;s.ty=ty;if(s.t>.25){s.done=1;atkLand(s,()=>hitTarget(s.o,s.c,s.mult,s));}}
+  else if(d<sp*dt+6){s.done=1;atkLand(s,()=>hitTarget(s.o,s.c,s.mult,s));}
+  else{s.x+=dx/d*sp*dt;s.y+=dy/d*sp*dt;if(!shotSkin(s)&&Math.random()<.8)parts.push({x:s.x,y:s.y+(Math.random()-.5)*8,vx:-40-Math.random()*40,vy:(Math.random()-.5)*30,life:.35,dl:2.9,ng:1,col:s.n=='x7f'?'#9fd3ff':Math.random()<.5?fxCols(['#ffd56b'])[0]:'#fff4dc',sz:2});}}
  for(let i=shots.length-1;i>=0;i--)if(shots[i].done)shots.splice(i,1);
+ atkStep(dt);
  for(const f of fx)f.t+=dt;for(let i=fx.length-1;i>=0;i--){const f=fx[i];if(f.t*f.fps>=META[f.n].n)fx.splice(i,1);}
  for(const p of parts){p.life-=dt*(p.dl||1.3);if(!p.ng)p.vy+=200*dt;if(p.note){p.vy-=8*dt;p.x+=Math.sin(T*4+p.ph)*24*dt;}if(p.streak){p.vx*=1-Math.min(1,dt*6);p.vy*=1-Math.min(1,dt*6);}p.x+=p.vx*dt;p.y+=p.vy*dt;}for(let i=parts.length-1;i>=0;i--)if(parts[i].life<=0)parts.splice(i,1);
  for(const p of pops){p.life-=dt*.8;p.y-=20*dt;}for(let i=pops.length-1;i>=0;i--)if(pops[i].life<=0)pops.splice(i,1);

@@ -157,7 +157,10 @@ for f in sorted(glob.glob(AS+'/sal/*.mp3')):
 UI={}
 for f in sorted(glob.glob(PL+'/ui_kit/*.png'))+sorted(glob.glob(PL+'/ui_kit2/*.png')):
     if 'preview' in f: continue
-    b2=io.BytesIO();Image.open(f).convert('RGBA').save(b2,'PNG',optimize=True);UI[os.path.basename(f)[:-4]]='data:image/png;base64,'+base64.b64encode(b2.getvalue()).decode()
+    b2=io.BytesIO();im_=Image.open(f).convert('RGBA')
+    if os.path.basename(f).startswith('btn_'):# B-1148: the face of a button sat above the middle of its picture (thick lower edge, three empty rows), so centred text looked low: now the face is the middle
+        c_=Image.new('RGBA',(im_.width,30));c_.paste(im_.crop((0,0,im_.width,29)),(0,1));im_=c_
+    im_.save(b2,'PNG',optimize=True);UI[os.path.basename(f)[:-4]]='data:image/png;base64,'+base64.b64encode(b2.getvalue()).decode()
 for f in sorted(glob.glob(PL+'/map/*.png')):# B-1042: story map art (gates, cloud, ground and road tiles), in the core bundle so the map never shows missing art
     b2=io.BytesIO();Image.open(f).convert('RGBA').save(b2,'PNG',optimize=True);UI['map_'+os.path.basename(f)[:-4]]='data:image/png;base64,'+base64.b64encode(b2.getvalue()).decode()
 for k,v in REMIX_UI.items():

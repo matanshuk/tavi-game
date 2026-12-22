@@ -12,7 +12,7 @@
 
 
 ### M-2 · Multiplayer
-- **Preview built (Matan, 2026-12-22), only for admins:** B-1143 (challenge link) and B-1144 (live race, automatic opponents).
+- **Preview built (Matan, 2026-12-22), only for admins:** B-1143 (challenge link) and B-1144 (live duel, automatic opponents).
 - **What and why:** playing with or against other people, to make practice social and give a reason to come back.
 - **Depends on:** M-1 (accounts and a server).
 - **Open questions:**

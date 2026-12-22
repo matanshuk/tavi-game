@@ -2,11 +2,13 @@
 //  - only an admin has the button; a guest, a player and an admin with it off see nothing new, count nothing and send nothing
 //  - XP for right chords and a first stage, levels pay coins, the same stage pays less; quests, the swap, the box, a streak freeze
 //  - the shop: try on, buy, wear (the hero is drawn in it), not enough coins, a test coin pack
-//  - the race: a link from a friend, an automatic opponent when nobody answers, a live room between two pages, a player leaving, "Find a player" between two pages
+//  - every hero look has its own attack (B-1150)
+//  - the duel: a link from a friend, an automatic opponent when nobody answers, a knock-out, a live room between two pages with one result, a player leaving, "Find a rival" between two pages
 //  - invite and room links, the league, no sideways scroll on the new screens
 // Usage: node tests/browser/meta.js [part]     parts: gate | play | shop | race | live
 require('./guard');
 const path = require('path'), { chromium } = require('playwright'), mock = require('./cloudMock');
+const centre = '(' + require('./centre').toString() + ')()';
 const URL_ = 'file://' + path.resolve(__dirname, '..', '..', 'index.html');
 const fails = [], errs = [], only = process.argv[2];
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails.push(m); };
@@ -42,6 +44,7 @@ const parts = {
       for (const big of [false, true]) { await p.evaluate(x => document.documentElement.classList.toggle('big', x), big);
         for (const k of ['menu', 'club', 'shop', 'online', 'league']) { await p.evaluate(k => k === 'menu' ? __m.toMenu() : __m.openScr(k), k); await p.waitForTimeout(150);
           const r = await p.evaluate(k => { const P = document.querySelector((k === 'menu' ? '#menu' : '#scr') + ' .panel'), R = P.getBoundingClientRect(), out = []; for (const e of P.querySelectorAll('button,b,small,em,p,h2,input,.lgRow')) { const q = e.getBoundingClientRect(); if (q.width && (q.left < R.left - 1 || q.right > R.right + 1)) out.push(e.className || e.textContent.slice(0, 20)); if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth && getComputedStyle(e).display !== 'inline') out.push('cut: ' + e.textContent.slice(0, 24)); if (e.textContent && !e.children.length && parseFloat(getComputedStyle(e).fontSize) < 12) out.push('small: ' + e.textContent.slice(0, 20)); } return out; }, k);
+          r.push(...(await p.evaluate(centre)).map(x => x.join(' ')));
           ok(!r.length, size.width + 'x' + size.height + (big ? ' large text' : '') + ' ' + k + ': everything inside, readable ' + r.slice(0, 4).join(' | ')); } }
       await ctx.close(); }
   },
@@ -79,32 +82,40 @@ const parts = {
     const c0 = await p.evaluate(() => __m.WAL.coins); await p.locator('.packs button').first().click(); await p.waitForFunction(c => __m.WAL.coins === c + 100, c0); ok(true, 'a test coin pack adds coins');
     ok(await it('kit_duet').locator('button').count() === 0 && await it('kit_night').locator('button').count() === 0, 'the invite and box looks have no price');
     await p.evaluate(() => __m.openScr('league')); await p.waitForSelector('.lgRow'); ok(await p.locator('.lgRow.me').count() === 2, 'the league shows both tables with me in them');
-    await p.click('.lgLeave'); await p.waitForFunction(() => /not in the league/.test(document.getElementById('lgBox').textContent)); ok(true, 'leaving the league'); await ctx.close();
+    await p.click('.lgLeave'); await p.waitForFunction(() => /left the league/.test(document.getElementById('lgBox').textContent)); ok(true, 'leaving the league'); // B-1150: every hero look has its own attack; it flies in a run, lands, and is as fast as the usual note
+    ok(await p.evaluate(() => __m.SHOP.filter(s => s.kind === 'skin').every(s => __m.ATKS[s.id] && __m.ATK_FLY[s.id] && __m.ATK_LAND[s.id])), 'every hero look has an attack');
+    await p.evaluate(() => __m.begin({ mode: 'story', ch: 1, how: 'play', stage: 0 })); await p.waitForFunction(() => __m.G.state === 'play');
+    for (const id of await p.evaluate(() => Object.keys(__m.ATKS))) { await p.evaluate(id => { __m.WAL.skin = id; __m.lands.length = 0; window.__n = __m.G.stats.ok; window.__l = 0; }, id); const n = await p.evaluate(() => __m.G.stats.ok);
+      for (const t = Date.now(); Date.now() - t < 20000 && await p.evaluate(() => __m.G.stats.ok) <= n;) { await playOne(p); await p.waitForTimeout(40); }
+      const hit = await p.waitForFunction(id => __m.lands.some(l => l.id === id), id, { polling: 16, timeout: 4000 }).then(() => 1, () => 0); ok(hit, id + ': its attack lands'); if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/atk_' + id + '.png' }); }
+    await ctx.close();
   },
   async race() {
     const code = await (async () => { const { p, ctx } = await open(); const c = await p.evaluate(() => __m.raceCode({ seed: 99, tier: 0, inp: 'keys', a: 7, b: 8, skin: 'kit_frost', r: [20, 45, 80] })); await ctx.close(); return c; })();
-    const { p, ctx } = await open({}, {}, URL_ + '?race=' + code); await p.waitForSelector('.raceVs'); ok(/3 chords in a minute/.test(await p.textContent('.raceVs')) && !(await p.evaluate(() => location.search)), 'a friend\'s link opens the challenge and leaves the address bar');
-    await p.locator('#scrB .go').click(); await p.waitForFunction(() => __m.RACE && __m.RACE.st === 'count'); await playOne(p); ok(await p.evaluate(() => __m.RACE.me.length) === 0, 'nothing counts before the start');
-    await inRace(p); await playN(p, 5, () => __m.RACE.me.length); let r = await p.evaluate(() => ({ me: __m.RACE.me, on: __m.RACE.on, hud: document.getElementById('raceMe').textContent, miss: __m.G.stats.miss })); ok(r.me.length === 5 && r.miss === 0, 'right chords count ' + JSON.stringify(r));
+    const { p, ctx } = await open({}, {}, URL_ + '?race=' + code); await p.waitForSelector('.duelVs'); ok(!(await p.evaluate(() => location.search)), 'a friend\'s link opens the duel and leaves the address bar');
+    await p.locator('#scrB .go').click(); await p.waitForFunction(() => __m.RACE && __m.RACE.st === 'count'); if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/count.png' }); await playOne(p); ok(await p.evaluate(() => __m.RACE.me.length) === 0, 'nothing counts before the start');
+    await inRace(p); await playN(p, 5, () => __m.RACE.me.length); let r = await p.evaluate(() => ({ me: __m.RACE.me, s: __m.RACE.s, bar: document.querySelector('#raceHud .op .dB i').style.width })); ok(r.me.length === 5 && r.s.hp[1] < 100 && r.bar === r.s.hp[1] + '%', 'right chords hit the other hero ' + JSON.stringify(r));
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/race.png' });
-    await finish(p); await shown(p); r = await p.evaluate(() => [document.getElementById('oT').textContent, document.getElementById('oS').textContent, !!document.getElementById('xpRes')]); ok(r[0] === 'You win!' && /got 3, you got 5/.test(r[1]) && r[2], 'the result: ' + r.join(' / '));
+    await finish(p); await shown(p); r = await p.evaluate(() => [document.getElementById('oT').textContent, document.querySelectorAll('.dRes .dW').length, !!document.getElementById('xpRes')]); ok(r[0] === 'You win!' && r[1] === 2 && r[2], 'the result: ' + r.join(' / '));
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/result.png' });
-    await p.click('#raceShare'); await p.waitForFunction(() => __m.linkLast); r = await p.evaluate(() => __m.raceRead(new URL(__m.linkLast).searchParams.get('race'))); ok(r && r.seed === 99 && r.r.length === 5, 'my run goes into a link of its own');
+    await p.click('#raceShare'); await p.waitForFunction(() => __m.linkLast); r = await p.evaluate(() => __m.raceRead(new URL(__m.linkLast).searchParams.get('race'))); ok(r && r.seed === 99 && r.r.length === 5, 'my duel goes into a link of its own');
     // nobody around: an opponent joins by itself, and the page never says what it is
-    await p.evaluate(() => { __m.toMenu(); __m.openScr('online'); }); await p.click('.raceFindBtn'); await p.waitForSelector('#raceFind'); await p.waitForFunction(() => __m.RACE && __m.RACE.kind === 'auto', null, { timeout: 12000 }); await inRace(p);
-    r = await p.evaluate(() => ({ n: __m.RACE.opp.r.length, name: document.getElementById('raceOpN').textContent, bot: /\b(bot|computer|CPU)\b/i.test(document.body.innerText) })); ok(r.n >= 4 && r.n <= 40 && /^\w+ \w+$/.test(r.name) && !r.bot, 'an opponent after the search ' + JSON.stringify(r));
-    await finish(p); await shown(p); await p.click('#raceAgain'); await p.waitForFunction(() => __m.RACE && !__m.RACE.shown); ok(true, 'rematch'); await p.evaluate(() => __m.toMenu()); ok(await p.evaluate(() => !__m.RACE && document.getElementById('raceHud').hidden), 'leaving ends the race'); await ctx.close();
+    await p.evaluate(() => { __m.toMenu(); __m.openScr('online'); }); await p.click('.raceFindBtn'); await p.waitForSelector('.duelVs.wait'); await p.waitForFunction(() => __m.RACE && __m.RACE.kind === 'auto', null, { timeout: 12000 }); await inRace(p);
+    r = await p.evaluate(() => ({ n: __m.RACE.opp.r.length, bot: /\b(bot|computer|CPU)\b/i.test(document.body.innerText) })); ok(r.n >= 4 && r.n <= 45 && !r.bot, 'an opponent after the search ' + JSON.stringify(r));
+    // a knock-out: enough hits end it before the minute is over, and both heroes show it
+    await p.evaluate(() => { __m.RACE.opp.r = []; __m.RACE.t0 -= 30000; for (let i = 1; i <= 20; i++) __m.RACE.me.push(i * 10); }); await p.waitForFunction(() => __m.RACE.st === 'end' && document.getElementById('raceBig').textContent === 'K.O.'); if (process.env.SHOT) { await p.waitForTimeout(900); await p.screenshot({ path: process.env.SHOT + '/ko.png' }); } ok(await p.evaluate(() => __m.RACE.s.hp.join()) === '100,0', 'a knock-out ends the duel');
+    await shown(p); await p.click('#raceAgain'); await p.waitForFunction(() => __m.RACE && !__m.RACE.shown); ok(true, 'rematch'); await p.evaluate(() => __m.toMenu()); ok(await p.evaluate(() => !__m.RACE && document.getElementById('raceHud').hidden), 'leaving ends the duel'); await ctx.close();
     const i = await open({}, {}, URL_ + '?inv=ABCDEF12'); await i.p.waitForSelector('.raceMsg'); ok(/You joined/.test(await i.p.textContent('.raceMsg')) && i.S.metaCalls.some(c => c[0] === 'meta_join' && c[1].p_code === 'ABCDEF12'), 'an invite link joins the friend'); await i.ctx.close();
   },
   async live() {
-    const hub = new Map(), A = await open({ hub, meta: { na: 0, nb: 0 } }); await A.p.evaluate(() => __m.openScr('online')); await A.p.click('text=Open a room'); await A.p.waitForSelector('.roomCode'); const code = await A.p.textContent('.roomCode');
+    const hub = new Map(), A = await open({ hub, meta: { na: 0, nb: 0 } }); await A.p.evaluate(() => __m.openScr('online')); await A.p.click('text=Play a friend'); await A.p.waitForSelector('.roomCode'); const code = await A.p.textContent('.roomCode');
     const B = await open({ hub, meta: { na: 10, nb: 10, skin: 'kit_gold' } }, {}, URL_ + '?room=' + code); await Promise.all([inRace(A.p), inRace(B.p)]);
-    let r = await Promise.all([A.p, B.p].map(p => p.evaluate(() => [__m.RACE.seed, __m.RACE.opp.a, __m.front() && __m.front().ch.name]))); ok(r[0][0] === r[1][0] && r[0][1] === 10 && r[1][1] === 0, 'a room by link: both race on the same chords ' + JSON.stringify(r));
-    await playN(A.p, 4, () => __m.RACE.me.length); await playN(B.p, 2, () => __m.RACE.me.length); await B.p.waitForFunction(() => __m.RACE.on === 4); ok(true, 'each sees the other\'s count');
-    await Promise.all([finish(A.p), finish(B.p)]); await Promise.all([shown(A.p), shown(B.p)]); r = await Promise.all([A.p, B.p].map(p => p.textContent('#oS'))); ok(/got 2, you got 4/.test(r[0]) && /got 4, you got 2/.test(r[1]), 'both see the same result: ' + r.join(' / '));
-    await A.p.locator('.raceSay button').first().click(); await B.p.waitForFunction(() => /Good game/.test(document.getElementById('raceSaid').textContent)); ok(true, 'a ready phrase arrives');
+    let r = await Promise.all([A.p, B.p].map(p => p.evaluate(() => [__m.RACE.seed, __m.RACE.opp.a]))); ok(r[0][0] === r[1][0] && r[0][1] === 10 && r[1][1] === 0, 'a room by link: both race on the same chords ' + JSON.stringify(r));
+    await playN(A.p, 4, () => __m.RACE.me.length); await playN(B.p, 2, () => __m.RACE.me.length); await B.p.waitForFunction(() => __m.RACE.opp.r.length >= 4 && __m.RACE.s.hp[0] < 100); ok(true, 'each sees the other\'s hits');
+    await Promise.all([finish(A.p), finish(B.p)]); await Promise.all([shown(A.p), shown(B.p)]); r = await Promise.all([A.p, B.p].map(p => p.evaluate(() => [__m.RACE.s.hp, document.getElementById('oT').textContent]))); ok(r[0][0].join() === [...r[1][0]].reverse().join() && r[0][1] === 'You win!' && r[1][1] === 'So close!', 'both see the same result: ' + JSON.stringify(r));
+    await A.p.locator('.raceSay button').first().click(); await B.p.waitForFunction(() => document.getElementById('raceSaid').textContent); ok(true, 'a ready reaction arrives');
     await A.p.click('#raceAgain'); await B.p.click('#raceAgain'); await Promise.all([inRace(A.p), inRace(B.p)]); ok(await A.p.evaluate(() => __m.RACE.me.length === 0), 'the rematch starts on both');
-    await B.p.evaluate(() => __m.toMenu()); await A.p.waitForFunction(() => __m.RACE.gone); await finish(A.p); await shown(A.p); ok(/They left/.test(await A.p.textContent('#oS')), 'a player who leaves is told of, the race goes on');
+    await B.p.evaluate(() => __m.toMenu()); await A.p.waitForFunction(() => __m.RACE.gone); await shown(A.p); ok(/They left/.test(await A.p.textContent('#oS')) && await A.p.textContent('#oT') === 'You win!', 'whoever stays wins when the other one leaves');
     for (const x of [A, B]) await x.p.evaluate(() => { __m.toMenu(); __m.openScr('online'); }); await A.p.click('.raceFindBtn'); await B.p.click('.raceFindBtn'); await Promise.all([A.p, B.p].map(p => p.waitForFunction(() => __m.RACE, null, { timeout: 12000 })));
     r = await Promise.all([A.p, B.p].map(p => p.evaluate(() => __m.RACE.kind))); ok(r.join() === 'live,live', '"Find a player" puts two waiting players together ' + r); await A.ctx.close(); await B.ctx.close();
   },
