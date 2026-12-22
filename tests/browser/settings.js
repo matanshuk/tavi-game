@@ -8,7 +8,7 @@
 require('./guard');
 const path=require('path');
 const {chromium}=require('playwright');
-const URL='file://'+path.resolve(__dirname,'..','..','index.html');
+let URL; // http, so saved settings survive a reload (see url in ios.js)
 const fails=[],errs=[];
 const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails.push(msg);};
 async function open(b,{init,midi}={}){
@@ -20,6 +20,7 @@ async function open(b,{init,midi}={}){
   await p.goto(URL);await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});
   return p;}
 (async()=>{
+  URL = await require('./ios').url(true);
   const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
 
   // ---- B-1010 ----

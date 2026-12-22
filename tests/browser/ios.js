@@ -71,9 +71,10 @@ function install() {   // runs inside the page, before the game
 // the address of the built game: file:// in Chromium; WebKit refuses the manifest and scripts from file:// (origin null), so it gets a tiny local http server
 let srv = null;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/json' };
-const url = async () => {
+// keep: always over http. Under load Chromium can lose localStorage when a file:// page is loaded again (about 1 in 3; never over http), so a test that reloads and expects saved settings needs url(true)
+const url = async keep => {
   const root = path.resolve(__dirname, '..', '..'), file = process.env.PAGE || path.join(root, 'index.html');
-  if (engine() !== 'webkit') return 'file://' + file;
+  if (!keep && engine() !== 'webkit') return 'file://' + file;
   const dir = path.dirname(file);
   srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(dir, u === '/' ? path.basename(file) : u);
     if (!f.startsWith(dir) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
