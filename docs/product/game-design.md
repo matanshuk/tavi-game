@@ -81,7 +81,7 @@ Off for players until `META_LIVE` (page) and `meta_live()` (server) are both tru
 - **Shop:** hero looks 150 to 600 coins, note effects 300 and 600; one item a day is 20% off. One look comes only from a box, one only from bringing a friend.
 - **Duel:** two heroes face each other, both get the same chords, each on their own level. Every right chord hits the other hero. Playing fast hits harder, every 5th in a row is a heavy hit (double), and whoever is nearly out hits harder too, so it stays open to the end. No health left = K.O.; after 60 seconds the healthier one wins. A wrong chord costs only time. A harder level and the mic hit a bit harder, so players of different levels can meet. By link at any time, live in a room, or with whoever is searching; an automatic opponent joins when nobody does, and its strength follows the player (about 6 wins in 10). Numbers: `DUEL` in `src/js/36-meta.js`.
 - **Attacks of the looks:** every hero look attacks in its own way (ice, leaves, moon, light, bats, hearts). It only looks different: speed and damage are the same for everybody, so nothing bought helps to win.
-- **Little text (Matan):** these screens explain themselves by pictures: no sentences under titles, no hints. The one text kept behind a "?" is what the box can hold.
+- **Little text (Matan):** these screens explain themselves by pictures: no sentences under titles, no hints. The one text kept behind a "?" is what the box can hold. The same goes for Practice, Free practice, Ear training and Challenges. No phone emoji anywhere: small pictures are pixel art (`pxIcon`).
 - **League:** weekly, up to 15 in a group, the top 3 move up, nobody moves down; leaving is one tap.
 
 ## Saved data

@@ -63,7 +63,7 @@ const boxLeft=k=>!!WAL&&(WAL.day!=utcDay()||!(WAL.boxes||[]).includes(k));// WAL
 let boxBusy=false;
 async function boxOpen(kind){if(boxBusy)return;boxBusy=true;const g=await metaCall('meta_box',{p_kind:kind});boxBusy=false;
  if(!g||g.error){if(g&&/already/.test(g.error))await metaCall('meta_state');metaToast('The box','Try again later',UIK.medal_bronze);metaDraw();return;}
- const s=g.item&&SHOP.find(x=>x.id==g.item),lines=['+'+(g.got+(g.dup?60:0))+' coins'];if(g.freeze)lines.push('\u2744 Streak freeze');if(s&&!g.dup)lines.push(s.n+'!');
+ const s=g.item&&SHOP.find(x=>x.id==g.item),lines=['+'+(g.got+(g.dup?60:0))+' coins'];if(g.freeze)lines.push('Streak freeze');if(s&&!g.dup)lines.push(s.n+'!');
  boxShow(lines,s&&!g.dup?s:null);}
 // the chest opens over the screen (the overlay of the celebrations)
 function boxShow(lines,s){$('celT').textContent='Box open!';$('celS').textContent=lines.join(' \u00b7 ');$('celM').textContent='';if(s)$('celM').append(lookPic(s.id,2));$('celShare').hidden=true;
@@ -77,7 +77,10 @@ $('pvBtn').onclick=()=>{opt.preview=!opt.preview;saveOpt();metaSync();hubInfo();
 $('metaBar').onclick=()=>{ensureAudio();openScr('club');};
 // ---------- the "Your journey" screen: level, quests, box, and the way to the shop, the races and the league ----------
 const signNote=t=>cloudSt.user?el('p',{class:'note'},'Loading...'):el('div',{class:'signNote'},el('p',{class:'note'},t),btn('Sign in with Google',cloudSignIn,'go'));
-const chestPic=()=>{const c=el('canvas',{class:'chestPic',width:32,height:28}),x=c.getContext('2d');x.imageSmoothingEnabled=false;const d=()=>{const m=META.chest;if(im.chest&&m){const k=28/(m.by-m.ty);x.drawImage(im.chest,0,m.ty,m.fw,m.by-m.ty,16-m.fw*k/2,0,m.fw*k,28);}};d();if(!im.chest)ready.then(d);return c;};
+// the drawn part of a strip's first frame (the shut chest is lower than the open one, so the strip's own box would put it under the middle)
+let chestBox=null;
+function inkBox(i,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(i,0,0,w,h,0,0,w,h);const d=x.getImageData(0,0,w,h).data;let l=w,t=h,r=0,b=0;for(let j=0;j<h;j++)for(let q=0;q<w;q++)if(d[(j*w+q)*4+3]>40){l=Math.min(l,q);r=Math.max(r,q+1);t=Math.min(t,j);b=Math.max(b,j+1);}return r>l?[l,t,r,b]:[0,0,w,h];}
+const chestPic=()=>{const c=el('canvas',{class:'chestPic',width:32,height:28}),x=c.getContext('2d');x.imageSmoothingEnabled=false;const d=()=>{const m=META.chest;if(!im.chest||!m)return;const [l,t,r,b]=chestBox||(chestBox=inkBox(im.chest,m.fw,m.fh)),k=Math.min(32/(r-l),28/(b-t));x.drawImage(im.chest,l,t,r-l,b-t,Math.round(16-(r-l)*k/2),Math.round(14-(b-t)*k/2),Math.round((r-l)*k),Math.round((b-t)*k));};d();if(!im.chest)ready.then(d);return c;};
 SCR.club=B=>{$('scrT').textContent='Your journey';if(!metaOn()){toMenu();return;}const L=qList(),dn=qDone(),q=qToday();
  B.append(el('div',{class:'clubTop'},xpBar(prog.xp||0),WAL?coinEl(WAL.coins):null));
  B.append(el('div',{class:'quests'},...L.map(o=>el('div',{class:'quest'+(o.at>=o.n?' done':''),'data-q':o.id},el('b',{},o.t),el('span',{class:'xpT'},el('i',{style:'width:'+o.at/o.n*100+'%'}),el('em',{},o.at>=o.n?'\u2713':o.at+' / '+o.n)),
@@ -85,8 +88,8 @@ SCR.club=B=>{$('scrT').textContent='Your journey';if(!metaOn()){toMenu();return;
  if(!cloudSt.user)B.append(signNote('Sign in to open the box'));
  else if(WAL){const bx=(k,t,ready,why)=>{const b=btn(el('span',{class:'bxT'},chestPic(),el('span',{},t,why?el('small',{},why):null)),()=>boxOpen(k),ready?'go':'ghost');b.disabled=!ready;b.dataset.box=k;return b;},bl=boxLeft('box'),pl=boxLeft('pbox'),nx=fmtLeft(toMidnight()),pr=payOn()?premSt.on:true;
   const odds=el('p',{class:'note',id:'odds',hidden:''},'In every box: 20 to 40 coins. Streak freeze 12%, new look 8%.');
-  B.append(el('div',{class:'row boxes'},bx('box','Daily box',dn==3&&bl,!bl?nx:dn==3?'':dn+' / 3'),pr?bx('pbox','Premium box',pl,pl?'':nx):btn(el('span',{class:'bxT'},chestPic(),el('span',{},'Premium box')),()=>openScr('premium'))),
-   el('div',{class:'boxInfo'},el('span',{'aria-label':'Streak freezes'},'\u2744 '+WAL.freezes+' / '+FREEZE_MAX),el('button',{type:'button',class:'oddsB','aria-label':'What is in a box',on:{click:()=>{odds.hidden=!odds.hidden;}}},'?')),odds);}
+  B.append(el('div',{class:'boxRow'},el('div',{class:'row boxes'},bx('box','Daily box',dn==3&&bl,!bl?nx:dn==3?'':dn+' / 3'),pr?bx('pbox','Premium box',pl,pl?'':nx):btn(el('span',{class:'bxT'},chestPic(),el('span',{},'Premium box')),()=>openScr('premium'))),
+   el('div',{class:'boxInfo'},el('span',{class:'frz',role:'img','aria-label':'Streak freezes: '+WAL.freezes+' of '+FREEZE_MAX,title:'Streak freezes'},...Array.from({length:FREEZE_MAX},(_,i)=>{const s=pxImg('snow',22);if(i>=WAL.freezes)s.classList.add('no');return s;})),el('button',{type:'button',class:'ghost oddsB','aria-label':'What is in a box',on:{click:()=>{odds.hidden=!odds.hidden;}}},'?'))),odds);}
  else B.append(signNote());
  const card=(k,img,t)=>el('button',{class:'card',type:'button','data-go':k,on:{click:()=>openScr(k)}},el('img',{src:img?UIK[img]:coinURL(),alt:''}),el('b',{},t));
  B.append(el('div',{class:'hub clubHub'},card('shop','','Shop'),card('online','card_challenge','Duel'),card('league','card_progress','League')));};

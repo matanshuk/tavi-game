@@ -10,7 +10,8 @@ function leagueDraw(){const B=$('lgBox');if(!B)return;B.replaceChildren();
  B.append(el('div',{class:'lgHead'},el('img',{src:UIK[LG.league==0?'medal_bronze':LG.league==1?'medal_silver':'medal_gold'],alt:''}),el('b',{},LEAGUES[LG.league]),el('span',{},fmtLeft(Math.max(0,LG.ends*1000-Date.now())))));
  if(LG.last&&LG.last.up)B.append(el('div',{class:'raceMsg'},'\u25b2 You moved up!'));
  B.append(leagueRows(LG.rows||[],LEAGUES[LG.league+1]));
- if((LG.friends||[]).length>1)B.append(el('div',{class:'lab'},'Friends'),leagueRows(LG.friends));
+ const seen=new Set((LG.rows||[]).map(r=>r.na+'.'+r.nb));// B-1151: the friends' own table only when it says something new
+ if((LG.friends||[]).length>1&&LG.friends.some(r=>!seen.has(r.na+'.'+r.nb)))B.append(el('div',{class:'lab'},'Friends'),leagueRows(LG.friends));
  B.append(btn('Leave',async()=>{await metaCall('league_leave',{p_out:true});LG=null;leagueDraw();leagueLoad();},'ghost lgLeave'));}
 SCR.league=B=>{$('scrT').textContent='League';if(!metaOn()){toMenu();return;}if(!cloudSt.user){B.append(signNote('Sign in to join'));return;}
  const box=el('div',{id:'lgBox',style:'display:grid;gap:10px'});B.append(box);LG=null;leagueDraw();leagueLoad();};

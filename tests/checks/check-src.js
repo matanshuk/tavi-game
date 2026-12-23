@@ -22,6 +22,8 @@ catch (e) { errs.push('the joined src/js files do not compile: ' + e.message); }
 const seen = {};
 for (const f of Object.keys(text)) for (const m of text[f].matchAll(/^(?:async )?function\s+([\w$]+)/gm)) (seen[m[1]] = seen[m[1]] || []).push(f);
 for (const [n, fs_] of Object.entries(seen)) if (fs_.length > 1) errs.push('function ' + n + ' is defined in ' + fs_.join(' and '));
+// B-1151: the phone's own emoji look different on every device and never like pixel art: pictures come from the kit or pxIcon() (90-menus.js). The daily run's share text (80-flow.js) goes to other apps and may keep its squares
+for (const f of Object.keys(text)) if (f !== '80-flow.js') text[f].split('\n').forEach((l, i) => { if (/[\u{1F300}-\u{1FAFF}\u2744]|\\u\{1F|\\u2744/u.test(l)) errs.push(f + ':' + (i + 1) + ': an emoji; use pxIcon() or a kit image'); });
 if (files[files.length - 1] !== '99-start.js') errs.push('99-start.js must be the last file (window.__m and the startup calls)');
 if (errs.length) { console.error('check-src: ' + errs.length + ' problem(s)\n  ' + errs.join('\n  ')); process.exit(1); }
 console.log('check-src OK: ' + files.length + ' files in src/js, they join and compile');

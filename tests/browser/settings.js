@@ -91,12 +91,13 @@ async function open(b,{init,midi}={}){
   {const p=await open(b,{init:{input:'keys',tier:1,onb:true,tips:{off:1}},midi:'granted'});
    ok(await p.evaluate(()=>{__m.toMenu();return !document.getElementById('midiBtn')&&!document.querySelector('#menu .midiBtn,#menu .midiNote');}),'start screen has no MIDI button or MIDI line');
    await p.evaluate(()=>__m.openScr('settings'));
-   ok(await p.evaluate(()=>!!document.querySelector('#scrB .midiBtn')&&!document.querySelector('#scrB .midiBtn').hidden),'Settings has the Connect MIDI button');
+   ok(await p.evaluate(()=>!document.querySelector('#scrB .midiBtn').getClientRects().length),'on the on-screen keys Settings shows no second MIDI button (B-1151)');
+   await p.evaluate(()=>{__m.opt.input='midi';__m.openScr('settings');});ok(await p.evaluate(()=>!!document.querySelector('#scrB .midiBtn').getClientRects().length),'with MIDI chosen but not yet allowed: the Connect MIDI button');
    await p.click('#scrB .midiBtn');await p.waitForTimeout(200);
    ok(await p.evaluate(()=>document.querySelector('#scrB .midiBtn').hidden&&document.querySelector('#scrB .midiNote').hidden),'MIDI permission granted: the button goes and no extra sentence is shown (B-1025)');
    await p.close();}
   {const p=await open(b,{init:{input:'keys',tier:1,onb:true,tips:{off:1}},midi:'denied'});
-   await p.evaluate(()=>__m.openScr('settings'));await p.click('#scrB .midiBtn');await p.waitForTimeout(200);
+   await p.evaluate(()=>__m.openScr('settings'));await p.click('#inSeg [data-v=midi]');await p.waitForTimeout(200);
    ok(await p.evaluate(()=>/blocked/.test(document.querySelector('#scrB .midiNote').textContent)),'MIDI permission refused: Settings explains how to allow it');
    await p.close();}
 

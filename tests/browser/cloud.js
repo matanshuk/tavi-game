@@ -307,7 +307,7 @@ async function playRun(p, n, end) {
       ok(!bad.length, `layout ${w}x${h}: ${what} fits` + (bad.length ? ' (' + bad.join(' | ') + ')' : '')); };
     ok((await p.evaluate(() => document.getElementById('playersLine').textContent)) == '12,000+ players', `layout ${w}: players line "${await p.evaluate(() => document.getElementById('playersLine').textContent)}"`);
     await fit('the menu'); await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1111', `menu-${w}.png`) });
-    await p.click('#fbHome'); await p.waitForTimeout(250); await p.fill('#fbText', 'Some text '.repeat(30)); await fit('the feedback screen'); await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1111', `feedback-${w}.png`) });
+    await p.evaluate(() => __m.openScr('feedback')); await p.waitForTimeout(250); await p.fill('#fbText', 'Some text '.repeat(30)); await fit('the feedback screen'); await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1111', `feedback-${w}.png`) });
     await p.evaluate(() => { __m.toMenu(); __m.openScr('admin'); }); await p.waitForFunction(() => document.getElementById('adminFeedback'), null, { timeout: 5000 }); await p.waitForTimeout(200);
     await fit('the Admin screen'); await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1110', `admin-${w}.png`), fullPage: false });
     await S.ctx.close();

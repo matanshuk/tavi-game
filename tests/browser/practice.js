@@ -19,7 +19,7 @@ const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails.push(msg);};
   for(const [tier,above,below] of [[0,[],['Medium','Hard']],[1,['Easy'],['Hard']],[2,['Easy','Medium'],[]]])
    for(const [w,h] of [[320,568],[375,667],[430,932],[960,540]]){
     const p=await page(tier,w,h);
-    const r=await p.evaluate(()=>{__m.openScr('practice');const B=document.getElementById('scrB'),kids=[...B.children],mine=kids.findIndex(k=>k.classList.contains('lab')&&/^Your level/.test(k.textContent));
+    const r=await p.evaluate(()=>{__m.openScr('practice');const B=document.getElementById('scrB'),kids=[...B.children],mine=kids.findIndex(k=>k.classList.contains('lab')&&/ worlds/.test(k.textContent));
       const tog=kids.map((k,i)=>[k,i]).filter(([k])=>k.matches('button.lvTog')),pw=B.getBoundingClientRect().width;
       return {tog:tog.map(([k,i])=>({t:k.textContent.replace(/^[▸▾] Show | worlds$/g,''),pos:i<mine?'above':'below',w:Math.round(k.getBoundingClientRect().width),h:Math.round(k.getBoundingClientRect().height)})),pw:Math.round(pw)};});
     const a=r.tog.filter(x=>x.pos=='above').map(x=>x.t),bl=r.tog.filter(x=>x.pos=='below').map(x=>x.t);

@@ -70,16 +70,16 @@ function raceEnd(){const R=RACE;R.st='end';R.endAt=performance.now();R.endT=R.s.
 function raceShow(){const R=RACE,res=R.gone?1:duelWin(R.s),hp=R.s.hp;R.shown=true;R.res=res;G.state='menu';G.won=res>0;$('btns').hidden=true;showKb(false);releaseAll();cloudRunEnd(res>0?'win':'lose');
  if(G.mx&&(R.me.length||res>0))xpAdd(XP_RACE[res+1]);if(res>0)prog.rc.w=(prog.rc.w||0)+1;if(R.kind=='auto'){opt.duelAdj=duelNext(opt.duelAdj,res);saveOpt();}metaRunDone(0);logRun();sfx(res>0?'fanfare':'stage');
  $('oT').textContent=res>0?'You win!':res?'So close!':'Draw!';const x=$('oX');x.innerHTML='';
- const who=(c,i,k)=>el('span',{class:'dW '+k},lookPic(c.skin,1,true),el('span',{class:'dB'},el('i',{style:'width:'+hp[i]+'%'})));
- $('oS').replaceChildren(el('span',{class:'dRes'},who(meCard(),0,'me'),el('span',{class:'dW op'},...who(R.opp,1).childNodes)),el('span',{class:'dN'},R.gone?'They left':nickOf(R.opp.a,R.opp.b)));
+ const who=(c,i,k,n)=>el('span',{class:'dW '+k},lookPic(c.skin,2,true),el('span',{class:'dB'},el('i',{style:'width:'+hp[i]+'%'})),el('span',{class:'dN'},n));
+ $('oS').replaceChildren(el('span',{class:'dRes'},who(meCard(),0,'me','You'),who(R.opp,1,'op',R.gone?'They left':nickOf(R.opp.a,R.opp.b))));
  const live=ROOM&&!R.gone;
- if(live)x.append(el('div',{class:'raceSay'},...RACE_SAY.map((t,i)=>el('button',{type:'button','aria-label':RACE_SAID[i],on:{click:()=>{if(ROOM)ROOM.ch.send('say',{i});}}},t))),el('p',{class:'note',id:'raceSaid'},''));
+ if(live)x.append(el('div',{class:'raceSay'},...RACE_SAY.map((t,i)=>el('button',{type:'button','aria-label':RACE_SAID[i],on:{click:()=>{if(ROOM)ROOM.ch.send('say',{i});}}},pxImg(t,33)))),el('p',{class:'note',id:'raceSaid'},''));
  const a=btn('Rematch',()=>{if(live){if(!ROOM)return;ROOM.again=true;ROOM.ch.send('again',{});a.textContent='...';a.disabled=true;roomAgain();return;}
   $('over').hidden=true;if(R.kind=='auto')raceAutoStart(R.opp);else raceStart({seed:R.seed,opp:R.opp,kind:R.kind});},'go');a.id='raceAgain';if(!R.gone)x.append(a);
  if(R.found||R.kind=='auto'){const f=btn('New rival',()=>{toMenu();openScr('online');findStart();},R.gone?'go':'ghost');f.id='raceNew';x.append(f);}
  if(R.me.length&&!R.found&&R.kind!='auto'){const s=btn('Challenge a friend',()=>shareLink('?race='+raceCode({seed:R.seed,tier:R.tier,inp:R.inp,...meCard(),r:R.me}),'Beat me in a TAVI duel!',s));s.id='raceShare';x.append(s);}
  metaResult(x);$('bRetry').hidden=true;G.retry='again';$('over').hidden=false;}
-const RACE_SAY=['\u{1F44F}','\u{1F62E}','\u{1F605}','\u{1F525}'],RACE_SAID=['Well played','Wow','That was close','Again'];// the only things players can say to each other
+const RACE_SAY=['clap','wow','phew','flame'],RACE_SAID=['Well played','Wow','That was close','Again'];// the only things players can say to each other
 function raceAutoStart(opp){const t=raceTier(),inp=raceInput(),p=(opt.racePace||{})[paceKey()]||RACE_PACE[t]*(inp=='mic'?.8:1);
  raceStart({seed:newSeed(),kind:'auto',opp:{...(opp||{a:Math.random()*NICK_A.length|0,b:Math.random()*NICK_B.length|0,skin:Math.random()<.5?'':pick(['kit_frost','kit_ever','kit_dusk'])}),tier:t,mic:inp=='mic',r:raceAuto(p*(opt.duelAdj||.9)*(.88+Math.random()*.24),RACE_S,Math.random)}});}
 // toMenu() and a new run end the race; a live opponent is told
@@ -100,7 +100,7 @@ function roomMsg(ev,d){const r=ROOM;r.last=performance.now();
  else if(ev=='rdy'){r.peerRdy=true;roomGo();}
  else if(ev=='go'){if(!r.host&&RACE&&RACE.st=='wait')raceGo();}
  else if(ev=='n'||ev=='end'){if(RACE&&RACE.kind=='live'&&okRun(d.r)&&d.r.length>=RACE.opp.r.length)RACE.opp.r=d.r;if(ev=='end')r.ended=true;}
- else if(ev=='say'){const p=$('raceSaid');if(p&&RACE_SAY[d.i])p.textContent=RACE_SAY[d.i];}
+ else if(ev=='say'){const p=$('raceSaid');if(p&&RACE_SAY[d.i])p.replaceChildren(pxImg(RACE_SAY[d.i],33,RACE_SAID[d.i]));}
  else if(ev=='again'){r.peerAgain=true;const a=$('raceAgain');if(a&&!r.again)a.classList.add('call');roomAgain();}
  else if(ev=='bye')roomLost('left');}
 function roomSet(){const seed=newSeed();ROOM.ch.send('set',{seed});roomStart(seed);}
@@ -142,24 +142,27 @@ async function shareLink(q,text,b){const url=(location.protocol=='https:'?locati
 let LINK_LAST='',linkRace=null,onlineMsg='';
 // ---------- the Race screen ----------
 function onlineDraw(){if(scrKey=='online'&&!$('scr').hidden&&!playing()){const B=$('scrB');B.innerHTML='';SCR.online(B);}}
-function onlineBack(){findStop();if(ROOM&&!ROOM.playing)roomLeave();}// leaving the screen stops looking and closes an empty room (openScr, toMenu)
+function onlineBack(){nickOpen=false;findStop();if(ROOM&&!ROOM.playing)roomLeave();}// leaving the screen stops looking and closes an empty room (openScr, toMenu)
 // two heroes face to face; without a second one a dark figure waits
 const duelPic=o=>{const c=lookPic(o?o.skin:'',2);if(!o)c.classList.add('none');return c;};
-const duelVs=(me,op,cls='')=>el('div',{class:'duelVs '+cls},el('span',{class:'dV'},duelPic(me),me.nm===false?null:el('b',{},nickOf(me.a,me.b))),el('em',{},'VS'),el('span',{class:'dV op'},duelPic(op),op?el('b',{},nickOf(op.a,op.b)):null));
+// (B-1151: the names stand on a plank under the picture, not on the grass; mine opens the two pickers)
+let nickOpen=false;
+const duelVs=(me,op,cls='',edit)=>el('div',{class:'duelVs '+cls},el('div',{class:'dPic'},duelPic(me),el('em',{},'VS'),el('span',{class:'op'},duelPic(op))),
+ me.nm===false&&!op?null:el('div',{class:'dNm'},edit?el('button',{type:'button',class:'nickB','aria-label':'Change your name','aria-expanded':String(nickOpen),on:{click:()=>{nickOpen=!nickOpen;onlineDraw();}}},nickOf(me.a,me.b)):el('b',{},me.nm===false?'You':nickOf(me.a,me.b)),el('b',{},op?nickOf(op.a,op.b):'?')));
+const duelTwo=(pic,...k)=>el('div',{class:'duelHome'},pic,el('div',{class:'duelR'},...k));// the picture, and the buttons under it (beside it on a phone held sideways)
 SCR.online=B=>{$('scrT').textContent='Duel';if(!metaOn()){toMenu();return;}
  if(onlineMsg){B.append(el('div',{class:'raceMsg'},onlineMsg));onlineMsg='';}
  const me={...meCard(),nm:WAL?undefined:false};
- if(linkRace){const d=linkRace;B.append(duelVs(me,d),btn('Fight!',()=>{linkRace=null;raceStart({seed:d.seed,kind:'link',opp:{...d,mic:d.inp=='mic'}});},'go'),btn('Not now',()=>{linkRace=null;onlineDraw();}));return;}
- if(FIND){B.append(duelVs(me,null,'wait'),btn('Cancel',()=>{findStop();onlineDraw();}));return;}
- if(ROOM){const r=ROOM;B.append(duelVs(me,r.peer,r.peer?'':'wait'));
-  if(!r.peer&&r.host&&!r.found){const s=btn('Send the link',()=>shareLink('?room='+r.code,'Duel me in TAVI!',s),'go');B.append(el('div',{class:'roomCode'},r.code),s);}
-  B.append(btn('Cancel',()=>{roomLeave();onlineDraw();}));return;}
- B.append(duelVs(me,null));
- if(!WAL){B.append(signNote('Sign in to duel'));return;}
+ if(linkRace){const d=linkRace;B.append(duelTwo(duelVs(me,d),btn('Fight!',()=>{linkRace=null;raceStart({seed:d.seed,kind:'link',opp:{...d,mic:d.inp=='mic'}});},'go'),btn('Not now',()=>{linkRace=null;onlineDraw();})));return;}
+ if(FIND){B.append(duelTwo(duelVs(me,null,'wait'),btn('Cancel',()=>{findStop();onlineDraw();})));return;}
+ if(ROOM){const r=ROOM,K=[];
+  if(!r.peer&&r.host&&!r.found){const s=btn('Send the link',()=>shareLink('?room='+r.code,'Duel me in TAVI!',s),'go');K.push(el('div',{class:'roomCode'},r.code),s);}
+  B.append(duelTwo(duelVs(me,r.peer,r.peer?'':'wait'),...K,btn('Cancel',()=>{roomLeave();onlineDraw();})));return;}
+ if(!WAL){B.append(duelVs(me,null),signNote('Sign in to duel'));return;}
  const inp=el('input',{type:'text',id:'roomIn',maxlength:'6',autocomplete:'off',autocapitalize:'characters',spellcheck:'false','aria-label':'Room code',placeholder:'CODE'}),j=btn('Join',()=>{const c=roomClean(inp.value);if(c)roomOpen(c,false);else inp.focus();}),
   a=pickBox('nickA','First word of your name',NICK_A.map((n,i)=>[i,n]),()=>WAL.na,v=>nickSave(+v,WAL.nb)),b=pickBox('nickB','Second word of your name',NICK_B.map((n,i)=>[i,n]),()=>WAL.nb,v=>nickSave(WAL.na,+v)),
   s=btn('Invite a friend',()=>shareLink('?inv='+WAL.code,'Play TAVI with me, a piano chord adventure!',s));s.id='invBtn';
- B.append(el('div',{class:'row nickRow'},a,b),btn('Find a rival',findStart,'go raceFindBtn'),el('div',{class:'duelFriend'},btn('Play a friend',()=>roomOpen(roomCode(),true)),el('div',{class:'roomRow'},inp,j)),
-  el('div',{class:'invBox'},lookPic('kit_duet',1),s,coinEl('+100')));};
+ B.append(el('div',{class:'duelHome'},el('div',{class:'duelL'},duelVs(me,null,'',true),nickOpen?el('div',{class:'row nickRow'},a,b):null),el('div',{class:'duelR'},btn('Find a rival',findStart,'go raceFindBtn'),el('div',{class:'duelFriend'},btn('Play a friend',()=>roomOpen(roomCode(),true)),el('div',{class:'roomRow'},inp,j)),
+  el('div',{class:'invBox'},lookPic('kit_duet',1),s,coinEl('+100')))));};
 async function nickSave(a,b){await metaCall('meta_nick',{p_a:a,p_b:b});onlineDraw();}
 setInterval(raceTick,100);

@@ -567,7 +567,6 @@ html.boot #boot{flex-direction:column;gap:22px}#boot .bootDots{display:flex;gap:
 @media (min-height:521px){#menu .panel{padding-top:22px}}/* B-1139: room for the version stamp now that the logo is gone (short phones keep every pixel) */
 @media (orientation:landscape) and (min-height:521px) and (max-height:740px){#menu .sub{display:none}}/* B-1137: a 720 px laptop screen: the tagline goes so the board fits with the free-week line and the feedback button */
 /* B-1138: Ear training (91-ear.js): the setup screen and the answer bar under the stage */
-.earMode,.earWhat{justify-content:center}
 .earPad button{min-width:56px;min-height:56px;padding:8px 10px;display:grid;align-content:center;gap:4px;font:var(--fh2)/1.1 var(--px)}.earPad small{font:var(--fs)/1.2 var(--pf)}
 html.big .earPad button{padding:8px 14px}
 #earBar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:stretch;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#120a16;touch-action:manipulation}
@@ -615,4 +614,47 @@ html.big .xpT{height:28px}.xpT i{position:absolute;left:0;top:0;bottom:0;backgro
 #duelCh{position:relative;grid-column:1/-1;justify-self:center;margin-top:4px;display:grid;justify-items:center;gap:6px;min-width:150px;box-sizing:border-box;padding:12px 18px 10px;border:8px solid;border-image:var(--ui-wn) 5 fill/8px stretch;color:#fff4dc}#duelCh[hidden]{display:none}#duelCh b{font:32px/1 var(--px);text-shadow:3px 3px 0 #2b1a12}#duelCh b.pop{animation:chPop .18s steps(3)}@keyframes chPop{0%{transform:scale(1.35)}}#duelCh span{display:flex;gap:10px;min-height:16px;font:16px/1 var(--px)}#duelCh span:empty{display:none}#duelCh span i{font-style:normal;text-shadow:2px 2px 0 #2b1a12}#duelCh .ok{color:#8df29c}#duelCh .no{color:#ff9a8a}#duelCh small{position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);padding:8px 10px;background:rgba(43,26,18,.7);white-space:nowrap;font:16px/1 var(--px)}#duelCh small:empty{display:none}
 .shopItem{grid-template-rows:auto 1fr auto}.shopItem b{align-self:center}.shopItem button,html.big .shopItem button{height:48px;padding:0}.shopItem .coins{transform:translateY(2px)}.invBox{flex-wrap:nowrap}.invBox button{min-width:0;flex:0 1 auto}@media (max-width:340px){html.big .invBox .lookPic{display:none}}@media (max-width:400px){.invBox{gap:4px}.invBox .coins{gap:2px}#scrB .clubHub .card{padding-left:0;padding-right:0}html.big #scrB .clubHub .card b{font-size:16px}}
 #scrB .raceFindBtn{width:100%;max-width:440px;justify-self:center}.duelVs{width:100%;max-width:560px;box-sizing:border-box;justify-self:center}
-@media (orientation:landscape) and (max-height:520px){.quests{grid-template-columns:repeat(3,minmax(0,1fr))}.quest{align-content:space-between}.shopStage{max-width:260px}.duelVs{padding:6px 8px 6px}.duelVs .lookPic{height:84px;width:auto}.duelVs .dV{gap:2px}.nickRow{max-width:440px;width:100%;justify-self:center}}
+@media (orientation:landscape) and (max-height:520px){.quests{grid-template-columns:repeat(3,minmax(0,1fr))}.quest{align-content:space-between}.shopStage{max-width:260px}.duelVs{padding:6px 8px 6px}.duelVs .lookPic{height:96px;width:auto!important}.duelVs .dV{gap:2px}.nickRow{max-width:440px;width:100%;justify-self:center}}
+/* ---- B-1151: what Matan would point at ---- */
+.pxI{image-rendering:pixelated;height:auto;vertical-align:middle;flex:none}#menu .sub[hidden]{display:none}#scrB a{color:inherit}
+.pstat b{display:flex;gap:6px;align-items:center;justify-content:center}.lockN img,.tile .lk img{width:18px;height:18px;image-rendering:pixelated;vertical-align:middle;margin-right:6px;border:0;display:inline;aspect-ratio:auto;background:none;filter:none}
+/* three choices stand in one row, not two and one; four are two and two */
+@media (min-width:360px){html:not(.big) .seg3:not(.tiers):has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
+.item .acts.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;max-width:440px;box-sizing:border-box}.item .acts.lv:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}.item .acts.lv button{padding-left:4px;padding-right:4px}.item .acts.lv .imp:nth-child(odd){grid-column:1/-1}
+@media (max-width:359px){.item .acts.lv{grid-template-columns:repeat(2,minmax(0,1fr))}}html.big .item .acts.lv{grid-template-columns:1fr}
+.item .chl{font:600 var(--fbtn)/1.4 var(--pf);color:#6a1f06}
+@media (orientation:landscape) and (max-height:520px){#scrB .seg3:not(.seg4){width:100%;max-width:520px}.pkRow{max-width:520px}#fbText{min-height:76px;height:84px}}
+#fbText{background:rgba(255,244,220,.55)}
+.row.two>.go{width:100%!important;min-height:56px}
+/* home: the admins' two cards are slim, so the board fits a screen without scrolling */
+#menu .card[data-go=admin],#menu #pvBtn{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:8px;min-height:0;padding-top:9px;padding-bottom:9px}#menu .card[data-go=admin][hidden],#menu #pvBtn[hidden]{display:none}#menu .card[data-go=admin] img,#menu #pvBtn img{width:24px;height:24px}#menu .card[data-go=admin] b,#menu #pvBtn b{margin:0}
+.xpT em{position:absolute;inset:0;display:grid;place-items:center;line-height:1}@media (orientation:landscape) and (min-height:521px){#menu .xpT{height:26px}}
+/* your journey */
+.boxRow{display:grid;gap:8px}.frz{display:flex;gap:6px;align-items:center}.frz .no{filter:grayscale(1) opacity(.35)}.panel button.oddsB{width:44px;min-height:40px;padding:0;border:7px solid;border-image:var(--ui-wn) 5 fill/7px stretch;background:none;color:#fffdf5;font:600 var(--fbtn)/1 var(--pf)}
+.boxes button:disabled{opacity:1;filter:grayscale(.75) brightness(.9)}
+/* the duel's screen */
+.duelVs{display:grid;grid-template-columns:minmax(0,1fr);gap:0;justify-items:stretch;padding:0!important;background:none;color:#fff4dc}.duelVs .dPic{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;justify-items:center;padding:12px 8px 0;background:linear-gradient(#2a1a55 calc(100% - 18px),#6fbf4a calc(100% - 18px),#6fbf4a calc(100% - 14px),#3f8a45 calc(100% - 14px))}
+.duelVs .dPic em{align-self:center}.duelVs .dPic .lookPic{margin-bottom:-4px}.dNm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center;min-height:44px;padding:4px 8px;background:#5a3218;border-top:3px solid var(--ink)}
+.nickB{min-height:36px;padding:0 6px;border:0;background:none;color:#ffe9b0;font:600 var(--fb)/1.2 var(--pf);text-shadow:1px 1px 0 #1a1020;cursor:pointer}.nickB::after{content:'';display:inline-block;margin-left:7px;border:5px solid transparent;border-top:6px solid #ffc23d;border-bottom:0;vertical-align:middle}
+.roomRow input{border:0;outline:3px solid #6b3f20;outline-offset:-3px;background:rgba(255,244,220,.55);color:#3a1e08;text-align:center}.roomRow input::placeholder{color:#8a6a4a}
+.duelHome,.duelL,.duelR{display:grid;gap:10px;align-content:center}.duelR>.go,.duelR>.ghost{justify-self:center;width:min(280px,100%)}.duelR .raceFindBtn,.duelR .duelFriend>.ghost{width:100%!important;max-width:none!important}
+#raceHud:not([hidden])~#btns :is(#bKb,#bSet,#bMenuTop,#bEye),body:has(#raceHud:not([hidden])) #btns :is(#bKb,#bSet,#bMenuTop,#bEye){display:none}/* a duel has pause and sound only: the bar stood on the hero's feet */
+#duelCh small{padding:6px 10px;background:none;border:8px solid;border-image:var(--ui-wn) 5 fill/8px stretch}#duelCh small:empty{display:none}
+.dRes{gap:20px;align-items:start}.dW{width:112px;gap:5px}.dW .dB{width:88px;height:14px}.dW.op .lookPic{transform:scaleX(-1)}.dN{margin:0;font:600 var(--fb)/1.2 var(--pf)}.raceSay button{display:grid;place-items:center}
+.shopTwo,.shopSide{display:grid;gap:10px;min-width:0}
+@media (orientation:landscape) and (max-height:520px){
+ .boxRow{grid-template-columns:minmax(0,1fr) auto;align-items:center}.boxes button{min-height:52px}
+ #scrB .clubHub .card{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:8px;min-height:0;padding-top:8px;padding-bottom:8px}#scrB .clubHub .card img{width:26px;height:26px}
+ .quest{padding:4px 8px;gap:4px 8px}#scr .panel:has(.quests)>#scrB,#scr .panel:has(.duelHome)>#scrB{gap:8px!important}
+ .duelHome{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:14px}.duelR .duelFriend{grid-template-columns:1fr}
+ .shopTwo{grid-template-columns:250px minmax(0,1fr);align-items:start}.shopSide{position:sticky;top:0}.shopItem .lookPic{height:96px;width:auto!important}.shopItem{padding:6px}
+}
+#midiRow{display:grid;gap:8px}#midiRow[hidden],#midiRow:not(:has(>:not([hidden]))){display:none}#midiRow .midiBtn{justify-self:center;width:min(280px,100%)}
+html:not(.big) .row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.deal{position:static;display:block;width:max-content;max-width:100%;margin:4px auto 0}
+@media (min-width:600px){html:not(.big) .item .acts.lv:has(>:nth-child(4)){grid-template-columns:repeat(auto-fit,minmax(138px,1fr));max-width:660px}html:not(.big) .item .acts.lv .imp:nth-child(odd){grid-column:auto}}
+@media (orientation:landscape) and (max-height:520px){#scrB .sl{max-width:520px}#menu .card[data-go=admin],#menu #pvBtn{min-height:36px;padding-top:4px;padding-bottom:4px}#menu .card[data-go=admin] img,#menu #pvBtn img{width:18px;height:18px}}
+@media (max-width:440px){html:not(.big) .seg3:has(>:nth-child(3):last-child) button,html:not(.big) .item .acts.lv button{margin-left:0;margin-right:0;padding-left:0;padding-right:0}html:not(.big) .seg3:has(>:nth-child(3):last-child),html:not(.big) .item .acts.lv{column-gap:0}}
+html.big .item .acts.lv,html.big .row.two{grid-template-columns:minmax(0,300px)}html.big .row.two{justify-content:center}
+@media (max-width:380px){html:not(.big) .item .acts.lv{width:calc(100% + 8px);margin:0 -4px}}
+html.big .panel .boxInfo button.oddsB{padding:0!important}@media (orientation:landscape) and (max-height:520px){html.big .duelR .invBox .lookPic{display:none}}

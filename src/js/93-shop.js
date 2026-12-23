@@ -27,10 +27,10 @@ let shopMsg='';
 async function shopDo(fn,args,said){shopMsg='...';const g=await metaCall(fn,args);shopMsg=!g?'No connection':g.error?({'not enough coins':'Not enough coins','already yours':'Already yours'}[g.error]||'Try again'):said;if(g&&!g.error&&fn!='meta_wear')sfx('stage');metaBar();if(scrKey=='shop')metaDraw();}
 SCR.shop=B=>{$('scrT').textContent='Shop';if(!metaOn()){toMenu();return;}if(!WAL){B.append(signNote('Sign in to shop'));return;}
  const have=id=>(WAL.items||[]).includes(id),deal=dealOf(utcDay());
- B.append(el('div',{class:'clubTop'},el('p',{class:'note',id:'shopMsg'},shopMsg),coinEl(WAL.coins)),shopStage());shopMsg='';
+ const side=el('div',{class:'shopSide'},el('div',{class:'clubTop'},el('p',{class:'note',id:'shopMsg'},shopMsg),coinEl(WAL.coins)),shopStage());shopMsg='';
  const item=s=>{const own=have(s.id),on=WAL[s.kind]==s.id,off=s.id==deal&&!own,pr=off?dealPrice(s.price):s.price,act=own?btn(on?'\u2713 On':'Wear',()=>shopDo('meta_wear',{p_kind:s.kind,p_item:on?'':s.id},''),on?'ghost':'go'):
    s.how=='shop'?btn(coinEl(pr),()=>shopDo('meta_buy',{p_item:s.id},'\u2713 '+s.n),WAL.coins>=pr?'go':'ghost'):el('span',{class:'getIt'},s.how=='box'?chestPic():el('img',{src:UIK.icon_lock,alt:''}),s.how=='box'?'In a box':'Invite a friend');
-  const c=el('div',{class:'shopItem'+(tryOn==s.id?' sel':'')+(own?' own':''),'data-item':s.id,role:'button',tabindex:'0'},off?el('span',{class:'deal'},'-20%',el('small',{},fmtLeft(toMidnight()))):null,lookPic(s.id),el('b',{},s.n),act);
+  const c=el('div',{class:'shopItem'+(tryOn==s.id?' sel':'')+(own?' own':''),'data-item':s.id,role:'button',tabindex:'0'},lookPic(s.id),el('b',{},s.n,off?el('span',{class:'deal'},'-20% \u00b7 '+fmtLeft(toMidnight())):null),act);
  c.onclick=e=>{if(e.target.closest('button'))return;tryOn=tryOn==s.id?'':s.id;for(const q of B.querySelectorAll('.shopItem'))q.classList.toggle('sel',q.dataset.item==tryOn);};return c;};
- B.append(el('div',{class:'shopGrid'},...SHOP.map(item)));
- if(cloudAdmin())B.append(el('div',{class:'lab'},'Test packs (no payment)'),el('div',{class:'row packs'},...PACKS.map(p=>btn(el('span',{},p.coins+' coins',el('small',{},p.label)),()=>shopDo('meta_test_pack',{p_pack:p.id},'+'+p.coins+' coins')))));};
+ B.append(el('div',{class:'shopTwo'},side,el('div',{class:'shopGrid'},...SHOP.map(item))));
+ if(cloudAdmin())B.append(el('div',{class:'lab'},'Test packs'),el('div',{class:'row packs'},...PACKS.map(p=>btn(el('span',{},p.coins+' coins',el('small',{},p.label)),()=>shopDo('meta_test_pack',{p_pack:p.id},'+'+p.coins+' coins')))));};

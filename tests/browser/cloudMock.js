@@ -22,7 +22,7 @@ function metaFake(S, fn, b) {
   if (fn === 'meta_join') { m.invited = true; return out({ join: 'ok', fa: 3, fb: 4 }); }
   if (fn === 'meta_invite_check') return out({ got: 0 });
   if (fn === 'league_leave') { S.lgOut = b.p_out; return { out: b.p_out }; }
-  if (fn === 'league_sync') { if (S.lgOut) return { out: true }; const rows = [{ na: m.na, nb: m.nb, skin: m.skin, xp: b.p_xp, me: true }, { na: 5, nb: 6, skin: 'kit_dusk', xp: 40, me: false }].sort((x, y) => y.xp - x.xp); return { league: 1, ends: Math.floor(Date.now() / 1000) + 200000, last: { week: '2026-12-14', rank: 2, xp: 90, league: 0, up: true }, rows, friends: rows }; }
+  if (fn === 'league_sync') { if (S.lgOut) return { out: true }; const rows = [{ na: m.na, nb: m.nb, skin: m.skin, xp: b.p_xp, me: true }, { na: 5, nb: 6, skin: 'kit_dusk', xp: 40, me: false }].sort((x, y) => y.xp - x.xp); return { league: 1, ends: Math.floor(Date.now() / 1000) + 200000, last: { week: '2026-12-14', rank: 2, xp: 90, league: 0, up: true }, rows, friends: [...rows, { na: 9, nb: 2, skin: 'kit_gold', xp: 12, me: false }].sort((x, y) => y.xp - x.xp) }; }
   return out();
 }
 // a stand-in for Supabase Realtime: the pages whose contexts got the same `hub` (a Map) hear each other on the same topic

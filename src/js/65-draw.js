@@ -60,9 +60,9 @@ function streakScreen(){buddySync();const b=bstate(),today=dayNum();if(navigator
  if(prog.skSeen==today&&!(b.st=='out'&&!prog.outSeen))return Promise.resolve();
  prog.skSeen=today;let anim,title,sub;const D=prog.days||{},met=d=>D[d]&&D[d].n>=goal();
  if(b.st=='out'){prog.outSeen=1;anim=['sb_out',6,5,true];title='Your flame went out';sub='You missed 2 days in a row, so the streak is over. A new spark is waiting: reach today\'s goal ('+goal()+' chords) to light it again.';}
- else if(b.st=='frozen'){anim=['sb'+bStage(b.n)+'_freeze',7,8,false];title='Your buddy froze! ❄';sub='You missed yesterday. Your '+b.n+'-day streak is frozen, not lost. Reach today\'s goal ('+goal()+' chords) to thaw it. Miss today too and it goes out.';}
+ else if(b.st=='frozen'){anim=['sb'+bStage(b.n)+'_freeze',7,8,false];title='Your buddy froze!';sub='You missed yesterday. Your '+b.n+'-day streak is frozen, not lost. Reach today\'s goal ('+goal()+' chords) to thaw it. Miss today too and it goes out.';}
  else if(b.st=='none'){anim=['sb1',6,8,true];title='A spark is waiting';sub='Reach today\'s goal ('+goal()+' chords) to hatch it, and it will fly with you. Keep a daily streak and it grows into a big flame. Miss a day and it freezes; miss two in a row and it goes out.';}
- else{const stg=bStage(b.n),grew=(prog.skStg||1)<stg;prog.skStg=stg;anim=grew&&stg==2?['sb_hatch',9,9,false]:['sb'+stg,6,8,true];title='🔥 '+b.n+'-day streak'+(grew?' · it grew!':'');sub=b.today?'Today\'s goal is done. Keep playing for fun!':'Reach today\'s goal ('+goal()+' chords) to make it '+(b.n+1)+' days.'+(stg<4?' Next growth at '+({1:3,2:7,3:30}[stg])+' days.':'');}
+ else{const stg=bStage(b.n),grew=(prog.skStg||1)<stg;prog.skStg=stg;anim=grew&&stg==2?['sb_hatch',9,9,false]:['sb'+stg,6,8,true];title=b.n+'-day streak'+(grew?' · it grew!':'');sub=b.today?'Today\'s goal is done. Keep playing for fun!':'Reach today\'s goal ('+goal()+' chords) to make it '+(b.n+1)+' days.'+(stg<4?' Next growth at '+({1:3,2:7,3:30}[stg])+' days.':'');}
  if(b.st=='out')prog.outSeen=1;else prog.outSeen=0;saveProg();
  $('skT').textContent=title;$('skS').textContent=sub;const dd=$('skD');dd.textContent='';
  for(let d=today-6;d<=today;d++){const sp=el('span',{},['S','M','T','W','T','F','S'][((d+4)%7+7)%7]);if(met(d))sp.className='on';else if(b.st!='out'&&d<today&&met(d-1)&&met(d+1))sp.className='fz';if(d==today)sp.classList.add('td');dd.append(sp);}
@@ -75,7 +75,7 @@ const BUD={st:'none',stg:1,anim:null,at:0,x:TX-34,y:FY-96};
 function buddySync(){const b=bstate();BUD.st=b.st=='out'?'none':b.st;BUD.n=b.n;BUD.stg=bStage(b.n);}
 function buddyGoal(){const was=BUD.st,ws=BUD.stg;buddySync();if(G.mode!='place')G.buddy=true;
  if(was=='frozen'){BUD.anim='thaw';BUD.at=T;popText('Your buddy thawed!',W/2,112,'#ffb347');}
- else if(BUD.stg>ws||was=='none'){BUD.anim='sb_hatch';BUD.at=T;popText(was=='none'?'Streak started! 🔥':'Your buddy grew!',W/2,112,'#ffb347');}
+ else if(BUD.stg>ws||was=='none'){BUD.anim='sb_hatch';BUD.at=T;popText(was=='none'?'Streak started!':'Your buddy grew!',W/2,112,'#ffb347');}
  else{BUD.anim='happy';BUD.at=T;}
  // B-1121: a forgiven day was used and the goal is met again: the buddy saved the streak; the next visit to the menu celebrates it. Milestone days celebrate too.
  if(was=='frozen')celeAdd('sv'+dayNum(),BUD.n);if(CELE_STREAK.includes(BUD.n))celeAdd('sk'+BUD.n,BUD.n);}

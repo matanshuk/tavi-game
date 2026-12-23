@@ -50,7 +50,12 @@ const ATK_LAND={
 // whose attack a shot is: my look, or the other hero's in a duel; '' for the usual note (no look, a party member, a helper's shot)
 const shotSkin=s=>{if(s.vis||s.pt||(s.n!='x7a'&&s.o.type!='duel'))return '';const id=s.own===false?(RACE?RACE.opp.skin:''):wearing('skin');return ATKS[id]?id:'';};
 const lands=[];let atkNow='';// lands: attacks that have just arrived; atkNow: set while a shot of a look hits, so the usual orange blast is left out
-function atkLand(s,fn){const id=shotSkin(s);atkNow=id;fn();atkNow='';if(id)lands.push({id,x:s.o.x,y:s.o.type=='note'||s.o.type=='core'?s.o.y:FY-30,t:0,big:s.n=='x7f'||s.mult>1,cols:atkCols(id,s.own===false?'':wearing('fx'))});}
-function atkStep(dt){for(const l of lands)l.t+=dt;for(let i=lands.length-1;i>=0;i--)if(lands[i].t>=ATK_HIT_S)lands.splice(i,1);}
+function atkLand(s,fn){const id=shotSkin(s);atkNow=id;fn();atkNow='';if(id)ATK_SND[id][1]();if(id)lands.push({id,x:s.o.x,y:s.o.type=='note'||s.o.type=='core'?s.o.y:FY-30,t:0,big:s.n=='x7f'||s.mult>1,cols:atkCols(id,s.own===false?'':wearing('fx'))});}
+// its sound (B-1151): [as it leaves, as it lands], short and high, so the microphone doesn't take it for a chord
+const ATK_SND={kit_frost:[()=>tone(4200,0,.12,.02,'triangle',5600),()=>[5200,4400,6000].forEach((f,i)=>tone(f,i*.03,.1,.025,'triangle'))],
+ kit_ever:[()=>noise(0,.16,.06,2600),()=>{noise(0,.1,.09,1800);noise(.07,.12,.05,3400);}],kit_dusk:[()=>tone(2200,0,.2,.02,'sine',4400),()=>tone(5200,0,.3,.03,'sine',2200)],
+ kit_gold:[()=>[2637,3136,3951].forEach((f,i)=>tone(f,i*.04,.09,.022,'triangle')),()=>[3951,4699,6272].forEach((f,i)=>tone(f,i*.03,.3,.022,'sine'))],
+ kit_night:[()=>[0,.06,.12].forEach(d=>noise(d,.04,.06,4200)),()=>{noise(0,.07,.16,900);noise(.12,.16,.1,2200);}],kit_duet:[()=>{tone(2637,0,.12,.02,'sine',3322);tone(3322,.06,.12,.02,'sine',2637);},()=>[3136,3951,4699].forEach((f,i)=>tone(f,i*.05,.16,.025,'triangle'))]};
+function atkStep(dt){for(const s of shots)if(!s.snd){s.snd=1;const id=shotSkin(s);if(id)ATK_SND[id][0]();}for(const l of lands)l.t+=dt;for(let i=lands.length-1;i>=0;i--)if(lands[i].t>=ATK_HIT_S)lands.splice(i,1);}
 function atkShot(s){const id=shotSkin(s);if(!id)return false;ATK_FLY[id](g,s.x,s.y,s.t,s.own===false?-1:1,s.n=='x7f'||s.mult>1,atkCols(id,s.own===false?'':wearing('fx')));return true;}
 function atkDraw(){for(const l of lands)ATK_LAND[l.id](g,Math.round(l.x),l.y,l.t/ATK_HIT_S,Math.max(FY,l.y),l.big,l.cols);}
