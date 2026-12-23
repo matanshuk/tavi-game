@@ -659,3 +659,4 @@ html.big .item .acts.lv,html.big .row.two{grid-template-columns:minmax(0,300px)}
 @media (max-width:380px){html:not(.big) .item .acts.lv{width:calc(100% + 8px);margin:0 -4px}}
 html.big .panel .boxInfo button.oddsB{padding:0!important}@media (orientation:landscape) and (max-height:520px){html.big .duelR .invBox .lookPic{display:none}}
 @media (orientation:landscape) and (max-height:520px){html.big #pz .pzBtns button{padding-bottom:2px}}/* Safari sets these labels a little lower */
+@media (orientation:landscape) and (max-height:340px){#menu .card.hot,html.big #menu .card.hot{padding-top:4px;padding-bottom:4px}}/* the smallest phone held sideways: the home screen fits without scrolling (phone.js) */
