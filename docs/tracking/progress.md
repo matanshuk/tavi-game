@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-24 01:35 | bug | Nothing covers anything while playing: the text on the stage, signs, button bar and badge notes are placed by their real size; Ear training and Free practice setup on one screen with equal buttons; new test `overlap.js` that plays 22 kinds of run | Matan | #28, B-1152 |
 | 2026-12-23 02:30 | feature | Going over all of Matan's corrections and fixing what would come next: choices in one row, fewer sentences, pixel pictures instead of emoji, no white boxes, screens that fit a phone held sideways, names on a plank in the duel, a sound for every special attack | Matan | #28, B-1151 |
 | 2026-12-23 01:30 | fix | Tests that reload the page run over http: under load Chromium loses localStorage of a reloaded `file://` page, which failed `phone.js` in CI and was the random "?paytest is remembered" failure | Matan | #28 |
 | 2026-12-23 01:03 | feature | Every hero look has its own attack: ice, leaves, moon, light, bats and lightning, hearts | Matan | #28, B-1150 |

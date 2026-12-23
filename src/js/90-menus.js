@@ -313,21 +313,21 @@ if(FREE.src=='key'){FREE.src='scale';FREE.skey=FREE.key||0;FREE.scale=FREE.minor
 SCR.free=B=>{$('scrT').textContent='Free practice';const save=()=>{try{localStorage.setItem('tavi-free',JSON.stringify(FREE));}catch(e){}};
  const keyBox=el('div',{style:'display:grid;gap:8px'}),rndBox=el('div',{style:'display:grid;gap:8px'}),scBox=el('div',{style:'display:grid;gap:8px'});
  const showSrc=()=>{keyBox.style.display=FREE.src=='key'?'grid':'none';rndBox.style.display=FREE.src=='random'?'grid':'none';scBox.style.display=FREE.src=='scale'?'grid':'none';};
- B.append(el('div',{class:'lab'},'Chords from'),seg([['random','Random'],['scale','A scale']],()=>FREE.src,v=>{FREE.src=v;save();showSrc();},'seg3'));
+ const L=el('div',{class:'earL left'}),R=el('div',{class:'earR'});// B-1152: held sideways it is two halves, so Start is in sight without scrolling
+ L.append(seg([['random','Random'],['scale','A scale']],()=>FREE.src,v=>{FREE.src=v;save();showSrc();},'seg3 two'));
  keyBox.append(el('div',{class:'lab'},'Key'),seg([0,7,2,9,4,5,10,3].map(k=>[k,SP[k]]),()=>FREE.key,v=>{FREE.key=v;save();},'chips'),seg([[false,'Major'],[true,'Minor']],()=>FREE.minor,v=>{FREE.minor=v;save();},'chips'),
   el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'Use 7th chords (Cmaj7, Dm7, G7...)'));
- const qb=el('div',{class:'chips'});for(const k of Object.keys(PQUAL)){const b=el('button',{'aria-pressed':String(FREE.quals.includes(k))},PQN[k]);b.onclick=()=>{const i=FREE.quals.indexOf(k);if(i>=0){if(FREE.quals.length>1)FREE.quals.splice(i,1);}else FREE.quals.push(k);b.setAttribute('aria-pressed',String(FREE.quals.includes(k)));save();};qb.append(b);}
- rndBox.append(el('div',{class:'lab'},'Chord types'),qb);
+ const qb=el('div',{class:'chips earG g3'});for(const k of Object.keys(PQUAL)){const b=el('button',{'aria-pressed':String(FREE.quals.includes(k))},PQN[k]);b.onclick=()=>{const i=FREE.quals.indexOf(k);if(i>=0){if(FREE.quals.length>1)FREE.quals.splice(i,1);}else FREE.quals.push(k);b.setAttribute('aria-pressed',String(FREE.quals.includes(k)));save();};qb.append(b);}
+ rndBox.append(qb);
  // B-1037: one row, two small pickers (key, scale); off unless "A scale" is chosen
  {const pk=(id,lab,opts,get,set)=>pickBox(id,lab,opts,get,v=>{set(v);save();});
-  scBox.append(el('div',{class:'lab'},'Key and scale'),el('div',{class:'pkRow'},pk('scKey','Key',[...Array(12).keys()].map(k=>[k,keyLabel(k)]),()=>FREE.skey,v=>FREE.skey=+v),pk('scScale','Scale',SCALES.map(x=>[x.id,x.name]),()=>FREE.scale,v=>FREE.scale=v)),
+  scBox.append(el('div',{class:'pkRow'},pk('scKey','Key',[...Array(12).keys()].map(k=>[k,keyLabel(k)]),()=>FREE.skey,v=>FREE.skey=+v),pk('scScale','Scale',SCALES.map(x=>[x.id,x.name]),()=>FREE.scale,v=>FREE.scale=v)),
    el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'7th chords'));}
- B.append(scBox,rndBox);showSrc();
+ L.append(scBox,rndBox,stopRow());showSrc();
  const bv=el('span',{},''),sl=tempoSlider(50,160);sl.value=FREE.bpm||tierBpm();const sb=()=>bv.textContent=sl.value+' BPM';sl.oninput=()=>{FREE.bpm=+sl.value;sb();save();};sb();
- B.append(el('div',{class:'lab'},'Tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,bv),
-  el('div',{class:'lab'},'Length'),seg([[16,'16'],[32,'32'],[1e9,'Endless']],()=>FREE.len,v=>{FREE.len=v;save();},'chips'),
-  el('div',{class:'lab'},'Bass note'),seg([['root','Root bass','C'],['other','Other bass','C/E']],()=>FREE.bass,v=>{FREE.bass=v;save();},'seg3'),
-  stopRow(),btn('Start practice',()=>begin({mode:'practice',world:'free',...FREE,bpm:FREE.bpm||tierBpm()}),'go'));};
+ R.append(el('div',{class:'sl'},el('span',{},'Slow'),sl,bv),
+  seg([[16,'16'],[32,'32'],[1e9,'Endless']],()=>FREE.len,v=>{FREE.len=v;save();},'chips earG g3'),
+  seg([['root','Root bass','C'],['other','Other bass','C/E']],()=>FREE.bass,v=>{FREE.bass=v;save();},'seg3 two'));const go=btn('Start practice',()=>begin({mode:'practice',world:'free',...FREE,bpm:FREE.bpm||tierBpm()}),'go');B.append(el('div',{class:'earTwo'},L,R,go));};
 SCR.chal=B=>{$('scrT').textContent='Challenges';const lvl=f=>el('div',{class:'acts lv'},...tiersOpen().map(t=>btn(TIERS[t].name,()=>f(t),t==opt.tier?'go':'ghost')));const d=dayNum(),F=FAMOUS[Math.floor(rng(d*7919)()*FAMOUS.length)];
 // the records, only of the levels that have one
  const best=a=>{const r=a.filter(x=>x[1]!=null);return r.length?el('p',{},'Best: '+r.map(x=>x[0]+' '+x[1]+x[2]).join(' · ')):null;};

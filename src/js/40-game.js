@@ -14,9 +14,13 @@ const BADGES=[['first','First chord','Play your first chord right'],['c100','100
 // B-1019: a small toast slides in at the side with the badge icon and name for a few seconds (several in a row queue up)
 const badgeKey=(id,got)=>!got?'star_big_empty':/^(master|allstars|founder)$/.test(id)?'medal_gold':/^c/.test(id)?'star_big_full':'medal_silver';
 const badgeIcon=(id,got=true)=>UIK[badgeKey(id,got)]||'';
-const toastQ=[];let toastBusy=false;
-function toastNext(){const el=$('toast');if(!el||toastBusy||!toastQ.length)return;toastBusy=true;const [id,nm,lab,img]=toastQ.shift();el.replaceChildren();const ic=new Image();ic.src=img||badgeIcon(id);const t=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent=lab||'Badge earned!';b.textContent=nm;t.append(sm,b);el.append(ic,t);el.hidden=false;void el.offsetWidth;el.classList.add('on');
- setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{el.hidden=true;toastBusy=false;toastNext();},450);},3200);}
+const toastQ=[];let toastBusy=false,toastNow=null;
+// a stage banner or a boss begins while a note is showing: it steps back and comes again later (B-1152)
+function toastPark(){if(!toastNow)return;toastQ.unshift(toastNow);toastNow=null;$('toast').classList.remove('on');}
+function toastNext(){const el=$('toast');if(!el||toastBusy||!toastQ.length)return;
+ if(playing()&&(G.state=='boss'||bannerOn())){setTimeout(toastNext,500);return;}// B-1152: never over a stage banner or a boss's signs
+ toastBusy=true;const [id,nm,lab,img]=toastNow=toastQ.shift();el.replaceChildren();const ic=new Image();ic.src=img||badgeIcon(id);const t=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent=lab||'Badge earned!';b.textContent=nm;t.append(sm,b);el.append(ic,t);el.hidden=false;void el.offsetWidth;el.classList.add('on');
+ setTimeout(()=>{toastNow=null;el.classList.remove('on');setTimeout(()=>{el.hidden=true;toastBusy=false;toastNext();},450);},3200);}
 function badgeToast(id,nm){toastQ.push([id,nm]);toastNext();}
 function badge(id){prog.badges=prog.badges||{};if(prog.badges[id])return;prog.badges[id]=Date.now();saveProg();const b=BADGES.find(x=>x[0]==id);if(b)badgeToast(id,b[1]);if(typeof sfx=='function')try{sfx('stage');}catch(e){}}
 function badgeChord(name,ok){if(!ok||G.mode=='demo'||(typeof inputNow!='undefined'&&inputNow=='demo'))return;prog.tot=(prog.tot||0)+1;if(CELE_CHORDS.includes(prog.tot))celeAdd('c'+prog.tot);const c=CH[name];prog.roots=prog.roots||{};prog.roots[c.root]=1;if(c.pcs.length>=4)prog.jz=(prog.jz||0)+1;
@@ -98,9 +102,10 @@ function nextChord(){for(let n=0;n<64;n++){if(!G.queue.length)G.queue=[...G.src(
 const pick=a=>a[Math.random()*a.length|0];
 function startStage(i){
  Object.assign(G,{state:'play',dieT:0,stage:i,obs:[],done:0,lives:G.run.lives,maxLives:G.run.lives,combo:0,queue:[],lastCh:null,boss:null,paused:false,armed:null,last:null,last2:null,beat0:T,nextArr:0,gi:0,spawned:0,prevSp:null,pendGap:null,hold:false,wasHold:false,next:0,ev:null});
+ earBarSync();// the answer bar of the last run never shows in this one
  if(G.run.warp){G.grey=1;G.warpI=0;setBpm(G.run.bpm);setStageWorld(i,0);G.staticT=0;}
  if(G.mode=='story'||G.mode=='party')G.color=G.colorT=Math.max(G.color,i/3*.85);Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1,win:0});
- {const bn=G.run.banner?G.run.banner[i]:[G.run.title,G.mode=='speed'?'It gets faster every 4 chords':G.mode=='daily'?G.run.fam.name+' · 3 hearts':'Play the chord on each sign'];const b=bannerTip(i,typeof bn=='function'?bn():bn);G.banner={t:T,a:b[0],b:b[1]};}$('btns').hidden=false;syncPractice();
+ {const bn=G.run.banner?G.run.banner[i]:[G.run.title,G.mode=='speed'?'It gets faster every 4 chords':G.mode=='daily'?G.run.fam.name+' · 3 hearts':'Play the chord on each sign'];const b=bannerTip(i,typeof bn=='function'?bn():bn);G.banner={t:T,a:b[0],b:b[1]};}$('btns').hidden=false;syncPractice();toastPark();
 }
 // tension and its release: sus to its own chord, V7 to I (or i)
 function resolves(a,b){if(!a||!b)return false;
@@ -126,7 +131,7 @@ function spawn(arr){
  const x=TX+20+(S.v+(type=='imp'?20:0))*Math.max(0,arr-T);
  const o={type,sink:sink?1:0,ch:c,x,rock:type=='gap'&&G.world=='isles'?'wp_isles_crystal_on':Math.random()<.5?'rock1':'rock2',st:'come',t:0,hp:1,fr:0,tut:G.tutor&&G.stage==0&&G.spawned<2,gap};
  if(type=='gap')gap.a=o;if(type=='plank')gap.b=o;
- if(G.prevSp&&resolves(G.prevSp.ch,c))o.rope=G.prevSp;
+ if(G.prevSp&&!earOn()&&resolves(G.prevSp.ch,c))o.rope=G.prevSp;// in ear training the rope would give the chord away
  G.prevSp=o;G.spawned++;
  G.obs.push(o);G.seen[c.name]=(G.seen[c.name]||0)+1;o.showNotes=G.mode=='micstage'||G.seen[c.name]<=3||G.mode=='party'||G.tier==0||(G.runMiss&&G.runMiss[c.name]>=2);// B-1029: a chord missed twice in this run gets its notes under the sign again
 }
@@ -194,7 +199,7 @@ function success(o){
  // no jumping at all: every obstacle, the boss pendulum too, is answered with an attack
  if(raceOn())o.dead=T;else fire(o,c,mult);// B-1149: in a duel the hit flies to the other hero (duelStrike)
  if(mult>1)popText('Resolved! x2',TX+20,FY-118,'#ffd56b');
- if(!raceOn())popText(o.type=='flower'?(G.world=='forest'?'Glow!':G.world=='city'?'Light up!':G.world=='swamp'?'Firefly!':G.world=='isles'?'Sparkle!':'Bloom!'):o.type=='rock'?'Poof!':o.type=='swing'?'Blocked!':o.type=='gap'?(G.world=='isles'?'Growing...':'Lifted...'):o.type=='plank'?(G.world=='isles'?'Ping!':'Landed!'):'Nice!',o.x,FY-96,'#fff6c2');
+ if(!raceOn()&&!(earOn()&&G.run.earWhat=='prog'))popText(o.type=='flower'?(G.world=='forest'?'Glow!':G.world=='city'?'Light up!':G.world=='swamp'?'Firefly!':G.world=='isles'?'Sparkle!':'Bloom!'):o.type=='rock'?'Poof!':o.type=='swing'?'Blocked!':o.type=='gap'?(G.world=='isles'?'Growing...':'Lifted...'):o.type=='plank'?(G.world=='isles'?'Ping!':'Landed!'):'Nice!',o.x,FY-96,'#fff6c2');
 }
 function demoPlay(c){if(inputNow!='demo'||!ac)return;for(const pc of c.pcs){const v=noteOn(60+pc,.5);setTimeout(()=>noteOff(v),420);}}
 function fail(o,why){

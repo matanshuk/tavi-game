@@ -390,8 +390,8 @@ function drawPole(e,now){const x=Math.round(e.x),n=e.rounds.length,open=e.ph=='o
   R(g,bx-8,bt+6,6,bh-12,'#58607a');R(g,bx+bw+2,bt+6,6,bh-12,'#58607a');}
  g.fillStyle='#ff9f4a';g.fillRect(bx+bw-8,bt+bh+2,4,4);}
 function drawCageSign(e){if(e.kind=='mirror'){drawMirror(e);e.sx=null;return;}const pole=e.kind=='pole';(pole?drawPole:drawCage)(e);
- if(e.ph=='call'||e.ph=='ans'){const m=META.sign,s=.75,sh=cageShow(e),w=pole?signW(sh.nm):Math.round(m.fw*s),hh=Math.round(m.fh*s),sy=FY-132+(e.ph=='ans'?Math.round(Math.sin(T*8)):0),sx=pole?e.x-64:e.x;
-  e.sx=sx;e.sy=sy;e.sw=w;e.sh=hh;e.tap=sh.nm=='?'?null:sh.nm;if(pole)sign3(g,Math.round(sx-w/2),sy,w,hh);else g.drawImage(im.sign,Math.round(sx-w/2),sy,w,hh);}else e.sx=null;}
+ if(e.ph=='call'||e.ph=='ans'){const m=META.sign,s=.75,sh=cageShow(e),w=pole?signW(sh.nm):Math.max(Math.round(m.fw*s),signW(sh.nm)),hh=signH(sh.nm,Math.round(m.fh*s)),sy=FY-132+(e.ph=='ans'?Math.round(Math.sin(T*8)):0),sx=pole?e.x-64:e.x;
+  e.sx=sx;e.sy=sy;e.sw=w;e.sh=hh;e.tap=sh.nm=='?'?null:sh.nm;sign3(g,Math.round(sx-w/2),sy,w,hh);}else e.sx=null;}
 // ---------- bosses of chapters 4-7: PixelLab sprites (B-1014), a few effects still in code ----------
 let WIL=null;
 // every boss frame is 160x160, faces left and stands on the last row (the Prism floats). One table says which strip plays when:
@@ -466,7 +466,7 @@ function drawMirror(e){const x=Math.round(e.x),over=e.round>=e.rounds.length,lv=
   const fr=playing?Math.floor((T-e.t-e.mk*.85)*12)%8:Math.floor(T*3+i*2)%8;
   if(playing||(real&&over&&up>0))spr('aug_atk',playing?fr:Math.floor(T*10)%8,ax+jx,ay,.95,false,a);else spr('aug_run',0,ax+jx,ay,.95,false,a);
   if(!real&&fk<1){g.globalAlpha=.18*a;pxDisc(g,ax,ay-34,24,'#9fd3ff');g.globalAlpha=1;}
-  if(seen&&!lv){const nm=S.names[i],w=signW(nm),hh=Math.round(META.sign.fh*.75),sy=FY-168;g.globalAlpha=playing?1:.9;sign3(g,ax-Math.round(w/2),sy,w,hh);g.globalAlpha=1;e.pl.push({x:ax,y:sy,w,h:hh,nm,on:playing});if(SN){g.font='12px '+PX;g.textAlign='center';g.lineWidth=4;g.strokeStyle='#2b1a12';g.strokeText(nm,ax,sy+Math.round(hh*.56)+5);g.fillStyle='#fff4dc';g.fillText(nm,ax,sy+Math.round(hh*.56)+5);}}}
+  if(seen&&!lv){const nm=S.names[i],w=signW(nm),hh=signH(nm,Math.round(META.sign.fh*.75)),sy=FY-168;g.globalAlpha=playing?1:.9;sign3(g,ax-Math.round(w/2),sy,w,hh);g.globalAlpha=1;e.pl.push({x:ax,y:sy,w,h:hh,nm,on:playing});if(SN){g.font='12px '+PX;g.textAlign='center';g.lineWidth=4;g.strokeStyle='#2b1a12';g.strokeText(nm,ax,sy+Math.round(hh*.56)+5);g.fillStyle='#fff4dc';g.fillText(nm,ax,sy+Math.round(hh*.56)+5);}}}
 }
 // ---------- chapter 7 boss: Static, the frozen Conductor (sprite: a tall figure in a torn tailcoat, grey until he is healed; the noise around him is code) ----------
 const mixc=(a,b,k)=>{const p=h_=>[1,3,5].map(i=>parseInt(h_.slice(i,i+2),16)),A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('');};

@@ -120,9 +120,9 @@ async function open(b,{init,midi}={}){
    const hud=()=>p.evaluate(()=>{const o=[],t=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(s){o.push(String(s));return t.apply(this,arguments);};try{__m.inputNow='mic';__m.det.ready=true;__m.det.best=null;__m.drawHud();}catch(e){o.push('ERR '+e);}CanvasRenderingContext2D.prototype.fillText=t;return o.join('|');});
    await p.evaluate(async()=>{__m.opt.input='keys';await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:60});});   // a run (no mic here), then the HUD is drawn as if the mic were the input
    await p.waitForFunction(()=>__m.G&&__m.G.state=='play',null,{timeout:30000});
-   ok(/Listening to your guitar/.test(await hud()),'HUD in guitar mode says "Listening to your guitar..."');
+   ok(/Listening\.\.\./.test(await hud()),'HUD in guitar mode says "Listening..."');
    await p.evaluate(()=>{__m.opt.play='piano';});
-   ok(/Listening to your piano/.test(await hud()),'HUD in piano mode says "Listening to your piano..."');
+   ok(/Listening\.\.\./.test(await hud()),'HUD in piano mode says "Listening..."');
    await p.evaluate(()=>{__m.opt.input='mic';__m.toMenu();__m.stopMic();__m.openScr('settings');});
    await p.click('#playRow [data-v="guitar"]');await p.click('#playRow [data-v="piano"]');ok(await p.evaluate(()=>!__m.isGtr()),'choosing Piano turns guitar detection off');
    await p.close();}

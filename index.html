@@ -675,7 +675,7 @@ html.big .xpT{height:28px}.xpT i{position:absolute;left:0;top:0;bottom:0;backgro
 #midiRow{display:grid;gap:8px}#midiRow[hidden],#midiRow:not(:has(>:not([hidden]))){display:none}#midiRow .midiBtn{justify-self:center;width:min(280px,100%)}
 html:not(.big) .row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .deal{position:static;display:block;width:max-content;max-width:100%;margin:4px auto 0}
-@media (min-width:600px){html:not(.big) .item .acts.lv:has(>:nth-child(4)){grid-template-columns:repeat(auto-fit,minmax(138px,1fr));max-width:660px}html:not(.big) .item .acts.lv .imp:nth-child(odd){grid-column:auto}}
+@media (orientation:landscape) and (max-height:520px) and (min-width:600px){html:not(.big) .item .acts.lv:has(>:nth-child(4)){grid-template-columns:repeat(auto-fit,minmax(138px,1fr));max-width:660px}html:not(.big) .item .acts.lv .imp:nth-child(odd){grid-column:auto}}
 @media (orientation:landscape) and (max-height:520px){#scrB .sl{max-width:520px}#menu .card[data-go=admin],#menu #pvBtn{min-height:36px;padding-top:4px;padding-bottom:4px}#menu .card[data-go=admin] img,#menu #pvBtn img{width:18px;height:18px}}
 @media (max-width:440px){html:not(.big) .seg3:has(>:nth-child(3):last-child) button,html:not(.big) .item .acts.lv button{margin-left:0;margin-right:0;padding-left:0;padding-right:0}html:not(.big) .seg3:has(>:nth-child(3):last-child),html:not(.big) .item .acts.lv{column-gap:0}}
 html.big .item .acts.lv,html.big .row.two{grid-template-columns:minmax(0,300px)}html.big .row.two{justify-content:center}
@@ -683,6 +683,34 @@ html.big .item .acts.lv,html.big .row.two{grid-template-columns:minmax(0,300px)}
 html.big .panel .boxInfo button.oddsB{padding:0!important}@media (orientation:landscape) and (max-height:520px){html.big .duelR .invBox .lookPic{display:none}}
 @media (orientation:landscape) and (max-height:520px){html.big #pz .pzBtns button{line-height:1}}/* the line has to be shorter than the 24 px inside the button: Safari pushes a taller one down */
 @media (orientation:landscape) and (max-height:340px){#menu .card.hot,html.big #menu .card.hot{padding-top:4px;padding-bottom:4px}}/* the smallest phone held sideways: the home screen fits without scrolling (phone.js) */
+/* B-1152: nothing covers anything while playing: the button bar fits the strip of ground under the feet (--btnH from barFit, 70-viewport.js) */
+#btns{bottom:3px}#btns button,html #btns button{min-height:var(--btnH,38px)!important;height:var(--btnH,38px)}#btns button img{width:auto;height:auto;max-width:30px;max-height:calc(var(--btnH,38px) - 10px)}
+#earBar:not(.over){display:grid;grid-template-columns:auto repeat(var(--n),minmax(0,96px));gap:6px;align-items:stretch}#earBar:not(.over)[hidden]{display:none}
+#earBar.two .earAg{grid-row:span 2;align-self:center}#earBar:not(.over) button{min-width:0;padding-left:0;padding-right:0}#earBar:not(.over) .earAg{padding:4px 8px}
+#earBar.over{position:absolute;right:8px;bottom:3px;padding:0;background:none;z-index:4}#earBar.over button{min-height:var(--btnH,38px);height:var(--btnH,38px);min-width:0;padding:0 10px;border:2px solid #b07a3a;border-image:none;background:rgba(30,18,12,.78);white-space:nowrap}
+#toast{top:var(--toastT,52px)}
+#earBar .yes,#earBar .no{outline:3px solid #7be08a;outline-offset:-3px}#earBar .no{outline-color:#ff6b4a}
+/* B-1152: the ear training setup: every row is full, its buttons equal */
+.earTwo,.earL,.earR{display:grid;gap:10px;align-content:center}.earTwo{gap:16px}#scr .earG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}#scr .earG button{width:100%;min-width:0;padding-left:0;padding-right:0}
+#scr .earTri{grid-template-columns:repeat(3,minmax(0,1fr))}#scr .earSev{grid-template-columns:repeat(6,minmax(0,1fr))}#scr .earSev button{grid-column:span 2}#scr .earSev button:nth-child(n+4){grid-column:span 3}
+#scr .earPad{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.earL .chk{justify-self:center}
+@media (orientation:landscape) and (max-height:520px){.earTwo{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px 24px;align-items:start;grid-template-rows:auto 1fr}.earTwo .earR{grid-row:span 2}.earTwo>.go{grid-column:1;align-self:end}}
+@media (orientation:portrait) and (max-height:600px){.earTwo,.earL,.earR{gap:5px}}
+#scr .earG.g3{grid-template-columns:repeat(3,minmax(0,1fr))}@media (orientation:portrait){html.big #scr .earG.g3{grid-template-columns:minmax(0,1fr)}}
+/* held sideways: the three small planks (Settings, Admin, New) share one row, so the admins' home does not scroll either */
+@media (orientation:landscape) and (max-height:520px){html:not(.big) #menu .hub:has(#adminCard:not([hidden])){grid-template-columns:repeat(6,minmax(0,1fr))}html:not(.big) #menu .hub:has(#adminCard:not([hidden]))>.card{grid-column:span 3}html:not(.big) #menu .hub:has(#adminCard:not([hidden]))>.card.hot{grid-column:1/-1}html:not(.big) #menu .hub:has(#adminCard:not([hidden]))>:is([data-go=settings],#adminCard,#pvBtn){grid-column:span 2;width:100%;padding-left:2px;padding-right:2px;gap:6px}}
+.earL.left .chk{justify-self:start}
+#scr .seg3.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (orientation:landscape) and (max-height:520px){#scr .earTwo .seg3.two button{min-height:42px;padding-top:7px;padding-bottom:7px}#scr .earTwo .seg3.two{margin:0}}
+@media (orientation:landscape) and (max-height:340px){.earTwo:has(.left){grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.earTwo{row-gap:2px;column-gap:16px}.earTwo>*{gap:4px}}
+.earTwo>.go{width:100%;max-width:360px;justify-self:center}
+@media (max-width:620px){#scr .earG.g3,#scr .earPad{column-gap:0}}
+@media (orientation:landscape) and (max-height:520px) and (max-width:700px){html.big .earTwo{grid-template-columns:minmax(0,1fr);grid-template-rows:none}html.big .earTwo .earR{grid-row:auto}}
+/* upright and narrow: the answers and the seven degrees go four in a row, every row full */
+@media (orientation:portrait) and (max-width:620px){#scr .earPad{grid-template-columns:repeat(12,minmax(0,1fr))}#scr .earPad button{grid-column:span 3}#scr .earPad button:nth-child(n+5){grid-column:span 4}
+ #earBar:not(.over){grid-template-columns:repeat(4,minmax(0,1fr))}#earBar:not(.over) .earAg{grid-row:auto;grid-column:1/-1;justify-self:center;padding:4px 14px}}
+@media (orientation:portrait) and (max-width:400px){html.big #scr .earTri{grid-template-columns:repeat(2,minmax(0,1fr))}html.big #scr .earSev button{grid-column:span 3}html.big #scr .earSev button:last-child{grid-column:1/-1}html.big #earBar:not(.over){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (orientation:landscape) and (max-height:340px){.earTwo>*{gap:3px}}
 </style>
 </head>
 <body>
@@ -1656,14 +1684,12 @@ const HINTS={
  progress:'Your streak grows when you reach your daily goal. Come back tomorrow!'};
 
 // B-1138: Ear training (Practice > Ear training, 91-ear.js). Tavi plays, the player names what they heard with buttons (no piano or mic needed).
-// EAR_TYPES: the chord types a "Chord types" round can ask (q = the suffix in TYPES); EAR_SETS: the quick picks (Matan's game with friends: major, minor, sus, dim).
+// EAR_TYPES: the chord types a "Chord types" round can ask (q = the suffix in TYPES): six triads, then five sevenths (the setup screen shows them as two groups).
 const EAR_TYPES=[{id:'maj',q:'',n:'Major'},{id:'min',q:'m',n:'Minor'},{id:'sus4',q:'sus4',n:'Sus4'},{id:'sus2',q:'sus2',n:'Sus2'},{id:'dim',q:'dim',n:'Dim'},{id:'aug',q:'aug',n:'Aug'},
  {id:'7',q:'7',n:'7'},{id:'maj7',q:'maj7',n:'Maj7'},{id:'m7',q:'m7',n:'m7'},{id:'m7b5',q:'m7b5',n:'m7b5'},{id:'dim7',q:'dim7',n:'Dim7'}];
-const EAR_SETS=[['Major, minor',['maj','min']],['+ sus, dim',['maj','min','sus4','dim']],['All triads',['maj','min','sus4','sus2','dim','aug']],['7th chords',['7','maj7','m7','m7b5']]];
 // "Progressions": the chord on each degree (1 to 7) of a major or natural-minor key, as a suffix in TYPES and as a Roman numeral
 const EAR_KEYS={major:{iv:[0,2,4,5,7,9,11],q:['','m','m','','','m','dim'],rn:['I','ii','iii','IV','V','vi','vii°']},
  minor:{iv:[0,2,3,5,7,8,10],q:['m','dim','','m','m','',''],rn:['i','ii°','III','iv','v','VI','VII']}};
-const EAR_DSETS=[['1 4 5',[1,4,5]],['1 4 5 6',[1,4,5,6]],['1 2 4 5 6',[1,2,4,5,6]],['All 7',[1,2,3,4,5,6,7]]];
 const EAR_NS=[12,24];
 // a question of len degrees from the pool (rnd() in [0,1)): never the same chord twice in a row, and never one chord only
 function earProg(rnd,pool,len){for(;;){const out=[];while(out.length<len){const d=pool[Math.floor(rnd()*pool.length)];if(d!==out[out.length-1])out.push(d);}if(new Set(out).size>1||pool.length<2)return out;}}
@@ -1758,9 +1784,13 @@ const BADGES=[['first','First chord','Play your first chord right'],['c100','100
 // B-1019: a small toast slides in at the side with the badge icon and name for a few seconds (several in a row queue up)
 const badgeKey=(id,got)=>!got?'star_big_empty':/^(master|allstars|founder)$/.test(id)?'medal_gold':/^c/.test(id)?'star_big_full':'medal_silver';
 const badgeIcon=(id,got=true)=>UIK[badgeKey(id,got)]||'';
-const toastQ=[];let toastBusy=false;
-function toastNext(){const el=$('toast');if(!el||toastBusy||!toastQ.length)return;toastBusy=true;const [id,nm,lab,img]=toastQ.shift();el.replaceChildren();const ic=new Image();ic.src=img||badgeIcon(id);const t=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent=lab||'Badge earned!';b.textContent=nm;t.append(sm,b);el.append(ic,t);el.hidden=false;void el.offsetWidth;el.classList.add('on');
- setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{el.hidden=true;toastBusy=false;toastNext();},450);},3200);}
+const toastQ=[];let toastBusy=false,toastNow=null;
+// a stage banner or a boss begins while a note is showing: it steps back and comes again later (B-1152)
+function toastPark(){if(!toastNow)return;toastQ.unshift(toastNow);toastNow=null;$('toast').classList.remove('on');}
+function toastNext(){const el=$('toast');if(!el||toastBusy||!toastQ.length)return;
+ if(playing()&&(G.state=='boss'||bannerOn())){setTimeout(toastNext,500);return;}// B-1152: never over a stage banner or a boss's signs
+ toastBusy=true;const [id,nm,lab,img]=toastNow=toastQ.shift();el.replaceChildren();const ic=new Image();ic.src=img||badgeIcon(id);const t=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent=lab||'Badge earned!';b.textContent=nm;t.append(sm,b);el.append(ic,t);el.hidden=false;void el.offsetWidth;el.classList.add('on');
+ setTimeout(()=>{toastNow=null;el.classList.remove('on');setTimeout(()=>{el.hidden=true;toastBusy=false;toastNext();},450);},3200);}
 function badgeToast(id,nm){toastQ.push([id,nm]);toastNext();}
 function badge(id){prog.badges=prog.badges||{};if(prog.badges[id])return;prog.badges[id]=Date.now();saveProg();const b=BADGES.find(x=>x[0]==id);if(b)badgeToast(id,b[1]);if(typeof sfx=='function')try{sfx('stage');}catch(e){}}
 function badgeChord(name,ok){if(!ok||G.mode=='demo'||(typeof inputNow!='undefined'&&inputNow=='demo'))return;prog.tot=(prog.tot||0)+1;if(CELE_CHORDS.includes(prog.tot))celeAdd('c'+prog.tot);const c=CH[name];prog.roots=prog.roots||{};prog.roots[c.root]=1;if(c.pcs.length>=4)prog.jz=(prog.jz||0)+1;
@@ -1842,9 +1872,10 @@ function nextChord(){for(let n=0;n<64;n++){if(!G.queue.length)G.queue=[...G.src(
 const pick=a=>a[Math.random()*a.length|0];
 function startStage(i){
  Object.assign(G,{state:'play',dieT:0,stage:i,obs:[],done:0,lives:G.run.lives,maxLives:G.run.lives,combo:0,queue:[],lastCh:null,boss:null,paused:false,armed:null,last:null,last2:null,beat0:T,nextArr:0,gi:0,spawned:0,prevSp:null,pendGap:null,hold:false,wasHold:false,next:0,ev:null});
+ earBarSync();// the answer bar of the last run never shows in this one
  if(G.run.warp){G.grey=1;G.warpI=0;setBpm(G.run.bpm);setStageWorld(i,0);G.staticT=0;}
  if(G.mode=='story'||G.mode=='party')G.color=G.colorT=Math.max(G.color,i/3*.85);Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1,win:0});
- {const bn=G.run.banner?G.run.banner[i]:[G.run.title,G.mode=='speed'?'It gets faster every 4 chords':G.mode=='daily'?G.run.fam.name+' · 3 hearts':'Play the chord on each sign'];const b=bannerTip(i,typeof bn=='function'?bn():bn);G.banner={t:T,a:b[0],b:b[1]};}$('btns').hidden=false;syncPractice();
+ {const bn=G.run.banner?G.run.banner[i]:[G.run.title,G.mode=='speed'?'It gets faster every 4 chords':G.mode=='daily'?G.run.fam.name+' · 3 hearts':'Play the chord on each sign'];const b=bannerTip(i,typeof bn=='function'?bn():bn);G.banner={t:T,a:b[0],b:b[1]};}$('btns').hidden=false;syncPractice();toastPark();
 }
 // tension and its release: sus to its own chord, V7 to I (or i)
 function resolves(a,b){if(!a||!b)return false;
@@ -1870,7 +1901,7 @@ function spawn(arr){
  const x=TX+20+(S.v+(type=='imp'?20:0))*Math.max(0,arr-T);
  const o={type,sink:sink?1:0,ch:c,x,rock:type=='gap'&&G.world=='isles'?'wp_isles_crystal_on':Math.random()<.5?'rock1':'rock2',st:'come',t:0,hp:1,fr:0,tut:G.tutor&&G.stage==0&&G.spawned<2,gap};
  if(type=='gap')gap.a=o;if(type=='plank')gap.b=o;
- if(G.prevSp&&resolves(G.prevSp.ch,c))o.rope=G.prevSp;
+ if(G.prevSp&&!earOn()&&resolves(G.prevSp.ch,c))o.rope=G.prevSp;// in ear training the rope would give the chord away
  G.prevSp=o;G.spawned++;
  G.obs.push(o);G.seen[c.name]=(G.seen[c.name]||0)+1;o.showNotes=G.mode=='micstage'||G.seen[c.name]<=3||G.mode=='party'||G.tier==0||(G.runMiss&&G.runMiss[c.name]>=2);// B-1029: a chord missed twice in this run gets its notes under the sign again
 }
@@ -1938,7 +1969,7 @@ function success(o){
  // no jumping at all: every obstacle, the boss pendulum too, is answered with an attack
  if(raceOn())o.dead=T;else fire(o,c,mult);// B-1149: in a duel the hit flies to the other hero (duelStrike)
  if(mult>1)popText('Resolved! x2',TX+20,FY-118,'#ffd56b');
- if(!raceOn())popText(o.type=='flower'?(G.world=='forest'?'Glow!':G.world=='city'?'Light up!':G.world=='swamp'?'Firefly!':G.world=='isles'?'Sparkle!':'Bloom!'):o.type=='rock'?'Poof!':o.type=='swing'?'Blocked!':o.type=='gap'?(G.world=='isles'?'Growing...':'Lifted...'):o.type=='plank'?(G.world=='isles'?'Ping!':'Landed!'):'Nice!',o.x,FY-96,'#fff6c2');
+ if(!raceOn()&&!(earOn()&&G.run.earWhat=='prog'))popText(o.type=='flower'?(G.world=='forest'?'Glow!':G.world=='city'?'Light up!':G.world=='swamp'?'Firefly!':G.world=='isles'?'Sparkle!':'Bloom!'):o.type=='rock'?'Poof!':o.type=='swing'?'Blocked!':o.type=='gap'?(G.world=='isles'?'Growing...':'Lifted...'):o.type=='plank'?(G.world=='isles'?'Ping!':'Landed!'):'Nice!',o.x,FY-96,'#fff6c2');
 }
 function demoPlay(c){if(inputNow!='demo'||!ac)return;for(const pc of c.pcs){const v=noteOn(60+pc,.5);setTimeout(()=>noteOff(v),420);}}
 function fail(o,why){
@@ -1972,7 +2003,7 @@ function startBoss(){
  if(C.boss=='static'){Object.assign(G.boss,{mech:0,base:0,sw:1});G.world='volcano';G.grey=0;G.stage=0;G.staticT=T;}
  const sq=G.run.seq.join(' ');
  const bossTip=C.boss=='willow'?'Defend '+bt.def+' times. Then echo her phrase on the beat':C.boss=='bell'?'Defend '+bt.def+' times. Then lift and drop him: '+sq:C.boss=='jukebox'?'Defend '+bt.def+' times. Then finish his song on the beat: '+sq:C.boss=='shadow'?'Defend '+bt.def+' times. Then freeze him and land him: '+sq:C.boss=='prism'?'Defend '+bt.def+' times. Then play the true chord of each sign: '+sq:'Defend '+bt.def+' times. Then play '+sq+' ON THE BEAT';
- G.banner={t:T,a:tc(C.bossName)+(bt.ph>2?' · '+bt.ph+' phases':''),b:G.mode=='story'?(tipOnce('bossb.'+C.n,bossTip,C.n)||'Defend '+bt.def+' times'):bossTip};
+ toastPark();G.banner={t:T,a:tc(C.bossName)+(bt.ph>2?' · '+bt.ph+' phases':''),b:G.mode=='story'?(tipOnce('bossb.'+C.n,bossTip,C.n)||'Defend '+bt.def+' times'):bossTip};
  sfx('stage');$('btns').hidden=false;Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1});
 }
 // B-1004: the Crystal Prism and the Auggie reflections: fake chord names that sound different from the true one (an aug chord has the same notes in three roots, so Caug and Eaug can never be each other's fake)
@@ -2642,8 +2673,8 @@ function drawPole(e,now){const x=Math.round(e.x),n=e.rounds.length,open=e.ph=='o
   R(g,bx-8,bt+6,6,bh-12,'#58607a');R(g,bx+bw+2,bt+6,6,bh-12,'#58607a');}
  g.fillStyle='#ff9f4a';g.fillRect(bx+bw-8,bt+bh+2,4,4);}
 function drawCageSign(e){if(e.kind=='mirror'){drawMirror(e);e.sx=null;return;}const pole=e.kind=='pole';(pole?drawPole:drawCage)(e);
- if(e.ph=='call'||e.ph=='ans'){const m=META.sign,s=.75,sh=cageShow(e),w=pole?signW(sh.nm):Math.round(m.fw*s),hh=Math.round(m.fh*s),sy=FY-132+(e.ph=='ans'?Math.round(Math.sin(T*8)):0),sx=pole?e.x-64:e.x;
-  e.sx=sx;e.sy=sy;e.sw=w;e.sh=hh;e.tap=sh.nm=='?'?null:sh.nm;if(pole)sign3(g,Math.round(sx-w/2),sy,w,hh);else g.drawImage(im.sign,Math.round(sx-w/2),sy,w,hh);}else e.sx=null;}
+ if(e.ph=='call'||e.ph=='ans'){const m=META.sign,s=.75,sh=cageShow(e),w=pole?signW(sh.nm):Math.max(Math.round(m.fw*s),signW(sh.nm)),hh=signH(sh.nm,Math.round(m.fh*s)),sy=FY-132+(e.ph=='ans'?Math.round(Math.sin(T*8)):0),sx=pole?e.x-64:e.x;
+  e.sx=sx;e.sy=sy;e.sw=w;e.sh=hh;e.tap=sh.nm=='?'?null:sh.nm;sign3(g,Math.round(sx-w/2),sy,w,hh);}else e.sx=null;}
 // ---------- bosses of chapters 4-7: PixelLab sprites (B-1014), a few effects still in code ----------
 let WIL=null;
 // every boss frame is 160x160, faces left and stands on the last row (the Prism floats). One table says which strip plays when:
@@ -2718,7 +2749,7 @@ function drawMirror(e){const x=Math.round(e.x),over=e.round>=e.rounds.length,lv=
   const fr=playing?Math.floor((T-e.t-e.mk*.85)*12)%8:Math.floor(T*3+i*2)%8;
   if(playing||(real&&over&&up>0))spr('aug_atk',playing?fr:Math.floor(T*10)%8,ax+jx,ay,.95,false,a);else spr('aug_run',0,ax+jx,ay,.95,false,a);
   if(!real&&fk<1){g.globalAlpha=.18*a;pxDisc(g,ax,ay-34,24,'#9fd3ff');g.globalAlpha=1;}
-  if(seen&&!lv){const nm=S.names[i],w=signW(nm),hh=Math.round(META.sign.fh*.75),sy=FY-168;g.globalAlpha=playing?1:.9;sign3(g,ax-Math.round(w/2),sy,w,hh);g.globalAlpha=1;e.pl.push({x:ax,y:sy,w,h:hh,nm,on:playing});if(SN){g.font='12px '+PX;g.textAlign='center';g.lineWidth=4;g.strokeStyle='#2b1a12';g.strokeText(nm,ax,sy+Math.round(hh*.56)+5);g.fillStyle='#fff4dc';g.fillText(nm,ax,sy+Math.round(hh*.56)+5);}}}
+  if(seen&&!lv){const nm=S.names[i],w=signW(nm),hh=signH(nm,Math.round(META.sign.fh*.75)),sy=FY-168;g.globalAlpha=playing?1:.9;sign3(g,ax-Math.round(w/2),sy,w,hh);g.globalAlpha=1;e.pl.push({x:ax,y:sy,w,h:hh,nm,on:playing});if(SN){g.font='12px '+PX;g.textAlign='center';g.lineWidth=4;g.strokeStyle='#2b1a12';g.strokeText(nm,ax,sy+Math.round(hh*.56)+5);g.fillStyle='#fff4dc';g.fillText(nm,ax,sy+Math.round(hh*.56)+5);}}}
 }
 // ---------- chapter 7 boss: Static, the frozen Conductor (sprite: a tall figure in a torn tailcoat, grey until he is healed; the noise around him is code) ----------
 const mixc=(a,b,k)=>{const p=h_=>[1,3,5].map(i=>parseInt(h_.slice(i,i+2),16)),A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('');};
@@ -2938,7 +2969,7 @@ function draw(){
    for(let j=0;j<3;j++){const rb=.86+j*.07,keep=.85-j*.3,step=4/(r*rb);for(let a=0;a<6.283;a+=step){const hsh=Math.abs(Math.sin(a*91.7+j*13.1+s.d*.37)*43758.5)%1;if(hsh>keep)continue;const px=Math.round((x+Math.cos(a)*r*rb)/4)*4,py=Math.round((y+Math.sin(a)*r*rb*.74)/4)*4;cx.rect(px-2,py-2,4,4);}}}
   cx.fillStyle='#000';cx.fill();cx.globalCompositeOperation='source-over';g.drawImage(cl,VX0,VY0);}
  for(const o of G.obs)if(o.type=='plank')drawGap(o);
- if(!raceOn())for(const o of G.obs)drawObs(o);// a duel shows its chords on the plank (duelHud)
+ signsAt=[];if(!raceOn())for(const o of G.obs)drawObs(o);// a duel shows its chords on the plank (duelHud)
  drawRival();
  if(G.ev&&G.state=='cage')drawCageSign(G.ev);
  drawRopes();
@@ -2955,9 +2986,9 @@ function draw(){
   else if(p.streak){g.fillRect(x,y,2,2);g.fillRect(Math.round(x-p.vx*.02),Math.round(y-p.vy*.02),2,2);}
   else g.fillRect(x,y,p.sz||2,p.sz||2);}g.globalAlpha=1;
  drawFG(g);
- if(playing()||G.state=='dying'||G.state=='win'){if(!G.run.free)for(let i=0;i<G.maxLives;i++)g.drawImage(im[i<G.lives?'heart':'heart0'],W-24-i*18,8,16,16);
-  if(G.boss){const b=G.boss;g.fillStyle='#2b1a12';g.fillRect(W/2-62,26,124,9);g.fillStyle='#e8323c';g.fillRect(W/2-60,28,Math.round(120*b.hp/b.max),5);
-   if(b.open){const m=META.sign,s=.6,w=Math.round(m.fw*s),hh=Math.round(m.fh*s);b.seq.forEach((c,i)=>{const x=W/2+(i-1.5)*56;if(b.kind=='prism'&&i==b.si&&T>=b.st-.3&&b.tri&&b.tri[i]){for(let k=0;k<3;k++){g.globalAlpha=k==b.tri[i].slot||b.tri[i].echo?1:.62;g.drawImage(im.sign,Math.round(x-w/2),54+k*(hh+2),w,hh);}g.globalAlpha=1;return;}const gs=stSwell(b,c);g.globalAlpha=i<b.si?.5:1;g.drawImage(im.sign,Math.round(x-w*gs/2)+stJit(b,i),56-(i==b.si&&T>=b.st-.3?2:0)-Math.round(hh*(gs-1)/2),Math.round(w*gs),Math.round(hh*gs));});g.globalAlpha=1;}}}
+ if(playing()||G.state=='dying'||G.state=='win'){if(!G.run.free)for(let i=0;i<G.maxLives;i++)g.drawImage(im[i<G.lives?'heart':'heart0'],VX1-24-i*18,hudRow()-8,16,16);
+  if(G.boss){const b=G.boss,BG=bossGeo(b);g.fillStyle='#2b1a12';g.fillRect(W/2-62,BG.bar,124,9);g.fillStyle='#e8323c';g.fillRect(W/2-60,BG.bar+2,Math.round(120*b.hp/b.max),5);
+   if(b.open){const hh=BG.h;b.seq.forEach((c,i)=>{const x=BG.x[i],w=BG.w[i];if(b.kind=='prism'&&i==b.si&&T>=b.st-.3&&b.tri&&b.tri[i]){for(let k=0;k<3;k++){g.globalAlpha=k==b.tri[i].slot||b.tri[i].echo?1:.62;sign3(g,Math.round(x-w/2),BG.y+k*(hh+2),w,hh);}g.globalAlpha=1;return;}const gs=stSwell(b,c);g.globalAlpha=i<b.si?.5:1;sign3(g,Math.round(x-w*gs/2)+stJit(b,i),BG.y-(i==b.si&&T>=b.st-.3?2:0)-Math.round(hh*(gs-1)/2),Math.round(w*gs),Math.round(hh*gs));});g.globalAlpha=1;}}}
  if((G.boss&&!G.boss.dead&&!G.boss.fin&&G.state=='boss')||(G.state=='play'&&(G.stage==2||G.run.beatBar||G.metro)))drawBeat();
  g.setTransform(1,0,0,1,OX,OY);
  if(G.flash>0){g.fillStyle='rgba(232,50,60,'+G.flash*.22+')';g.fillRect(VX0,VY0,LW,LH);}
@@ -3068,6 +3099,13 @@ function drawParty(){
   sprRot('mag_r',m.x,m.y,sc,sad?.35:Math.sin(T*8)*.08,sad?.75:1);
   if(m.mode=='apart'){const r=5+Math.sin(T*10)*1.5;g.fillStyle='rgba(255,213,107,.35)';g.beginPath();g.arc(Math.round(m.x+14),Math.round(m.y-20),r+4,0,7);g.fill();g.fillStyle='#fff1a8';g.beginPath();g.arc(Math.round(m.x+14),Math.round(m.y-20),r,0,7);g.fill();}}
 }
+let signsAt=[];// the boxes of the signs drawn so far in this frame
+// B-1152: on a small stage two signs can be wider than the way between them: the later one hangs above the earlier one (eased, so it comes down gently when that one is gone)
+function signLift(o,sy,w,hh){const l=o.x-w/2,r=o.x+w/2;let y=sy;
+ const hit=y=>signsAt.find(p=>l<p.r+4&&r>p.l-4&&y<p.b+2&&y+hh>p.t-2);
+ for(let i=0;i<4;i++){const p=hit(y);if(!p)break;y=p.t-hh-4;}
+ const free=y,to=sy-y;o.lift=o.lift==null||to>o.lift?to:o.lift+(to-o.lift)*.2;if(Math.abs(to-o.lift)<1)o.lift=to;y=Math.round(sy-o.lift);if(hit(y)){y=free;o.lift=to;}if(G.boss)y=Math.max(y,bossGeo(G.boss).bar+13);
+ signsAt.push({l,r,t:y,b:y+hh});return y;}
 function drawObs(o){
  const sk=o.sink?Math.max(0,Math.min(1,(VX1-o.x)/(VX1-TX))):0;
  const fade=o.st=='bad'&&o.type!='flower'&&o.type!='imp'?Math.max(0,1-(T-o.t)/1.2):1;
@@ -3083,10 +3121,10 @@ function drawObs(o){
  else if(o.type=='swing'){const bk=G.boss?G.boss.kind:'metro';if(!o.dead&&o.x>TX-40){const al=o.x<TX?Math.max(0,(o.x-TX+40)/40):1;if(['willow','bell','shadow','prism','static','jukebox'].includes(bk)){g.globalAlpha=al;drawSwing(o,bk);g.globalAlpha=1;}else fxDraw('x7k',Math.floor(T*12)%6,o.x,FY-38,.8,al);}o.top=FY-80;}
  else if(o.type=='note'){if(!o.dead)drawNote(o.x,o.y,G.boss&&G.boss.kind);o.top=o.y-30;}
  // chord sign: plank above the obstacle, text on the HUD layer
- const ef=earShown(o);if(o.st=='come'||(o.st=='ok'&&T-o.t<.4)||ef){const m=META.sign,s=earOn()?EAR_SIGN_S:.75,hh=Math.round(m.fh*s);let w=ef?earSignW(ef.nm):signW(earHide(o)?'?':o.ch.name),sy=Math.round(Math.min(o.top-6,FY-70)-hh+(o===G.armed?Math.sin(T*8):0)+(o.sink?Math.round(sk*34):0));
+ const ef=earShown(o);if(o.st=='come'||(o.st=='ok'&&T-o.t<.4)||ef){const m=META.sign,hh=signH(ef?ef.nm:earHide(o)?'?':o.ch.name,Math.round(m.fh*(earOn()?EAR_SIGN_S:.75)));let w=ef?earSignW(ef.nm):signW(earHide(o)?'?':o.ch.name),sy=Math.round(Math.min(o.top-6,FY-70)-hh+(o===G.armed?Math.sin(T*8):0)+(o.sink?Math.round(sk*34):0));
   // the Crystal Prism shows the sign three times (two fake): a stack of three, the true one in a random slot; the lowest slot sits where a normal sign would
   if(o.pr&&o.st=='come'){const P=o.pr,st=hh+2;P.slots=[];for(let k=0;k<3;k++){const y=sy-(2-k)*st,nm=P.names[k],ww=P.echo&&k!=P.slot?signW('??'):signW(nm);P.slots.push({y,w:ww,nm,real:k==P.slot});g.globalAlpha=fade*(k==P.slot||P.echo?1:.62);sign3(g,Math.round(o.x-ww/2),y,ww,hh);}g.globalAlpha=1;sy=P.slots[P.slot].y;w=P.slots[P.slot].w;o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;}
-  else{o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;g.globalAlpha=fade;sign3(g,Math.round(o.x-w/2),sy,w,hh);g.globalAlpha=1;}}
+  else{sy=signLift(o,sy,w,hh);o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;g.globalAlpha=fade;sign3(g,Math.round(o.x-w/2),sy,w,hh);g.globalAlpha=1;}}
 }
 // mud rings and bubbles where a dim sign is sinking: more of them the lower it is
 function mudRings(x,k,a=1){g.lineWidth=2;for(let i=0;i<2;i++){const r=((T*14+i*14)%28),al=(1-r/28)*(.25+.6*k)*a;g.strokeStyle='rgba(170,140,230,'+al.toFixed(3)+')';g.beginPath();g.ellipse(Math.round(x),FY+2,6+r,2+r*.28,0,0,7);g.stroke();}
@@ -3095,13 +3133,18 @@ function mudRings(x,k,a=1){g.lineWidth=2;for(let i=0;i<2;i++){const r=((T*14+i*1
 // a sign wide enough for its chord name (3-slice: the wooden ends keep their shape, the middle stretches)
 // B-1127: the size a canvas text is really drawn at (game px): a whole multiple of the 8-px grid in screen pixels, at least 12 CSS px
 const txtPx=size=>Math.max(Math.ceil(12*dpr/8)*8,Math.round(size*K/8)*8)/K;
-function signW(n){const sz=txtPx(n.length<=3?16:n.length<=5?12:8);return Math.max(63,Math.ceil(n.length*sz+16));}// Press Start 2P: every letter is one em wide
+const nmSz=n=>n.length<=3?16:n.length<=5?12:8;// the size of a chord name by its length
+function signW(n){return Math.max(63,Math.ceil(n.length*txtPx(nmSz(n))+16));}// Press Start 2P: every letter is one em wide
+// B-1152: on a small stage the text keeps its readable size, so the sign grows with it: its board (rows 7 to 33 of the 36-px art) clears the letters by 3 px above and below
+function signH(n,base){return Math.max(base,Math.ceil((txtPx(nmSz(n))*7/8+6)*36/26));}
+// the baseline that puts a line of Press Start 2P (letters fill 7 of the 8 rows, a blank row under them) in the middle of the board of a sign, or around a centre line
+const midY=(y,size)=>y+txtPx(size)*9/16,signTxtY=(y,hh,size)=>midY(y+hh*20/36,size);
 function sign3(c,x,y,w,h){const m=META.sign,e=20,es=Math.round(e*h/m.fh);c.drawImage(im.sign,0,0,e,m.fh,x,y,es,h);c.drawImage(im.sign,e,0,m.fw-2*e,m.fh,x+es,y,w-2*es,h);c.drawImage(im.sign,m.fw-e,0,e,m.fh,x+w-es,y,es,h);}
 function drawRopes(){for(const o of G.obs){const p=o.rope;if(!p||o.st!='come'||p.sx==null||!(p.st=='come'||(p.st=='ok'&&T-p.t<.4))||o.sx==null)continue;
  const x0=p.sx+p.sw/2-2,y0=p.sy+p.sh*.5,x1=o.sx-o.sw/2+2,y1=o.sy+o.sh*.5,n=Math.max(4,Math.round((x1-x0)/6));
  for(let i=0;i<=n;i++){const k=i/n,x=x0+(x1-x0)*k,y=y0+(y1-y0)*k+Math.sin(k*Math.PI)*12;g.fillStyle=i%2?'#ffd56b':'#b07a1c';g.fillRect(Math.round(x)-1,Math.round(y)-1,2,2);}}}
 // beat bar: markers slide into the centre on every beat
-function drawBeat(){const b=G.boss,open=b&&b.open,cx=W/2,y=H-34,hw=110;g.fillStyle='rgba(20,10,24,.75)';g.fillRect(cx-hw-4,y-9,hw*2+8,18);g.fillStyle='#5a4a5a';g.fillRect(cx-hw,y-1,hw*2,2);
+function drawBeat(){const z=hudZone(220);if(!z)return;const b=G.boss,open=b&&b.open,cx=z.x,y=H-38,hw=z.w/2-4;g.fillStyle='rgba(20,10,24,.75)';g.fillRect(cx-hw-4,y-9,hw*2+8,18);g.fillStyle='#5a4a5a';g.fillRect(cx-hw,y-1,hw*2,2);
  const p=((T-G.beat0)%BEAT+BEAT)%BEAT/BEAT,pz=open?1:.55,pu=G.pulse;
  g.fillStyle=pu>.5?'#fff':'#ffd56b';g.fillRect(cx-6-Math.round(pu*2),y-7-Math.round(pu*2),12+Math.round(pu*4),14+Math.round(pu*4));g.fillStyle='#2b1a12';g.fillRect(cx-3,y-4,6,8);
  for(let i=0;i<3;i++){const d=(1-p+i)*hw/2.2;if(d>hw)continue;g.globalAlpha=pz*(1-d/hw*.6);g.fillStyle=open?'#ff8f6b':'#fff4dc';g.fillRect(Math.round(cx-d)-2,y-5,4,10);g.fillRect(Math.round(cx+d)-2,y-5,4,10);}g.globalAlpha=1;}
@@ -3126,62 +3169,96 @@ function drawBoss(){const b=G.boss;if(b.kind=='willow'){drawWillow(b);return;}if
  if(b.open||(b.fin&&b.fin.st=='prompt')){g.fillStyle='rgba(255,90,40,'+(.2+.15*Math.sin(T*10))+')';g.beginPath();g.arc(b.x-6,FY-70,30,0,7);g.fill();}}
 
 let K=1,dpr=1;
+// ---- B-1152: where things of the HUD go. Texts keep a readable size on every screen (txtPx), so on a small stage they take more of it: every place is worked out from the real text size, never fixed ----
+const HUD_X=10;// from the sides of the picture
+const hudRow=()=>Math.max(16,4+txtPx(16)*7/16);// the centre line of the top row: score, title or count, combo and hearts
+const bannerOn=()=>!!(G.banner&&T-G.banner.t<2.8&&playing()&&!raceOn());
+// the boss's health bar and the signs of the tune under it (also used by signAt, 80-flow.js); three stacked signs for the Prism take the widest name
+function bossGeo(b){const bar=Math.round(hudRow()+txtPx(8)*7/16+5),R={bar,y:bar+16,h:22,w:[],x:[]};if(!b.seq)return R;
+ b.seq.forEach((c,i)=>{const N=b.tri&&b.tri[i]?[c.name,...b.tri[i].names]:[c.name];R.w.push(Math.max(50,...N.map(n=>Math.ceil(n.length*txtPx(nmSz(n))+14))));R.h=Math.max(R.h,...N.map(n=>signH(n,22)));});
+ const gap=6;let x=W/2-(R.w.reduce((a,v)=>a+v+gap,-gap))/2;for(const w of R.w){R.x.push(x+w/2);x+=w+gap;}return R;}
+// a place `want` wide in the strip of ground next to the button bar, as near the middle as it gets; null when less than 60% of it is free
+function hudZone(want){const l=Math.max(VX0,BARL)+8,r=Math.min(VX1,BARR)-8,w=Math.min(want,r-l);return w<want*.6?null:{w,x:Math.max(l+w/2,Math.min(r-w/2,W/2))};}
 function drawHud(){
  h.setTransform(1,0,0,1,0,0);h.clearRect(0,0,ch.width,ch.height);h.setTransform(K,0,0,K,OX*K,OY*K);
  h.textAlign='center';h.textBaseline='alphabetic';
  // B-1127: canvas text stays sharp and readable: Press Start 2P is drawn only at whole multiples of its 8-pixel grid in real screen pixels (the HUD canvas is at
  // device resolution, K screen px per game px), never under 12 CSS px, with the baseline on a whole screen pixel; the dark outline stays (no glow)
- const txt=(s,x,y,size,col,stroke)=>{const f=txtPx(size);h.font=f+'px '+PX;y=Math.round((y+OY)*K)/K-OY;x=Math.round((x+OX)*K)/K-OX;
+ const drawn=[];// the box of every text of this frame, so a floating word can step aside (float)
+ const boxOf=(s,x,y,f)=>{const w=s.length*f,l=h.textAlign=='left'?x:h.textAlign=='right'?x-w:x-w/2;return {l:l-3,r:l+w+3,t:y-f-3,b:y+1};};
+ const txt=(s,x,y,size,col,stroke)=>{const f=txtPx(size);h.font=f+'px '+PX;y=Math.round((y+OY)*K)/K-OY;x=Math.round((x+OX)*K)/K-OX;drawn.push(boxOf(s,x,y,f));
   if(stroke){h.lineWidth=Math.max(stroke*f/size,2/K*Math.ceil(dpr));h.strokeStyle='#2b1a12';h.lineJoin='miter';h.strokeText(s,x,y);}h.fillStyle=col;h.fillText(s,x,y);};
- const row=(toks,x,y)=>{h.font='8px '+PX;const sp=8,ws=toks.map(t=>h.measureText(t[0]).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(toks.length-1);let cx=x-tot/2;h.textAlign='left';toks.forEach((t,i)=>{txt(t[0],cx,y,8,t[1],3);cx+=ws[i]+sp;});h.textAlign='center';};
+ // a word that floats up over the world (points, "Miss", a prompt): inside the picture, and above any text already there. `o.up` remembers how far it moved, so it doesn't jump back
+ const float=(s,x,y,col,o={})=>{const f=txtPx(8),w=s.length*f/2+6;x=Math.max(VX0+w,Math.min(VX1-w,x));let yy=y-(o.up||0);
+  for(let i=0;i<8;i++){const q=boxOf(s,x,yy,f),c=drawn.find(d=>q.l<d.r&&q.r>d.l&&q.t<d.b&&q.b>d.t);if(!c)break;yy=c.t-2;}
+  if(yy-f<VY0+2)return;o.up=Math.max(o.up||0,y-yy);txt(s,x,yy,8,col,3);};
+ const free=(s,x,y)=>{const q=boxOf(s,x,y,txtPx(8));return !drawn.some(d=>q.l<d.r&&q.r>d.l&&q.t<d.b&&q.b>d.t);};
+ // lines of [text, size, colour, stroke] one under the other, the first one's top at y
+ const stack=(L,y)=>{for(const [s,size,col,st] of L){y+=txtPx(size);txt(s,W/2,y,size,col,st);y+=6;}};
+ const row=(toks,x,y)=>{const f=txtPx(8),sp=f,ws=toks.map(t=>t[0].length*f),tot=ws.reduce((a,b)=>a+b,0)+sp*(toks.length-1);let cx=x-tot/2;h.textAlign='left';toks.forEach((t,i)=>{txt(t[0],cx,y,8,t[1],3);cx+=ws[i]+sp;});h.textAlign='center';};
+ const under=o=>o.sy+o.sh+txtPx(8)+3;// the line of note letters under a sign
+ const notesY=(o,w)=>{const y=under(o),f=txtPx(8),l=o.sx-w/2,r=o.sx+w/2;return signsAt.some(p=>l<p.r&&r>p.l&&y>p.t&&y-f<p.b&&!(Math.abs(p.t-o.sy)<1&&Math.abs((p.l+p.r)/2-o.sx)<1))?o.sy-3:y;};// a sign that hangs above another one shows its notes over it, not on the lower sign
  const fb=inputNow=='keys'||inputNow=='midi';
- for(const o of G.obs){const ef=earShown(o);if(raceOn()||o.sx==null||!(o.st=='come'||(o.st=='ok'&&T-o.t<.4)||ef))continue;const cx=o.sx,cy=o.sy+o.sh*.56;
-  if(ef){const sz=ef.nm.length<=3?16:ef.nm.length<=5?12:8;txt(ef.nm,cx,earTxtY(o,sz),sz,ef.col,sz>=12?4:3);continue;}// B-1138: after the answer the ear training sign shows its chord instead of "?"
-  if(o.st=='ok'){txt('OK',cx,Math.round(cy+4),8,'#7be08a',3);continue;}
-  const pr=o.pr&&o.pr.slots?o.pr:null,nm=earHide(o)?'?':o.ch.name,sz=nm.length<=3?16:nm.length<=5?12:8,armed=o===G.armed;txt(nm,cx,earOn()?earTxtY(o,sz):Math.round(cy+sz/2),sz,armed?'#ffd56b':'#fff4dc',sz>=12?4:3);if(o.nz&&o.x-TX-20>110)staticCover(h,cx-o.sw/2,o.sy,o.sw,o.sh,o.nz,o.x);
-  if(pr)for(const k of pr.slots){if(k.real)continue;const n2=pr.echo?'?':k.nm,s2=n2.length<=3?16:n2.length<=5?12:8;h.globalAlpha=pr.echo?1:.7;txt(n2,cx,Math.round(k.y+o.sh*.56+s2/2),s2,'#d8d0f0',s2>=12?4:3);h.globalAlpha=1;}
+ {const e=$('toast');if(e.classList.contains('on')){const q=e.getBoundingClientRect(),c=ch.getBoundingClientRect(),k=LW/c.width;drawn.push({l:(q.left-c.left)*k-OX,r:(q.right-c.left)*k-OX,t:(q.top-c.top)*k-OY,b:(q.bottom-c.top)*k-OY});}}// a badge note counts as text already there
+ for(const o of G.obs){const ef=earShown(o);if(raceOn()||o.sx==null||!(o.st=='come'||(o.st=='ok'&&T-o.t<.4)||ef))continue;const cx=o.sx,cy=o.sy+o.sh*.56,at=n=>signTxtY(o.sy,o.sh,nmSz(n));
+  if(ef){txt(ef.nm,cx,at(ef.nm),nmSz(ef.nm),ef.col,nmSz(ef.nm)>=12?4:3);continue;}// B-1138: after the answer the ear training sign shows its chord instead of "?"
+  if(o.st=='ok'){txt(o.ch.name,cx,at(o.ch.name),nmSz(o.ch.name),'#7be08a',nmSz(o.ch.name)>=12?4:3);continue;}// played: the name turns green
+  const pr=o.pr&&o.pr.slots?o.pr:null,nm=earHide(o)?'?':o.ch.name,sz=nmSz(nm),armed=o===G.armed;txt(nm,cx,at(nm),sz,armed?'#ffd56b':'#fff4dc',sz>=12?4:3);if(o.nz&&o.x-TX-20>110)staticCover(h,cx-o.sw/2,o.sy,o.sw,o.sh,o.nz,o.x);
+  if(pr)for(const k of pr.slots){if(k.real)continue;const n2=pr.echo?'?':k.nm,s2=nmSz(n2);h.globalAlpha=pr.echo?1:.7;txt(n2,cx,signTxtY(k.y,o.sh,s2),s2,'#d8d0f0',s2>=12?4:3);h.globalAlpha=1;}
   let shown=false;
   // mistake feedback: right notes in green, missing ones dim, wrong ones in red
-  if(armed&&fb&&!pr&&!earOn()){const s=freshPcs(o.armT-.5);for(const [m] of held)s.add(m%12);if(s.size){shown=true;const toks=o.ch.pcs.map(p=>[hintsOn()||s.has(p)?LET[p]:'?',s.has(p)?'#7be08a':'#9a8f99']);for(const p of s)if(!o.ch.pcs.includes(p))toks.push(['x'+LET[p],'#ff6b6b']);row(toks,cx,o.sy+o.sh+11);}}
-  if(!shown&&!pr&&o.showNotes&&hintsOn())txt(o.ch.pcs.map(p=>LET[p]).join(' '),cx,o.sy+o.sh+11,8,'#fff4dc',3);
+  if(armed&&fb&&!pr&&!earOn()){const s=freshPcs(o.armT-.5);for(const [m] of held)s.add(m%12);if(s.size){shown=true;const toks=o.ch.pcs.map(p=>[hintsOn()||s.has(p)?LET[p]:'?',s.has(p)?'#7be08a':'#9a8f99']);for(const p of [...s].filter(p=>!o.ch.pcs.includes(p)).slice(0,2))toks.push(['x'+LET[p],'#ff6b6b']);row(toks,cx,notesY(o,toks.reduce((a,t)=>a+t[0].length+1,-1)*txtPx(8)));}}
+  if(!shown&&!pr&&o.showNotes&&hintsOn()){const s=o.ch.pcs.map(p=>LET[p]).join(' ');const y=notesY(o,s.length*txtPx(8));if(armed||free(s,cx,y))txt(s,cx,y,8,'#fff4dc',3);}// the notes of a later sign wait until there is room
   // time ring: how long until it reaches you
   if(armed&&o.win){const k=Math.max(0,Math.min(1,(o.x-TX-20)/o.win)),rx=cx-o.sw/2-9,ry=cy;h.lineWidth=3;h.strokeStyle='#2b1a12';h.beginPath();h.arc(rx,ry,6,0,7);h.stroke();h.strokeStyle=k>.5?'#7be08a':k>.25?'#ffd56b':'#ff6b4a';h.lineWidth=2;h.beginPath();h.arc(rx,ry,6,-Math.PI/2,-Math.PI/2+k*Math.PI*2);h.stroke();}
  }
- {const e=G.ev;if(e&&e.kind=='mirror'&&G.state=='cage'&&e.pl){for(const p of e.pl){const nm=p.nm,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,p.x,Math.round(p.y+p.h*.56+sz/2),sz,p.on?'#9fd3ff':'#fff4dc',4);}
-  if(e.ph=='ans'||(e.ph=='call'&&T>=e.t))txt(e.ph=='ans'?'Copy the real Auggie!':'Auggie plays...',e.x,FY-176,8,e.ph=='ans'?'#ffd56b':'#bfe6ff',3);}}
- {const e=G.ev;if(e&&e.sx!=null&&G.state=='cage'){const cy=e.sy+e.sh*.56,sh=cageShow(e),nm=sh.nm,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,e.sx,Math.round(cy+sz/2),sz,sh.col,4);if(opt.hints&&nm!='?')txt(CH[nm].pcs.map(p=>LET[p]).join(' '),e.sx,e.sy+e.sh+11,8,'#fff4dc',3);txt(sh.lab,e.sx,e.sy-8,8,sh.col,3);}}
+ {const e=G.ev;if(e&&e.kind=='mirror'&&G.state=='cage'&&e.pl){for(const p of e.pl){const sz=nmSz(p.nm);txt(p.nm,p.x,signTxtY(p.y,p.h,sz),sz,p.on?'#9fd3ff':'#fff4dc',4);}
+  if(!bannerOn()&&(e.ph=='ans'||(e.ph=='call'&&T>=e.t)))txt(e.ph=='ans'?'Copy the real Auggie!':'Auggie plays...',e.x,FY-180,8,e.ph=='ans'?'#ffd56b':'#bfe6ff',3);}}
+ {const e=G.ev;if(e&&e.sx!=null&&G.state=='cage'){const sh=cageShow(e),nm=sh.nm,sz=nmSz(nm);txt(nm,e.sx,signTxtY(e.sy,e.sh,sz),sz,sh.col,4);if(opt.hints&&nm!='?')txt(CH[nm].pcs.map(p=>LET[p]).join(' '),e.sx,under({sy:e.sy,sh:e.sh}),8,'#fff4dc',3);if(!bannerOn())txt(sh.lab,e.sx,e.sy-6,8,sh.col,3);}}
  if(playing()||G.state=='dying'||G.state=='win'){
-  const ms=G.mode=='micstage'||raceOn();if(!ms){h.textAlign='left';txt(G.score.toLocaleString('en-US'),10,26,16,'#fff6c2',4);h.textAlign='center';}
-  const R_=G.run;if(!ms)txt(G.boss?G.chap.bossName:R_.free?(R_.len<1e6?'CHORD '+Math.min(G.done+1,R_.len)+' / '+R_.len:'ENDLESS')+'  ·  '+acc()+'%'+(R_.keyName?'  ·  KEY '+R_.keyName:''):'',W/2,G.boss?48:32,8,'#fff6c2',3);
-  if((R_.free&&!ms)||G.mode=='speed'){h.textAlign='right';txt(BPM+' BPM',W-10,42,8,'#fff6c2',3);h.textAlign='center';}
-  // B-1028: the combo sits on the hearts' line (hearts are 16 px tall, top 8): same size flame, text centred on the same line, ending just left of the hearts
-  if(G.combo>=3&&!raceOn()){const he=R_.free?W-8:W-24-(G.maxLives-1)*18-8,I=UIIMG.combo_flame,z=16,s=G.combo>=3?'COMBO '+G.combo:'';h.font='8px '+PX;const tw=h.measureText(s).width;
-   h.textAlign='right';txt(s,he,20,8,G.combo>=10?'#ff9f4a':'#ffd56b',3);h.textAlign='center';
-   if(I&&I.complete){h.imageSmoothingEnabled=false;h.drawImage(I,(Math.floor(T*12)%6)*32,0,32,32,Math.round(he-tw-z-3),8,z,z);}}
-  if(G.hold&&!ms&&Math.floor(T*2)%2==0)txt('Play the chord on the sign',W/2,100,8,'#fff6c2',3);
-  const b=G.boss;
-  if(b&&b.open){const sh=Math.round(META.sign.fh*.6);b.seq.forEach((c,i)=>{const x=W/2+(i-1.5)*56;if(b.kind=='prism'&&i==b.si&&T>=b.st-.3&&b.tri&&b.tri[i]){const P=b.tri[i];for(let k=0;k<3;k++){const n2=P.echo&&k!=P.slot?'?':P.names[k],s2=n2.length<=3?16:n2.length<=5?12:8;h.globalAlpha=k==P.slot||P.echo?1:.75;txt(n2,x,54+k*(sh+2)+Math.round(sh*.56)+8,s2,'#fff4dc',4);h.globalAlpha=1;}return;}const y=56-(i==b.si&&T>=b.st-.3?2:0)+Math.round(sh*.56)+8,hid=b.fadeOn&&T>=b.st-.3&&i>=b.si,nm=hid?'?':c.name,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,x+stJit(b,i),y,sz,i<b.si?'#7be08a':i==b.call?'#9fd3ff':i==b.si&&T>=b.st-.3?'#ffd56b':'#fff4dc',4);if(b.nzs&&b.nzs[i]&&i>b.si&&!hid){const sw_=Math.round(META.sign.fw*.6);staticCover(h,x-sw_/2,56,sw_,sh,b.nzs[i],i*7);}});
+  const ms=G.mode=='micstage'||raceOn(),R_=G.run,b=G.boss,y1=hudRow(),u=txtPx(8);
+  // the top row: the score at the left edge, combo and hearts at the right edge, and in the middle the boss's name, the tempo (Speed climb), or how far the round is
+  let L_=VX0+HUD_X,R1=VX1-HUD_X;
+  if(!ms){const s=G.score.toLocaleString('en-US');h.textAlign='left';txt(s,L_,midY(y1,16),16,'#fff6c2',4);h.textAlign='center';L_+=s.length*txtPx(16);}
+  if(!R_.free)R1=VX1-24-(G.maxLives-1)*18;
+  // B-1028: the combo sits on the hearts' line, a flame and its number, ending just left of the hearts
+  if(G.combo>=3&&!raceOn()){const s=String(G.combo),he=R1-(R_.free?0:8),z=Math.max(16,Math.round(u*1.7)),I=UIIMG.combo_flame;h.textAlign='right';txt(s,he,midY(y1,8),8,G.combo>=10?'#ff9f4a':'#ffd56b',3);h.textAlign='center';R1=he-s.length*u-z-4;
+   if(I&&I.complete){h.imageSmoothingEnabled=false;h.drawImage(I,(Math.floor(T*12)%6)*32,0,32,32,Math.round(R1),Math.round(y1-z/2),z,z);}}
+  const mid=ms?'':b?G.chap.bossName:G.mode=='speed'?BPM+' BPM':R_.free?(R_.len<1e6?Math.min(G.done+1,R_.len)+' / '+R_.len:String(G.done+1))+(R_.keyName?'  ·  KEY '+R_.keyName:''):'';
+  if(mid){const w=mid.length*u/2+12,fits=W/2-w>L_&&W/2+w<R1;txt(mid,fits?W/2:Math.max(L_+w,Math.min(R1-w,W/2)),midY(y1,8),8,'#fff6c2',3);}
+  if(G.hold&&!ms&&!bannerOn()&&Math.floor(T*2)%2==0)float('Play the chord on the sign',W/2,100,'#fff6c2');
+  if(b&&b.open){const B=bossGeo(b),sh=B.h;b.seq.forEach((c,i)=>{const x=B.x[i];if(b.kind=='prism'&&i==b.si&&T>=b.st-.3&&b.tri&&b.tri[i]){const P=b.tri[i];for(let k=0;k<3;k++){const n2=P.echo&&k!=P.slot?'?':P.names[k],s2=nmSz(n2);h.globalAlpha=k==P.slot||P.echo?1:.75;txt(n2,x,signTxtY(B.y+k*(sh+2),sh,s2),s2,'#fff4dc',4);h.globalAlpha=1;}return;}const hid=b.fadeOn&&T>=b.st-.3&&i>=b.si,nm=hid?'?':c.name,sz=nmSz(nm);txt(nm,x+stJit(b,i),signTxtY(B.y-(i==b.si&&T>=b.st-.3?2:0),sh,sz),sz,i<b.si?'#7be08a':i==b.call?'#9fd3ff':i==b.si&&T>=b.st-.3?'#ffd56b':'#fff4dc',4);if(b.nzs&&b.nzs[i]&&i>b.si&&!hid)staticCover(h,x-B.w[i]/2,B.y,B.w[i],sh,b.nzs[i],i*7);});
    if(T<b.st-.3){const n=Math.floor((T-b.cnt)/BEAT)+1;if(bCall(b))txt(n>=1&&n<=4?'Listen...':b.kind=='willow'?'She is about to sing...':'He is about to conduct...',W/2,160,8,'#bfe6ff',3);else if(n>=1&&n<=4){const I=UIIMG.countdown_bg,p=1+Math.max(0,.15-((T-b.cnt)%BEAT))*1.2;h.imageSmoothingEnabled=false;h.save();h.translate(W/2,152);h.scale(p,p);if(I&&I.complete)h.drawImage(I,-48,-49,96,96);h.font='32px '+PX;h.textAlign='left';h.textBaseline='alphabetic';const ns=String(n),mm=h.measureText(ns),gx=(mm.actualBoundingBoxLeft-mm.actualBoundingBoxRight)/2,gy=(mm.actualBoundingBoxAscent-mm.actualBoundingBoxDescent)/2;h.fillStyle=n==4?'#c8402a':'#6b3a12';h.fillText(ns,Math.round(gx),Math.round(gy));h.textAlign='center';h.restore();}else txt('Get ready...',W/2,160,8,'#fff6c2',3);}
    else if(bCall(b)&&b.si==0)txt('Now echo it!',W/2,160,8,'#ffd56b',3);}
-  if(b&&b.kind=='static'&&b.fin&&b.fin.st=='prompt'&&T<b.fin.cnt+4*BEAT-.3){const n=Math.floor((T-b.fin.cnt)/BEAT)+1;txt('STATIC HOLDS G7...',W/2,112,16,'#9fd3ff',4);txt(n>=1&&n<=4?String(n):'...',W/2,148,16,'#fff6c2',4);txt('Then play  '+G.fin+'  on the beat',W/2,176,8,'#fff6c2',3);}
-  else if(b&&b.fin&&b.fin.st=='prompt'){const p=1+Math.sin(T*8)*.05;h.save();h.translate(W/2,128);h.scale(p,p);txt('FORTISSIMO!',0,0,16,'#ff8f6b',4);h.restore();txt('Play  '+G.fin,W/2,156,16,'#ffd56b',4);txt(G.party.length?'Everyone together, loud!':'One last chord, loud!',W/2,176,8,'#fff6c2',3);}
-  let lab='';if(inputNow=='mic')lab=!det.ready?(ai.st=='err'?'Listening could not start. Reload the page.':'Getting ready to listen...'):det.best&&det.bestSim>MIC_HUD?'Hearing: '+det.best:'Listening to your '+(isGtr()?'guitar':'piano')+'...';else if(inputNow=='midi')lab='MIDI connected';else if(inputNow=='demo')lab='DEMO · playing by itself';
-  if(lab&&!(raceOn()&&(inputNow!='mic'||det.ready)))txt(lab,W/2,H-8,8,'#fff6c2',3);
+  if(b&&b.kind=='static'&&b.fin&&b.fin.st=='prompt'&&T<b.fin.cnt+4*BEAT-.3){const n=Math.floor((T-b.fin.cnt)/BEAT)+1;stack([['STATIC HOLDS G7...',16,'#9fd3ff',4],[n>=1&&n<=4?String(n):'...',16,'#fff6c2',4],['Then play  '+G.fin+'  on the beat',8,'#fff6c2',3]],96);}
+  else if(b&&b.fin&&b.fin.st=='prompt')stack([['FORTISSIMO!',16,Math.sin(T*8)>0?'#ff8f6b':'#ffb36b',4],['Play  '+G.fin,16,'#ffd56b',4],[G.party.length?'Everyone together!':'One last chord!',8,'#fff6c2',3]],100);
+  let lab='';if(inputNow=='mic')lab=!det.ready?(ai.st=='err'?'Reload to listen':'Getting ready...'):det.best&&det.bestSim>MIC_HUD?'Hearing: '+det.best:'Listening...';else if(inputNow=='demo')lab='DEMO';
+  if(lab&&!(raceOn()&&(inputNow!='mic'||det.ready))){const w=lab.length*u,z=hudZone(w+8);if(z&&z.w>=w)txt(lab,z.x,VY1-4,8,'#fff6c2',3);else float(lab,W/2,midY(y1,8)+u*1.6+(b?48:0),'#fff6c2');}
   if(G.mode=='micstage'&&mc.state=='hold'){const f=front();if(f&&f.sx!=null&&f.st=='come'){const cx=f.sx,cy=f.sy+f.sh*.5,r=Math.max(f.sw,f.sh)*.5+8,a0=-Math.PI/2;h.save();h.lineWidth=5;h.lineCap='round';h.strokeStyle='rgba(30,18,12,.7)';h.beginPath();h.arc(cx,cy,r,0,6.2832);h.stroke();h.strokeStyle='#7be08a';h.beginPath();h.arc(cx,cy,r,a0,a0+6.2832*Math.min(1,mc.hold));h.stroke();h.restore();}}// B-1051: the ring fills while the chord is held; full = the sign breaks
  }
- h.imageSmoothingEnabled=false;for(let i=hfx.length-1;i>=0;i--){const f=hfx[i],a=T-f.t,fr=Math.floor(a/.06);if(fr>=6||a<0){hfx.splice(i,1);continue;}const I=UIIMG['fx_'+f.k];if(I&&I.complete)h.drawImage(I,fr*64,0,64,64,Math.round(f.x-48),Math.round(f.y-48),96,96);
-  if(a<.3){h.globalAlpha=1-a/.3;txt(f.k=='perfect'?'PERFECT':f.k=='good'?'GOOD':'MISS',f.x,Math.round(f.y-40-a*30),8,f.k=='perfect'?'#ffd56b':f.k=='good'?'#7be0b4':'#c9c0c9',3);h.globalAlpha=1;}}
- for(const p of pops){h.globalAlpha=Math.min(1,p.life*2);txt(p.t,p.x,p.y,8,p.c,3);}h.globalAlpha=1;
  if(HB){h.globalAlpha=HB.n?1:.6;if(HB.tm)h.textAlign='left';txt(String(HB.n),HB.x,HB.y,16,HB.n?'#ffd56b':'#c9c0c9',4);h.textAlign='center';h.globalAlpha=1;}
- if(G.banner&&T-G.banner.t<2.8&&playing()&&!raceOn()){const k=(T-G.banner.t)/2.8,boss=G.state=='boss'||G.banner.boss,pl=UIIMG[boss?'banner_boss':'banner_plaque'];h.globalAlpha=k<.1?k*10:k>.8?(1-k)*5:1;
-  const drop=k<.1?Math.round((1-k*10)*-24):0;h.imageSmoothingEnabled=false;if(pl&&pl.complete)h.drawImage(pl,W/2-208,106+drop,416,83);else{h.fillStyle='rgba(20,10,24,.9)';h.fillRect(W/2-200,116,400,58);}
-  const cy=106+(boss?35:33)*1.3+drop;h.font='8px '+PX;let L1=G.banner.b,L2='';if(h.measureText(L1).width>296){const w=L1.split(' ');let a='';for(const x of w){if(h.measureText(a+' '+x).width>296&&a){break;}a=(a?a+' ':'')+x;}L2=L1.slice(a.length+1);L1=a;}
-  h.font='16px '+PX;const tw=h.measureText(G.banner.a).width,ts=tw>300?12:16;
-  txt(G.banner.a,W/2,Math.round(cy-(L2?10:4)),ts,boss?'#ff8f6b':'#ffc23d',4);txt(L1,W/2,Math.round(cy+(L2?8:14)),8,'#fff4dc',3);if(L2)txt(L2,W/2,Math.round(cy+19),8,'#fff4dc',3);h.globalAlpha=1;}
+ if(bannerOn())drawBanner(txt,drawn);
+ h.imageSmoothingEnabled=false;for(let i=hfx.length-1;i>=0;i--){const f=hfx[i],a=T-f.t,fr=Math.floor(a/.06);if(fr>=6||a<0){hfx.splice(i,1);continue;}const I=UIIMG['fx_'+f.k];if(I&&I.complete)h.drawImage(I,fr*64,0,64,64,Math.round(f.x-48),Math.round(f.y-48),96,96);
+  if(a<.3){h.globalAlpha=1-a/.3;float(f.k=='perfect'?'PERFECT':f.k=='good'?'GOOD':'MISS',f.x,Math.round(f.y-40-a*30),f.k=='perfect'?'#ffd56b':f.k=='good'?'#7be0b4':'#c9c0c9',f);h.globalAlpha=1;}}
+ for(const p of pops){h.globalAlpha=Math.min(1,p.life*2);float(p.t,p.x,p.y,p.c,p);}h.globalAlpha=1;
 }
+// the wooden board that opens a stage: the title and up to three lines; the board grows with the text, which stays inside its frame (B-1152)
+function drawBanner(txt,drawn){const k=(T-G.banner.t)/2.8,boss=G.state=='boss'||G.banner.boss,pl=UIIMG[boss?'banner_boss':'banner_plaque'],u=txtPx(8),u2=txtPx(16),LH_=u*1.5;
+ const wrap=(s,n)=>{const out=[''];for(const w of (s||'').split(' ')){const i=out.length-1;if(out[i]&&(out[i]+' '+w).length>n)out.push(w);else out[i]=out[i]?out[i]+' '+w:w;}return out.filter(Boolean);};
+ let s=1,L=[],ts=16;for(;;s+=.08){const iw=320*s;ts=G.banner.a.length*u2<=iw?16:8;L=wrap(G.banner.b,Math.floor(iw/u));if((G.banner.a.length*txtPx(ts)<=iw&&txtPx(ts)+L.length*LH_<=50*s)||416*s>LW-20||s>2.2)break;}
+ const w=Math.round(416*s),hh=Math.round(83*s),top=Math.max(Math.round(hudRow()+u+6+(G.boss?16:0)),Math.round(147-hh/2)),drop=k<.1?Math.round((1-k*10)*-24):0,cy=top+hh*(boss?35:33)/64+drop;
+ h.globalAlpha=k<.1?k*10:k>.8?(1-k)*5:1;h.imageSmoothingEnabled=false;if(pl&&pl.complete)h.drawImage(pl,Math.round(W/2-w/2),top+drop,w,hh);else{h.fillStyle='rgba(20,10,24,.9)';h.fillRect(W/2-w/2,top+drop,w,hh);}
+ const f=txtPx(ts),tot=f*7/8+L.length*LH_;let y=cy-tot/2+f;txt(G.banner.a,W/2,y,ts,boss?'#ff8f6b':'#ffc23d',4);y+=f/8*-1;for(const l of L){y+=LH_;txt(l,W/2,y,8,'#fff4dc',3);}
+ h.globalAlpha=1;drawn.push({l:W/2-w/2,r:W/2+w/2,t:top,b:top+hh});}
 function acc(){const n=G.stats.ok+G.stats.miss;return n?Math.round(G.stats.ok/n*100):100;}
 // 70-viewport.js (phone layout): The frame loop, resize, and the phone rotation prompt.
 let TS=1;function frame(ts){const dt=Math.min(.05,(ts-last)/1000)*TS;last=ts;try{syncRot();syncSnd();musicTick();update(dt);draw();}catch(e){console.error(e);}requestAnimationFrame(frame);}
+// B-1152: the button bar stays inside the strip of ground under the characters' feet, however small the stage gets (on-screen keys, the answer bar), so it never covers them.
+// BARL, BARR: the free part of that strip in game px (the beat bar and the mic line go there, see hudZone)
+let BARL=0,BARR=W;
+function barFit(sc,r){const top=(OY+FY+3)*sc,hh=Math.max(28,Math.min(46,Math.floor(r.height-top-6)));document.documentElement.style.setProperty('--btnH',hh+'px');document.documentElement.style.setProperty('--toastT',Math.ceil((OY+hudRow()+12)*sc)+'px');
+ const q=$('btns').getBoundingClientRect(),e=$('earBar'),z=e.classList.contains('over')&&!e.hidden?e.getBoundingClientRect():null;
+ BARL=q.width?(q.right-r.left)/sc-OX:VX0;BARR=z&&z.width?(z.left-r.left)/sc-OX:VX1;}
 function resize(){
  // Scale is the same as before (play area fits the box, uniform); the canvas covers the whole box, so the rest is filled with scenery, not bars.
  const r=$('box').getBoundingClientRect(),sc=Math.min(r.width/W,r.height/H);if(!(sc>0))return;
@@ -3189,6 +3266,7 @@ function resize(){
  VX0=-OX;VX1=LW-OX;VY0=-OY;VY1=LH-OY;
  if(cw.width!=LW||cw.height!=LH){cw.width=cl.width=LW;cw.height=cl.height=LH;g.imageSmoothingEnabled=false;cx.imageSmoothingEnabled=false;buildStars();}
  cw.style.width=ch.style.width=LW*sc+'px';cw.style.height=ch.style.height=LH*sc+'px';
+ barFit(sc,r);
  dpr=Math.min(2,devicePixelRatio||1);ch.width=Math.max(1,Math.round(LW*sc*dpr));ch.height=Math.max(1,Math.round(LH*sc*dpr));K=ch.width/LW;
 }
 // Phones only (touch screen, short side 500 px or less): menus work in both orientations with no prompt (B-32); only a stage or boss fight needs landscape.
@@ -3391,7 +3469,7 @@ function makeRun(cfg){
 
 // ---------- flow ----------
 // B-1036: practice runs only. The eye shows the current chord's notes on the on-screen keys; with "Stop on each chord" (opt.stopEach, set before the run starts) the world waits at each sign until it is played,.
-function syncPractice(){const ms=G.mode=='micstage',pr=(G.mode=='practice'&&!earOn())||(ms&&!isGtr());$('bEye').hidden=!pr;$('bSet').hidden=ms;$('bEye').setAttribute('aria-pressed',String(!!G.eye));}
+function syncPractice(){const ms=G.mode=='micstage',pr=(G.mode=='practice'&&!earOn())||(ms&&!isGtr());$('bEye').hidden=!pr;$('bKb').hidden=earOn()&&G.run.ear=='guess';$('bSet').hidden=ms;$('bEye').setAttribute('aria-pressed',String(!!G.eye));requestAnimationFrame(resize);}
 $('bEye').onclick=()=>{G.eye=!G.eye;if(G.eye&&!kb.classList.contains('on')){if(!kbEls.size)buildKb();showKb(true);}syncPractice();paintKb();};
 function pause(on){if(setOver)return;G.paused=on;$('pz').hidden=!(on&&playing());if(!on)releaseAll();}
 function togglePause(){pause(!G.paused);}
@@ -3560,7 +3638,7 @@ $('cpX').onclick=()=>{$('cp').hidden=true;if(!$('cp').dataset.was){G.paused=fals
 function signAt(px,py){const hit=(x,y,w,h)=>px>=x-w/2&&px<=x+w/2&&py>=y&&py<=y+h;
  for(const o of G.obs)if(o.sx!=null&&o.ch&&(o.st=='come'||o.st=='ok')&&hit(o.sx,o.sy,o.sw,o.sh))return o.ch.name;
  const e=G.ev;if(e&&e.sx!=null&&G.state=='cage'&&hit(e.sx,e.sy,e.sw,e.sh))return e.tap||null;
- const b=G.boss;if(b&&b.open&&b.seq){const m=META.sign,s=.6,w=Math.round(m.fw*s),hh=Math.round(m.fh*s);for(let i=0;i<b.seq.length;i++){const x=W/2+(i-1.5)*56;if(hit(x,56,w,hh))return b.seq[i];}}
+ const b=G.boss;if(b&&b.open&&b.seq){const B=bossGeo(b);for(let i=0;i<b.seq.length;i++)if(hit(B.x[i],B.y,B.w[i],B.h))return b.seq[i];}
  return null;}
 $('box').addEventListener('pointerdown',e=>{if(!playing()||!$('cp').hidden||e.target.closest('button,.ov,#kb'))return;const r=cw.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*LW-OX,py=(e.clientY-r.top)/r.height*LH-OY;const n=signAt(px,py);if(n){e.stopPropagation();openChord(n);}},true);
 // 85-tips.js (story/data): Tips and hints. B-1029: a tip only when it helps (first time a thing appears, or after the player lost in that chapter). B-1116: three one-line hints, each once, at the moment its screen first matters (they replaced B-1091's 9-step tour of the home screen). What was shown is remembered in opt.tips.
@@ -3575,6 +3653,7 @@ function tipSlide(img,id,text,ch){return [img,'',()=>{if(tipSeen(id)&&!(opt.hard
 // Other runs say how to play once, then give the level and tempo.
 function bannerTip(i,b){const run=G.run;
  if(G.mode=='story'&&run.banner){const t=tipOnce('stg.'+G.ch+'.'+i,b[1],G.ch);return [b[0],t!=null?t:G.chap.title];}
+ if(run.ear){const t=tipOnce('run.ear.'+run.ear,b[1]);return [b[0],t!=null?t:run.keyName?'Key of '+run.keyName:''];}
  if(G.mode=='practice'||G.mode=='lib'||G.mode=='speed'||G.mode=='place'){const t=tipOnce('run.'+G.mode,b[1]);return [b[0],t!=null?t:TIERS[G.tier].name+' · '+BPM+' BPM'];}
  return b;}
 function markHard(on){const n=G.chap&&G.chap.n;if(G.mode!='story'||!n)return;opt.hard=opt.hard||{};if(on)opt.hard[n]=1;else delete opt.hard[n];saveOpt();}
@@ -3753,7 +3832,7 @@ addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloud
 $('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
 $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.13 · 0965627';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.13 · f097f31';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
 function openScr(k){if(k!='online')onlineBack();scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',ear:'practice',onb:'settings',feedback:fbBack,shop:'club',online:'club',league:'club'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
@@ -4008,21 +4087,21 @@ if(FREE.src=='key'){FREE.src='scale';FREE.skey=FREE.key||0;FREE.scale=FREE.minor
 SCR.free=B=>{$('scrT').textContent='Free practice';const save=()=>{try{localStorage.setItem('tavi-free',JSON.stringify(FREE));}catch(e){}};
  const keyBox=el('div',{style:'display:grid;gap:8px'}),rndBox=el('div',{style:'display:grid;gap:8px'}),scBox=el('div',{style:'display:grid;gap:8px'});
  const showSrc=()=>{keyBox.style.display=FREE.src=='key'?'grid':'none';rndBox.style.display=FREE.src=='random'?'grid':'none';scBox.style.display=FREE.src=='scale'?'grid':'none';};
- B.append(el('div',{class:'lab'},'Chords from'),seg([['random','Random'],['scale','A scale']],()=>FREE.src,v=>{FREE.src=v;save();showSrc();},'seg3'));
+ const L=el('div',{class:'earL left'}),R=el('div',{class:'earR'});// B-1152: held sideways it is two halves, so Start is in sight without scrolling
+ L.append(seg([['random','Random'],['scale','A scale']],()=>FREE.src,v=>{FREE.src=v;save();showSrc();},'seg3 two'));
  keyBox.append(el('div',{class:'lab'},'Key'),seg([0,7,2,9,4,5,10,3].map(k=>[k,SP[k]]),()=>FREE.key,v=>{FREE.key=v;save();},'chips'),seg([[false,'Major'],[true,'Minor']],()=>FREE.minor,v=>{FREE.minor=v;save();},'chips'),
   el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'Use 7th chords (Cmaj7, Dm7, G7...)'));
- const qb=el('div',{class:'chips'});for(const k of Object.keys(PQUAL)){const b=el('button',{'aria-pressed':String(FREE.quals.includes(k))},PQN[k]);b.onclick=()=>{const i=FREE.quals.indexOf(k);if(i>=0){if(FREE.quals.length>1)FREE.quals.splice(i,1);}else FREE.quals.push(k);b.setAttribute('aria-pressed',String(FREE.quals.includes(k)));save();};qb.append(b);}
- rndBox.append(el('div',{class:'lab'},'Chord types'),qb);
+ const qb=el('div',{class:'chips earG g3'});for(const k of Object.keys(PQUAL)){const b=el('button',{'aria-pressed':String(FREE.quals.includes(k))},PQN[k]);b.onclick=()=>{const i=FREE.quals.indexOf(k);if(i>=0){if(FREE.quals.length>1)FREE.quals.splice(i,1);}else FREE.quals.push(k);b.setAttribute('aria-pressed',String(FREE.quals.includes(k)));save();};qb.append(b);}
+ rndBox.append(qb);
  // B-1037: one row, two small pickers (key, scale); off unless "A scale" is chosen
  {const pk=(id,lab,opts,get,set)=>pickBox(id,lab,opts,get,v=>{set(v);save();});
-  scBox.append(el('div',{class:'lab'},'Key and scale'),el('div',{class:'pkRow'},pk('scKey','Key',[...Array(12).keys()].map(k=>[k,keyLabel(k)]),()=>FREE.skey,v=>FREE.skey=+v),pk('scScale','Scale',SCALES.map(x=>[x.id,x.name]),()=>FREE.scale,v=>FREE.scale=v)),
+  scBox.append(el('div',{class:'pkRow'},pk('scKey','Key',[...Array(12).keys()].map(k=>[k,keyLabel(k)]),()=>FREE.skey,v=>FREE.skey=+v),pk('scScale','Scale',SCALES.map(x=>[x.id,x.name]),()=>FREE.scale,v=>FREE.scale=v)),
    el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'7th chords'));}
- B.append(scBox,rndBox);showSrc();
+ L.append(scBox,rndBox,stopRow());showSrc();
  const bv=el('span',{},''),sl=tempoSlider(50,160);sl.value=FREE.bpm||tierBpm();const sb=()=>bv.textContent=sl.value+' BPM';sl.oninput=()=>{FREE.bpm=+sl.value;sb();save();};sb();
- B.append(el('div',{class:'lab'},'Tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,bv),
-  el('div',{class:'lab'},'Length'),seg([[16,'16'],[32,'32'],[1e9,'Endless']],()=>FREE.len,v=>{FREE.len=v;save();},'chips'),
-  el('div',{class:'lab'},'Bass note'),seg([['root','Root bass','C'],['other','Other bass','C/E']],()=>FREE.bass,v=>{FREE.bass=v;save();},'seg3'),
-  stopRow(),btn('Start practice',()=>begin({mode:'practice',world:'free',...FREE,bpm:FREE.bpm||tierBpm()}),'go'));};
+ R.append(el('div',{class:'sl'},el('span',{},'Slow'),sl,bv),
+  seg([[16,'16'],[32,'32'],[1e9,'Endless']],()=>FREE.len,v=>{FREE.len=v;save();},'chips earG g3'),
+  seg([['root','Root bass','C'],['other','Other bass','C/E']],()=>FREE.bass,v=>{FREE.bass=v;save();},'seg3 two'));const go=btn('Start practice',()=>begin({mode:'practice',world:'free',...FREE,bpm:FREE.bpm||tierBpm()}),'go');B.append(el('div',{class:'earTwo'},L,R,go));};
 SCR.chal=B=>{$('scrT').textContent='Challenges';const lvl=f=>el('div',{class:'acts lv'},...tiersOpen().map(t=>btn(TIERS[t].name,()=>f(t),t==opt.tier?'go':'ghost')));const d=dayNum(),F=FAMOUS[Math.floor(rng(d*7919)()*FAMOUS.length)];
 // the records, only of the levels that have one
  const best=a=>{const r=a.filter(x=>x[1]!=null);return r.length?el('p',{},'Best: '+r.map(x=>x[0]+' '+x[1]+x[2]).join(' · ')):null;};
@@ -4225,9 +4304,6 @@ const EAR_SHOW_S=1.8;
 // ear training signs are taller (scale EAR_SIGN_S, the others .75), and the shown chord gets a wider sign than signW gives, so the name clears the wooden ends (about 19 px each) and the top and bottom edges
 const EAR_SIGN_S=1;
 function earSignW(n){const sz=txtPx(n.length<=3?16:n.length<=5?12:8);return Math.max(72,Math.ceil(n.length*sz+56));}
-// the text baseline that puts the glyphs (Press Start 2P: 7 of 8 rows above a blank row) in the middle of the board (rows 7 to 33 of the 36-px sign)
-const EAR_TXT_DY=0;
-function earTxtY(o,sz){return Math.round(o.sy+o.sh*20/36+txtPx(sz)*9/16)+EAR_TXT_DY;}
 function earShown(o){if(!earOn()||(o.st!='ok'&&o.st!='bad')||o.earT==null||T-o.t>EAR_SHOW_S)return null;return {nm:o.ch.name,col:o.st=='ok'?'#7be08a':'#ff8f6b'};}
 let earVoices=[];
 function earHush(){if(!ac)return;const t=ac.currentTime;for(const v of earVoices){try{v.e.gain.cancelScheduledValues(t);v.e.gain.setTargetAtTime(0,t,.04);v.os.forEach(o=>o.stop(t+.3));}catch(e){}}earVoices=[];}
@@ -4247,8 +4323,8 @@ function earRun(cfg,base,st){const prog=cfg.what=='prog',km=EAR_KEYS[cfg.key]?cf
  const src=prog?()=>earProg(Math.random,cfg.degs,4).map(d=>earDegChord(key,km,d)):()=>[0,1,2,3].map(()=>SP[Math.random()*12|0]+earType(pick(cfg.types)).q);
  const how=cfg.ear=='play'?'Listen, then play it':'Listen, then tap what it is';
  return {...base,ear:cfg.ear=='play'?'play':'guess',earWhat:prog?'prog':'types',earTypes:cfg.types.slice(),earDegs:cfg.degs.slice().sort(),earKey:key,earKm:km,earDeg:degOf,
-  world:'meadow',music:'meadow',bpm:60,stages:st(cfg.len,4,0,.2),src,free:true,len:cfg.len,stop:true,title:'Ear training',keyName:prog?keyLabel(key):null,
-  banner:[['Ear training',(prog?'Key of '+keyLabel(key)+' '+km+' · ':'')+how]]};}
+  world:'meadow',music:'meadow',bpm:60,beatBar:false,stages:st(cfg.len,4,0,.2),src,free:true,len:cfg.len,stop:true,title:'Ear training',keyName:prog?keyLabel(key)+(km=='minor'?'m':''):null,
+  banner:[['Ear training',how]]};}
 // the chord of a sign (after the 1 chord of the key, for progressions); the answer counts only after it has sounded
 function earSound(f){if(!ac)return;earHush();const R=G.run;let t=.05;
  if(R.earWhat=='prog'){const c=CH[earDegChord(R.earKey,R.earKm,1)];earPlay(earVoice(c.root,c.q),t,EAR_REF_S*.9);t+=EAR_REF_S;}
@@ -4267,7 +4343,9 @@ function earLose(f){fail(f,G.run.earWhat=='prog'?earLabel(f.ch):'Miss');G.earFre
  after(.35,()=>{if(earOn()&&ac){earHush();earPlay(earVoice(f.ch.root,f.ch.q),.02,EAR_CH_S);}});}
 // a tap in the answer bar (or a number key): right attacks, wrong shows the chord
 function earPick(a){const f=G.armed;if(!earOn()||G.run.ear!='guess'||G.state!='play'||G.paused||!f||f.st!='come'||f.earT==null)return;
- const right=G.run.earWhat=='prog'?G.run.earDeg[f.ch.name]==a:earTypeOf(f.ch)==a;right?earWin(f):earLose(f);}
+ const right=G.run.earWhat=='prog'?G.run.earDeg[f.ch.name]==a:earTypeOf(f.ch)==a;right?earWin(f):earLose(f);
+ // the answer bar says it too, where the player is looking: the right answer in green, a wrong tap in red
+ for(const x of earBar.querySelectorAll('.earAns')){const v=x.dataset.v,good=v==String(G.run.earWhat=='prog'?G.run.earDeg[f.ch.name]:earTypeOf(f.ch)),c=good?'yes':v==String(a)?'no':'';if(c){x.classList.add(c);setTimeout(()=>x.classList.remove(c),1200);}}}
 function earAgain(){const f=G.armed;if(earOn()&&G.state=='play'&&f&&f.st=='come'&&f.earT!=null)earSound(f);}
 function earGiveUp(){const f=G.armed;if(earOn()&&G.state=='play'&&f&&f.st=='come'&&f.earT!=null&&T>=f.earT)earLose(f);}
 // the bar under the stage: Again, and the answers (Guess it) or Show me (Play it); built once per run, shown only while the stage plays
@@ -4275,7 +4353,10 @@ const earBar=$('earBar');let earBarRun=null;
 function earBarSync(){const on=earOn()&&(G.state=='play'||G.state=='dying');
  if(on&&earBarRun!==G.run){earBarRun=G.run;const R=G.run;earBar.innerHTML='';
   const b=(t,f,cls='ghost',s)=>{const x=el('button',{type:'button',class:cls},t,s?el('small',{},s):null);x.addEventListener('pointerdown',e=>{e.preventDefault();f();});x.addEventListener('click',e=>{if(e.detail===0)f();});return x;};
+  // Guess it: the answers under the stage, in even rows of equal buttons; Play it: two small buttons in the strip of ground, like the button bar, so the keys sit right under the stage (B-1152)
+  const over=R.ear!='guess';earBar.classList.toggle('over',over);(over?$('box'):document.body).append(earBar);
   earBar.append(b('\u25B6 Again',earAgain,'ghost earAg'));
+  {const n=R.earWhat=='prog'?R.earDegs.length:R.earTypes.length;earBar.style.setProperty('--n',n>6&&R.earWhat!='prog'?Math.ceil(n/2):n);earBar.classList.toggle('two',!over&&n>6&&R.earWhat!='prog');}
   if(R.ear=='guess'){if(R.earWhat=='prog')for(const d of R.earDegs)earBar.append(b(String(d),()=>earPick(d),'ghost earAns earDeg',EAR_KEYS[R.earKm].rn[d-1]));else for(const id of R.earTypes)earBar.append(b(earType(id).n,()=>earPick(id),'ghost earAns'));
    if(kb.classList.contains('on'))showKb(false);}
   else earBar.append(b('Show me',earGiveUp,'ghost earGu'));
@@ -4292,18 +4373,18 @@ addEventListener('keydown',e=>{if(!earOn()||G.state!='play'||e.repeat)return;con
 // ---- the setup screen ----
 function earDraw(){if(scrKey!='ear')return;const B=$('scrB');B.innerHTML='';SCR.ear(B);}
 function earStart(){earSave();begin({mode:'practice',world:'free',ear:EAR.ear,what:EAR.what,types:EAR.types.slice(),degs:EAR.degs.slice(),key:EAR.key,rkey:EAR.rkey,len:EAR.len});}
-SCR.ear=B=>{$('scrT').textContent='Ear training';const T_=EAR.what=='types';
- B.append(el('div',{class:'lab'},'How you answer'),seg([['guess','Guess it'],['play','Play it']],()=>EAR.ear,v=>{EAR.ear=v;earSave();earDraw();},'chips earMode'),
-  el('div',{class:'lab'},'What you hear'),seg([['types','Chord types'],['prog','Chords in a key']],()=>EAR.what,v=>{EAR.what=v;earSave();earDraw();},'chips earWhat'));
- const quick=(sets,cur,set)=>{const box=el('div',{class:'chips'});for(const [n,s] of sets){const b=el('button',{type:'button','aria-pressed':String(cur().slice().sort().join()==s.slice().sort().join())},n);b.onclick=()=>{set(s.slice());earSave();earDraw();};box.append(b);}return box;};
- const toggle=(list,id,min)=>{const i=list.indexOf(id);if(i>=0){if(list.length>min)list.splice(i,1);}else list.push(id);earSave();earDraw();};
- if(T_){const box=el('div',{class:'chips'});for(const t of EAR_TYPES){const b=el('button',{type:'button','aria-pressed':String(EAR.types.includes(t.id)),'data-v':t.id},t.n);b.onclick=()=>toggle(EAR.types,t.id,2);box.append(b);}
-  B.append(el('div',{class:'lab'},'Quick picks'),quick(EAR_SETS,()=>EAR.types,s=>EAR.types=s),el('div',{class:'lab'},'Chord types on the signs'),box);}
- else{const K=EAR_KEYS[EAR.key]||EAR_KEYS.major,box=el('div',{class:'chips earPad'});for(let d=1;d<=7;d++){const b=el('button',{type:'button','aria-pressed':String(EAR.degs.includes(d)),'data-v':String(d)},String(d),el('small',{},K.rn[d-1]));b.onclick=()=>toggle(EAR.degs,d,2);box.append(b);}
-  const rk=el('input',{type:'checkbox'});rk.checked=EAR.rkey;rk.onchange=()=>{EAR.rkey=rk.checked;earSave();};
-  B.append(el('div',{class:'lab'},'Key'),seg([['major','Major'],['minor','Minor']],()=>EAR.key,v=>{EAR.key=v;earSave();earDraw();},'chips'),el('label',{class:'chk'},rk,'A new key every round'),
-   el('div',{class:'lab'},'Quick picks'),quick(EAR_DSETS,()=>EAR.degs,s=>EAR.degs=s),el('div',{class:'lab'},'Chords on the signs'),box);}
- B.append(el('div',{class:'lab'},'Signs'),seg(EAR_NS.map(n=>[n,String(n)]),()=>EAR.len,v=>{EAR.len=v;earSave();},'chips'),btn('Start',earStart,'go earStart'));};
+// B-1152: rows of equal buttons with no labels over them; held sideways the choices stand beside the chords, so Start is on the screen without scrolling
+SCR.ear=B=>{$('scrT').textContent='Ear training';const L=el('div',{class:'earL'}),R=el('div',{class:'earR'}),K=EAR_KEYS[EAR.key]||EAR_KEYS.major;
+ const two=(opts,get,set,cls='')=>seg(opts,get,v=>{set(v);earSave();earDraw();},'chips earG '+cls);
+ const toggle=(list,id)=>{const i=list.indexOf(id);if(i<0)list.push(id);else if(list.length>2)list.splice(i,1);earSave();earDraw();};
+ const pad=(items,list,cls)=>{const box=el('div',{class:'chips earG '+cls});for(const [id,n,s] of items){const b=el('button',{type:'button','aria-pressed':String(list.includes(id)),'data-v':String(id)},n,s?el('small',{},s):null);b.onclick=()=>toggle(list,id);box.append(b);}return box;};
+ L.append(two([['guess','Guess it'],['play','Play it']],()=>EAR.ear,v=>EAR.ear=v,'earMode'),two([['types','Types'],['prog','In a key']],()=>EAR.what,v=>EAR.what=v,'earWhat'));
+ if(EAR.what=='types'){const T_=EAR_TYPES.map(t=>[t.id,t.n]);R.append(pad(T_.slice(0,6),EAR.types,'earTri'),pad(T_.slice(6),EAR.types,'earSev'));}
+ else{const rk=el('input',{type:'checkbox'});rk.checked=EAR.rkey;rk.onchange=()=>{EAR.rkey=rk.checked;earSave();};
+  L.append(two([['major','Major'],['minor','Minor']],()=>EAR.key,v=>EAR.key=v),el('label',{class:'chk'},rk,'A new key every round'));
+  R.append(pad(K.rn.map((r,i)=>[i+1,String(i+1),r]),EAR.degs,'earPad'));}
+ L.append(two(EAR_NS.map(n=>[n,n+' signs']),()=>EAR.len,v=>EAR.len=v));
+ B.append(el('div',{class:'earTwo'},L,R,btn('Start',earStart,'go earStart')));};
 // 92-meta.js (gameplay): The new layer's switch, XP and levels, daily quests, the reward box, the coins (the server's answer) and the "Your journey" screen (B-1140, B-1141). Tables in 36-meta.js.
 // The switch: until META_LIVE only an admin sees anything, and only after turning it on with the button on the home screen (opt.preview, this device). While it is off nothing is counted and nothing is sent.
 const metaOn=()=>META_LIVE||(cloudAdmin()&&!!opt.preview);
@@ -4696,7 +4777,7 @@ requestAnimationFrame(frame);
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={SHOP,tryLook(id){tryOn=id;},ATKS,ATK_FLY,ATK_LAND,atkCols,shotSkin,lands,metaOn,metaSync,metaFreeze,metaEv,metaDraw,qToday,qList,questPick,xpLevel,xpFor,xpAdd,weekOf,utcDay,raceCode,raceRead,raceStart,raceAuto,raceSrc,lookStrip,heroSkin,nickOf,linkOpen,get WAL(){return WAL;},get RACE(){return RACE;},get ROOM(){return ROOM;},get linkLast(){return LINK_LAST;},im,earStart,EAR,earPick,earOn,buddySync,homeBuddySpot,hbAt,get OXY(){return [OX,OY,LW]},CHAPTERS,badgeChord,dayNum,buddyGoal,get hb(){return HB},celeAdd,celeShow,celeInfo,shareCard,drawCard,bossCardSpec,celeCardSpec,skRisk,bstate,endPanel,get card(){return CARD;},stageCleared,chBeaten,storyLock,offerDue,offerAuto,trialLeft,trialOver,trialInit,launchLeft,fmtLeft,LAUNCH_END,PWORLDS,cloudFeedback,playersText,PLAYERS_MIN,premWait,premium,needsPremium,premSt,payOn,payBuy,premCheck,premRestore,PAY,weakList,wkRemove,wkMastered,cloudSt,cloudOn,mergeProgress,cloudSync,cloudDirty,cloudStageClear,cloudEvent,nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachLeave,coachSay,hintFor,nextStory,firstRun,levelAsk,goalAsk,pops,stageDone,a2hShow,a2hDue,get a2hEvt(){return a2hEvt;},set a2hEvt(v){a2hEvt=v;},isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={earWin,earLose,startFinale,startCage,bossGeo,SHOP,tryLook(id){tryOn=id;},ATKS,ATK_FLY,ATK_LAND,atkCols,shotSkin,lands,metaOn,metaSync,metaFreeze,metaEv,metaDraw,qToday,qList,questPick,xpLevel,xpFor,xpAdd,weekOf,utcDay,raceCode,raceRead,raceStart,raceAuto,raceSrc,lookStrip,heroSkin,nickOf,linkOpen,get WAL(){return WAL;},get RACE(){return RACE;},get ROOM(){return ROOM;},get linkLast(){return LINK_LAST;},im,earStart,EAR,earPick,earOn,buddySync,homeBuddySpot,hbAt,get OXY(){return [OX,OY,LW]},CHAPTERS,badgeChord,dayNum,buddyGoal,get hb(){return HB},celeAdd,celeShow,celeInfo,shareCard,drawCard,bossCardSpec,celeCardSpec,skRisk,bstate,endPanel,get card(){return CARD;},stageCleared,chBeaten,storyLock,offerDue,offerAuto,trialLeft,trialOver,trialInit,launchLeft,fmtLeft,LAUNCH_END,PWORLDS,cloudFeedback,playersText,PLAYERS_MIN,premWait,premium,needsPremium,premSt,payOn,payBuy,premCheck,premRestore,PAY,weakList,wkRemove,wkMastered,cloudSt,cloudOn,mergeProgress,cloudSync,cloudDirty,cloudStageClear,cloudEvent,nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachLeave,coachSay,hintFor,nextStory,firstRun,levelAsk,goalAsk,pops,stageDone,a2hShow,a2hDue,get a2hEvt(){return a2hEvt;},set a2hEvt(v){a2hEvt=v;},isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>
