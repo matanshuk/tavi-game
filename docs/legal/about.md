@@ -2,7 +2,7 @@
 
 **Tavi** is a pixel-art piano chord adventure. You play real chords on a piano, keyboard or guitar (or the on-screen keys), the game listens through your microphone or MIDI, and every chord you get right brings the music back to the world. It runs in your browser, with nothing to install.
 
-Tavi is made and sold by **Matan Shuker**, a sole proprietor in Israel. Play it at [matanshuk.github.io/tavi-game](https://matanshuk.github.io/tavi-game/).
+Tavi is made and sold by **Matan Shuker**, a sole proprietor in Israel. Play it at [tavichords.com](https://tavichords.com/).
 
 ## Free and Premium
 

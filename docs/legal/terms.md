@@ -2,7 +2,7 @@
 
 _Last updated: December 2026._
 
-These terms are an agreement between you and **Matan Shuker**, a sole proprietor in Israel ("we"), the maker of **Tavi** (the game at https://matanshuk.github.io/tavi-game/). By playing Tavi you accept them. If you are under 18, a parent or guardian must accept them for you, and only a parent or guardian may buy Premium.
+These terms are an agreement between you and **Matan Shuker**, a sole proprietor in Israel ("we"), the maker of **Tavi** (the game at https://tavichords.com/). By playing Tavi you accept them. If you are under 18, a parent or guardian must accept them for you, and only a parent or guardian may buy Premium.
 
 ## 1. The game
 Tavi is a game for learning piano chords. You can play the free part without an account. Some parts need **Tavi Premium** (section 3).

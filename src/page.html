@@ -2,6 +2,13 @@
 <html lang="en" dir="ltr" class="boot">
 <head>
 <meta charset="utf-8">
+<script>
+// B-1152: the game moved to tavichords.com; the old GitHub Pages address sends people there. Progress is stored per address, so a guest with progress saved at the old one
+// (nothing in an account: no tavi-owner) stays there and keeps it.
+(function(){if(location.hostname!='matanshuk.github.io')return;var guest=false;try{guest=!!localStorage.getItem('tavi-ch1-prog')&&!localStorage.getItem('tavi-owner');}catch(e){}
+if(!guest)location.replace('https://tavichords.com/'+location.search+location.hash);})();
+</script>
+<link rel="canonical" href="https://tavichords.com/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1a1020">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">

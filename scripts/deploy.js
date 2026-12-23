@@ -5,7 +5,7 @@
 const { execFileSync, spawnSync } = require('child_process');
 
 const DRY = process.argv.includes('--dry-run');
-const URL = 'https://matanshuk.github.io/tavi-game/';
+const URL = 'https://tavichords.com/';
 const REPO = 'matanshuk/tavi-game';
 
 function git(...args) {

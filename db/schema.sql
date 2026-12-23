@@ -1,6 +1,6 @@
 -- Tavi cloud database (B-1074 to B-1077). Run once in the Supabase SQL editor; safe to run again.
 -- Setup in Supabase: Authentication > Providers: enable Google only (turn email sign-ups off, so nobody can claim an admin email without Google);
--- Authentication > URL configuration: add the game's address (https://matanshuk.github.io/tavi-game/) to the redirect URLs.
+-- Authentication > URL configuration: add the game's address (https://tavichords.com/) to the redirect URLs.
 -- The publishable (anon) key goes in src/js/17-cloud.js (CLOUD.key). The service-role key never goes in the repo.
 
 create table if not exists public.progress (
