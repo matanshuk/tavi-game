@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-24 18:06 | feature | Payments point at the live Paddle account (live client token and price ids), still only in a browser that opened `?paytest=1`, for a real test purchase before opening to everyone; version 0.12.1 | Matan | B-1152 |
 | 2026-12-23 21:02 | workflow | The game moves to https://tavichords.com/ on Cloudflare Pages: address on the share card, terms, about and docs; the old address sends players on, except a guest with saved progress | Matan | B-1152 |
 | 2026-12-19 01:15 | feature | TAVI logo moved from the home screen to the loading screen and the first-run welcome | Matan | B-1139 |
 | 2026-12-18 18:30 | feature | Home screen on a computer: back to the narrow, tall board, fits 1280x720 without scrolling | Matan | B-1137 |
