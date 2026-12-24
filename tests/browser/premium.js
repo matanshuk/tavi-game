@@ -25,6 +25,7 @@ const SHOTS = path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1154
 const ok = (c, msg) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails.push(msg); };
 const OPT = { input: 'keys', tier: 1, onb: true, tips: { off: 1 }, goal: 40 };// goal: the daily-goal question (B-1120) comes before the first offer, so these tests start with a goal chosen; firstrun.js checks the question
 const PAY = { mode: 'live', env: 'sandbox', token: 'test_token', price: { monthly: 'pri_month', lifetime: 'pri_life' }, label: { monthly: '$4.99 a month', lifetime: '$19.99 once, forever' } };
+const NOPAY = { mode: 'off', env: 'sandbox', token: '', price: {}, label: {} };// payments switched off
 // a fake Paddle.js: records Checkout.open and lets the test fire checkout.completed
 const FAKE_PADDLE = `window.Paddle={_cb:null,opened:[],Environment:{set(e){Paddle.env=e;}},Initialize(o){Paddle.token=o.token;Paddle._cb=o.eventCallback;},Checkout:{open(o){Paddle.opened.push(o);},close(){Paddle.closed=true;}}};`;
 const DAY = 86400000;
@@ -38,7 +39,7 @@ async function open(b, o, { pay = true, vw = 960, vh = 640, prog = OLD() } = {})
   const S = await mock.install(ctx, o);
   await ctx.route('https://cdn.paddle.com/**', r => r.fulfill({ status: 200, headers: { 'content-type': 'application/javascript', 'access-control-allow-origin': '*' }, body: FAKE_PADDLE }));
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e)));
-  await p.addInitScript(([opt, pay, prog]) => { if (pay) window.__TAVI_PAY = pay; if (!localStorage.getItem('tavi-ch1')) localStorage.setItem('tavi-ch1', JSON.stringify(opt)); if (prog && !localStorage.getItem('tavi-ch1-prog')) localStorage.setItem('tavi-ch1-prog', JSON.stringify(prog)); }, [OPT, pay ? PAY : null, prog]);
+  await p.addInitScript(([opt, pay, prog]) => { if (pay) window.__TAVI_PAY = pay; if (!localStorage.getItem('tavi-ch1')) localStorage.setItem('tavi-ch1', JSON.stringify(opt)); if (prog && !localStorage.getItem('tavi-ch1-prog')) localStorage.setItem('tavi-ch1-prog', JSON.stringify(prog)); }, [OPT, pay ? PAY : NOPAY, prog]);
   await p.goto(URL); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
   await p.waitForTimeout(400); S.p = p; S.ctx = ctx; return S;
 }
@@ -64,20 +65,14 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     await S.ctx.close();
   }
 
-  // ---- the real config (mode 'test'): nothing locked unless this browser opened ?paytest=1 ----
+  // ---- the real config (mode 'live', B-1156): payments on for everyone, open during the free week ----
   {
     const ctx = await b.newContext({ viewport: { width: 960, height: 640 } }); await mock.install(ctx, { session: true });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e)));
     await p.addInitScript(opt => { if (!localStorage.getItem('tavi-ch1')) localStorage.setItem('tavi-ch1', JSON.stringify(opt)); }, OPT);
     await p.goto(URL); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
-    ok(await p.evaluate(() => __m.PAY.mode == 'test' && !__m.payOn() && __m.premium()), 'real config, no ?paytest: payments off, nothing locked');
+    ok(await p.evaluate(() => __m.PAY.mode == 'live' && __m.PAY.env == 'production' && __m.payOn() && __m.premium()), 'real config: payments on for everyone, and a new player has the free week');
     ok(await p.evaluate(() => (__m.PAY.env == 'production' ? /^live_/ : /^test_/).test(__m.PAY.token) && /^pri_/.test(__m.PAY.price.monthly) && /^pri_/.test(__m.PAY.price.lifetime) && __m.PAY.price.monthly != __m.PAY.price.lifetime), 'real config: the token belongs to the same Paddle side (live or sandbox) as env');
-    await p.goto(URL + '?paytest=1'); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
-    ok(await p.evaluate(() => __m.payOn()), 'real config, ?paytest=1: payments on in this browser');
-    await p.goto(URL); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
-    ok(await p.evaluate(() => __m.payOn()), '?paytest is remembered');
-    await p.goto(URL + '?paytest=0'); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
-    ok(await p.evaluate(() => !__m.payOn()), '?paytest=0 turns it off');
     await ctx.close();
   }
 
