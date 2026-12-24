@@ -126,7 +126,7 @@ function cloudInit(){if(!cloudOn())return;
 // The client-side token is public by design (like the Supabase publishable key). The webhook secret and the API key never come here.
 // mode 'test': payments are on only in a browser that opened the game with ?paytest=1 (?paytest=0 turns it off), so a new setup can be tried on the live site
 // while every other player sees the game unchanged. 'live' = on for everyone (only with a live Paddle account and env 'production').
-const PAY=(typeof window!='undefined'&&window.__TAVI_PAY)||{mode:'test',env:'production',token:'live_c7e7f11ad5d292e227a84471f0b',
+const PAY=(typeof window!='undefined'&&window.__TAVI_PAY)||{mode:'live',env:'production',token:'live_c7e7f11ad5d292e227a84471f0b',
  price:{monthly:'pri_01majgtf1k9nea3h0as11t65ac',lifetime:'pri_01majgvq027ctrg8ped8400w0f'},label:{monthly:'$4.99 a month',lifetime:'$19.99 once, forever'}};
 const payTest=(()=>{try{const q=new URLSearchParams(location.search).get('paytest');if(q=='1')localStorage.setItem('tavi-paytest','1');else if(q=='0')localStorage.removeItem('tavi-paytest');return localStorage.getItem('tavi-paytest')=='1';}catch(e){return false;}})();
 const PADDLE_JS='https://cdn.paddle.com/paddle/v2/paddle.js';
