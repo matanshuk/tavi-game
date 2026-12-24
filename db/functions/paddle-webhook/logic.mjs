@@ -21,6 +21,10 @@ export async function verify(header, raw, secret, nowS = Math.floor(Date.now() /
   return h1.some(s => sameText(s, want));
 }
 
+// B-1154: Paddle retries failed deliveries for days, so an old event can arrive after a newer one. This PostgREST filter lets a write through only when the row
+// has not seen a newer event (event_at = Paddle's occurred_at of the last applied one).
+export const notNewer = at => 'or=' + encodeURIComponent(`(event_at.is.null,event_at.lte."${at}")`);
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const userOf = d => { const u = d && d.custom_data && d.custom_data.user_id; return typeof u === 'string' && UUID.test(u) ? u : null; };
 
@@ -40,7 +44,7 @@ export function route(ev) {
     const status = d.status || 'active';
     // a canceled subscription stays Premium to the end of what was paid; Paddle sends canceled_at / the period end
     const expires = status === 'canceled' ? (period || d.canceled_at || null) : (period || null);
-    return { op: 'upsert', row: { id: d.id, user_id: user, product: 'premium', plan: 'monthly', status, expires_at: expires, paddle_customer: d.customer_id || null, paddle_txn: d.transaction_id || null, ...((d.first_billed_at || d.started_at || d.created_at) ? { purchased_at: d.first_billed_at || d.started_at || d.created_at } : {}) } };
+    return { op: 'upsert', row: { id: d.id, user_id: user, product: 'premium', plan: 'monthly', status, expires_at: expires, cancel_at: (d.scheduled_change && d.scheduled_change.action === 'cancel' && d.scheduled_change.effective_at) || null, paddle_customer: d.customer_id || null, paddle_txn: d.transaction_id || null, ...((d.first_billed_at || d.started_at || d.created_at) ? { purchased_at: d.first_billed_at || d.started_at || d.created_at } : {}) } };
   }
   if (t === 'adjustment.created' || t === 'adjustment.updated') {
     if (d.action === 'refund' || d.action === 'chargeback') {

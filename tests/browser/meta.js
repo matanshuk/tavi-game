@@ -9,6 +9,7 @@
 require('./guard');
 const path = require('path'), { chromium } = require('playwright'), mock = require('./cloudMock');
 const centre = '(' + require('./centre').toString() + ')()';
+const onArt = '(' + require('./onArt').toString() + ')()';
 const URL_ = 'file://' + path.resolve(__dirname, '..', '..', 'index.html');
 const fails = [], errs = [], only = process.argv[2];
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails.push(m); };
@@ -45,6 +46,7 @@ const parts = {
         for (const k of ['menu', 'club', 'shop', 'online', 'league']) { await p.evaluate(k => k === 'menu' ? __m.toMenu() : __m.openScr(k), k); await p.waitForTimeout(150);
           const r = await p.evaluate(k => { const P = document.querySelector((k === 'menu' ? '#menu' : '#scr') + ' .panel'), R = P.getBoundingClientRect(), out = []; for (const e of P.querySelectorAll('button,b,small,em,p,h2,input,.lgRow')) { const q = e.getBoundingClientRect(); if (q.width && (q.left < R.left - 1 || q.right > R.right + 1)) out.push(e.className || e.textContent.slice(0, 20)); if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth && getComputedStyle(e).display !== 'inline') out.push('cut: ' + e.textContent.slice(0, 24)); if (e.textContent && !e.children.length && parseFloat(getComputedStyle(e).fontSize) < 12) out.push('small: ' + e.textContent.slice(0, 20)); } return out; }, k);
           r.push(...(await p.evaluate(centre)).map(x => x.join(' ')));
+          r.push(...(await p.evaluate(onArt)).map(x => x.join(' ')));
           ok(!r.length, size.width + 'x' + size.height + (big ? ' large text' : '') + ' ' + k + ': everything inside, readable ' + r.slice(0, 4).join(' | ')); } }
       await ctx.close(); }
   },

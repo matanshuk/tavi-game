@@ -432,6 +432,12 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
 .premBuy button span{display:flex;flex-direction:column;align-items:center;gap:4px}
 .premBuy button small{opacity:.95}
 
+/* B-1154: the Premium player's own screen, and the medal on the home screen's Premium line */
+.premOn{display:grid;gap:8px;justify-items:center;text-align:center;width:min(100%,340px);margin:0 auto}.premOn p{margin:0}.premOn>button,.premOn>a{width:100%}
+.premMedal{height:64px;image-rendering:pixelated}.premYou{font:700 var(--fpH)/1.2 var(--pf);color:#7a2408}
+.premList{list-style:none;margin:0;padding:0;text-align:left;font:var(--fb)/1.4 var(--pf)}.premList li::before{content:'\2713';color:#2f7a2b;font-weight:700;margin-right:8px}
+.premStar{height:20px;image-rendering:pixelated;vertical-align:middle;margin-right:6px}
+@media (orientation:landscape) and (max-height:520px){.premOn{width:min(100%,600px);grid-template-columns:1fr 1fr;gap:6px 10px}.premOn>*{grid-column:1/-1}.premMedal{height:40px}.premList{display:none}.premOn>button.go{grid-column:1}.premOn>a{grid-column:2}}
 a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 /* B-1111 feedback, B-1104 players line */
 #playersLine{margin:2px 0 0;font-size:var(--fs)}
@@ -688,3 +694,40 @@ html.big .panel .boxInfo button.oddsB{padding:0!important}@media (orientation:la
  #earBar:not(.over){grid-template-columns:repeat(4,minmax(0,1fr))}#earBar:not(.over) .earAg{grid-row:auto;grid-column:1/-1;justify-self:center;padding:4px 14px}}
 @media (orientation:portrait) and (max-width:400px){html.big #scr .earTri{grid-template-columns:repeat(2,minmax(0,1fr))}html.big #scr .earSev button{grid-column:span 3}html.big #scr .earSev button:last-child{grid-column:1/-1}html.big #earBar:not(.over){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (orientation:landscape) and (max-height:340px){.earTwo>*{gap:3px}}
+/* B-1155: the feedback button is a small side button on one line, not a plank as big as the cards */
+#menu .fbLink{width:max-content;min-height:30px;padding:3px 10px;border-width:6px;border-image-width:6px;font:600 var(--fs)/1.25 var(--pf);white-space:nowrap}
+/* B-1155: the frame of a tall card keeps its thickness (slice 8 = the whole frame) instead of growing with the card, so it stays away from the label */
+.card,.card.hot,#menu .card,#menu .card.hot{border-image-slice:8 fill;border-image-width:13px}
+#menu .card:not(.hot):not(.wide){row-gap:2px}
+/* B-1155: every line of a button stays inside the frame of the art, letters with a tail too */
+.seg3 button:has(small),.seg button:has(small){padding-top:13px;padding-bottom:14px}
+.earPad button,html.big .earPad button{padding-top:15px;padding-bottom:13px;min-height:62px}
+#earBar button{min-height:46px}#earBar .earDeg{padding-top:12px;padding-bottom:12px;min-height:62px}html.big #earBar button{min-height:55px}html.big #earBar .earDeg{min-height:70px}
+html.big .panel .ghost:not(#bMenu),html.big #over #oX>button{min-height:calc(var(--fbtn)*1.25 + 34px)}
+html.big .panel .ghost:not(#bMenu),html.big #over #oX>button{padding-top:13px;padding-bottom:14px}
+@media (orientation:landscape) and (max-height:520px){#over #oX>button{padding-top:10px;padding-bottom:11px}html.big #pz .panel{max-width:min(96vw,600px)}html.big #pz .pzBtns button{height:52px;min-height:52px;padding:0 8px}html.big #pz .pzBtns #bHome{flex-grow:1.4}}
+html.big .seg3 button:has(small),html.big .seg button:has(small){padding-top:15px;padding-bottom:17px}
+.earWhat button{padding-left:9px;padding-right:9px}@media (max-width:480px){.earWhat{gap:4px}.earWhat button{border-image-width:5px;padding-left:7px;padding-right:7px}}/* both choices stay on one row */
+@media (orientation:landscape) and (min-height:521px) and (max-height:820px){#menu .card.hot{padding-top:5px;padding-bottom:5px}}
+#menu .trialLink{border-width:7px;border-image-width:7px;padding:3px 6px;min-height:38px}
+#menu .fbLink{min-height:33px;padding:5px 13px 5px}
+html.big #menu .fbLink{min-height:38px;padding:7px 16px 8px}
+@media (orientation:landscape) and (max-height:520px){html.big #pz .pzBtns button{line-height:1}}
+html.big #earBar button{min-height:56px}
+@media (max-width:480px){#oBd h1{font-size:17px;line-height:1.1}#oBd .sub{font-size:var(--fs);line-height:1.25}}/* B-1155: title, stars and two lines stay on the results board of a phone held upright */
+#menu .fbLink{min-height:34px}
+@media (max-width:480px){html.big #oBd h1,html.big #over #oBd h1{font-size:17px}}@media (max-width:360px){html.big #oBd .sub{font-size:12px}}
+@media (min-width:700px) and (min-height:521px){#menu .fbLink{min-height:37px;padding:7px 14px 8px}}
+.premBuy>button,.premBuy .bestWrap>button{border-image-slice:8 fill;border-image-width:11px}
+@media (max-width:360px){.premBuy>button,.premBuy .bestWrap>button{border-image-width:9px}}
+html.big #menu .trialLink{padding-left:12px;padding-right:12px}
+/* B-1153 with B-1155: a narrow answer in the ear bar gets a thinner frame, so its word stays clear of it */
+#earBar:not(.over) button{border-image-width:5px}#earBar:not(.over) .earAg{padding-top:6px;padding-bottom:8px}
+@media (orientation:landscape) and (max-width:700px){#earBar:not(.over){gap:4px;padding-left:4px;padding-right:4px}html.big #earBar .earAns:not(.earDeg){font-size:18px}}
+@media (max-width:360px){#earBar:not(.over){gap:3px;padding-left:4px;padding-right:4px}}
+@media (orientation:landscape) and (max-height:520px){#scr .earTwo .seg3.two button:has(small){padding-top:7px;padding-bottom:10px}html.big #scr .earTwo .seg3.two button:has(small){padding-top:8px;padding-bottom:12px}}
+/* B-1155 on the new layer's screens: the words stay clear of the frame */
+.panel .boxes button{padding-top:9px;padding-bottom:12px;min-height:60px}.panel .packs button{padding-top:10px;padding-bottom:15px;min-height:66px}html.big #scrB .packs button.ghost{padding-top:14px;padding-bottom:17px}
+#scrB .clubHub .card,#menu .clubHub .card{border-image-width:9px;padding-top:11px;padding-bottom:9px}
+#menu #pvBtn,#menu .card[data-go=admin]{border-image-width:8px}
+@media (min-width:700px) and (min-height:521px){html.big #scrB .clubHub .card{padding-top:15px}}@media (max-width:360px){#scrB .clubHub .card{border-image-width:7px}}

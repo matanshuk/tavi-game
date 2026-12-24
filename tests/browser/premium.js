@@ -10,6 +10,7 @@
 //  B-1109: the Free vs Premium table, Continue free on every Premium screen, one automatic offer a day, only back on the menu (never in a run), the day-0 offer after the first boss
 //  B-1100: the free week (7 days from prog.trial0, then locked, "Your free week is over"), its countdown on the home screen and the Premium screen, the launch bonus timer before and
 //          after LAUNCH_END, the Founder badge (the server's word), the paywall after boss 3 with the chapter 4 teaser (a note instead during the free week)
+//  B-1154: after paying: "You're Premium!" on the home screen, the Premium line there, a Premium screen without prices, no second payment, "ends" for a booked cancel
 //  B-1118: the weak-chord drill, Free practice and the first practice world stay free
 // Usage: node tests/browser/premium.js
 require('./guard');
@@ -17,16 +18,21 @@ const path = require('path');
 const { chromium } = require('playwright');
 const mock = require('./cloudMock');
 let URL; // http, so saved settings survive a reload (see url in ios.js)
+const onArt = require('./onArt');
 const fails = [], errs = [];
 require('fs').mkdirSync(path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1098'), { recursive: true });require('fs').mkdirSync(path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1126'), { recursive: true });
+const SHOTS = path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1154'); require('fs').mkdirSync(SHOTS, { recursive: true });
 const ok = (c, msg) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails.push(msg); };
 const OPT = { input: 'keys', tier: 1, onb: true, tips: { off: 1 }, goal: 40 };// goal: the daily-goal question (B-1120) comes before the first offer, so these tests start with a goal chosen; firstrun.js checks the question
 const PAY = { mode: 'live', env: 'sandbox', token: 'test_token', price: { monthly: 'pri_month', lifetime: 'pri_life' }, label: { monthly: '$4.99 a month', lifetime: '$19.99 once, forever' } };
 // a fake Paddle.js: records Checkout.open and lets the test fire checkout.completed
 const FAKE_PADDLE = `window.Paddle={_cb:null,opened:[],Environment:{set(e){Paddle.env=e;}},Initialize(o){Paddle.token=o.token;Paddle._cb=o.eventCallback;},Checkout:{open(o){Paddle.opened.push(o);},close(){Paddle.closed=true;}}};`;
 const DAY = 86400000;
+const offFrame = async (p, what) => { const art = await p.evaluate(onArt); ok(!art.length, 'button art, ' + what + ': every text stays off the frame of its button' + (art.length ? ': ' + art.map(x => x.join(' ')).join(' | ') : '')); };// B-1155
 // prog on the device: by default the free week is long over (so the locks are tested); {trial0: Date.now()} starts it now; null leaves a brand new player
 const OLD = () => ({ trial0: Date.now() - 30 * DAY, lk: 1, played: true, tot: 50 });
+// screen sizes run three at a time, so the whole file stays well inside the guard's time limit
+async function sideBySide(list, f) { const q = [...list]; await Promise.all([0, 1, 2].map(async () => { while (q.length) await f(q.shift()); })); }
 async function open(b, o, { pay = true, vw = 960, vh = 640, prog = OLD() } = {}) {
   const ctx = await b.newContext({ viewport: { width: vw, height: vh } });
   const S = await mock.install(ctx, o);
@@ -92,8 +98,9 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
 
   // ---- signed in, buys lifetime ----
   {
-    const S = await open(b, { session: true }), p = S.p;
-    await p.waitForFunction(() => __m.cloudSt.user, null, { timeout: 10000 });
+    // inside the free week, like a real first buyer (access was already open, so only the paid state changes)
+    const S = await open(b, { session: true }, { prog: { ...OLD(), trial0: Date.now() - DAY, off: { d0: 1 } } }), p = S.p; await p.evaluate(() => localStorage.setItem('tavi-cele', '1'));
+    await p.waitForFunction(() => __m.cloudSt.user && __m.premSt.checked, null, { timeout: 10000 });
     ok(S.reqs.some(r => r.path.startsWith('/rest/v1/rpc/my_premium')), 'signed in: Premium state asked from the server');
     await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(200);
     const t = await txt(p);
@@ -105,19 +112,28 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     S.o.confirm = { status: 200, body: { ok: true, plan: 'lifetime' }, premium: { premium: true, plan: 'lifetime', status: 'active' } };
     const t0 = Date.now(); S.o.premium = { premium: false };
     await p.evaluate(() => Paddle._cb({ name: 'checkout.completed', data: { transaction_id: 'txn_01hv8wptq8987qeqzq7xyl3bnb' } }));
-    ok(/Unlocking/.test(await p.evaluate(() => document.getElementById('premMsg').textContent)), 'checkout.completed: the Premium screen says "Unlocking..." at once');
-    await p.waitForFunction(() => __m.premium(), null, { timeout: 10000 });
+    ok(await p.evaluate(() => /Unlocking/.test(document.getElementById('premMsg').textContent) && !document.querySelector('.premBuy')), 'checkout.completed: the Premium screen says "Unlocking..." at once, without the prices');
+    await p.waitForFunction(() => __m.premSt.on, null, { timeout: 10000 });
     ok(Date.now() - t0 < 3000, 'checkout.completed: unlocked without a reload in ' + (Date.now() - t0) + ' ms');
     ok(S.confirms.length == 1 && S.confirms[0].body.txn == 'txn_01hv8wptq8987qeqzq7xyl3bnb' && /^Bearer \S+/.test(S.confirms[0].auth), 'B-1097: the game sent the transaction id to paddle-confirm with the player token: ' + JSON.stringify(S.confirms[0]));
-    await p.waitForTimeout(300);
-    ok(/Premium is active/.test(await txt(p)), 'Premium screen says it is active');
+    // B-1154: home, "You're Premium!", the gold Premium line, and no prices anywhere
+    await p.waitForFunction(() => !document.getElementById('celO').hidden, null, { timeout: 5000 });
+    ok(await p.textContent('#celT') == "You're Premium!" && await p.evaluate(() => !document.getElementById('menu').hidden), 'B-1154: after paying, the home screen opens "You\'re Premium!"');
+    await p.waitForTimeout(1200); await p.screenshot({ path: path.resolve(SHOTS, 'celebration.png') });
+    await p.click('#celGo'); await p.waitForTimeout(300);
+    ok(await p.textContent('#trialLine') == 'Premium', 'B-1154: the home screen says Premium');
+    await p.screenshot({ path: path.resolve(SHOTS, 'home.png') });
+    await p.click('#trialLine'); await p.waitForTimeout(300);
+    ok(/You're Premium!/.test(await txt(p)) && !/\$|Continue free|MONTHLY/.test(await txt(p)), 'B-1154: the Premium screen says it is on and shows no prices');
+    await p.evaluate(() => { Paddle.opened.length = 0; return __m.payBuy('monthly'); });
+    ok(await p.evaluate(() => !Paddle.opened.length), 'B-1154: a Premium player cannot pay twice');
     for (const c of LOCKED.slice(0, 1)) ok(!(await p.evaluate(c => __m.needsPremium(c) && !__m.premium(), c)), 'Premium: ' + JSON.stringify(c) + ' opens');
     await p.evaluate(() => __m.openScr('settings')); await p.waitForTimeout(300);
     ok(/Premium, lifetime/.test(await txt(p)) && /Restore purchases/.test(await txt(p)), 'Settings: plan shown with Restore purchases');
     // a refund: the server says no more Premium; Restore purchases locks again
     S.o.premium = { premium: false };
     await p.evaluate(() => __m.premRestore()); await p.waitForTimeout(300);
-    ok(await p.evaluate(() => !__m.premium()), 'after a refund, Restore purchases locks again');
+    ok(await p.evaluate(() => !__m.premSt.on), 'after a refund, Restore purchases locks again');
     await S.ctx.close();
   }
 
@@ -326,8 +342,22 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     await S.ctx.close();
   }
 
+  // ---- B-1154: the Premium player's screen and home line fit without scrolling; a booked cancel says "ends", not "renews" ----
+  await sideBySide([[1280, 720], [960, 640], [844, 390], [667, 375], [430, 932], [375, 667], [320, 568]], async ([w, h]) => {
+    const S = await open(b, { session: true, premium: { premium: true, plan: 'monthly', status: 'active', ending: w == 320, expires_at: '2027-01-24T16:24:19Z', founder: true } }, { vw: w, vh: h, prog: { ...OLD(), trial0: Date.now() - DAY, off: { d0: 1 } } }), p = S.p;
+    await p.waitForFunction(() => __m.premSt.on, null, { timeout: 10000 }); await p.evaluate(() => __m.toMenu()); await p.waitForTimeout(400);
+    const fits = sel => p.evaluate(s => { const q = document.querySelector(s); return q.scrollHeight <= q.clientHeight + 1 && q.scrollWidth <= q.clientWidth + 1; }, sel);
+    ok(await p.textContent('#trialLine') == 'Premium' && await fits('#menu .panel'), 'B-1154 ' + w + 'x' + h + ': the home screen says Premium and fits');
+    await offFrame(p, 'home of a Premium player ' + w + 'x' + h);
+    await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(300);
+    ok(await fits('#scr .panel') && (w == 320 ? / ends /.test(await txt(p)) : / renews /.test(await txt(p))), 'B-1154 ' + w + 'x' + h + ': the Premium screen fits, with the right date line');
+    await offFrame(p, 'Premium bought ' + w + 'x' + h);
+    await p.screenshot({ path: path.resolve(SHOTS, 'premium-' + w + 'x' + h + '.png') });
+    await S.ctx.close();
+  });
+
   // ---- layout ----
-  for (const [w, h] of [[320, 640], [375, 700], [430, 900], [1280, 800]]) {
+  await sideBySide([[320, 640], [375, 700], [430, 900], [1280, 800]], async ([w, h]) => {
     const S = await open(b, { session: true }, { vw: w, vh: h }), p = S.p;
     await p.waitForFunction(() => __m.cloudSt.user, null, { timeout: 10000 });
     await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(300);
@@ -339,10 +369,10 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'screens', 'premium-' + w + '.png') });
     await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1098', 'premium-' + w + '.png') });
     await S.ctx.close();
-  }
+  });
 
   // B-1126: bigger readable text must not bring scrolling back: the Premium screen and the home screen fit without scrolling (Matan asked for this explicitly) at every size that matters
-  for (const [w, h] of [[1280, 720], [960, 640], [844, 390], [667, 375], [430, 932], [375, 667], [320, 568]]) {
+  await sideBySide([[1280, 720], [960, 640], [844, 390], [667, 375], [430, 932], [375, 667], [320, 568]], async ([w, h]) => {
     for (const [what, prog] of [['free week over', { ...OLD(), off: { end: 1, d0: 1, b3: 1 }, offerDay: Math.floor(Date.now() / DAY) }], ['inside the free week', { trial0: Date.now() - 4 * DAY + 3600000, lk: 1, played: true, tot: 50, off: { d0: 1 } }]]) {
       const S = await open(b, { session: true }, { vw: w, vh: h, prog }), p = S.p;
       await p.waitForFunction(() => __m.cloudSt.user, null, { timeout: 10000 });
@@ -350,20 +380,21 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
       const hm = await p.evaluate(() => { const pn = document.querySelector('#menu .panel'); return { vis: !document.getElementById('menu').hidden, sh: pn.scrollHeight, ch: pn.clientHeight }; });
       ok(!hm.vis || hm.sh <= hm.ch + 1, 'no scroll ' + w + 'x' + h + ' (' + what + '): the home screen fits (' + hm.sh + ' <= ' + hm.ch + ')');
       await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(400);
+      await offFrame(p, 'Premium ' + w + 'x' + h + ' (' + what + ')');
       const pm = await p.evaluate(() => { const pn = document.querySelector('#scr .panel'); return { sh: pn.scrollHeight, ch: pn.clientHeight, t: document.getElementById('scrT').textContent }; });
       ok(pm.t == 'Tavi Premium' && pm.sh <= pm.ch + 1, 'no scroll ' + w + 'x' + h + ' (' + what + '): the Premium screen fits (' + pm.sh + ' <= ' + pm.ch + ')');
       if (what == 'free week over') await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1126', 'premium-' + w + 'x' + h + '.png') });
       await S.ctx.close();
     }
-  }
+  });
 
   // the free-week line on the home screen fits (B-1100)
-  for (const [w, h] of [[320, 640], [375, 700], [430, 900], [1280, 800]]) {
+  await sideBySide([[320, 640], [375, 700], [430, 900], [1280, 800]], async ([w, h]) => {
     const S = await open(b, {}, { vw: w, vh: h, prog: { trial0: Date.now() - 4 * DAY + 3600000, lk: 1 } }), p = S.p; await p.evaluate(() => __m.toMenu()); await p.waitForTimeout(300);
     const r = await p.evaluate(() => { const e = document.getElementById('trialLine'), q = e.getBoundingClientRect(), pn = document.querySelector('#menu .panel').getBoundingClientRect(); return { t: e.textContent, over: e.scrollWidth > e.clientWidth + 1 || q.right > pn.right + 1 || q.left < pn.left - 1, vis: !e.hidden && q.height > 0, side: document.documentElement.scrollWidth > innerWidth }; });
     ok(r.vis && !r.over && !r.side && /ends in 3d \d+h/.test(r.t), 'layout ' + w + 'x' + h + ': the home screen free-week line fits: "' + r.t + '"');
     await S.ctx.close();
-  }
+  });
 
   await b.close();
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));

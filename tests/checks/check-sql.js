@@ -30,7 +30,7 @@ const psql = (sql, role, email) => {
 const must = (sql, role, email) => { const x = psql(sql, role, email); if (x.status) die(x.err); return x.out; };
 
 // ---- a stand-in for the parts of Supabase the schema uses ----
-must(`create role anon nologin; create role authenticated nologin; grant usage on schema public to anon, authenticated;
+must(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls; grant usage on schema public to anon, authenticated, service_role;
  create schema auth; create table auth.users (id uuid primary key, email text);
  create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
  create function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;
@@ -167,6 +167,10 @@ must(`insert into auth.users (id, email) select ('00000000-0000-4000-9000-' || l
  insert into league_weeks (week, user_id, league, grp, xp) select date_trunc('week', now() at time zone 'UTC')::date, id, 0, 1, 5 from auth.users where email ~ '^l[0-9]+$' limit 15; delete from league_weeks where user_id = '00000000-0000-4000-8000-0000000000a1';`);
 ok(call('league_sync(9)', ADMIN).rows.length === 1, 'league: a full group of 15 opens a new one');
 x = psql('select public.delete_my_data();', 'authenticated', BAR); ok(!x.status && must(`select (select count(*) from player_meta where user_id = '00000000-0000-4000-8000-0000000000a2') + (select count(*) from meta_ledger where user_id = '00000000-0000-4000-8000-0000000000a2') + (select count(*) from league_weeks where user_id = '00000000-0000-4000-8000-0000000000a2');`) === '0', 'delete_my_data removes the player\'s coins, items and league rows: ' + x.err);
+// B-1154: the payment functions write as service_role with only the rights schema.sql gives; a late (older) event must not overwrite a newer one
+const S1 = "'f3', '00000000-0000-4000-8000-0000000000f3', 'monthly'";
+x = psql(`insert into entitlements (id, user_id, plan, status, event_at, cancel_at) values (${S1}, 'active', now(), null) on conflict (id) do nothing; update entitlements set status = 'canceled', event_at = timestamptz '2026-12-25 10:00Z' where id = 'f3' and (event_at is null or event_at <= '2026-12-25 10:00Z'); update entitlements set status = 'active' where id = 'f3' and (event_at is null or event_at <= '2026-12-25 09:00Z'); select status from entitlements where id = 'f3';`, 'service_role');
+ok(!x.status && x.out.split('\n').pop() === 'canceled', 'service_role can write entitlements, and an older event does not bring a canceled plan back: ' + x.out + x.err);
 stop();
 console.log(bad ? bad + ' sql check(s) failed' : 'sql: admin numbers, feedback rules and player count OK');
 process.exit(bad ? 1 : 0);
