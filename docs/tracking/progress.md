@@ -11,14 +11,16 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-24 18:06 | feature | Payments point at the live Paddle account (live client token and price ids), still only in a browser that opened `?paytest=1`, for a real test purchase before opening to everyone; version 0.12.1 | Matan | B-1152 |
 | 2026-12-24 01:35 | bug | Nothing covers anything while playing: the text on the stage, signs, button bar and badge notes are placed by their real size; Ear training and Free practice setup on one screen with equal buttons; new test `overlap.js` that plays 22 kinds of run | Matan | #28, B-1153 |
+| 2026-12-23 21:02 | workflow | The game moves to https://tavichords.com/ on Cloudflare Pages: address on the share card, terms, about and docs; the old address sends players on, except a guest with saved progress | Matan | B-1152 |
 | 2026-12-23 02:30 | feature | Going over all of Matan's corrections and fixing what would come next: choices in one row, fewer sentences, pixel pictures instead of emoji, no white boxes, screens that fit a phone held sideways, names on a plank in the duel, a sound for every special attack | Matan | #28, B-1151 |
 | 2026-12-23 01:30 | fix | Tests that reload the page run over http: under load Chromium loses localStorage of a reloaded `file://` page, which failed `phone.js` in CI and was the random "?paytest is remembered" failure | Matan | #28 |
 | 2026-12-23 01:03 | feature | Every hero look has its own attack: ice, leaves, moon, light, bats and lightning, hearts | Matan | #28, B-1150 |
+| 2026-12-23 00:51 | fix | `detect.js`: the calibration cases follow the same played-once-more rule as the others (a rare miss had failed CI) | Matan | #28 |
+| 2026-12-23 00:51 | fix | Clear digits in the pixel font; text and icons sit exactly in the middle of every button, measured by a new check | Matan | #28, B-1148 |
 | 2026-12-23 00:51 | feature | The race is now a duel: two heroes, health bars, hits, K.O.; the automatic rival adapts to the player | Matan | #28, B-1149 |
 | 2026-12-23 00:51 | change | Your journey, Shop, Duel and League with very little text, and laid out for a phone lying down; note looks are visible in the shop | Matan | #28, B-1147 |
-| 2026-12-23 00:51 | fix | Clear digits in the pixel font; text and icons sit exactly in the middle of every button, measured by a new check | Matan | #28, B-1148 |
-| 2026-12-23 00:51 | fix | `detect.js`: the calibration cases follow the same played-once-more rule as the others (a rare miss had failed CI) | Matan | #28 |
 | 2026-12-22 23:52 | feature | Progression layer, seen only by admins behind a button on the main menu: XP and levels, daily quests with a box and streak freezes, skin shop with coins, races (link, live room, find a player), weekly league, invites; v0.13 | Matan | #28, B-1140..B-1146 |
 | 2026-12-19 01:15 | feature | TAVI logo moved from the home screen to the loading screen and the first-run welcome | Matan | B-1139 |
 | 2026-12-18 18:30 | feature | Home screen on a computer: back to the narrow, tall board, fits 1280x720 without scrolling | Matan | B-1137 |

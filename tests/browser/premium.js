@@ -65,6 +65,7 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     await p.addInitScript(opt => { if (!localStorage.getItem('tavi-ch1')) localStorage.setItem('tavi-ch1', JSON.stringify(opt)); }, OPT);
     await p.goto(URL); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
     ok(await p.evaluate(() => __m.PAY.mode == 'test' && !__m.payOn() && __m.premium()), 'real config, no ?paytest: payments off, nothing locked');
+    ok(await p.evaluate(() => (__m.PAY.env == 'production' ? /^live_/ : /^test_/).test(__m.PAY.token) && /^pri_/.test(__m.PAY.price.monthly) && /^pri_/.test(__m.PAY.price.lifetime) && __m.PAY.price.monthly != __m.PAY.price.lifetime), 'real config: the token belongs to the same Paddle side (live or sandbox) as env');
     await p.goto(URL + '?paytest=1'); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
     ok(await p.evaluate(() => __m.payOn()), 'real config, ?paytest=1: payments on in this browser');
     await p.goto(URL); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });

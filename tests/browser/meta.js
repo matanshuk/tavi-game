@@ -100,7 +100,7 @@ const parts = {
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/result.png' });
     await p.click('#raceShare'); await p.waitForFunction(() => __m.linkLast); r = await p.evaluate(() => __m.raceRead(new URL(__m.linkLast).searchParams.get('race'))); ok(r && r.seed === 99 && r.r.length === 5, 'my duel goes into a link of its own');
     // nobody around: an opponent joins by itself, and the page never says what it is
-    await p.evaluate(() => { __m.toMenu(); __m.openScr('online'); }); await p.click('.raceFindBtn'); await p.waitForSelector('.duelVs.wait'); await p.waitForFunction(() => __m.RACE && __m.RACE.kind === 'auto', null, { timeout: 12000 }); await inRace(p);
+    await p.evaluate(() => { __m.toMenu(); __m.opt.racePace = {}; __m.openScr('online'); }); await p.click('.raceFindBtn'); await p.waitForSelector('.duelVs.wait'); await p.waitForFunction(() => __m.RACE && __m.RACE.kind === 'auto', null, { timeout: 12000 }); await inRace(p);
     r = await p.evaluate(() => ({ n: __m.RACE.opp.r.length, bot: /\b(bot|computer|CPU)\b/i.test(document.body.innerText) })); ok(r.n >= 4 && r.n <= 45 && !r.bot, 'an opponent after the search ' + JSON.stringify(r));
     // a knock-out: enough hits end it before the minute is over, and both heroes show it
     await p.evaluate(() => { __m.RACE.opp.r = []; __m.RACE.t0 -= 30000; for (let i = 1; i <= 20; i++) __m.RACE.me.push(i * 10); }); await p.waitForFunction(() => __m.RACE.st === 'end' && document.getElementById('raceBig').textContent === 'K.O.'); if (process.env.SHOT) { await p.waitForTimeout(900); await p.screenshot({ path: process.env.SHOT + '/ko.png' }); } ok(await p.evaluate(() => __m.RACE.s.hp.join()) === '100,0', 'a knock-out ends the duel');

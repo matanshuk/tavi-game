@@ -1,0 +1,7 @@
+# Cloudflare Pages response headers (B-1152). The tavi-*.js links carry ?v=<hash of the file>, so browsers may keep them for good.
+/tavi-*
+  Cache-Control: public, max-age=31536000, immutable
+/*
+  X-Content-Type-Options: nosniff
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
