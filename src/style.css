@@ -225,7 +225,7 @@ input[type=range]::-moz-range-track{background:transparent}
 .card.hot img{grid-row:span 2;width:64px;height:64px}.card.hot b{font-size:var(--fbtn);line-height:1.2}
 .card:not(.hot) small{display:none}
 /* level choice (welcome): title with the subtitle under it, same height, text left */
-.card.lvl{grid-template-columns:1fr;grid-column:auto;justify-items:start;text-align:left;align-content:center;gap:3px;padding:18px max(30px,10%) 38px}/* clears the corner ornaments and the bottom bevel of the plank art by 8px */
+.card.lvl{grid-template-columns:1fr;grid-column:auto;justify-items:start;text-align:left;align-content:center;gap:3px;padding:28px max(30px,10%)}/* clears the corner ornaments and the bottom bevel of the plank art by 8px */
 .card.lvl b{font-size:var(--fbtn);line-height:1.4}
 .card.lvl small{display:block;color:#fffdf5}.card.lvl.hot small{color:#5a3010}
 .list.lvls{grid-auto-rows:1fr}
@@ -242,7 +242,7 @@ input[type=range]::-moz-range-track{background:transparent}
 .chips button{min-height:calc(var(--fbtn)*1.25 + 26px);font:600 var(--fbtn)/1.25 var(--pf)}
 .ghost{min-height:calc(var(--fbtn)*1.25 + 28px);font:600 var(--fbtn)/1.25 var(--pf)}
 .seg3.tiers button{padding:12px 22px}/* B-25: subtitle never touches the bottom edge */
-.seg3 button{padding-top:8px;padding-bottom:12px}.seg3 button small{text-wrap:balance}
+.seg3 button{padding-top:10px;padding-bottom:10px}.seg3 button small{text-wrap:balance}
 .mcbox .go{padding:8px 22px;font-size:var(--fbtn);line-height:1.5}
 button small{display:block;margin-top:3px;font:var(--fs)/1.25 var(--pf)}
 .seg button small,.seg3 button small,.card small{color:inherit}
@@ -331,10 +331,10 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
  #menu .panel>.hub{grid-column:2;grid-row:1/span 6;gap:6px}
  #logo{width:min(100%,300px);margin:0 auto}
  #menu .sub{font-size:var(--fs);line-height:1.4}
- #menu .card{padding:6px 8px 11px;border-width:7px;border-image-width:7px}
+ #menu .card{padding:9px 8px;border-width:7px;border-image-width:7px}
  #menu .card img{width:24px;height:24px}#menu .card.hot img{width:38px;height:38px}
  #menu .card b{font-size:var(--fbtn)}#menu .card.hot b{font-size:var(--fbtn)}
- #menu .card.hot{padding:4px 8px 8px}
+ #menu .card.hot{padding:6px 8px}
  #hubInfo{font-size:var(--fs)}
 }
  /* every other menu screen: the same wide panel, a slim header, more columns */
@@ -380,7 +380,7 @@ html.boot #boot{display:flex;position:fixed;inset:0;z-index:99;align-items:cente
 body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Settings) stays reachable above the pause panel */
 @media (orientation:landscape) and (max-height:520px){#pz h1{margin:0 0 4px;font-size:var(--fh1)!important}#pz .pzBtns{flex-direction:row;gap:8px;margin:4px 0 0}#pz .pzBtns button{width:auto;flex:1 1 0;min-width:0;height:40px;min-height:40px;white-space:nowrap;padding:0 2px;font-size:var(--fbtn)}#pz .panel{max-width:min(96vw,460px)}}/* B-1027: on a short screen the three buttons sit in one row so the panel stays clear of the button bar */
 #menu .card.hot:not(.hasSub) b{align-self:center;grid-row:1/span 2;grid-column:2}#menu .card.hot.hasSub b{grid-row:1;grid-column:2}#menu .card.hot.hasSub small{grid-row:2;grid-column:2}/* B-1023: the Story card has no subtitle; its name sits in the middle next to the icon */
-@media (orientation:portrait){#menu .card:not(.hot){padding-bottom:14px}}/* B-1046: the label keeps a clear gap above the bottom bevel of the card art at 320 px */
+@media (orientation:portrait){#menu .card:not(.hot){padding-top:10px;padding-bottom:10px}}/* B-1046: the label keeps a clear gap above the bottom bevel of the card art at 320 px */
 /* B-1055: no plain white blocks: boxes, rows, inputs and pickers use the parchment / wood look of the kit */
 .res{background:rgba(122,74,38,.12);border:0;outline:3px solid #6b3f20;outline-offset:-3px;padding:10px 12px;color:#3a1e08;font:var(--fb)/1.4 var(--pf)}
 .res b{color:#5e2610;font-family:var(--pf);font-weight:700}
@@ -432,11 +432,17 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
 .premBuy button span{display:flex;flex-direction:column;align-items:center;gap:4px}
 .premBuy button small{opacity:.95}
 
+/* B-1154: the Premium player's own screen, and the medal on the home screen's Premium line */
+.premOn{display:grid;gap:8px;justify-items:center;text-align:center;width:min(100%,340px);margin:0 auto}.premOn p{margin:0}.premOn>button,.premOn>a{width:100%}
+.premMedal{height:64px;image-rendering:pixelated}.premYou{font:700 var(--fpH)/1.2 var(--pf);color:#7a2408}
+.premList{list-style:none;margin:0;padding:0;text-align:left;font:var(--fb)/1.4 var(--pf)}.premList li::before{content:'\2713';color:#2f7a2b;font-weight:700;margin-right:8px}
+.premStar{height:20px;image-rendering:pixelated;vertical-align:middle;margin-right:6px}
+@media (orientation:landscape) and (max-height:520px){.premOn{width:min(100%,600px);grid-template-columns:1fr 1fr;gap:6px 10px}.premOn>*{grid-column:1/-1}.premMedal{height:40px}.premList{display:none}.premOn>button.go{grid-column:1}.premOn>a{grid-column:2}}
 a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 /* B-1111 feedback, B-1104 players line */
 #playersLine{margin:2px 0 0;font-size:var(--fs)}
 #menu .fbLink{display:block;margin:6px auto 0;min-height:36px;padding:0 14px;max-width:100%;font-size:var(--fbtn)}
-#menu .card:not(.hot){padding-top:4px;padding-bottom:24px}/* B-1130: the label sits inside the card art, clear of the thick bottom bevel */
+#menu .card:not(.hot){padding-top:14px;padding-bottom:14px}/* B-1130: the label sits inside the card art, clear of the thick bottom bevel */
 #fbText{text-transform:none;width:100%;box-sizing:border-box;min-height:140px;resize:vertical;padding:10px;border:3px solid #6b3f20;background:#fff8e6;color:#3a1e08;border-radius:0;font:var(--fb)/1.4 var(--pf)}
 #fbCount{text-align:right;margin:2px 0 8px}
 #fbMsg{min-height:1.4em;margin-top:8px}
@@ -454,7 +460,7 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .premTbl th{padding:2px 4px;text-align:center;font-size:var(--fs);color:#7a2408;width:4.4em}.premTbl th:first-child{width:auto}
 .premTbl td{padding:3px 4px;border-top:1px solid rgba(43,26,18,.22);text-align:left;overflow-wrap:anywhere}.premTbl td.y,.premTbl td.n{text-align:center}.premTbl td.y{color:#1f5a28;font-weight:700}.premTbl td.n{color:#5a3418}
 .premBuy{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 0;align-items:stretch}
-.premBuy>button,.premBuy .bestWrap>button{width:100%;height:100%;min-height:112px;padding:10px 12px 20px}/* B-1129: room inside the card art's thick bevel and corner ornaments, so every line sits in the middle */
+.premBuy>button,.premBuy .bestWrap>button{width:100%;height:100%;min-height:112px;padding:15px 12px}/* B-1129: room inside the card art's thick bevel and corner ornaments, so every line sits in the middle */
 .premBuy .bestWrap{position:relative;display:flex;flex-direction:column}.premBuy .bestWrap>button{flex:1 1 auto}
 .premBuy .plan{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;text-align:center}
 .premBuy .plan i{font:normal var(--fl)/1.2 var(--sk)}
@@ -479,7 +485,7 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
  .premCols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
  .premCol{display:grid;gap:5px;align-content:center;min-width:0}
  .premTbl{font-size:var(--fs)}.premTbl td{padding:1px 4px}.premCol .premHead p{margin-top:1px}
- .premBuy{margin-top:8px}.premBuy>button,.premBuy .bestWrap>button{min-height:92px;padding:8px 10px 16px}
+ .premBuy{margin-top:8px}.premBuy>button,.premBuy .bestWrap>button{min-height:92px;padding:12px 10px}
  .premBuyCol .founder{font-size:var(--fs);padding:3px 6px}.premBuyCol .premFree{min-height:36px;margin:0}.premSell{margin:0}
 }
 #menu .trialLink{display:block;margin:6px auto 0;min-height:40px;padding:0 16px;max-width:100%;color:#3a1e08;text-shadow:1px 1px 0 rgba(255,240,190,.6);border-width:10px;border-image:var(--ui-gn) 5 fill / 10px stretch;font:600 var(--fs)/1.3 var(--pf)}#menu .trialLink:hover{border-image-source:var(--ui-gh)}/* B-1130: the free-week line is a gold button with dark text, as clear as the other buttons */
@@ -496,9 +502,9 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .a2hB{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,200px));justify-content:center;gap:6px}.a2hB button{min-height:36px;font-size:var(--fbtn)}.a2hB button[hidden]{display:none}
 .a2h[data-k=ios] .a2hB{grid-template-columns:minmax(0,200px)}
 .list.lvls.fr{grid-auto-rows:auto}.list.lvls.fr .card.lvl small{margin-top:2px}
-.list.lvls.fr .card.lvl{padding-top:24px;padding-bottom:46px}/* CI found the second line 1 px inside the bottom bevel at 932x430 */
+.list.lvls.fr .card.lvl{padding-top:35px;padding-bottom:35px}/* CI found the second line 1 px inside the bottom bevel at 932x430 */
 /* B-1119: six cards on the home screen. The odd card out (Settings, no Admin) is a slim wide plank; a short portrait phone drops the tagline so Continue and every card stay on one screen */
-.card.wide:not(.hot){grid-template-columns:auto auto;justify-content:center;justify-items:start;min-height:0;padding:7px 10px 9px;gap:10px}
+.card.wide:not(.hot){grid-template-columns:auto auto;justify-content:center;justify-items:start;min-height:0;padding:8px 10px;gap:10px}
 .card.wide:not(.hot) img{width:32px;height:32px}
 @media (orientation:portrait) and (max-height:740px){#menu .sub{display:none;font-size:var(--fs);line-height:1.4}#menu .card img{width:32px;height:32px}#menu .card.hot img{width:52px;height:52px}#menu .hub{gap:6px}}
 .trialLink[hidden],#menu .trialLink[hidden],#menu .fbLink[hidden]{display:none}/* the display rules above would otherwise show an empty link and leave a gap */
@@ -514,34 +520,34 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 /* B-1128: Large text: two columns of home cards would not hold the longest word, so they stack */
 html.big .hub{grid-template-columns:1fr}
 @media (orientation:portrait) and (max-height:600px){#menu .panel{gap:6px}}/* B-1126: bigger text, and the home screen still fits a 568 px phone */
-#menu .card.wide:not(.hot){padding-top:8px;padding-bottom:12px}/* B-1126: the Settings plank keeps its label clear of the top ornaments */
-@media (orientation:portrait) and (max-height:700px){#menu .panel{gap:5px}#menu .card:not(.hot){padding-top:2px;padding-bottom:19px}#menu .card.hot{padding-top:2px;padding-bottom:6px}#logo{margin-top:-10px}#menu .fbLink{min-height:32px;margin-top:2px}#menu .trialLink{margin-top:2px;min-height:34px}}/* B-1126: bigger text, the home screen still fits a 667 px and a 568 px phone */
-@media (orientation:portrait) and (max-height:600px){#menu .card img{width:26px;height:26px}#menu .card.hot img{width:42px;height:42px}#menu .card.wide:not(.hot){padding-top:7px;padding-bottom:10px}#menu .card:not(.hot){padding-bottom:17px}#menu .panel{padding-top:0;padding-bottom:4px}#menu .hub{gap:4px}#logo{width:min(100%,420px);margin-top:-14px}}
+#menu .card.wide:not(.hot){padding-top:10px;padding-bottom:10px}/* B-1126: the Settings plank keeps its label clear of the top ornaments */
+@media (orientation:portrait) and (max-height:700px){#menu .panel{gap:5px}#menu .card:not(.hot){padding-top:11px;padding-bottom:11px}#menu .card.hot{padding-top:4px;padding-bottom:4px}#logo{margin-top:-10px}#menu .fbLink{min-height:32px;margin-top:2px}#menu .trialLink{margin-top:2px;min-height:34px}}/* B-1126: bigger text, the home screen still fits a 667 px and a 568 px phone */
+@media (orientation:portrait) and (max-height:600px){#menu .card img{width:26px;height:26px}#menu .card.hot img{width:42px;height:42px}#menu .card.wide:not(.hot){padding-top:9px;padding-bottom:9px}#menu .card:not(.hot){padding-top:10px;padding-bottom:10px}#menu .panel{padding-top:0;padding-bottom:4px}#menu .hub{gap:4px}#logo{width:min(100%,420px);margin-top:-14px}}
 @media (orientation:landscape) and (max-height:420px){.premHead p{display:none}.premTbl td{padding:0 4px;line-height:1.15}.premTbl th{padding:0 4px}}/* B-1126: a 375 px tall phone held sideways: the table says what the line under the title said */
-@media (orientation:landscape) and (max-height:520px){#menu .card.wide:not(.hot){padding-top:7px;padding-bottom:10px}}
+@media (orientation:landscape) and (max-height:520px){#menu .card.wide:not(.hot){padding-top:9px;padding-bottom:9px}}
 @media (orientation:landscape) and (max-height:520px){#menu .panel{row-gap:2px}#menu .hub{gap:4px}}
 @media (orientation:landscape) and (max-height:520px){#menu .fbLink{min-height:30px;margin-top:2px}#menu .trialLink{min-height:32px;margin-top:2px}}
 @media (orientation:landscape) and (max-height:520px){#menu .panel{padding-bottom:1px}#menu .card img{width:22px;height:22px}}
-@media (orientation:portrait) and (max-height:600px){#scr .panel:has(.premCols){gap:4px}#scr .panel:has(.premCols) .top{row-gap:2px}.premBuy>button,.premBuy .bestWrap>button{min-height:96px;padding:8px 10px 18px}.premBuy{margin-top:4px}.premFine{line-height:1.25}.premSell{margin:0 0 2px}.founder{margin:0 0 3px;padding:3px 8px}.premFree{margin:0 0 3px}}/* B-1126: the Premium screen on a 568 px phone */
+@media (orientation:portrait) and (max-height:600px){#scr .panel:has(.premCols){gap:4px}#scr .panel:has(.premCols) .top{row-gap:2px}.premBuy>button,.premBuy .bestWrap>button{min-height:96px;padding:13px 10px}.premBuy{margin-top:4px}.premFine{line-height:1.25}.premSell{margin:0 0 2px}.founder{margin:0 0 3px;padding:3px 8px}.premFree{margin:0 0 3px}}/* B-1126: the Premium screen on a 568 px phone */
 .premBuy{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}/* the longer price ($19.99) gets the wider plank */
 @media (max-width:360px){.premBuy>button,.premBuy .bestWrap>button{padding-left:4px;padding-right:4px}}
 /* B-1128: Large text: what the bigger words need beyond the type scale */
 .card.hot{padding-right:22px}
 html.big .chips button{padding:0 22px}
 html.big .row{grid-template-columns:1fr}
-html.big .card.lvl{padding-top:30px;padding-bottom:66px}html.big .list.lvls.fr .card.lvl{padding-top:32px;padding-bottom:72px}
+html.big .card.lvl{padding-top:48px;padding-bottom:48px}html.big .list.lvls.fr .card.lvl{padding-top:52px;padding-bottom:52px}
 html.big #scr .top{grid-template-rows:auto auto;row-gap:6px}html.big #scr .top>h2{grid-area:2/1/3/-1}
 html.big .badges{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
 html.big #oBd h1{font-size:22.6px}html.big #over #oBd h1{font-size:22.6px}
 html.big .jmap .nd b{font-size:12px}/* the map is a picture of fixed size: its pin labels stay at 12 px */
 html.big .pstat{grid-template-columns:1fr}
 #menu .card.hot{padding-right:22px}
-@media (orientation:portrait) and (max-height:700px){#menu .card.hot{padding-top:6px;padding-bottom:8px}}
+@media (orientation:portrait) and (max-height:700px){#menu .card.hot{padding-top:7px;padding-bottom:7px}}
 #scr .panel{grid-auto-rows:max-content}/* the Menu / title row keeps its full height when the screen is long (the title overlapped the stats on Progress) */
-html.big #menu .card.hot{padding-top:12px}
+html.big #menu .card.hot{padding-top:6px;padding-bottom:6px}
 html.big .seg button,html.big .seg3 button{padding-left:22px;padding-right:22px}
-@media (orientation:landscape) and (max-height:520px){#menu .card:not(.hot){padding-top:4px;padding-bottom:14px}}/* B-1130 gave the label 24 px under it; on a short sideways phone it needs the room more */
-@media (orientation:landscape) and (max-height:340px){#menu .card:not(.hot){padding-bottom:11px}#menu .card img{width:18px;height:18px}#menu .card.hot img{width:30px;height:30px}#menu .card.hot,html.big #menu .card.hot{padding-top:6px;padding-bottom:6px}#menu .card.wide:not(.hot){padding-top:6px;padding-bottom:8px}#menu .sub{display:none}}
+@media (orientation:landscape) and (max-height:520px){#menu .card:not(.hot){padding-top:9px;padding-bottom:9px}}/* B-1130 gave the label 24 px under it; on a short sideways phone it needs the room more */
+@media (orientation:landscape) and (max-height:340px){#menu .card:not(.hot){padding-top:9px;padding-bottom:9px}#menu .card img{width:18px;height:18px}#menu .card.hot img{width:30px;height:30px}#menu .card.hot,html.big #menu .card.hot{padding-top:6px;padding-bottom:6px}#menu .card.wide:not(.hot){padding-top:7px;padding-bottom:7px}#menu .sub{display:none}}
 @media (orientation:landscape) and (max-height:340px){#menu .hub{gap:2px}#menu .panel{row-gap:0}}
 @media (orientation:landscape) and (max-height:340px){#menu .panel>.hub{gap:2px}}
 /* B-1137: a computer or tablet screen sideways keeps the narrow, tall board (Matan's pick over the wide two-column board); up to 820 px tall it is packed tighter so it fits without scrolling */
@@ -549,7 +555,7 @@ html.big .seg button,html.big .seg3 button{padding-left:22px;padding-right:22px}
  #menu .panel{gap:6px}
  #logo{width:min(100%,290px);margin:-4px auto -6px}
  #menu .card img{width:30px;height:30px}#menu .card.hot img{width:44px;height:44px}
- #menu .card:not(.hot){padding-top:0;padding-bottom:12px}#menu .card.hot{padding-top:0;padding-bottom:2px}
+ #menu .card:not(.hot){padding-top:9px;padding-bottom:9px}#menu .card.hot{padding-top:1px;padding-bottom:1px}
  #menu .hub{gap:6px}
 }
 @media (orientation:landscape) and (min-height:521px) and (max-height:820px){#menu .panel{gap:5px}#menu .trialLink,#menu .fbLink{margin-top:2px;min-height:34px}}/* B-1137: a 720 px laptop screen: the tagline goes (as on short phones) so the board fits with the free-week line and the feedback button */
@@ -574,3 +580,34 @@ html.big .earPad button{padding:8px 14px}
 #earBar[hidden]{display:none}
 #earBar button{min-height:44px;min-width:64px;padding:4px 12px;font:600 var(--fbtn)/1.2 var(--pf)}
 #earBar .earDeg{display:grid;align-content:center;gap:2px;min-width:52px;font:var(--fh2)/1.1 var(--px)}#earBar .earDeg small{font:var(--fs)/1.1 var(--pf)}
+#menu .card:not(.hot):not(.wide) b{margin-bottom:calc(1.5px - .2em)}#menu .card:not(.hot):not(.wide) img{margin-top:1.5px}/* B-1148: the empty strip under the letters doesn't count when icon and label are centred */
+@media (max-width:400px){html.big .seg button,html.big .seg3 button{padding-left:10px;padding-right:10px}}
+#menu .card.hot:not(.hasSub){row-gap:0}.earPad button,html.big .earPad button{padding-top:12px}
+#a2h .go,#a2h .ghost{padding-left:6px;padding-right:6px}@media (max-width:400px){html.big .panel button.ghost:not(.midiBtn):not(.lvTog):not(.imp):not(.qSwap){padding-left:12px;padding-right:12px}}
+/* B-1155: the feedback button is a small side button on one line, not a plank as big as the cards */
+#menu .fbLink{width:max-content;min-height:30px;padding:3px 10px;border-width:6px;border-image-width:6px;font:600 var(--fs)/1.25 var(--pf);white-space:nowrap}
+/* B-1155: the frame of a tall card keeps its thickness (slice 8 = the whole frame) instead of growing with the card, so it stays away from the label */
+.card,.card.hot,#menu .card,#menu .card.hot{border-image-slice:8 fill;border-image-width:13px}
+#menu .card:not(.hot):not(.wide){row-gap:2px}
+/* B-1155: every line of a button stays inside the frame of the art, letters with a tail too */
+.seg3 button:has(small),.seg button:has(small){padding-top:13px;padding-bottom:14px}
+.earPad button,html.big .earPad button{padding-top:15px;padding-bottom:13px;min-height:62px}
+#earBar button{min-height:46px}#earBar .earDeg{padding-top:12px;padding-bottom:12px;min-height:62px}html.big #earBar button{min-height:55px}html.big #earBar .earDeg{min-height:70px}
+html.big .panel .ghost:not(#bMenu),html.big #over #oX>button{min-height:calc(var(--fbtn)*1.25 + 34px)}
+html.big .panel .ghost:not(#bMenu),html.big #over #oX>button{padding-top:13px;padding-bottom:14px}
+@media (orientation:landscape) and (max-height:520px){#over #oX>button{padding-top:10px;padding-bottom:11px}html.big #pz .panel{max-width:min(96vw,600px)}html.big #pz .pzBtns button{height:52px;min-height:52px;padding:0 8px}html.big #pz .pzBtns #bHome{flex-grow:1.4}}
+html.big .seg3 button:has(small),html.big .seg button:has(small){padding-top:15px;padding-bottom:17px}
+.earWhat button{padding-left:9px;padding-right:9px}@media (max-width:480px){.earWhat{gap:4px}.earWhat button{border-image-width:5px;padding-left:7px;padding-right:7px}}/* both choices stay on one row */
+@media (orientation:landscape) and (min-height:521px) and (max-height:820px){#menu .card.hot{padding-top:5px;padding-bottom:5px}}
+#menu .trialLink{border-width:7px;border-image-width:7px;padding:3px 6px;min-height:38px}
+#menu .fbLink{min-height:33px;padding:5px 13px 5px}
+html.big #menu .fbLink{min-height:38px;padding:7px 16px 8px}
+@media (orientation:landscape) and (max-height:520px){html.big #pz .pzBtns button{line-height:1}}
+html.big #earBar button{min-height:56px}
+@media (max-width:480px){#oBd h1{font-size:17px;line-height:1.1}#oBd .sub{font-size:var(--fs);line-height:1.25}}/* B-1155: title, stars and two lines stay on the results board of a phone held upright */
+#menu .fbLink{min-height:34px}
+@media (max-width:480px){html.big #oBd h1,html.big #over #oBd h1{font-size:17px}}@media (max-width:360px){html.big #oBd .sub{font-size:12px}}
+@media (min-width:700px) and (min-height:521px){#menu .fbLink{min-height:37px;padding:7px 14px 8px}}
+.premBuy>button,.premBuy .bestWrap>button{border-image-slice:8 fill;border-image-width:11px}
+@media (max-width:360px){.premBuy>button,.premBuy .bestWrap>button{border-image-width:9px}}
+html.big #menu .trialLink{padding-left:12px;padding-right:12px}

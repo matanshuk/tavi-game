@@ -30,7 +30,7 @@ const psql = (sql, role, email) => {
 const must = (sql, role, email) => { const x = psql(sql, role, email); if (x.status) die(x.err); return x.out; };
 
 // ---- a stand-in for the parts of Supabase the schema uses ----
-must(`create role anon nologin; create role authenticated nologin; grant usage on schema public to anon, authenticated;
+must(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls; grant usage on schema public to anon, authenticated, service_role;
  create schema auth; create table auth.users (id uuid primary key, email text);
  create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
  create function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;
@@ -120,6 +120,10 @@ ok(fnd(4) === 'f', 'founder: a refunded purchase does not count');
 ok(fnd(5) === 't', 'founder: a row without purchased_at falls back to created_at');
 ok(psql('select public.is_founder(\'00000000-0000-4000-8000-0000000000f1\');', 'authenticated', 'x@y.com').status !== 0, 'founder: is_founder() cannot be called by a player (only my_premium() does)');
 x = psql('select public.my_premium();', 'authenticated', 'x@y.com'); ok(!x.status && /"premium": false/.test(x.out) && /"founder": false/.test(x.out), 'my_premium() answers {premium:false, founder:false} for no purchase: ' + (x.out + x.err));
+// B-1154: the payment functions write as service_role with only the rights schema.sql gives; a late (older) event must not overwrite a newer one
+const S1 = "'f3', '00000000-0000-4000-8000-0000000000f3', 'monthly'";
+x = psql(`insert into entitlements (id, user_id, plan, status, event_at, cancel_at) values (${S1}, 'active', now(), null) on conflict (id) do nothing; update entitlements set status = 'canceled', event_at = timestamptz '2026-12-25 10:00Z' where id = 'f3' and (event_at is null or event_at <= '2026-12-25 10:00Z'); update entitlements set status = 'active' where id = 'f3' and (event_at is null or event_at <= '2026-12-25 09:00Z'); select status from entitlements where id = 'f3';`, 'service_role');
+ok(!x.status && x.out.split('\n').pop() === 'canceled', 'service_role can write entitlements, and an older event does not bring a canceled plan back: ' + x.out + x.err);
 stop();
 console.log(bad ? bad + ' sql check(s) failed' : 'sql: admin numbers, feedback rules and player count OK');
 process.exit(bad ? 1 : 0);

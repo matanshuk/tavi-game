@@ -413,17 +413,24 @@ function acctRows(){const rows=[el('div',{class:'lab'},'Account')];
 const TERMS_URL='terms.html',REFUNDS_URL='refunds.html';
 const premTag=()=>premium()?null:el('span',{class:'premTag'},'PREMIUM');// a small gold tag on what needs Premium
 function premPlanText(){if(!premSt.on)return 'Free';if(premSt.plan=='admin')return 'Premium (admin)';if(premSt.plan=='lifetime')return 'Premium, lifetime';
- const d=premSt.exp?new Date(premSt.exp).toLocaleDateString():'';return 'Premium, monthly'+(d?(premSt.status=='canceled'?' · ends '+d:' · renews '+d):'');}
+ const d=premSt.exp?new Date(premSt.exp).toLocaleDateString():'';return 'Premium, monthly'+(d?(premSt.status=='canceled'||premSt.ending?' · ends '+d:' · renews '+d):'');}
 function premRows(){return [el('p',{class:'note'},'Plan: '+premPlanText()),el('p',{class:'note',id:'premMsg'},premSt.msg),
  el('div',{class:'row'},premSt.on?el('a',{class:'ghost btnLink',href:'https://paddle.net',target:'_blank',rel:'noopener'},'Manage subscription'):btn('Get Premium',()=>openScr('premium'),'go'),btn('Restore purchases',premRestore))];}
 // B-1098 / B-1109 / B-1100: one Premium screen for every way in (a locked item, the free week, the chapter 3 high point, the end of the free week):
 // a headline for why it opened, a Free vs Premium table, the two prices (large), the launch bonus, "Continue free" (always), then the small print.
 const premHead=(t,sub,id)=>el('div',{class:'premHead'},el('b',{},t),sub?el('p',{id:id||null},sub):null);
 const priceOf=l=>{const m=/^(\S+)\s*(.*)$/.exec(l||'')||['',l||'',''];return [m[1],m[2]];};
+// B-1154: what a Premium player sees instead of the shop: the medal, the plan with its date, what is open, play. While a payment is being confirmed (or the server has not answered yet): one line and "Check again", no prices.
+const premStar=()=>el('img',{class:'premStar',src:UIK.medal_gold||'',alt:''}),premWaiting=()=>premBusy||premAsking()||premUnconfirmed;
+function premStatus(B){
+ if(!premSt.on){B.append(el('div',{class:'premOn'},el('p',{id:'premMsg'},premSt.msg||'Checking your Premium...'),premBusy?null:btn('Check again',premRestore,'go'),btn('Back to the menu',()=>toMenu())));return;}
+ B.append(el('div',{class:'premOn'},el('img',{class:'premMedal',src:premSt.founder?badgeIcon('founder'):UIK.medal_gold||'',alt:''}),premSt.founder?el('small',{},'Founder'):null,el('b',{class:'premYou'},"You're Premium!"),
+  el('p',{},premPlanText().replace(/^Premium\W*/,'').replace(/\)$/,'').replace(/^./,c=>c.toUpperCase())),
+  el('ul',{class:'premList'},...['All 7 chapters and bosses','All '+PWORLDS.length+' practice worlds','Daily run and Speed Climb'].map(t=>el('li',{},t))),
+  btn('Play',()=>$('contBtn').click(),'go'),premPaid()?el('a',{class:'ghost btnLink',href:'https://paddle.net',target:'_blank',rel:'noopener'},'Manage subscription'):null));}
 SCR.premium=B=>{$('scrT').textContent='Tavi Premium';const ctx=premCtx||premCtxLast||{};premCtx=null;premCtxLast=scrKey=='premium'?ctx:null;
- if(premSt.on||!payOn()){B.append(el('p',{class:'note'},payOn()?'Premium is active. Every world, chapter and challenge is open. Thank you!':'Everything is open.'));
-  if(premSt.founder)B.append(el('div',{class:'founder'},el('img',{src:badgeIcon('founder'),alt:''}),el('span',{},el('b',{},'Founder'),' You bought Premium in the launch weeks. Thank you for being here from the start!')));
-  B.append(btn('Play the story',()=>openScr('story'),'go'));return;}
+ if(!payOn()){B.append(el('p',{class:'note'},'Everything is open.'),btn('Play the story',()=>openScr('story'),'go'));return;}
+ if(premSt.on||premWaiting()){premStatus(B);return;}// B-1154: never the prices for someone who has paid
  const tl=trialLeft(),teaser=ctx.k=='boss3'||ctx.ch==4;if(teaser)offerMark('b3');
  // B-1129: two columns (why + table | the buy area) that sit side by side on short landscape screens, so the whole screen fits without scrolling
  const Bo=B,cA=el('div',{class:'premCol'}),cB=el('div',{class:'premCol premBuyCol'});Bo.append(el('div',{class:'premCols'},cA,cB));B=cA;
@@ -448,7 +455,7 @@ SCR.premium=B=>{$('scrT').textContent='Tavi Premium';const ctx=premCtx||premCtxL
  B.append(el('p',{class:'note',id:'premMsg'},premSt.msg));cA.append(el('p',{class:'note premFine'},'Under 18? Ask a parent. Paid via Paddle. ',lk(TERMS_URL,'Terms'),' · ',lk(REFUNDS_URL,'Refunds'),' · ',lk(ABOUT_URL,'About'),' · ',lk(PRIVACY_URL,'Privacy'),...(rs?[' · ',rs]:[])));};
 // the screens that show different things for a signed-in player or an admin are built again when that changes
 function cloudChanged(){const c=$('adminCard');if(c)c.hidden=!cloudAdmin();
- const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin()+'|'+premium();const pm=$('premMsg');if(pm)pm.textContent=premSt.msg;const was=cloudSt.sig;cloudSt.sig=sig;
+ const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin()+'|'+premium()+'|'+premSt.on+premSt.plan+premSt.ending+premAsking();const pm=$('premMsg');if(pm)pm.textContent=premSt.msg;const was=cloudSt.sig;cloudSt.sig=sig;
  const s=$('acctSync');if(s)s.textContent=syncText();
  if(sig!=was&&was!==''&&!$('scr').hidden&&!setOver&&(scrKey=='settings'||scrKey=='story'||scrKey=='premium'||scrKey=='practice'||scrKey=='chal')){const p=$('scr').querySelector('.panel'),y=p.scrollTop;openScr(scrKey);p.scrollTop=y;}}
 // B-1111: "Tell us what you think": one box, sent anonymously with a device code (nothing is sent for an empty box)
