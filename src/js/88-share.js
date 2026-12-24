@@ -1,5 +1,5 @@
 // 88-share.js (gameplay): B-1112: the share card, a 1080x1350 picture drawn in the game's pixel style (the boss or the hero, the medal and stars, the chords of the fight, the difficulty, "Play free at" and the game address, the TAVI logo). No name, no account, nothing personal. Shared with the system share sheet (navigator.share with the file) where the browser can, else saved as a PNG with the link copied.
-const GAME_URL='https://matanshuk.github.io/tavi-game/',CARD_W=1080,CARD_H=1350,CARD_PX=5;// the picture is drawn 216x270 and scaled up 5x, so it stays pixel art
+const GAME_URL='https://tavichords.com/',CARD_W=1080,CARD_H=1350,CARD_PX=5;// the picture is drawn 216x270 and scaled up 5x, so it stays pixel art
 // the strip of each boss that shows it standing (frame 0), and whether the art faces right (the game mirrors it in the fight so it faces the hero)
 const CARD_BOSS={metro:['b_idle',0],willow:['wt_idle',0],bell:['bell_base',0],jukebox:['jk_idle',1],shadow:['sd_idle',0],prism:['pm_idle',0],static:['st_idle',1]};
 let CARD={w:0,h:0,texts:[],how:''};// what the last card said and how it left (the tests read it)

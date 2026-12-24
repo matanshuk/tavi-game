@@ -16,6 +16,8 @@ for (const p of PAGES) {
 }
 if (text.terms && !text.terms.includes('Matan Shuker')) errs.push('terms.html does not contain "Matan Shuker"');
 if (text.terms && /\[(date|game address)\]|tavigame \(/.test(text.terms)) errs.push('terms.html still has a placeholder');
+for (const p of ['about', 'terms']) if (text[p] && !text[p].includes('https://tavichords.com/')) errs.push(p + '.html does not give the game address (B-1152)');
+for (const p of PAGES) if (text[p] && /github\.io/.test(text[p])) errs.push(p + '.html still has the old github.io address');
 if (text.refunds && !text.refunds.includes('14-day money-back guarantee')) errs.push('refunds.html lacks the refund sentence');
 if (text.about && !/\$4\.99/.test(text.about) || text.about && !/\$19\.99/.test(text.about)) errs.push('about.html lacks the two Premium prices');
 // the game: page.html (loading screen and main menu) and 90-menus.js (Premium screen, Settings)

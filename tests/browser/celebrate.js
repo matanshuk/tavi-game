@@ -108,7 +108,7 @@ const closeCele=async p=>{while(await vis(p,'#celO')){await p.click('#celGo');aw
       const r=await p.evaluate(async()=>{const s=window.__sent,bm=await createImageBitmap(s.blob),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);
         return {w:bm.width,h:bm.height,type:s.type,text:s.text,texts:__m.card.texts,how:__m.card.how,data:c.toDataURL('image/png').slice(22),btn:document.getElementById('shareBoss').textContent};});
       ok(r.w==1080&&r.h==1350&&r.type=='image/png','"'+name+'": the shared file is a 1080x1350 PNG ('+r.w+'x'+r.h+')');
-      ok(r.texts.includes('https://matanshuk.github.io/tavi-game/')&&r.texts.includes('Play free at')&&r.text.includes('https://matanshuk.github.io/tavi-game/'),name+': the link is on the card and in the share text');
+      ok(r.texts.includes('https://tavichords.com/')&&r.texts.includes('Play free at')&&r.text.includes('https://tavichords.com/'),name+': the link is on the card and in the share text');
       ok(r.texts.some(t=>/chords right/.test(t))&&r.texts.includes('Fmaj7#11')&&r.texts.some(t=>/Hard/.test(t))&&r.texts.includes('BOSS DEFEATED!'),name+': the card has the boss line, the chords of the fight and the level: '+r.texts.join(' | '));
       ok(!r.texts.some(t=>/@|streak|\bname\b/i.test(t)),name+': nothing personal on the card');
       fs.writeFileSync(path.join(Q('B-1112'),'boss-'+name+'.png'),Buffer.from(r.data,'base64'));
@@ -117,11 +117,11 @@ const closeCele=async p=>{while(await vis(p,'#celO')){await p.click('#celGo');aw
     await p.evaluate(()=>{navigator.share=undefined;window.__clip=null;Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.__clip=t;}},configurable:true});});
     const dl=p.waitForEvent('download',{timeout:8000});await p.click('#shareBoss');const d=await dl;
     await p.waitForFunction(()=>window.__clip,null,{timeout:5000});
-    ok(/\.png$/.test(d.suggestedFilename())&&await p.evaluate(()=>window.__clip)=='https://matanshuk.github.io/tavi-game/'&&/link copied/.test(await p.textContent('#shareBoss')),'fallback: the PNG downloads and the link is copied ("'+await p.textContent('#shareBoss')+'")');
+    ok(/\.png$/.test(d.suggestedFilename())&&await p.evaluate(()=>window.__clip)=='https://tavichords.com/'&&/link copied/.test(await p.textContent('#shareBoss')),'fallback: the PNG downloads and the link is copied ("'+await p.textContent('#shareBoss')+'")');
     ok(await p.evaluate(()=>{const c=document.querySelector('#over .panel').getBoundingClientRect();return c.bottom<=innerHeight+1&&c.top>=0;}),'the results panel with Share fits at 375x667');
     // a milestone card with the same machinery
     const m=await p.evaluate(async()=>{const c=await __m.drawCard(__m.celeCardSpec(__m.celeInfo('c100',0)));return [c.width,c.height,__m.card.texts.join('|')];});
-    ok(m[0]==1080&&m[1]==1350&&/100 CHORDS!/.test(m[2])&&/tavi-game/.test(m[2]),'a milestone card is 1080x1350 with the link');
+    ok(m[0]==1080&&m[1]==1350&&/100 CHORDS!/.test(m[2])&&/tavichords\.com/.test(m[2]),'a milestone card is 1080x1350 with the link');
     await ctx.close();
   }
   await b.close();
