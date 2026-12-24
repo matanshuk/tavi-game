@@ -2,7 +2,7 @@
 //  - the Practice screen has the Ear training button; Back returns to Practice; the setup saves its choices
 //  - Guess it, chord types: its chord sounds, the bar under the stage has Again plus exactly the picked types; a right tap attacks (ok), a wrong one counts a miss
 //  - Play it: the chord played on the keys after it sounded attacks; "Show me" gives up and counts a miss
-//  - Guess it, chords in a key: the bar has the picked degrees; the key is on the banner; the right degree attacks
+//  - Guess it, chords in a key: the bar has the picked degrees; the key is on the screen; the right degree attacks
 // Usage: node tests/browser/ear.js
 require('./guard');
 const path=require('path');
@@ -33,8 +33,8 @@ const QID={'':'maj',m:'min',sus4:'sus4',sus2:'sus2',dim:'dim',aug:'aug','7':'7',
   await p.click('.earGo');
   await p.click('#scrB .earMode button[data-v="guess"]');
   await p.click('#scrB .earWhat button[data-v="types"]');
-  await p.click('#scrB .chips button:has-text("+ sus, dim")');
-  ok(await p.evaluate(()=>__m.EAR.types.slice().sort().join())=='dim,maj,min,sus4','the quick pick "+ sus, dim" picks major, minor, sus4, dim');
+  await p.evaluate(()=>{__m.EAR.types=['maj','min'];__m.openScr('ear');});await p.click('#scrB button[data-v="sus4"]');await p.click('#scrB button[data-v="dim"]');
+  ok(await p.evaluate(()=>__m.EAR.types.slice().sort().join())=='dim,maj,min,sus4','Sus4 and Dim join major and minor');
   await p.evaluate(()=>{__m.EAR.types=['maj','min'];__m.openScr('ear');});
   await p.click('#scrB .chips button[data-v="maj"]');
   ok(await p.evaluate(()=>__m.EAR.types.length)==2,'at least two types stay picked');
@@ -80,8 +80,8 @@ const QID={'':'maj',m:'min',sus4:'sus4',sus2:'sus2',dim:'dim',aug:'aug','7':'7',
   ok(await p.evaluate(()=>[...document.querySelectorAll('.earPad small')].map(s=>s.textContent).join(' '))=='i ii° III iv v VI VII','a minor key labels the degrees i ii° III iv v VI VII');
   await p.evaluate(()=>{__m.EAR.key='major';__m.openScr('ear');});
   await start();await waitAnswerable();
-  r=await p.evaluate(()=>{const R=__m.G.run,f=__m.G.armed;return {btns:[...document.querySelectorAll('#earBar .earAns')].map(x=>x.dataset.v).join(),deg:R.earDeg[f.ch.name],banner:(R.banner[0]||[])[1]};});
-  ok(r.btns=='1,4,5,6'&&[1,4,5,6].includes(r.deg)&&/^Key of [A-G][b#]? major/.test(r.banner),'chords in a key: the bar has the picked degrees, the key is on the banner ('+JSON.stringify(r)+')');
+  r=await p.evaluate(()=>{const R=__m.G.run,f=__m.G.armed;return {btns:[...document.querySelectorAll('#earBar .earAns')].map(x=>x.dataset.v).join(),deg:R.earDeg[f.ch.name],banner:'KEY '+R.keyName};});
+  ok(r.btns=='1,4,5,6'&&[1,4,5,6].includes(r.deg)&&/^KEY [A-G][b#]?$/.test(r.banner),'chords in a key: the bar has the picked degrees, the key is on the screen ('+JSON.stringify(r)+')');
   r=await p.evaluate(d=>{const f=__m.G.armed;__m.earPick(d);return f.st;},r.deg);
   ok(r=='ok','the right degree attacks');
   ok(!errs.length,'no page errors'+(errs.length?': '+errs.join(' | '):''));

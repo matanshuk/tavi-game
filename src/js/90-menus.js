@@ -16,16 +16,26 @@ function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const 
 const btn=(txt,f,cls='ghost')=>el('button',{class:cls,on:{click:f}},txt);
 function seg(opts,val,set,cls='seg3'){const box=el('div',{class:cls});const sync=()=>{for(const b of box.children)b.setAttribute('aria-pressed',String(b.dataset.v==String(val())));};opts.forEach(([v,t,s])=>{const b=el('button',{'data-v':String(v)},t,s?el('small',{},s):null);b.onclick=()=>{set(v);sync();};box.append(b);});sync();return box;}
 // B-1060: the Settings input row follows opt.input (a MIDI keyboard connecting switches it by itself, 30-input.js)
-function inputChanged(){const b=$('inSeg');if(b)for(const x of b.children)x.setAttribute('aria-pressed',String(x.dataset.v==opt.input));const pr=$('playRow');if(pr)pr.hidden=opt.input!='mic';}
+function inputChanged(){const b=$('inSeg');if(b)for(const x of b.children)x.setAttribute('aria-pressed',String(x.dataset.v==opt.input));const pr=$('playRow');if(pr)pr.hidden=opt.input!='mic';const md=$('midiRow');if(md)md.hidden=opt.input!='midi';}
+// B-1151: little pixel pictures drawn in code, instead of the phone's own emoji (which look different on every device): pxIcon(name) is a data URL, one picture pixel = 1
+const PXI={flame:['.....#.....','....##.....','....#o#....','..#.#oo#...','.##oooo##..','.#oooyoo#..','#ooyyyyoo#.','#oyywyyyo#.','#oyywwyyo#.','.#oywwyo#..','..#oyyo#...','...####....'],
+ snow:['.....#.....','.#.#b#b#.#.','.##.#b#.##.','.##..b..##.','#bb#.b.#bb#','.#bbbbbbb#.','#bb#.b.#bb#','.##..b..##.','.##.#b#.##.','.#.#b#b#.#.','.....#.....'],
+ clap:['...#####...','..#yyyyy#..','.#yyyyyyy#.','#yy#yyy#yy#','#y#y#y#y#y#','#yyyyyyyyy#','#y#######y#','#y#wwwww#y#','.#y#ooo#y#.','..#y###y#..','...#####...'],
+ wow:['...#####...','..#yyyyy#..','.#y##y##y#.','#yyyyyyyyy#','#yy#yyy#yy#','#yy#yyy#yy#','#yyyyyyyyy#','#yyy###yyy#','.#yy#o#yy#.','..#y###y#..','...#####...'],
+ phew:['...#####.b.','..#yyyyybbb','.#yyyyyybbb','#y##yyy##b#','#yyyyyyyyy#','#yy#yyy#yy#','#yyyyyyyyy#','#yy#####yy#','.#y#www#y#.','..#y###y#..','...#####...']},
+ PXC={flame:{'#':'#a32c0a'},snow:{'#':'#2a6fb0'},'':{'#':'#5a3010',o:'#ff7a1c',y:'#ffd23d',w:'#fff6c2',b:'#8fd8ff'}},pxU={};
+function pxIcon(n){if(!pxU[n]){const P=PXI[n],C={...PXC[''],...PXC[n]};pxU[n]=mapSprite(P[0].length,P.length,x=>P.forEach((r,j)=>[...r].forEach((c,i)=>{if(C[c]){x.fillStyle=C[c];x.fillRect(i,j,1,1);}})));}return pxU[n];}
+const pxImg=(n,w,alt='')=>el('img',{class:'pxI',src:pxIcon(n),alt,style:'width:'+w+'px'});
 function hubInfo(){const r=(prog.days||{})[dayNum()],n=r?r.n:0,sk=streak(),h=$('hubInfo');
  // each setting is one nowrap pair (label + value), so a line break can only fall between pairs (B-18)
  // B-1023: the streak and the difficulty; B-1120: today's progress to the daily goal once the player has started (not for a new player)
  const started=n>0||!!prog.played||!!prog.told,g=goal();
- const pairs=[...(sk?[['🔥 Streak',sk+(sk==1?' day':' days')]]:[]),...(started?[['Today',Math.min(n,g)+' / '+g+(n>=g?' \u2713':'')]]:[]),['Difficulty',TIERS[opt.tier].name]];
- h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv'},el('i',{},k+': '),el('b',{},v)));
+ const pairs=[...(sk?[['Streak',sk+(sk==1?' day':' days')]]:[]),...(started?[['Today',Math.min(n,g)+' / '+g+(n>=g?' \u2713':'')]]:[]),['Difficulty',TIERS[opt.tier].name]];
+ h.innerHTML='';for(const [k,v] of pairs)h.append(el('span',{class:'kv',style:k=='Streak'?'padding-left:20px;background:url('+pxIcon('flame')+') left center/16px auto no-repeat':''},el('i',{},k+': '),el('b',{},v)));
+ const tg=document.querySelector('#menu .sub');if(tg)tg.hidden=started;// B-1151: what the game is, only for someone who has not started
  const risk=skRisk();if(risk)h.append(el('span',{class:'kv skRisk',id:'skRisk'},'Play one stage to keep your '+risk+'-day streak'));// B-1121: after 18:00 on a day not yet played
- contShow();a2hShow();const st=document.querySelector('#menu [data-go="settings"]'),ad=$('adminCard');if(st&&ad)st.classList.toggle('wide',ad.hidden);// B-1119: an odd card out takes the whole row
- const fb=$('fbHome');if(fb)fb.hidden=!cloudOn();playersShow();trialShow();}// B-1111 the feedback link and B-1104 the players line show only with the cloud on (and the players line only above its threshold)
+ contShow();a2hShow();metaSync();const st=document.querySelector('#menu [data-go="settings"]'),ad=$('adminCard');if(st&&ad)st.classList.toggle('wide',ad.hidden);// B-1119: an odd card out takes the whole row
+ const fb=$('fbHome');if(fb)fb.hidden=!cloudOn()||cloudAdmin();playersShow();trialShow();}// B-1111 the feedback link and B-1104 the players line show only with the cloud on (and the players line only above its threshold)
 // B-1119: the Continue button (the wide gold card): where the next unfinished story stage is; the Story card beside Practice is the map
 function contShow(){const c=nextStory(),b=$('contBtn');if(!b)return;$('contT').textContent=c.label;const s=$('contS');s.textContent=c.sub;s.hidden=!c.sub;b.classList.toggle('hasSub',!!c.sub);b.dataset.k=c.fresh?'fresh':c.done?'done':'next';}
 $('contBtn').onclick=()=>{ensureAudio();const c=nextStory();if(c.done)openScr('story');else begin(c.cfg);};
@@ -50,7 +60,7 @@ $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow(
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
 const TAVI_VERSION='/*VERSION*/';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
-function openScr(k){scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',ear:'practice',onb:'settings',feedback:fbBack}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
+function openScr(k){if(k!='online')onlineBack();scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',ear:'practice',onb:'settings',feedback:fbBack,shop:'club',online:'club',league:'club'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
 $('fbHome').onclick=()=>{fbBack='';openScr('feedback');};
 $('trialLine').onclick=()=>openScr('premium');
@@ -276,25 +286,25 @@ function mapScare(mp,e){if(matchMedia('(prefers-reduced-motion:reduce)').matches
   const f=140/(d||1),ang=d?0:Math.random()*6.28;b.style.transition='translate .6s ease-out';b.style.translate=(d?Math.round(dx*f):Math.round(Math.cos(ang)*140))+'px '+(d?Math.round(dy*f):Math.round(Math.sin(ang)*140))+'px';
   clearTimeout(b._bt);b._bt=setTimeout(()=>{b.style.transition='translate 4s ease-in-out';b.style.translate='0 0';},2500);}}
 // B-1036: "Stop on each chord" for practice runs (worlds and Free practice): the world waits at every sign until it is played right
-const stopRow=()=>{const c=el('input',{type:'checkbox',id:'stopEach'});c.checked=!!opt.stopEach;c.onchange=()=>{opt.stopEach=c.checked;saveOpt();};return el('label',{class:'chk'},c,'Stop on each chord (wait until it is played)');};
+const stopRow=()=>{const c=el('input',{type:'checkbox',id:'stopEach'});c.checked=!!opt.stopEach;c.onchange=()=>{opt.stopEach=c.checked;saveOpt();};return el('label',{class:'chk'},c,'Stop on each chord');};
 SCR.practice=B=>{$('scrT').textContent='Practice';
  const secs=[],my=tdx(opt.tier);// B-1006: easier levels above the player's own worlds, harder ones below, each behind a normal-size button
  for(const lv of [0,1,2]){const tiles=el('div',{class:'tiles'}),mine=lv==my;
-  if(mine)secs.push(el('div',{class:'lab'},'Your level: '+TIERS[lv].name+' worlds'+(lv==2&&opt.tier>=3?' · Master chords':'')),tiles);
+  if(mine)secs.push(el('div',{class:'lab'},TIERS[lv].name+' worlds'+(lv==2&&opt.tier>=3?' · Master chords':'')),tiles);
   else{const box=el('div',{class:'more',hidden:''},tiles),tg=btn('▸ Show '+TIERS[lv].name+' worlds',()=>{box.hidden=!box.hidden;tg.textContent=(box.hidden?'▸ Show ':'▾ Hide ')+TIERS[lv].name+' worlds';},'ghost lvTog');secs.push(tg,box);}
  for(const w of PWORLDS.filter(w=>w.lvl==lv)){const locked=opt.tier<w.lvl,img=el('img',{alt:w.name});w.rec=w.lvl;const wt=w.lvl>=2&&opt.tier>=3?3:w.lvl;
   const play=()=>begin({mode:'practice',world:w.id,len:24});
   const tb=el('div',{class:'tb'},el('b',{},w.name,needsPremium({mode:'practice',world:w.id})?premTag():null),el('small',{},w.desc),el('span',{class:'lv'},TIERS[wt].name+' · '+TIERS[wt].bpm+' BPM · e.g. '+harden(pick(w.progs).slice(0,4),wt).join(' ')));
   const T_=el('div',{class:'tile'+(locked?' lock':''),role:'button',tabindex:'0'},img,tb);
-  if(locked){T_.append(el('div',{class:'lk'},'🔒 '+TIERS[w.rec].name+' level'));
+  if(locked){T_.append(el('div',{class:'lk'},el('img',{src:UIK.icon_lock,alt:''}),TIERS[w.rec].name+' level'));
    T_.onclick=()=>{if(T_.querySelector('.any'))return;tb.append(el('small',{},w.lvl>=2?'Hard: every key, jazz chords, fast, no hints. You can still try it.':'This world uses 7th chords. You can still try it.'),btn('Play anyway',e=>{e.stopPropagation();play();},'go any'));};}
   else T_.onclick=play;
   tiles.append(T_);
   const shot=()=>{try{img.src=worldShot(w.skin,1,380,320,180).toDataURL();}catch(e){}};allLoaded?shot():ready.then(shot);}}
  const L=el('div',{class:'list'});
  const w=weakList(6);if(w.length){const anyM=w.some(wkMastered);L.append(el('div',{class:'item wkItem'},el('div',{},el('h3',{},'Your weak chords'),el('div',{class:'weak'},...w.map(n=>wkMastered(n)?el('span',{class:'got'},n,el('button',{type:'button',class:'wkX','aria-label':'Remove '+n+' from weak chords',title:'Right '+WK_CLEAR+' times in a row: remove it',on:{click:e=>{e.stopPropagation();wkRemove(n);openScr('practice');}}},'\u00D7')):el('span',{},n))),anyM?el('p',{class:'note'},'\u2713 = right '+WK_CLEAR+' times in a row. Tap \u00D7 to remove it; a new miss brings it back.'):null),el('div',{class:'acts'},btn('Drill them',()=>begin({mode:'practice',world:'free',src:'weak',len:24})))));}// B-1088: a mastered chord gets a remove button
- B.append(el('p',{class:'note'},'Your level: '+TIERS[opt.tier].name+'. Every world has its own level and chord style. Practice never ends in game over.'),stopRow(),el('h2',{class:'sech'},'Practice worlds'),...secs,L,el('button',{class:'go bigfree',on:{click:()=>openScr('free')}},'Free practice',el('small',{},'Pick a scale or random chords, chord types, tempo and length')),
-  el('button',{class:'go bigfree earGo',on:{click:()=>openScr('ear')}},'Ear training',el('small',{},'Hidden chords on the signs: hear them, then play or guess them')));};// B-1138
+ // B-1151: the two ways that are not a world come first (they were under all the worlds), and nothing explains what the pictures show
+ B.append(el('div',{class:'row two'},btn('Free practice',()=>openScr('free'),'go freeGo'),btn('Ear training',()=>openScr('ear'),'go earGo')),...(L.children.length?[L]:[]),stopRow(),...secs);};// B-1138
 let FREE={src:'scale',skey:0,scale:'major',key:0,minor:false,sev:false,quals:['maj','min'],bass:'root',len:16,bpm:0};
 try{Object.assign(FREE,JSON.parse(localStorage.getItem('tavi-free')||'{}'));}catch(e){}
 if(FREE.inv)FREE.bass='other';delete FREE.inv;delete FREE.roots;
@@ -303,25 +313,27 @@ if(FREE.src=='key'){FREE.src='scale';FREE.skey=FREE.key||0;FREE.scale=FREE.minor
 SCR.free=B=>{$('scrT').textContent='Free practice';const save=()=>{try{localStorage.setItem('tavi-free',JSON.stringify(FREE));}catch(e){}};
  const keyBox=el('div',{style:'display:grid;gap:8px'}),rndBox=el('div',{style:'display:grid;gap:8px'}),scBox=el('div',{style:'display:grid;gap:8px'});
  const showSrc=()=>{keyBox.style.display=FREE.src=='key'?'grid':'none';rndBox.style.display=FREE.src=='random'?'grid':'none';scBox.style.display=FREE.src=='scale'?'grid':'none';};
- B.append(el('div',{class:'lab'},'Chords from'),seg([['random','Random','pick types'],['scale','A scale','key + scale']],()=>FREE.src,v=>{FREE.src=v;save();showSrc();},'seg3'));
+ const L=el('div',{class:'earL left'}),R=el('div',{class:'earR'});// B-1153: held sideways it is two halves, so Start is in sight without scrolling
+ L.append(seg([['random','Random'],['scale','A scale']],()=>FREE.src,v=>{FREE.src=v;save();showSrc();},'seg3 two'));
  keyBox.append(el('div',{class:'lab'},'Key'),seg([0,7,2,9,4,5,10,3].map(k=>[k,SP[k]]),()=>FREE.key,v=>{FREE.key=v;save();},'chips'),seg([[false,'Major'],[true,'Minor']],()=>FREE.minor,v=>{FREE.minor=v;save();},'chips'),
   el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'Use 7th chords (Cmaj7, Dm7, G7...)'));
- const qb=el('div',{class:'chips'});for(const k of Object.keys(PQUAL)){const b=el('button',{'aria-pressed':String(FREE.quals.includes(k))},PQN[k]);b.onclick=()=>{const i=FREE.quals.indexOf(k);if(i>=0){if(FREE.quals.length>1)FREE.quals.splice(i,1);}else FREE.quals.push(k);b.setAttribute('aria-pressed',String(FREE.quals.includes(k)));save();};qb.append(b);}
- rndBox.append(el('div',{class:'lab'},'Chord types'),qb,el('p',{class:'note'},'Easy and Medium use white-key roots, Hard and Master use all 12.'));
+ const qb=el('div',{class:'chips earG g3'});for(const k of Object.keys(PQUAL)){const b=el('button',{'aria-pressed':String(FREE.quals.includes(k))},PQN[k]);b.onclick=()=>{const i=FREE.quals.indexOf(k);if(i>=0){if(FREE.quals.length>1)FREE.quals.splice(i,1);}else FREE.quals.push(k);b.setAttribute('aria-pressed',String(FREE.quals.includes(k)));save();};qb.append(b);}
+ rndBox.append(qb);
  // B-1037: one row, two small pickers (key, scale); off unless "A scale" is chosen
  {const pk=(id,lab,opts,get,set)=>pickBox(id,lab,opts,get,v=>{set(v);save();});
-  scBox.append(el('div',{class:'lab'},'Key and scale'),el('div',{class:'pkRow'},pk('scKey','Key',[...Array(12).keys()].map(k=>[k,keyLabel(k)]),()=>FREE.skey,v=>FREE.skey=+v),pk('scScale','Scale',SCALES.map(x=>[x.id,x.name]),()=>FREE.scale,v=>FREE.scale=v)),
-   el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'Use 7th chords (not for Blues: it asks I7, IV7, V7)'));}
- B.append(scBox,rndBox);showSrc();
+  scBox.append(el('div',{class:'pkRow'},pk('scKey','Key',[...Array(12).keys()].map(k=>[k,keyLabel(k)]),()=>FREE.skey,v=>FREE.skey=+v),pk('scScale','Scale',SCALES.map(x=>[x.id,x.name]),()=>FREE.scale,v=>FREE.scale=v)),
+   el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'7th chords'));}
+ L.append(scBox,rndBox,stopRow());showSrc();
  const bv=el('span',{},''),sl=tempoSlider(50,160);sl.value=FREE.bpm||tierBpm();const sb=()=>bv.textContent=sl.value+' BPM';sl.oninput=()=>{FREE.bpm=+sl.value;sb();save();};sb();
- B.append(el('div',{class:'lab'},'Tempo'),el('div',{class:'sl'},el('span',{},'Slow'),sl,bv),
-  el('div',{class:'lab'},'Length'),seg([[16,'16 chords'],[32,'32 chords'],[1e9,'Endless']],()=>FREE.len,v=>{FREE.len=v;save();},'chips'),
-  el('div',{class:'lab'},'Bass note'),seg([['root','Root bass','C'],['other','Other bass','C/E']],()=>FREE.bass,v=>{FREE.bass=v;save();},'seg3'),el('p',{class:'note'},'Root bass: the root is the lowest note (C). Other bass: another note is lowest, like C/E (a C chord with E at the bottom).'),
-  stopRow(),btn('Start practice',()=>begin({mode:'practice',world:'free',...FREE,bpm:FREE.bpm||tierBpm()}),'go'));};
-SCR.chal=B=>{$('scrT').textContent='Challenges';const lvl=f=>el('div',{class:'acts'},...tiersOpen().map(t=>btn(TIERS[t].name,()=>f(t),t==opt.tier?'go':'ghost')));const d=dayNum(),F=FAMOUS[Math.floor(rng(d*7919)()*FAMOUS.length)];
+ R.append(el('div',{class:'sl'},el('span',{},'Slow'),sl,bv),
+  seg([[16,'16'],[32,'32'],[1e9,'Endless']],()=>FREE.len,v=>{FREE.len=v;save();},'chips earG g3'),
+  seg([['root','Root bass','C'],['other','Other bass','C/E']],()=>FREE.bass,v=>{FREE.bass=v;save();},'seg3 two'));const go=btn('Start practice',()=>begin({mode:'practice',world:'free',...FREE,bpm:FREE.bpm||tierBpm()}),'go');B.append(el('div',{class:'earTwo'},L,R,go));};
+SCR.chal=B=>{$('scrT').textContent='Challenges';const lvl=f=>el('div',{class:'acts lv'},...tiersOpen().map(t=>btn(TIERS[t].name,()=>f(t),t==opt.tier?'go':'ghost')));const d=dayNum(),F=FAMOUS[Math.floor(rng(d*7919)()*FAMOUS.length)];
+// the records, only of the levels that have one
+ const best=a=>{const r=a.filter(x=>x[1]!=null);return r.length?el('p',{},'Best: '+r.map(x=>x[0]+' '+x[1]+x[2]).join(' · ')):null;};
  const L=el('div',{class:'list'});
- L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Daily run #'+(d-20793),premTag()),el('p',{},'Today: '+F.name+' ('+F.p.slice(0,8).map(x=>simplify(x,opt.tier)).join(' ')+'). 20 chords, 3 hearts, same for everyone today.'),el('p',{},tiersOpen().map(t=>TIERS[t].name+' '+(prog.daily[d+'.'+t]!=null?prog.daily[d+'.'+t]+'/20':'–')).join(' · '))),lvl(t=>begin({mode:'daily',tier:t}))));
- L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Speed climb',premTag()),el('p',{},'Faster every 4 chords, harder chords every 12. Impossible: altered jazz chords and inversions in every key, from 112 BPM, 2 hearts.'),el('p',{},'Best: '+[...tiersOpen(),4].map(t=>(t==4?'Impossible':TIERS[t].name)+' '+(prog['speed'+(t==4?'X':t)]?prog['speed'+(t==4?'X':t)]+' BPM':'–')).join(' · '))),(()=>{const a=lvl(t=>begin({mode:'speed',tier:t}));a.append(btn('IMPOSSIBLE',()=>begin({mode:'speed',tier:4}),'ghost imp'));return a;})()));
+ L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Daily run #'+(d-20793),premTag()),el('p',{},F.name),el('p',{class:'chl'},F.p.slice(0,8).map(x=>simplify(x,opt.tier)).join(' ')),best(tiersOpen().map(t=>[TIERS[t].name,prog.daily[d+'.'+t],'/20']))),lvl(t=>begin({mode:'daily',tier:t}))));
+ L.append(el('div',{class:'item'},el('div',{},el('h3',{},'Speed climb',premTag()),el('p',{},'Faster every 4 chords'),best([...tiersOpen(),4].map(t=>[t==4?'Impossible':TIERS[t].name,prog['speed'+(t==4?'X':t)]||null,' BPM']))),(()=>{const a=lvl(t=>begin({mode:'speed',tier:t}));a.append(btn('IMPOSSIBLE',()=>begin({mode:'speed',tier:4}),'ghost imp'));return a;})()));
  B.append(L);};
 
 // B-1071: a drop-down in the game's own look (a native <select> opens the system's white list with a blue bar, which can't be styled on every
@@ -340,7 +352,7 @@ function pickBox(id,lab,opts,get,set){const cur=()=>String(get()),name=v=>{const
  box.value=box.dataset.value=cur();box.append(bt,ls);return box;}
 SCR.progress=B=>{$('scrT').textContent='Progress';const D=prog.days||{},today=dayNum(),r=D[today]||{n:0,ok:0},sk=streak();
  const bar=(v,max,lab)=>el('div',{class:'pbar'},el('span',{},lab),el('div',{class:'fr'},el('i',{style:'width:'+(Math.min(1,v/max)*83.33).toFixed(2)+'%'})));
- B.append(el('div',{class:'pstat'},el('div',{},el('b',{},sk?('🔥 '+sk):'0'),el('small',{},'day streak')),el('div',{},el('b',{},String(prog.cpmBest||0)),el('small',{},'best per min')),
+ B.append(el('div',{class:'pstat'},el('div',{},el('b',{},sk?pxImg('flame',22):null,String(sk||0)),el('small',{},'day streak')),el('div',{},el('b',{},String(prog.cpmBest||0)),el('small',{},'best per min')),
   el('div',{},el('b',{},String(Object.values(stats).reduce((a,s)=>a+s[0],0))),el('small',{},'chords right'))));
  B.append(el('div',{class:'lab'},'Today'),bar(r.n,goal(),Math.min(r.n,goal())+' / '+goal()+' chords'+(r.n>=goal()?' ✓ goal reached':'')));
  B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'Casual','20 chords'],[40,'Regular','40 chords'],[80,'Serious','80 chords']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();openScr('progress');},'seg3 goalSeg'));// B-1120: changeable here and in Settings (the screen draws again with the new goal)
@@ -365,14 +377,14 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
   el('div',{class:'row'},btn('Restart the run',restartRun,'go'),btn('Keep playing (undo)',()=>{[opt.tier,opt.bpm,opt.input]=setOver.snap;saveOpt();endSettingsOver();}))));}
  const tn=el('p',{class:'note tierNote'},tierText(opt.tier));
  B.append(el('div',{class:'lab'},'Difficulty'),seg(tiersOpen().map(i=>[i,TIERS[i].name]),()=>opt.tier,v=>{opt.tier=v;saveOpt();syncT();tn.textContent=tierText(v);},tiersOpen().length>3?'seg3 seg4':'seg3'),tn);
- if(!prog.master)B.append(el('p',{class:'note'},'🔒 Master: get 3 stars on any Hard run (story, Hard world or daily) to unlock it. '),...(cloudAdmin()?[btn('Test: unlock Master',()=>{prog.master=true;saveProg();badge('master');openScr('settings');})]:[]));
+ if(!prog.master)B.append(el('p',{class:'note lockN'},el('img',{src:UIK.icon_lock,alt:''}),'Master: 3 stars on any Hard run'),...(cloudAdmin()?[btn('Test: unlock Master',()=>{prog.master=true;saveProg();badge('master');openScr('settings');})]:[]));
  const hc=el('input',{type:'checkbox'});hc.checked=opt.hints;hc.onchange=()=>{opt.hints=hc.checked;saveOpt();};// B-1025: the hints sit next to the difficulty
- B.append(el('label',{class:'chk hintChk'},hc,'Show chord hints (notes under each sign, keys light up)'));
+ B.append(el('label',{class:'chk hintChk'},hc,'Show the notes of each chord'));
  const syncT=()=>{};// B-1133: the Story tempo slider is gone (Matan): the difficulty always sets the tempo
  {const is=seg([['mic','Mic','real piano'],...(NO_MIDI?[]:[['midi','MIDI','piano']]),['keys','Keys','on screen'],['demo','Demo','just watch']],()=>NO_MIDI&&opt.input=='midi'?'mic':opt.input,v=>{opt.input=v;opt.inPick=true;saveOpt();if(v=='midi')initMidi();inputChanged();},NO_MIDI?'seg3':'seg');is.id='inSeg';B.append(el('div',{class:'lab'},'How do you play?'),is);}
  // B-1021: with the mic, what is in front of it: a piano (default) or a guitar
  {const pw=el('div',{id:'playRow'},el('div',{class:'lab'},'Playing'),seg([['piano','Piano'],['guitar','Guitar']],()=>isGtr()?'guitar':'piano',v=>{if(mc.state!='idle')mc.cancel();opt.play=v;saveOpt();mc.box&&mc.box();},'seg seg4'));pw.hidden=opt.input!='mic';B.append(pw);}
- const mn=el('p',{class:'note midiNote'}),mb=el('button',{class:'ghost midiBtn',type:'button',on:{click:initMidi}},'Connect MIDI piano');B.append(mn,mb);midiStatus();
+ const mn=el('p',{class:'note midiNote'}),mb=el('button',{class:'ghost midiBtn',type:'button',on:{click:initMidi}},'Connect MIDI piano');B.append(el('div',{id:'midiRow'},mn,mb));$('midiRow').hidden=opt.input!='midi';midiStatus();
  // B-1133: the mic check button is gone from Settings (Matan); a calibration already saved stays in use
  if(!over){
   // B-1052 (6): how fast the game listens on this device, refreshed while Settings is open (never says how: no "AI")
@@ -380,13 +392,13 @@ SCR.settings=B=>{$('scrT').textContent='Settings';const over=!!setOver;// B-1010
  B.append(el('div',{class:'lab'},'Text size'),seg([[0,'Normal'],[1,'Large']],()=>opt.big?1:0,v=>{opt.big=!!v;saveOpt();document.documentElement.classList.toggle('big',!!opt.big);},'seg seg4 textSeg'));// B-1128
 B.append(el('div',{class:'lab'},'Daily goal'),seg([[20,'Casual','20 chords'],[40,'Regular','40 chords'],[80,'Serious','80 chords']],()=>goal(),v=>{opt.goal=v;saveOpt();hubInfo();},'seg3 goalSeg'));
  const mu=el('input',{type:'checkbox'});mu.checked=opt.music!==false;mu.onchange=()=>{opt.music=mu.checked;saveOpt();};
- B.append(el('label',{class:'chk'},mu,'Backing music: bass and light drums (always off with the microphone)'));
+ B.append(el('label',{class:'chk'},mu,'Backing music (off with the mic)'));
  for(const [k,name] of [['vol','Master volume'],['musicVol','Music']]){const sl=el('input',{type:'range',min:'0',max:'100',step:'5','aria-label':name}),tv=el('span',{});
   const sync=()=>{tv.textContent=Math.round(sl.value)+'%';};sl.value=Math.round((opt[k]??1)*100);sync();
   sl.oninput=()=>{opt[k]=+sl.value/100;applyVol();sync();};sl.onchange=saveOpt;   // live while dragging, saved when let go
   B.append(el('div',{class:'lab'},name),el('div',{class:'sl'},el('span',{},'0'),sl,tv));}
  if(!over&&cloudOn())B.append(...acctRows());
- if(over)B.append(el('p',{class:'note'},'Reset progress is in Settings from the main menu.'));else{// B-1133: "Find my level" and "Show the tips again" are gone (Matan); the 1-minute test is offered after stage 1 ("Too easy?")
+ if(!over){// B-1133: "Find my level" and "Show the tips again" are gone (Matan); the 1-minute test is offered after stage 1 ("Too easy?")
  {const ti=el('input',{type:'text',id:'rsWord',autocomplete:'off',autocapitalize:'characters',spellcheck:'false','aria-label':'Type DELETE to confirm',placeholder:'DELETE'}),yes=btn('Yes, delete everything',()=>{if(ti.value.trim().toUpperCase()!='DELETE')return;for(const k of ['tavi-ch1-prog','tavi-stats'])localStorage.removeItem(k);location.reload();},'ghost danger');yes.id='rsYes';yes.disabled=true;
   ti.oninput=()=>{yes.disabled=ti.value.trim().toUpperCase()!='DELETE';};// B-1025: the delete button works only after the word DELETE is typed
   B.append(el('div',{class:'row',style:'grid-template-columns:1fr'},btn('Reset progress',()=>{const w=$('rsConf');if(w){w.hidden=false;ti.value='';yes.disabled=true;w.scrollIntoView({block:'nearest'});}},'ghost danger')),
@@ -454,7 +466,7 @@ SCR.premium=B=>{$('scrT').textContent='Tavi Premium';const ctx=premCtx||premCtxL
  const lk=(u,t)=>el('a',{href:u,target:'_blank',rel:'noopener'},t),rs=cloudSt.user?el('button',{class:'premLinkBtn',type:'button'},'Restore purchases'):null;if(rs)rs.onclick=premRestore;
  B.append(el('p',{class:'note',id:'premMsg'},premSt.msg));cA.append(el('p',{class:'note premFine'},'Under 18? Ask a parent. Paid via Paddle. ',lk(TERMS_URL,'Terms'),' · ',lk(REFUNDS_URL,'Refunds'),' · ',lk(ABOUT_URL,'About'),' · ',lk(PRIVACY_URL,'Privacy'),...(rs?[' · ',rs]:[])));};
 // the screens that show different things for a signed-in player or an admin are built again when that changes
-function cloudChanged(){const c=$('adminCard');if(c)c.hidden=!cloudAdmin();
+function cloudChanged(){metaSync();const c=$('adminCard');if(c)c.hidden=!cloudAdmin();const fh=$('fbHome');if(fh)fh.hidden=!cloudOn()||cloudAdmin();
  const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin()+'|'+premium()+'|'+premSt.on+premSt.plan+premSt.ending+premAsking();const pm=$('premMsg');if(pm)pm.textContent=premSt.msg;const was=cloudSt.sig;cloudSt.sig=sig;
  const s=$('acctSync');if(s)s.textContent=syncText();
  if(sig!=was&&was!==''&&!$('scr').hidden&&!setOver&&(scrKey=='settings'||scrKey=='story'||scrKey=='premium'||scrKey=='practice'||scrKey=='chal')){const p=$('scr').querySelector('.panel'),y=p.scrollTop;openScr(scrKey);p.scrollTop=y;}}
@@ -466,7 +478,7 @@ SCR.feedback=B=>{$('scrT').textContent='Tell us what you think';
  send.onclick=async()=>{const t=ta.value.trim();if(!t){msg.textContent='Write a few words first.';return;}send.disabled=true;msg.textContent='Sending...';
   const ok=await cloudFeedback(t,fbBack||'menu');if(!send.isConnected)return;
   if(ok){ta.value='';cnt.textContent='0 / '+FEEDBACK_MAX;msg.textContent='Thank you! We read every message.';}else msg.textContent='Could not send it. Check your connection and try again.';send.disabled=false;};
- B.append(el('p',{class:'sub'},'Every word helps us make Tavi better. It is sent anonymously: no name, no email.'),ta,cnt,send,msg);};
+ B.append(el('p',{class:'sub'},'Sent without your name or email'),ta,cnt,send,msg);};
 SCR.admin=B=>{$('scrT').textContent='Admin';
  if(!cloudAdmin()){B.append(el('p',{class:'note'},'This screen is for the game admins.'));return;}
  const box=el('div',{class:'adminBox',style:'display:grid;gap:10px'},el('p',{class:'note'},'Loading the numbers...'));B.append(box,el('p',{class:'note'},'The other admin tools show where they belong: Visit anyway on the story map, Test: the whole party under it, Test: unlock Master and the listening speed in Settings.'));

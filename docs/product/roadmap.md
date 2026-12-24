@@ -12,6 +12,7 @@
 
 
 ### M-2 · Multiplayer
+- **Preview built (Matan, 2026-12-22), only for admins:** B-1143 (challenge link) and B-1144 (live duel, automatic opponents).
 - **What and why:** playing with or against other people, to make practice social and give a reason to come back.
 - **Depends on:** M-1 (accounts and a server).
 - **Open questions:**
@@ -38,6 +39,7 @@
 
 ### M-1003 · Daily quests with a reward box
 - **What and why:** Matan, 2026-12-17 (retention review, Duolingo): three small daily tasks (play 20 chords, 3 stars on a stage, drill a weak chord) that open a box when all are done; brings players back every day and adds variety.
+- **Preview built (Matan, 2026-12-22), only for admins:** B-1141.
 - **Depends on:** M-1002 (what a box holds).
 - **Order:** with or after M-1002.
 
@@ -48,11 +50,13 @@
 
 ### M-1005 · Weekly league (leaderboard)
 - **What and why:** Matan, 2026-12-17: Duolingo's strongest lever (+17% learning time, 3x highly engaged learners): weekly groups ranked by XP, the top move up a league.
+- **Preview built (Matan, 2026-12-22), only for admins:** B-1145.
 - **Depends on:** a few hundred weekly active players (a league of 3 is empty); M-1001 XP; accounts.
 - **Order:** not before there are a few hundred weekly players.
 
 ### M-1002 · Skin shop, game coins and reward boxes
 - **What and why:** Matan, 2026-12-15: players buy game coins with real money and spend them on skins; coins are also earned by playing; reward boxes (which also hold streak freezes, replacing the dropped B-1103) are earned in the game, like Brawl Stars' Starr Drops and pass. More income on top of Premium.
+- **Preview built (Matan, 2026-12-22), only for admins:** B-1142 (shop and coins; packs are a test button without payment). Before players see it: his legal review, then `META_LIVE` and `meta_live()`.
 - **Decided so far:** skins cost a fixed coin price, never random; boxes are earned by playing or come with Premium and are never sold for money (paid random boxes are banned in Belgium for all ages, need published odds in the app stores, and were behind the FTC's 2025 settlement with HoYoverse; the audience includes children). Premium works like a pass: more boxes and rewards.
 - **Depends on:** real players first (Matan and Claude agreed: build after a few hundred active players); B-1093 Premium; art for many skins (PixelLab); M-1001 XP, decided together.
 - **Open questions:**

@@ -10,6 +10,7 @@ function tipSlide(img,id,text,ch){return [img,'',()=>{if(tipSeen(id)&&!(opt.hard
 // Other runs say how to play once, then give the level and tempo.
 function bannerTip(i,b){const run=G.run;
  if(G.mode=='story'&&run.banner){const t=tipOnce('stg.'+G.ch+'.'+i,b[1],G.ch);return [b[0],t!=null?t:G.chap.title];}
+ if(run.ear){const t=tipOnce('run.ear.'+run.ear,b[1]);return [b[0],t!=null?t:run.keyName?'Key of '+run.keyName:''];}
  if(G.mode=='practice'||G.mode=='lib'||G.mode=='speed'||G.mode=='place'){const t=tipOnce('run.'+G.mode,b[1]);return [b[0],t!=null?t:TIERS[G.tier].name+' · '+BPM+' BPM'];}
  return b;}
 function markHard(on){const n=G.chap&&G.chap.n;if(G.mode!='story'||!n)return;opt.hard=opt.hard||{};if(on)opt.hard[n]=1;else delete opt.hard[n];saveOpt();}

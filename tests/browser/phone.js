@@ -10,7 +10,7 @@ const ios=require('./ios');
 const LAND={width:844,height:390},PORT={width:390,height:844};
 (async()=>{
   ios.skipWebkit('phone.js');
-  const PAGEURL=await ios.url();
+  const PAGEURL=await ios.url(true);
   const b=await ios.launch(),WK=ios.engine()=='webkit';console.log('engine: '+ios.engine());
   const ctx=await b.newContext(ios.device(LAND));await ctx.addInitScript(ios.install); // the iOS shim (B-38): suspended audio until a tap, no mic in 'playback', no keyboard, ...
   const p=await ctx.newPage();const errs=[],fails=[];p.on('pageerror',e=>errs.push(String(e)));

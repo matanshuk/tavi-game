@@ -201,14 +201,12 @@ const HINTS={
  progress:'Your streak grows when you reach your daily goal. Come back tomorrow!'};
 
 // B-1138: Ear training (Practice > Ear training, 91-ear.js). Tavi plays, the player names what they heard with buttons (no piano or mic needed).
-// EAR_TYPES: the chord types a "Chord types" round can ask (q = the suffix in TYPES); EAR_SETS: the quick picks (Matan's game with friends: major, minor, sus, dim).
+// EAR_TYPES: the chord types a "Chord types" round can ask (q = the suffix in TYPES): six triads, then five sevenths (the setup screen shows them as two groups).
 const EAR_TYPES=[{id:'maj',q:'',n:'Major'},{id:'min',q:'m',n:'Minor'},{id:'sus4',q:'sus4',n:'Sus4'},{id:'sus2',q:'sus2',n:'Sus2'},{id:'dim',q:'dim',n:'Dim'},{id:'aug',q:'aug',n:'Aug'},
  {id:'7',q:'7',n:'7'},{id:'maj7',q:'maj7',n:'Maj7'},{id:'m7',q:'m7',n:'m7'},{id:'m7b5',q:'m7b5',n:'m7b5'},{id:'dim7',q:'dim7',n:'Dim7'}];
-const EAR_SETS=[['Major, minor',['maj','min']],['+ sus, dim',['maj','min','sus4','dim']],['All triads',['maj','min','sus4','sus2','dim','aug']],['7th chords',['7','maj7','m7','m7b5']]];
 // "Progressions": the chord on each degree (1 to 7) of a major or natural-minor key, as a suffix in TYPES and as a Roman numeral
 const EAR_KEYS={major:{iv:[0,2,4,5,7,9,11],q:['','m','m','','','m','dim'],rn:['I','ii','iii','IV','V','vi','vii°']},
  minor:{iv:[0,2,3,5,7,8,10],q:['m','dim','','m','m','',''],rn:['i','ii°','III','iv','v','VI','VII']}};
-const EAR_DSETS=[['1 4 5',[1,4,5]],['1 4 5 6',[1,4,5,6]],['1 2 4 5 6',[1,2,4,5,6]],['All 7',[1,2,3,4,5,6,7]]];
 const EAR_NS=[12,24];
 // a question of len degrees from the pool (rnd() in [0,1)): never the same chord twice in a row, and never one chord only
 function earProg(rnd,pool,len){for(;;){const out=[];while(out.length<len){const d=pool[Math.floor(rnd()*pool.length)];if(d!==out[out.length-1])out.push(d);}if(new Set(out).size>1||pool.length<2)return out;}}

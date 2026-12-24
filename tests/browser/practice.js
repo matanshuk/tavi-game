@@ -19,7 +19,7 @@ const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails.push(msg);};
   for(const [tier,above,below] of [[0,[],['Medium','Hard']],[1,['Easy'],['Hard']],[2,['Easy','Medium'],[]]])
    for(const [w,h] of [[320,568],[375,667],[430,932],[960,540]]){
     const p=await page(tier,w,h);
-    const r=await p.evaluate(()=>{__m.openScr('practice');const B=document.getElementById('scrB'),kids=[...B.children],mine=kids.findIndex(k=>k.classList.contains('lab')&&/^Your level/.test(k.textContent));
+    const r=await p.evaluate(()=>{__m.openScr('practice');const B=document.getElementById('scrB'),kids=[...B.children],mine=kids.findIndex(k=>k.classList.contains('lab')&&/ worlds/.test(k.textContent));
       const tog=kids.map((k,i)=>[k,i]).filter(([k])=>k.matches('button.lvTog')),pw=B.getBoundingClientRect().width;
       return {tog:tog.map(([k,i])=>({t:k.textContent.replace(/^[▸▾] Show | worlds$/g,''),pos:i<mine?'above':'below',w:Math.round(k.getBoundingClientRect().width),h:Math.round(k.getBoundingClientRect().height)})),pw:Math.round(pw)};});
     const a=r.tog.filter(x=>x.pos=='above').map(x=>x.t),bl=r.tog.filter(x=>x.pos=='below').map(x=>x.t);
@@ -46,10 +46,10 @@ const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails.push(msg);};
    const r=await p.evaluate(async()=>{const o={};for(const bass of ['root','other'])for(const src of ['key','random']){
       await __m.begin({mode:'practice',world:'free',src,key:2,minor:false,sev:true,quals:['maj','min','sev'],bass,len:16});
       const all=[];for(let i=0;i<12;i++)all.push(...__m.G.src());o[bass+'/'+src]=[all.every(c=>c.includes('/')),all.some(c=>c.includes('/')),all.length];}
-     __m.openScr('free');o.labels=[...document.querySelectorAll('#scrB .lab')].map(x=>x.textContent);o.srcs=[...document.querySelector('#scrB .seg3').querySelectorAll('button')].map(x=>x.textContent);return o;});
+     __m.openScr('free');o.labels=[...document.querySelectorAll('#scrB .lab')].map(x=>x.textContent);o.bass=!!document.querySelector('#scrB .seg3 [data-v="root"]')&&!!document.querySelector('#scrB .seg3 [data-v="other"]');o.srcs=[...document.querySelector('#scrB .seg3').querySelectorAll('button')].map(x=>x.textContent);return o;});
    ok(!r['root/key'][1]&&!r['root/random'][1],'Root bass: no slash chords');
    ok(r['other/key'][0]&&r['other/random'][0],'Other bass: every chord is a slash chord');
-   ok(r.labels.includes('Bass note')&&!r.labels.includes('Roots'),'Free practice shows "Bass note" and no longer "Roots" ('+r.labels.join(' | ')+')');
+   ok(r.bass&&!r.labels.includes('Roots'),'Free practice asks for the bass and no longer for "Roots"');
    ok(r.srcs.length==2&&/^Random/.test(r.srcs[0])&&/^A scale/.test(r.srcs[1]),'B-1131: Chords from offers only Random and A scale ('+r.srcs.join(' | ')+')');
    await p.close();}
 

@@ -27,4 +27,6 @@ Premium is sold by our reseller Paddle.com. Your card and billing details go to 
 
 ## For the team
 
+**Before the new layer opens to players (B-1140 to B-1146), this note must also say:** signing in then also stores coins, looks, the picked nickname (two words from a list), the weekly XP and who invited whom; league groups show the nickname, look and XP to others; a live duel sends the nickname, look and answer times to the other player through Supabase Realtime and nothing is kept. "Delete my cloud data" already clears the stored rows.
+
 The database and its rules are in `db/schema.sql`: row-level security on every table, events can be added by anyone but read only by admins, progress only by its owner. Admin emails live only in the `admins` table, never in the page. The Supabase publishable (anon) key in `src/js/17-cloud.js` is public by design and may be committed; the service-role key never goes in the repo.

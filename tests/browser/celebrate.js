@@ -27,7 +27,8 @@ const closeCele=async p=>{while(await vis(p,'#celO')){await p.click('#celGo');aw
     await hourAt(p,19);await toMenu(p);await p.waitForTimeout(400);
     const line=await p.evaluate(()=>{const e=document.getElementById('skRisk');return e?e.textContent:'';});
     ok(line=='Play one stage to keep your 2-day streak',w+': 19:00 on an unplayed day: "'+line+'"');
-    ok(await p.evaluate(()=>!__m.hb||__m.hb.sad===true),w+': the home buddy is sad (when it has room on screen)');
+    // the buddy changes on the next drawn frame, which a busy machine may take more than 400 ms to reach
+    ok(await p.waitForFunction(()=>!__m.hb||__m.hb.sad===true,null,{timeout:5000}).then(()=>true,()=>false),w+': the home buddy is sad (when it has room on screen)');
     const fit=await p.evaluate(()=>{const m=document.querySelector('#menu .panel'),r=m.getBoundingClientRect();return {sh:m.scrollHeight,ch:m.clientHeight,sc:m.scrollHeight<=m.clientHeight+1,top:r.top>=0,bot:r.bottom<=innerHeight+1,x:m.scrollWidth<=m.clientWidth+1};});
     ok((w>320||fit.sc)&&fit.bot&&fit.top&&fit.x,w+'x'+h+': the home screen with the warning still fits, no scrolling '+JSON.stringify(fit));
     await p.screenshot({path:path.join(Q('B-1121'),'home-risk-'+w+'.png')});

@@ -14,7 +14,8 @@ function draw(){
    for(let j=0;j<3;j++){const rb=.86+j*.07,keep=.85-j*.3,step=4/(r*rb);for(let a=0;a<6.283;a+=step){const hsh=Math.abs(Math.sin(a*91.7+j*13.1+s.d*.37)*43758.5)%1;if(hsh>keep)continue;const px=Math.round((x+Math.cos(a)*r*rb)/4)*4,py=Math.round((y+Math.sin(a)*r*rb*.74)/4)*4;cx.rect(px-2,py-2,4,4);}}}
   cx.fillStyle='#000';cx.fill();cx.globalCompositeOperation='source-over';g.drawImage(cl,VX0,VY0);}
  for(const o of G.obs)if(o.type=='plank')drawGap(o);
- for(const o of G.obs)drawObs(o);
+ signsAt=[];if(!raceOn())for(const o of G.obs)drawObs(o);// a duel shows its chords on the plank (duelHud)
+ drawRival();
  if(G.ev&&G.state=='cage')drawCageSign(G.ev);
  drawRopes();
  if(G.boss)drawBoss();
@@ -22,16 +23,17 @@ function draw(){
  drawBuddy();
  drawHomeBuddy();
  drawHero();
- for(const s of shots){if(s.n=='x7h'){const m=META.x7h,x0=s.x,len=Math.max(20,(s.tx||s.x)-x0);g.drawImage(im.x7h,((T*14|0)%m.n)*m.fw,0,m.fw,m.fh,Math.round(x0),Math.round(s.y-16),Math.round(len),32);}else fxDraw(s.n,(s.t*16)%META[s.n].n,s.x,s.y,s.vis?.4:s.n=='x7f'?.8:.7);}
- for(const f of fx)fxDraw(f.n,f.t*f.fps,f.x,f.y,f.sc);
+ for(const s of shots){if(atkShot(s))continue;if(s.n=='x7h'){const m=META.x7h,x0=s.x,len=Math.max(20,(s.tx||s.x)-x0);g.drawImage(im.x7h,((T*14|0)%m.n)*m.fw,0,m.fw,m.fh,Math.round(x0),Math.round(s.y-16),Math.round(len),32);}else fxDraw(s.own===false?s.n:fxSkin(s.n),(s.t*16)%META[s.n].n,s.x,s.y,s.vis?.4:s.n=='x7f'?.8:.7);}
+ atkDraw();
+ for(const f of fx)fxDraw(fxSkin(f.n),f.t*f.fps,f.x,f.y,f.sc);
  for(const p of parts){g.globalAlpha=Math.max(0,Math.min(1,p.life*1.5));g.fillStyle=p.col;const x=Math.round(p.x),y=Math.round(p.y);
   if(p.note){g.fillRect(x,y+8,6,4);g.fillRect(x+4,y,2,10);g.fillRect(x+6,y,4,2);g.fillRect(x+8,y+2,2,2);}
   else if(p.streak){g.fillRect(x,y,2,2);g.fillRect(Math.round(x-p.vx*.02),Math.round(y-p.vy*.02),2,2);}
   else g.fillRect(x,y,p.sz||2,p.sz||2);}g.globalAlpha=1;
  drawFG(g);
- if(playing()||G.state=='dying'||G.state=='win'){if(!G.run.free)for(let i=0;i<G.maxLives;i++)g.drawImage(im[i<G.lives?'heart':'heart0'],W-24-i*18,8,16,16);
-  if(G.boss){const b=G.boss;g.fillStyle='#2b1a12';g.fillRect(W/2-62,26,124,9);g.fillStyle='#e8323c';g.fillRect(W/2-60,28,Math.round(120*b.hp/b.max),5);
-   if(b.open){const m=META.sign,s=.6,w=Math.round(m.fw*s),hh=Math.round(m.fh*s);b.seq.forEach((c,i)=>{const x=W/2+(i-1.5)*56;if(b.kind=='prism'&&i==b.si&&T>=b.st-.3&&b.tri&&b.tri[i]){for(let k=0;k<3;k++){g.globalAlpha=k==b.tri[i].slot||b.tri[i].echo?1:.62;g.drawImage(im.sign,Math.round(x-w/2),54+k*(hh+2),w,hh);}g.globalAlpha=1;return;}const gs=stSwell(b,c);g.globalAlpha=i<b.si?.5:1;g.drawImage(im.sign,Math.round(x-w*gs/2)+stJit(b,i),56-(i==b.si&&T>=b.st-.3?2:0)-Math.round(hh*(gs-1)/2),Math.round(w*gs),Math.round(hh*gs));});g.globalAlpha=1;}}}
+ if(playing()||G.state=='dying'||G.state=='win'){if(!G.run.free)for(let i=0;i<G.maxLives;i++)g.drawImage(im[i<G.lives?'heart':'heart0'],VX1-24-i*18,hudRow()-8,16,16);
+  if(G.boss){const b=G.boss,BG=bossGeo(b);g.fillStyle='#2b1a12';g.fillRect(W/2-62,BG.bar,124,9);g.fillStyle='#e8323c';g.fillRect(W/2-60,BG.bar+2,Math.round(120*b.hp/b.max),5);
+   if(b.open){const hh=BG.h;b.seq.forEach((c,i)=>{const x=BG.x[i],w=BG.w[i];if(b.kind=='prism'&&i==b.si&&T>=b.st-.3&&b.tri&&b.tri[i]){for(let k=0;k<3;k++){g.globalAlpha=k==b.tri[i].slot||b.tri[i].echo?1:.62;sign3(g,Math.round(x-w/2),BG.y+k*(hh+2),w,hh);}g.globalAlpha=1;return;}const gs=stSwell(b,c);g.globalAlpha=i<b.si?.5:1;sign3(g,Math.round(x-w*gs/2)+stJit(b,i),BG.y-(i==b.si&&T>=b.st-.3?2:0)-Math.round(hh*(gs-1)/2),Math.round(w*gs),Math.round(hh*gs));});g.globalAlpha=1;}}}
  if((G.boss&&!G.boss.dead&&!G.boss.fin&&G.state=='boss')||(G.state=='play'&&(G.stage==2||G.run.beatBar||G.metro)))drawBeat();
  g.setTransform(1,0,0,1,OX,OY);
  if(G.flash>0){g.fillStyle='rgba(232,50,60,'+G.flash*.22+')';g.fillRect(VX0,VY0,LW,LH);}
@@ -49,17 +51,18 @@ function drawHero(){
  else if(still&&inputNow=='mic'&&!det.ready&&ai.st!='err'&&im.h_listen){const t=T-(hero.lsT||(hero.lsT=T));if(t<.3&&im.h_listen0){n='h_listen0';fr=Math.floor(t*10);}else{n='h_listen';fr=Math.floor(t*6);}}// B-1114: while the model gets ready the hero listens, hand at his ear
  else if(still||(!playing()&&G.state!='dying'))n='h_idle',fr=Math.floor(T*5);
  if(n!='h_listen'&&n!='h_listen0')hero.lsT=0;
+ {const p=duelPose();if(p)[n,fr]=p;}
  const a=hero.hurt>0&&Math.floor(T*14)%2?.5:1,hop=hero.kt>=0?Math.sin(hero.kt/.35*Math.PI)*12:0;
  shadow(TX+hero.kx,FY,28,hero.y+hop);
- spr(n,fr,TX+hero.kx,FY-hero.y-hop,1,false,a);
+ spr(heroSkin(n),fr,TX+hero.kx,FY-hero.y-hop,1,false,a);
 }
 function streakScreen(){buddySync();const b=bstate(),today=dayNum();if(navigator.webdriver&&!localStorage.getItem('tavi-sk'))return Promise.resolve();
  if(prog.skSeen==today&&!(b.st=='out'&&!prog.outSeen))return Promise.resolve();
  prog.skSeen=today;let anim,title,sub;const D=prog.days||{},met=d=>D[d]&&D[d].n>=goal();
  if(b.st=='out'){prog.outSeen=1;anim=['sb_out',6,5,true];title='Your flame went out';sub='You missed 2 days in a row, so the streak is over. A new spark is waiting: reach today\'s goal ('+goal()+' chords) to light it again.';}
- else if(b.st=='frozen'){anim=['sb'+bStage(b.n)+'_freeze',7,8,false];title='Your buddy froze! ❄';sub='You missed yesterday. Your '+b.n+'-day streak is frozen, not lost. Reach today\'s goal ('+goal()+' chords) to thaw it. Miss today too and it goes out.';}
+ else if(b.st=='frozen'){anim=['sb'+bStage(b.n)+'_freeze',7,8,false];title='Your buddy froze!';sub='You missed yesterday. Your '+b.n+'-day streak is frozen, not lost. Reach today\'s goal ('+goal()+' chords) to thaw it. Miss today too and it goes out.';}
  else if(b.st=='none'){anim=['sb1',6,8,true];title='A spark is waiting';sub='Reach today\'s goal ('+goal()+' chords) to hatch it, and it will fly with you. Keep a daily streak and it grows into a big flame. Miss a day and it freezes; miss two in a row and it goes out.';}
- else{const stg=bStage(b.n),grew=(prog.skStg||1)<stg;prog.skStg=stg;anim=grew&&stg==2?['sb_hatch',9,9,false]:['sb'+stg,6,8,true];title='🔥 '+b.n+'-day streak'+(grew?' · it grew!':'');sub=b.today?'Today\'s goal is done. Keep playing for fun!':'Reach today\'s goal ('+goal()+' chords) to make it '+(b.n+1)+' days.'+(stg<4?' Next growth at '+({1:3,2:7,3:30}[stg])+' days.':'');}
+ else{const stg=bStage(b.n),grew=(prog.skStg||1)<stg;prog.skStg=stg;anim=grew&&stg==2?['sb_hatch',9,9,false]:['sb'+stg,6,8,true];title=b.n+'-day streak'+(grew?' · it grew!':'');sub=b.today?'Today\'s goal is done. Keep playing for fun!':'Reach today\'s goal ('+goal()+' chords) to make it '+(b.n+1)+' days.'+(stg<4?' Next growth at '+({1:3,2:7,3:30}[stg])+' days.':'');}
  if(b.st=='out')prog.outSeen=1;else prog.outSeen=0;saveProg();
  $('skT').textContent=title;$('skS').textContent=sub;const dd=$('skD');dd.textContent='';
  for(let d=today-6;d<=today;d++){const sp=el('span',{},['S','M','T','W','T','F','S'][((d+4)%7+7)%7]);if(met(d))sp.className='on';else if(b.st!='out'&&d<today&&met(d-1)&&met(d+1))sp.className='fz';if(d==today)sp.classList.add('td');dd.append(sp);}
@@ -72,7 +75,7 @@ const BUD={st:'none',stg:1,anim:null,at:0,x:TX-34,y:FY-96};
 function buddySync(){const b=bstate();BUD.st=b.st=='out'?'none':b.st;BUD.n=b.n;BUD.stg=bStage(b.n);}
 function buddyGoal(){const was=BUD.st,ws=BUD.stg;buddySync();if(G.mode!='place')G.buddy=true;
  if(was=='frozen'){BUD.anim='thaw';BUD.at=T;popText('Your buddy thawed!',W/2,112,'#ffb347');}
- else if(BUD.stg>ws||was=='none'){BUD.anim='sb_hatch';BUD.at=T;popText(was=='none'?'Streak started! 🔥':'Your buddy grew!',W/2,112,'#ffb347');}
+ else if(BUD.stg>ws||was=='none'){BUD.anim='sb_hatch';BUD.at=T;popText(was=='none'?'Streak started!':'Your buddy grew!',W/2,112,'#ffb347');}
  else{BUD.anim='happy';BUD.at=T;}
  // B-1121: a forgiven day was used and the goal is met again: the buddy saved the streak; the next visit to the menu celebrates it. Milestone days celebrate too.
  if(was=='frozen')celeAdd('sv'+dayNum(),BUD.n);if(CELE_STREAK.includes(BUD.n))celeAdd('sk'+BUD.n,BUD.n);}
@@ -141,6 +144,13 @@ function drawParty(){
   sprRot('mag_r',m.x,m.y,sc,sad?.35:Math.sin(T*8)*.08,sad?.75:1);
   if(m.mode=='apart'){const r=5+Math.sin(T*10)*1.5;g.fillStyle='rgba(255,213,107,.35)';g.beginPath();g.arc(Math.round(m.x+14),Math.round(m.y-20),r+4,0,7);g.fill();g.fillStyle='#fff1a8';g.beginPath();g.arc(Math.round(m.x+14),Math.round(m.y-20),r,0,7);g.fill();}}
 }
+let signsAt=[];// the boxes of the signs drawn so far in this frame
+// B-1153: on a small stage two signs can be wider than the way between them: the later one hangs above the earlier one (eased, so it comes down gently when that one is gone)
+function signLift(o,sy,w,hh){const l=o.x-w/2,r=o.x+w/2;let y=sy;
+ const hit=y=>signsAt.find(p=>l<p.r+4&&r>p.l-4&&y<p.b+2&&y+hh>p.t-2);
+ for(let i=0;i<4;i++){const p=hit(y);if(!p)break;y=p.t-hh-4;}
+ const free=y,to=sy-y;o.lift=o.lift==null||to>o.lift?to:o.lift+(to-o.lift)*.2;if(Math.abs(to-o.lift)<1)o.lift=to;y=Math.round(sy-o.lift);if(hit(y)){y=free;o.lift=to;}if(G.boss)y=Math.max(y,bossGeo(G.boss).bar+13);
+ signsAt.push({l,r,t:y,b:y+hh});return y;}
 function drawObs(o){
  const sk=o.sink?Math.max(0,Math.min(1,(VX1-o.x)/(VX1-TX))):0;
  const fade=o.st=='bad'&&o.type!='flower'&&o.type!='imp'?Math.max(0,1-(T-o.t)/1.2):1;
@@ -156,10 +166,10 @@ function drawObs(o){
  else if(o.type=='swing'){const bk=G.boss?G.boss.kind:'metro';if(!o.dead&&o.x>TX-40){const al=o.x<TX?Math.max(0,(o.x-TX+40)/40):1;if(['willow','bell','shadow','prism','static','jukebox'].includes(bk)){g.globalAlpha=al;drawSwing(o,bk);g.globalAlpha=1;}else fxDraw('x7k',Math.floor(T*12)%6,o.x,FY-38,.8,al);}o.top=FY-80;}
  else if(o.type=='note'){if(!o.dead)drawNote(o.x,o.y,G.boss&&G.boss.kind);o.top=o.y-30;}
  // chord sign: plank above the obstacle, text on the HUD layer
- const ef=earShown(o);if(o.st=='come'||(o.st=='ok'&&T-o.t<.4)||ef){const m=META.sign,s=earOn()?EAR_SIGN_S:.75,hh=Math.round(m.fh*s);let w=ef?earSignW(ef.nm):signW(earHide(o)?'?':o.ch.name),sy=Math.round(Math.min(o.top-6,FY-70)-hh+(o===G.armed?Math.sin(T*8):0)+(o.sink?Math.round(sk*34):0));
+ const ef=earShown(o);if(o.st=='come'||(o.st=='ok'&&T-o.t<.4)||ef){const m=META.sign,hh=signH(ef?ef.nm:earHide(o)?'?':o.ch.name,Math.round(m.fh*(earOn()?EAR_SIGN_S:.75)));let w=ef?earSignW(ef.nm):signW(earHide(o)?'?':o.ch.name),sy=Math.round(Math.min(o.top-6,FY-70)-hh+(o===G.armed?Math.sin(T*8):0)+(o.sink?Math.round(sk*34):0));
   // the Crystal Prism shows the sign three times (two fake): a stack of three, the true one in a random slot; the lowest slot sits where a normal sign would
   if(o.pr&&o.st=='come'){const P=o.pr,st=hh+2;P.slots=[];for(let k=0;k<3;k++){const y=sy-(2-k)*st,nm=P.names[k],ww=P.echo&&k!=P.slot?signW('??'):signW(nm);P.slots.push({y,w:ww,nm,real:k==P.slot});g.globalAlpha=fade*(k==P.slot||P.echo?1:.62);sign3(g,Math.round(o.x-ww/2),y,ww,hh);}g.globalAlpha=1;sy=P.slots[P.slot].y;w=P.slots[P.slot].w;o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;}
-  else{o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;g.globalAlpha=fade;sign3(g,Math.round(o.x-w/2),sy,w,hh);g.globalAlpha=1;}}
+  else{sy=signLift(o,sy,w,hh);o.sx=o.x;o.sy=sy;o.sw=w;o.sh=hh;g.globalAlpha=fade;sign3(g,Math.round(o.x-w/2),sy,w,hh);g.globalAlpha=1;}}
 }
 // mud rings and bubbles where a dim sign is sinking: more of them the lower it is
 function mudRings(x,k,a=1){g.lineWidth=2;for(let i=0;i<2;i++){const r=((T*14+i*14)%28),al=(1-r/28)*(.25+.6*k)*a;g.strokeStyle='rgba(170,140,230,'+al.toFixed(3)+')';g.beginPath();g.ellipse(Math.round(x),FY+2,6+r,2+r*.28,0,0,7);g.stroke();}
@@ -168,13 +178,18 @@ function mudRings(x,k,a=1){g.lineWidth=2;for(let i=0;i<2;i++){const r=((T*14+i*1
 // a sign wide enough for its chord name (3-slice: the wooden ends keep their shape, the middle stretches)
 // B-1127: the size a canvas text is really drawn at (game px): a whole multiple of the 8-px grid in screen pixels, at least 12 CSS px
 const txtPx=size=>Math.max(Math.ceil(12*dpr/8)*8,Math.round(size*K/8)*8)/K;
-function signW(n){const sz=txtPx(n.length<=3?16:n.length<=5?12:8);return Math.max(63,Math.ceil(n.length*sz+16));}// Press Start 2P: every letter is one em wide
+const nmSz=n=>n.length<=3?16:n.length<=5?12:8;// the size of a chord name by its length
+function signW(n){return Math.max(63,Math.ceil(n.length*txtPx(nmSz(n))+16));}// Press Start 2P: every letter is one em wide
+// B-1153: on a small stage the text keeps its readable size, so the sign grows with it: its board (rows 7 to 33 of the 36-px art) clears the letters by 3 px above and below
+function signH(n,base){return Math.max(base,Math.ceil((txtPx(nmSz(n))*7/8+6)*36/26));}
+// the baseline that puts a line of Press Start 2P (letters fill 7 of the 8 rows, a blank row under them) in the middle of the board of a sign, or around a centre line
+const midY=(y,size)=>y+txtPx(size)*9/16,signTxtY=(y,hh,size)=>midY(y+hh*20/36,size);
 function sign3(c,x,y,w,h){const m=META.sign,e=20,es=Math.round(e*h/m.fh);c.drawImage(im.sign,0,0,e,m.fh,x,y,es,h);c.drawImage(im.sign,e,0,m.fw-2*e,m.fh,x+es,y,w-2*es,h);c.drawImage(im.sign,m.fw-e,0,e,m.fh,x+w-es,y,es,h);}
 function drawRopes(){for(const o of G.obs){const p=o.rope;if(!p||o.st!='come'||p.sx==null||!(p.st=='come'||(p.st=='ok'&&T-p.t<.4))||o.sx==null)continue;
  const x0=p.sx+p.sw/2-2,y0=p.sy+p.sh*.5,x1=o.sx-o.sw/2+2,y1=o.sy+o.sh*.5,n=Math.max(4,Math.round((x1-x0)/6));
  for(let i=0;i<=n;i++){const k=i/n,x=x0+(x1-x0)*k,y=y0+(y1-y0)*k+Math.sin(k*Math.PI)*12;g.fillStyle=i%2?'#ffd56b':'#b07a1c';g.fillRect(Math.round(x)-1,Math.round(y)-1,2,2);}}}
 // beat bar: markers slide into the centre on every beat
-function drawBeat(){const b=G.boss,open=b&&b.open,cx=W/2,y=H-34,hw=110;g.fillStyle='rgba(20,10,24,.75)';g.fillRect(cx-hw-4,y-9,hw*2+8,18);g.fillStyle='#5a4a5a';g.fillRect(cx-hw,y-1,hw*2,2);
+function drawBeat(){const z=hudZone(220);if(!z)return;const b=G.boss,open=b&&b.open,cx=z.x,y=H-38,hw=z.w/2-4;g.fillStyle='rgba(20,10,24,.75)';g.fillRect(cx-hw-4,y-9,hw*2+8,18);g.fillStyle='#5a4a5a';g.fillRect(cx-hw,y-1,hw*2,2);
  const p=((T-G.beat0)%BEAT+BEAT)%BEAT/BEAT,pz=open?1:.55,pu=G.pulse;
  g.fillStyle=pu>.5?'#fff':'#ffd56b';g.fillRect(cx-6-Math.round(pu*2),y-7-Math.round(pu*2),12+Math.round(pu*4),14+Math.round(pu*4));g.fillStyle='#2b1a12';g.fillRect(cx-3,y-4,6,8);
  for(let i=0;i<3;i++){const d=(1-p+i)*hw/2.2;if(d>hw)continue;g.globalAlpha=pz*(1-d/hw*.6);g.fillStyle=open?'#ff8f6b':'#fff4dc';g.fillRect(Math.round(cx-d)-2,y-5,4,10);g.fillRect(Math.round(cx+d)-2,y-5,4,10);}g.globalAlpha=1;}
@@ -199,57 +214,85 @@ function drawBoss(){const b=G.boss;if(b.kind=='willow'){drawWillow(b);return;}if
  if(b.open||(b.fin&&b.fin.st=='prompt')){g.fillStyle='rgba(255,90,40,'+(.2+.15*Math.sin(T*10))+')';g.beginPath();g.arc(b.x-6,FY-70,30,0,7);g.fill();}}
 
 let K=1,dpr=1;
+// ---- B-1153: where things of the HUD go. Texts keep a readable size on every screen (txtPx), so on a small stage they take more of it: every place is worked out from the real text size, never fixed ----
+const HUD_X=10;// from the sides of the picture
+const hudRow=()=>Math.max(16,4+txtPx(16)*7/16);// the centre line of the top row: score, title or count, combo and hearts
+const bannerOn=()=>!!(G.banner&&T-G.banner.t<2.8&&playing()&&!raceOn());
+// the boss's health bar and the signs of the tune under it (also used by signAt, 80-flow.js); three stacked signs for the Prism take the widest name
+function bossGeo(b){const bar=Math.round(hudRow()+txtPx(8)*7/16+5),R={bar,y:bar+16,h:22,w:[],x:[]};if(!b.seq)return R;
+ b.seq.forEach((c,i)=>{const N=b.tri&&b.tri[i]?[c.name,...b.tri[i].names]:[c.name];R.w.push(Math.max(50,...N.map(n=>Math.ceil(n.length*txtPx(nmSz(n))+14))));R.h=Math.max(R.h,...N.map(n=>signH(n,22)));});
+ const gap=6;let x=W/2-(R.w.reduce((a,v)=>a+v+gap,-gap))/2;for(const w of R.w){R.x.push(x+w/2);x+=w+gap;}return R;}
+// a place `want` wide in the strip of ground next to the button bar, as near the middle as it gets; null when less than 60% of it is free
+function hudZone(want){const l=Math.max(VX0,BARL)+8,r=Math.min(VX1,BARR)-8,w=Math.min(want,r-l);return w<want*.6?null:{w,x:Math.max(l+w/2,Math.min(r-w/2,W/2))};}
 function drawHud(){
  h.setTransform(1,0,0,1,0,0);h.clearRect(0,0,ch.width,ch.height);h.setTransform(K,0,0,K,OX*K,OY*K);
  h.textAlign='center';h.textBaseline='alphabetic';
  // B-1127: canvas text stays sharp and readable: Press Start 2P is drawn only at whole multiples of its 8-pixel grid in real screen pixels (the HUD canvas is at
  // device resolution, K screen px per game px), never under 12 CSS px, with the baseline on a whole screen pixel; the dark outline stays (no glow)
- const txt=(s,x,y,size,col,stroke)=>{const f=txtPx(size);h.font=f+'px '+PX;y=Math.round((y+OY)*K)/K-OY;x=Math.round((x+OX)*K)/K-OX;
+ const drawn=[];// the box of every text of this frame, so a floating word can step aside (float)
+ const boxOf=(s,x,y,f)=>{const w=s.length*f,l=h.textAlign=='left'?x:h.textAlign=='right'?x-w:x-w/2;return {l:l-3,r:l+w+3,t:y-f-3,b:y+1};};
+ const txt=(s,x,y,size,col,stroke)=>{const f=txtPx(size);h.font=f+'px '+PX;y=Math.round((y+OY)*K)/K-OY;x=Math.round((x+OX)*K)/K-OX;drawn.push(boxOf(s,x,y,f));
   if(stroke){h.lineWidth=Math.max(stroke*f/size,2/K*Math.ceil(dpr));h.strokeStyle='#2b1a12';h.lineJoin='miter';h.strokeText(s,x,y);}h.fillStyle=col;h.fillText(s,x,y);};
- const row=(toks,x,y)=>{h.font='8px '+PX;const sp=8,ws=toks.map(t=>h.measureText(t[0]).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(toks.length-1);let cx=x-tot/2;h.textAlign='left';toks.forEach((t,i)=>{txt(t[0],cx,y,8,t[1],3);cx+=ws[i]+sp;});h.textAlign='center';};
+ // a word that floats up over the world (points, "Miss", a prompt): inside the picture, and above any text already there. `o.up` remembers how far it moved, so it doesn't jump back
+ const float=(s,x,y,col,o={})=>{const f=txtPx(8),w=s.length*f/2+6;x=Math.max(VX0+w,Math.min(VX1-w,x));let yy=y-(o.up||0);
+  for(let i=0;i<8;i++){const q=boxOf(s,x,yy,f),c=drawn.find(d=>q.l<d.r&&q.r>d.l&&q.t<d.b&&q.b>d.t);if(!c)break;yy=c.t-2;}
+  if(yy-f<VY0+2)return;o.up=Math.max(o.up||0,y-yy);txt(s,x,yy,8,col,3);};
+ const free=(s,x,y)=>{const q=boxOf(s,x,y,txtPx(8));return !drawn.some(d=>q.l<d.r&&q.r>d.l&&q.t<d.b&&q.b>d.t);};
+ // lines of [text, size, colour, stroke] one under the other, the first one's top at y
+ const stack=(L,y)=>{for(const [s,size,col,st] of L){y+=txtPx(size);txt(s,W/2,y,size,col,st);y+=6;}};
+ const row=(toks,x,y)=>{const f=txtPx(8),sp=f,ws=toks.map(t=>t[0].length*f),tot=ws.reduce((a,b)=>a+b,0)+sp*(toks.length-1);let cx=x-tot/2;h.textAlign='left';toks.forEach((t,i)=>{txt(t[0],cx,y,8,t[1],3);cx+=ws[i]+sp;});h.textAlign='center';};
+ const under=o=>o.sy+o.sh+txtPx(8)+3;// the line of note letters under a sign
+ const notesY=(o,w)=>{const y=under(o),f=txtPx(8),l=o.sx-w/2,r=o.sx+w/2;return signsAt.some(p=>l<p.r&&r>p.l&&y>p.t&&y-f<p.b&&!(Math.abs(p.t-o.sy)<1&&Math.abs((p.l+p.r)/2-o.sx)<1))?o.sy-3:y;};// a sign that hangs above another one shows its notes over it, not on the lower sign
  const fb=inputNow=='keys'||inputNow=='midi';
- for(const o of G.obs){const ef=earShown(o);if(o.sx==null||!(o.st=='come'||(o.st=='ok'&&T-o.t<.4)||ef))continue;const cx=o.sx,cy=o.sy+o.sh*.56;
-  if(ef){const sz=ef.nm.length<=3?16:ef.nm.length<=5?12:8;txt(ef.nm,cx,earTxtY(o,sz),sz,ef.col,sz>=12?4:3);continue;}// B-1138: after the answer the ear training sign shows its chord instead of "?"
-  if(o.st=='ok'){txt('OK',cx,Math.round(cy+4),8,'#7be08a',3);continue;}
-  const pr=o.pr&&o.pr.slots?o.pr:null,nm=earHide(o)?'?':o.ch.name,sz=nm.length<=3?16:nm.length<=5?12:8,armed=o===G.armed;txt(nm,cx,earOn()?earTxtY(o,sz):Math.round(cy+sz/2),sz,armed?'#ffd56b':'#fff4dc',sz>=12?4:3);if(o.nz&&o.x-TX-20>110)staticCover(h,cx-o.sw/2,o.sy,o.sw,o.sh,o.nz,o.x);
-  if(pr)for(const k of pr.slots){if(k.real)continue;const n2=pr.echo?'?':k.nm,s2=n2.length<=3?16:n2.length<=5?12:8;h.globalAlpha=pr.echo?1:.7;txt(n2,cx,Math.round(k.y+o.sh*.56+s2/2),s2,'#d8d0f0',s2>=12?4:3);h.globalAlpha=1;}
+ {const e=$('toast');if(e.classList.contains('on')){const q=e.getBoundingClientRect(),c=ch.getBoundingClientRect(),k=LW/c.width;drawn.push({l:(q.left-c.left)*k-OX,r:(q.right-c.left)*k-OX,t:(q.top-c.top)*k-OY,b:(q.bottom-c.top)*k-OY});}}// a badge note counts as text already there
+ for(const o of G.obs){const ef=earShown(o);if(raceOn()||o.sx==null||!(o.st=='come'||(o.st=='ok'&&T-o.t<.4)||ef))continue;const cx=o.sx,cy=o.sy+o.sh*.56,at=n=>signTxtY(o.sy,o.sh,nmSz(n));
+  if(ef){txt(ef.nm,cx,at(ef.nm),nmSz(ef.nm),ef.col,nmSz(ef.nm)>=12?4:3);continue;}// B-1138: after the answer the ear training sign shows its chord instead of "?"
+  if(o.st=='ok'){txt(o.ch.name,cx,at(o.ch.name),nmSz(o.ch.name),'#7be08a',nmSz(o.ch.name)>=12?4:3);continue;}// played: the name turns green
+  const pr=o.pr&&o.pr.slots?o.pr:null,nm=earHide(o)?'?':o.ch.name,sz=nmSz(nm),armed=o===G.armed;txt(nm,cx,at(nm),sz,armed?'#ffd56b':'#fff4dc',sz>=12?4:3);if(o.nz&&o.x-TX-20>110)staticCover(h,cx-o.sw/2,o.sy,o.sw,o.sh,o.nz,o.x);
+  if(pr)for(const k of pr.slots){if(k.real)continue;const n2=pr.echo?'?':k.nm,s2=nmSz(n2);h.globalAlpha=pr.echo?1:.7;txt(n2,cx,signTxtY(k.y,o.sh,s2),s2,'#d8d0f0',s2>=12?4:3);h.globalAlpha=1;}
   let shown=false;
   // mistake feedback: right notes in green, missing ones dim, wrong ones in red
-  if(armed&&fb&&!pr&&!earOn()){const s=freshPcs(o.armT-.5);for(const [m] of held)s.add(m%12);if(s.size){shown=true;const toks=o.ch.pcs.map(p=>[hintsOn()||s.has(p)?LET[p]:'?',s.has(p)?'#7be08a':'#9a8f99']);for(const p of s)if(!o.ch.pcs.includes(p))toks.push(['x'+LET[p],'#ff6b6b']);row(toks,cx,o.sy+o.sh+11);}}
-  if(!shown&&!pr&&o.showNotes&&hintsOn())txt(o.ch.pcs.map(p=>LET[p]).join(' '),cx,o.sy+o.sh+11,8,'#fff4dc',3);
+  if(armed&&fb&&!pr&&!earOn()){const s=freshPcs(o.armT-.5);for(const [m] of held)s.add(m%12);if(s.size){shown=true;const toks=o.ch.pcs.map(p=>[hintsOn()||s.has(p)?LET[p]:'?',s.has(p)?'#7be08a':'#9a8f99']);for(const p of [...s].filter(p=>!o.ch.pcs.includes(p)).slice(0,2))toks.push(['x'+LET[p],'#ff6b6b']);row(toks,cx,notesY(o,toks.reduce((a,t)=>a+t[0].length+1,-1)*txtPx(8)));}}
+  if(!shown&&!pr&&o.showNotes&&hintsOn()){const s=o.ch.pcs.map(p=>LET[p]).join(' ');const y=notesY(o,s.length*txtPx(8));if(armed||free(s,cx,y))txt(s,cx,y,8,'#fff4dc',3);}// the notes of a later sign wait until there is room
   // time ring: how long until it reaches you
   if(armed&&o.win){const k=Math.max(0,Math.min(1,(o.x-TX-20)/o.win)),rx=cx-o.sw/2-9,ry=cy;h.lineWidth=3;h.strokeStyle='#2b1a12';h.beginPath();h.arc(rx,ry,6,0,7);h.stroke();h.strokeStyle=k>.5?'#7be08a':k>.25?'#ffd56b':'#ff6b4a';h.lineWidth=2;h.beginPath();h.arc(rx,ry,6,-Math.PI/2,-Math.PI/2+k*Math.PI*2);h.stroke();}
  }
- {const e=G.ev;if(e&&e.kind=='mirror'&&G.state=='cage'&&e.pl){for(const p of e.pl){const nm=p.nm,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,p.x,Math.round(p.y+p.h*.56+sz/2),sz,p.on?'#9fd3ff':'#fff4dc',4);}
-  if(e.ph=='ans'||(e.ph=='call'&&T>=e.t))txt(e.ph=='ans'?'Copy the real Auggie!':'Auggie plays...',e.x,FY-176,8,e.ph=='ans'?'#ffd56b':'#bfe6ff',3);}}
- {const e=G.ev;if(e&&e.sx!=null&&G.state=='cage'){const cy=e.sy+e.sh*.56,sh=cageShow(e),nm=sh.nm,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,e.sx,Math.round(cy+sz/2),sz,sh.col,4);if(opt.hints&&nm!='?')txt(CH[nm].pcs.map(p=>LET[p]).join(' '),e.sx,e.sy+e.sh+11,8,'#fff4dc',3);txt(sh.lab,e.sx,e.sy-8,8,sh.col,3);}}
+ {const e=G.ev;if(e&&e.kind=='mirror'&&G.state=='cage'&&e.pl){for(const p of e.pl){const sz=nmSz(p.nm);txt(p.nm,p.x,signTxtY(p.y,p.h,sz),sz,p.on?'#9fd3ff':'#fff4dc',4);}
+  if(!bannerOn()&&(e.ph=='ans'||(e.ph=='call'&&T>=e.t)))txt(e.ph=='ans'?'Copy the real Auggie!':'Auggie plays...',e.x,FY-180,8,e.ph=='ans'?'#ffd56b':'#bfe6ff',3);}}
+ {const e=G.ev;if(e&&e.sx!=null&&G.state=='cage'){const sh=cageShow(e),nm=sh.nm,sz=nmSz(nm);txt(nm,e.sx,signTxtY(e.sy,e.sh,sz),sz,sh.col,4);if(opt.hints&&nm!='?')txt(CH[nm].pcs.map(p=>LET[p]).join(' '),e.sx,under({sy:e.sy,sh:e.sh}),8,'#fff4dc',3);if(!bannerOn())txt(sh.lab,e.sx,e.sy-6,8,sh.col,3);}}
  if(playing()||G.state=='dying'||G.state=='win'){
-  const ms=G.mode=='micstage';if(!ms){h.textAlign='left';txt(G.score.toLocaleString('en-US'),10,26,16,'#fff6c2',4);h.textAlign='center';}
-  const R_=G.run;if(!ms)txt(G.boss?G.chap.bossName:R_.free?(R_.len<1e6?'CHORD '+Math.min(G.done+1,R_.len)+' / '+R_.len:'ENDLESS')+'  ·  '+acc()+'%'+(R_.keyName?'  ·  KEY '+R_.keyName:''):'',W/2,G.boss?48:32,8,'#fff6c2',3);
-  if((R_.free&&!ms)||G.mode=='speed'){h.textAlign='right';txt(BPM+' BPM',W-10,42,8,'#fff6c2',3);h.textAlign='center';}
-  // B-1028: the combo sits on the hearts' line (hearts are 16 px tall, top 8): same size flame, text centred on the same line, ending just left of the hearts
-  if(G.combo>=3){const he=R_.free?W-8:W-24-(G.maxLives-1)*18-8,I=UIIMG.combo_flame,z=16,s=G.combo>=3?'COMBO '+G.combo:'';h.font='8px '+PX;const tw=h.measureText(s).width;
-   h.textAlign='right';txt(s,he,20,8,G.combo>=10?'#ff9f4a':'#ffd56b',3);h.textAlign='center';
-   if(I&&I.complete){h.imageSmoothingEnabled=false;h.drawImage(I,(Math.floor(T*12)%6)*32,0,32,32,Math.round(he-tw-z-3),8,z,z);}}
-  if(G.hold&&!ms&&Math.floor(T*2)%2==0)txt('Play the chord on the sign',W/2,100,8,'#fff6c2',3);
-  const b=G.boss;
-  if(b&&b.open){const sh=Math.round(META.sign.fh*.6);b.seq.forEach((c,i)=>{const x=W/2+(i-1.5)*56;if(b.kind=='prism'&&i==b.si&&T>=b.st-.3&&b.tri&&b.tri[i]){const P=b.tri[i];for(let k=0;k<3;k++){const n2=P.echo&&k!=P.slot?'?':P.names[k],s2=n2.length<=3?16:n2.length<=5?12:8;h.globalAlpha=k==P.slot||P.echo?1:.75;txt(n2,x,54+k*(sh+2)+Math.round(sh*.56)+8,s2,'#fff4dc',4);h.globalAlpha=1;}return;}const y=56-(i==b.si&&T>=b.st-.3?2:0)+Math.round(sh*.56)+8,hid=b.fadeOn&&T>=b.st-.3&&i>=b.si,nm=hid?'?':c.name,sz=nm.length<=3?16:nm.length<=5?12:8;txt(nm,x+stJit(b,i),y,sz,i<b.si?'#7be08a':i==b.call?'#9fd3ff':i==b.si&&T>=b.st-.3?'#ffd56b':'#fff4dc',4);if(b.nzs&&b.nzs[i]&&i>b.si&&!hid){const sw_=Math.round(META.sign.fw*.6);staticCover(h,x-sw_/2,56,sw_,sh,b.nzs[i],i*7);}});
+  const ms=G.mode=='micstage'||raceOn(),R_=G.run,b=G.boss,y1=hudRow(),u=txtPx(8);
+  // the top row: the score at the left edge, combo and hearts at the right edge, and in the middle the boss's name, the tempo (Speed climb), or how far the round is
+  let L_=VX0+HUD_X,R1=VX1-HUD_X;
+  if(!ms){const s=G.score.toLocaleString('en-US');h.textAlign='left';txt(s,L_,midY(y1,16),16,'#fff6c2',4);h.textAlign='center';L_+=s.length*txtPx(16);}
+  if(!R_.free)R1=VX1-24-(G.maxLives-1)*18;
+  // B-1028: the combo sits on the hearts' line, a flame and its number, ending just left of the hearts
+  if(G.combo>=3&&!raceOn()){const s=String(G.combo),he=R1-(R_.free?0:8),z=Math.max(16,Math.round(u*1.7)),I=UIIMG.combo_flame;h.textAlign='right';txt(s,he,midY(y1,8),8,G.combo>=10?'#ff9f4a':'#ffd56b',3);h.textAlign='center';R1=he-s.length*u-z-4;
+   if(I&&I.complete){h.imageSmoothingEnabled=false;h.drawImage(I,(Math.floor(T*12)%6)*32,0,32,32,Math.round(R1),Math.round(y1-z/2),z,z);}}
+  const mid=ms?'':b?G.chap.bossName:G.mode=='speed'?BPM+' BPM':R_.free?(R_.len<1e6?Math.min(G.done+1,R_.len)+' / '+R_.len:String(G.done+1))+(R_.keyName?'  ·  KEY '+R_.keyName:''):'';
+  if(mid){const w=mid.length*u/2+12,fits=W/2-w>L_&&W/2+w<R1;txt(mid,fits?W/2:Math.max(L_+w,Math.min(R1-w,W/2)),midY(y1,8),8,'#fff6c2',3);}
+  if(G.hold&&!ms&&!bannerOn()&&Math.floor(T*2)%2==0)float('Play the chord on the sign',W/2,100,'#fff6c2');
+  if(b&&b.open){const B=bossGeo(b),sh=B.h;b.seq.forEach((c,i)=>{const x=B.x[i];if(b.kind=='prism'&&i==b.si&&T>=b.st-.3&&b.tri&&b.tri[i]){const P=b.tri[i];for(let k=0;k<3;k++){const n2=P.echo&&k!=P.slot?'?':P.names[k],s2=nmSz(n2);h.globalAlpha=k==P.slot||P.echo?1:.75;txt(n2,x,signTxtY(B.y+k*(sh+2),sh,s2),s2,'#fff4dc',4);h.globalAlpha=1;}return;}const hid=b.fadeOn&&T>=b.st-.3&&i>=b.si,nm=hid?'?':c.name,sz=nmSz(nm);txt(nm,x+stJit(b,i),signTxtY(B.y-(i==b.si&&T>=b.st-.3?2:0),sh,sz),sz,i<b.si?'#7be08a':i==b.call?'#9fd3ff':i==b.si&&T>=b.st-.3?'#ffd56b':'#fff4dc',4);if(b.nzs&&b.nzs[i]&&i>b.si&&!hid)staticCover(h,x-B.w[i]/2,B.y,B.w[i],sh,b.nzs[i],i*7);});
    if(T<b.st-.3){const n=Math.floor((T-b.cnt)/BEAT)+1;if(bCall(b))txt(n>=1&&n<=4?'Listen...':b.kind=='willow'?'She is about to sing...':'He is about to conduct...',W/2,160,8,'#bfe6ff',3);else if(n>=1&&n<=4){const I=UIIMG.countdown_bg,p=1+Math.max(0,.15-((T-b.cnt)%BEAT))*1.2;h.imageSmoothingEnabled=false;h.save();h.translate(W/2,152);h.scale(p,p);if(I&&I.complete)h.drawImage(I,-48,-49,96,96);h.font='32px '+PX;h.textAlign='left';h.textBaseline='alphabetic';const ns=String(n),mm=h.measureText(ns),gx=(mm.actualBoundingBoxLeft-mm.actualBoundingBoxRight)/2,gy=(mm.actualBoundingBoxAscent-mm.actualBoundingBoxDescent)/2;h.fillStyle=n==4?'#c8402a':'#6b3a12';h.fillText(ns,Math.round(gx),Math.round(gy));h.textAlign='center';h.restore();}else txt('Get ready...',W/2,160,8,'#fff6c2',3);}
    else if(bCall(b)&&b.si==0)txt('Now echo it!',W/2,160,8,'#ffd56b',3);}
-  if(b&&b.kind=='static'&&b.fin&&b.fin.st=='prompt'&&T<b.fin.cnt+4*BEAT-.3){const n=Math.floor((T-b.fin.cnt)/BEAT)+1;txt('STATIC HOLDS G7...',W/2,112,16,'#9fd3ff',4);txt(n>=1&&n<=4?String(n):'...',W/2,148,16,'#fff6c2',4);txt('Then play  '+G.fin+'  on the beat',W/2,176,8,'#fff6c2',3);}
-  else if(b&&b.fin&&b.fin.st=='prompt'){const p=1+Math.sin(T*8)*.05;h.save();h.translate(W/2,128);h.scale(p,p);txt('FORTISSIMO!',0,0,16,'#ff8f6b',4);h.restore();txt('Play  '+G.fin,W/2,156,16,'#ffd56b',4);txt(G.party.length?'Everyone together, loud!':'One last chord, loud!',W/2,176,8,'#fff6c2',3);}
-  let lab='';if(inputNow=='mic')lab=!det.ready?(ai.st=='err'?'Listening could not start. Reload the page.':'Getting ready to listen...'):det.best&&det.bestSim>MIC_HUD?'Hearing: '+det.best:'Listening to your '+(isGtr()?'guitar':'piano')+'...';else if(inputNow=='midi')lab='MIDI connected';else if(inputNow=='demo')lab='DEMO · playing by itself';
-  if(lab)txt(lab,W/2,H-8,8,'#fff6c2',3);
+  if(b&&b.kind=='static'&&b.fin&&b.fin.st=='prompt'&&T<b.fin.cnt+4*BEAT-.3){const n=Math.floor((T-b.fin.cnt)/BEAT)+1;stack([['STATIC HOLDS G7...',16,'#9fd3ff',4],[n>=1&&n<=4?String(n):'...',16,'#fff6c2',4],['Then play  '+G.fin+'  on the beat',8,'#fff6c2',3]],96);}
+  else if(b&&b.fin&&b.fin.st=='prompt')stack([['FORTISSIMO!',16,Math.sin(T*8)>0?'#ff8f6b':'#ffb36b',4],['Play  '+G.fin,16,'#ffd56b',4],[G.party.length?'Everyone together!':'One last chord!',8,'#fff6c2',3]],100);
+  let lab='';if(inputNow=='mic')lab=!det.ready?(ai.st=='err'?'Reload to listen':'Getting ready...'):det.best&&det.bestSim>MIC_HUD?'Hearing: '+det.best:'Listening...';else if(inputNow=='demo')lab='DEMO';
+  if(lab&&!(raceOn()&&(inputNow!='mic'||det.ready))){const w=lab.length*u,z=hudZone(w+8);if(z&&z.w>=w)txt(lab,z.x,VY1-4,8,'#fff6c2',3);else float(lab,W/2,midY(y1,8)+u*1.6+(b?48:0),'#fff6c2');}
   if(G.mode=='micstage'&&mc.state=='hold'){const f=front();if(f&&f.sx!=null&&f.st=='come'){const cx=f.sx,cy=f.sy+f.sh*.5,r=Math.max(f.sw,f.sh)*.5+8,a0=-Math.PI/2;h.save();h.lineWidth=5;h.lineCap='round';h.strokeStyle='rgba(30,18,12,.7)';h.beginPath();h.arc(cx,cy,r,0,6.2832);h.stroke();h.strokeStyle='#7be08a';h.beginPath();h.arc(cx,cy,r,a0,a0+6.2832*Math.min(1,mc.hold));h.stroke();h.restore();}}// B-1051: the ring fills while the chord is held; full = the sign breaks
  }
- h.imageSmoothingEnabled=false;for(let i=hfx.length-1;i>=0;i--){const f=hfx[i],a=T-f.t,fr=Math.floor(a/.06);if(fr>=6||a<0){hfx.splice(i,1);continue;}const I=UIIMG['fx_'+f.k];if(I&&I.complete)h.drawImage(I,fr*64,0,64,64,Math.round(f.x-48),Math.round(f.y-48),96,96);
-  if(a<.3){h.globalAlpha=1-a/.3;txt(f.k=='perfect'?'PERFECT':f.k=='good'?'GOOD':'MISS',f.x,Math.round(f.y-40-a*30),8,f.k=='perfect'?'#ffd56b':f.k=='good'?'#7be0b4':'#c9c0c9',3);h.globalAlpha=1;}}
- for(const p of pops){h.globalAlpha=Math.min(1,p.life*2);txt(p.t,p.x,p.y,8,p.c,3);}h.globalAlpha=1;
  if(HB){h.globalAlpha=HB.n?1:.6;if(HB.tm)h.textAlign='left';txt(String(HB.n),HB.x,HB.y,16,HB.n?'#ffd56b':'#c9c0c9',4);h.textAlign='center';h.globalAlpha=1;}
- if(G.banner&&T-G.banner.t<2.8&&playing()){const k=(T-G.banner.t)/2.8,boss=G.state=='boss'||G.banner.boss,pl=UIIMG[boss?'banner_boss':'banner_plaque'];h.globalAlpha=k<.1?k*10:k>.8?(1-k)*5:1;
-  const drop=k<.1?Math.round((1-k*10)*-24):0;h.imageSmoothingEnabled=false;if(pl&&pl.complete)h.drawImage(pl,W/2-208,106+drop,416,83);else{h.fillStyle='rgba(20,10,24,.9)';h.fillRect(W/2-200,116,400,58);}
-  const cy=106+(boss?35:33)*1.3+drop;h.font='8px '+PX;let L1=G.banner.b,L2='';if(h.measureText(L1).width>296){const w=L1.split(' ');let a='';for(const x of w){if(h.measureText(a+' '+x).width>296&&a){break;}a=(a?a+' ':'')+x;}L2=L1.slice(a.length+1);L1=a;}
-  h.font='16px '+PX;const tw=h.measureText(G.banner.a).width,ts=tw>300?12:16;
-  txt(G.banner.a,W/2,Math.round(cy-(L2?10:4)),ts,boss?'#ff8f6b':'#ffc23d',4);txt(L1,W/2,Math.round(cy+(L2?8:14)),8,'#fff4dc',3);if(L2)txt(L2,W/2,Math.round(cy+19),8,'#fff4dc',3);h.globalAlpha=1;}
+ if(bannerOn())drawBanner(txt,drawn);
+ h.imageSmoothingEnabled=false;for(let i=hfx.length-1;i>=0;i--){const f=hfx[i],a=T-f.t,fr=Math.floor(a/.06);if(fr>=6||a<0){hfx.splice(i,1);continue;}const I=UIIMG['fx_'+f.k];if(I&&I.complete)h.drawImage(I,fr*64,0,64,64,Math.round(f.x-48),Math.round(f.y-48),96,96);
+  if(a<.3){h.globalAlpha=1-a/.3;float(f.k=='perfect'?'PERFECT':f.k=='good'?'GOOD':'MISS',f.x,Math.round(f.y-40-a*30),f.k=='perfect'?'#ffd56b':f.k=='good'?'#7be0b4':'#c9c0c9',f);h.globalAlpha=1;}}
+ for(const p of pops){h.globalAlpha=Math.min(1,p.life*2);float(p.t,p.x,p.y,p.c,p);}h.globalAlpha=1;
 }
+// the wooden board that opens a stage: the title and up to three lines; the board grows with the text, which stays inside its frame (B-1153)
+function drawBanner(txt,drawn){const k=(T-G.banner.t)/2.8,boss=G.state=='boss'||G.banner.boss,pl=UIIMG[boss?'banner_boss':'banner_plaque'],u=txtPx(8),u2=txtPx(16),LH_=u*1.5;
+ const wrap=(s,n)=>{const out=[''];for(const w of (s||'').split(' ')){const i=out.length-1;if(out[i]&&(out[i]+' '+w).length>n)out.push(w);else out[i]=out[i]?out[i]+' '+w:w;}return out.filter(Boolean);};
+ let s=1,L=[],ts=16;for(;;s+=.08){const iw=320*s;ts=G.banner.a.length*u2<=iw?16:8;L=wrap(G.banner.b,Math.floor(iw/u));if((G.banner.a.length*txtPx(ts)<=iw&&txtPx(ts)+L.length*LH_<=50*s)||416*s>LW-20||s>2.2)break;}
+ const w=Math.round(416*s),hh=Math.round(83*s),top=Math.max(Math.round(hudRow()+u+6+(G.boss?16:0)),Math.round(147-hh/2)),drop=k<.1?Math.round((1-k*10)*-24):0,cy=top+hh*(boss?35:33)/64+drop;
+ h.globalAlpha=k<.1?k*10:k>.8?(1-k)*5:1;h.imageSmoothingEnabled=false;if(pl&&pl.complete)h.drawImage(pl,Math.round(W/2-w/2),top+drop,w,hh);else{h.fillStyle='rgba(20,10,24,.9)';h.fillRect(W/2-w/2,top+drop,w,hh);}
+ const f=txtPx(ts),tot=f*7/8+L.length*LH_;let y=cy-tot/2+f;txt(G.banner.a,W/2,y,ts,boss?'#ff8f6b':'#ffc23d',4);y+=f/8*-1;for(const l of L){y+=LH_;txt(l,W/2,y,8,'#fff4dc',3);}
+ h.globalAlpha=1;drawn.push({l:W/2-w/2,r:W/2+w/2,t:top,b:top+hh});}
 function acc(){const n=G.stats.ok+G.stats.miss;return n?Math.round(G.stats.ok/n*100):100;}

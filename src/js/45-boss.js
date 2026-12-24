@@ -12,7 +12,7 @@ function startBoss(){
  if(C.boss=='static'){Object.assign(G.boss,{mech:0,base:0,sw:1});G.world='volcano';G.grey=0;G.stage=0;G.staticT=T;}
  const sq=G.run.seq.join(' ');
  const bossTip=C.boss=='willow'?'Defend '+bt.def+' times. Then echo her phrase on the beat':C.boss=='bell'?'Defend '+bt.def+' times. Then lift and drop him: '+sq:C.boss=='jukebox'?'Defend '+bt.def+' times. Then finish his song on the beat: '+sq:C.boss=='shadow'?'Defend '+bt.def+' times. Then freeze him and land him: '+sq:C.boss=='prism'?'Defend '+bt.def+' times. Then play the true chord of each sign: '+sq:'Defend '+bt.def+' times. Then play '+sq+' ON THE BEAT';
- G.banner={t:T,a:tc(C.bossName)+(bt.ph>2?' · '+bt.ph+' phases':''),b:G.mode=='story'?(tipOnce('bossb.'+C.n,bossTip,C.n)||'Defend '+bt.def+' times'):bossTip};
+ toastPark();G.banner={t:T,a:tc(C.bossName)+(bt.ph>2?' · '+bt.ph+' phases':''),b:G.mode=='story'?(tipOnce('bossb.'+C.n,bossTip,C.n)||'Defend '+bt.def+' times'):bossTip};
  sfx('stage');$('btns').hidden=false;Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1});
 }
 // B-1004: the Crystal Prism and the Auggie reflections: fake chord names that sound different from the true one (an aug chord has the same notes in three roots, so Caug and Eaug can never be each other's fake)
@@ -117,7 +117,7 @@ function finaleUpdate(b){const f=b.fin,C=CH[G.fin];
 function fortissimo(b){
  const cp=coreXY(b),tx=cp.x,ty=cp.y,C=CH[G.fin],tgt=()=>({type:'core',x:tx,y:ty,dmg:0,fin:1});
  hero.atk=.45;muzzle(TX+26,FY-46,'x7a');shots.push({n:'x7a',x:TX+26,y:FY-46,o:tgt(),c:C,t:0,mult:3});
- for(const p of PARTY){if(!G.party.includes(p.id))continue;p.atk=.5;const kind=p.q=='m'?'x7f':p.q=='aug'?'x7h':'claw';const fr={x:p.x+18,y:p.fy-38};muzzle(fr.x,fr.y,kind);if(kind=='claw')fx.push({n:'x7g',x:tx,y:ty,t:0,fps:14,sc:1.4});else shots.push({n:kind,x:fr.x,y:fr.y,o:tgt(),c:C,t:0,mult:3});}
+ for(const p of PARTY){if(!G.party.includes(p.id))continue;p.atk=.5;const kind=p.q=='m'?'x7f':p.q=='aug'?'x7h':'claw';const fr={x:p.x+18,y:p.fy-38};muzzle(fr.x,fr.y,kind);if(kind=='claw')fx.push({n:'x7g',x:tx,y:ty,t:0,fps:14,sc:1.4});else shots.push({pt:1,n:kind,x:fr.x,y:fr.y,o:tgt(),c:C,t:0,mult:3});}
  if(G.help.sev){const s=HELP.sev;s.mode='dive';s.t=T;shots.push({n:'x7a',x:s.x,y:s.y-20,o:tgt(),c:C,t:0,vis:1});}
  if(G.help.mag){const m=HELP.mag;m.mode='re';m.t=T;fx.push({n:'x7j',x:m.hx,y:m.hy-20,t:0,fps:12,sc:1});}
  if(b.kind=='static')for(let i=1;i<5;i++)after(i*.12,()=>burst(tx+(i%2?-30:30),ty-20+i*8,22,['#ff6b8a','#ffd56b','#7be08a','#6bc8ff','#b98aff','#fff']));
@@ -140,7 +140,7 @@ function stageButtons(st,C){const x=$('oX'),mk=(cls,t,f)=>{const b=document.crea
   x.append(p,mk('go','Retry',()=>{$('over').hidden=true;begin({...G.lastCfg,how:'play',stage:undefined,first:false});}));$('bRetry').hidden=true;}
  if(next)x.append(next);if(st==3&&next)$('bRetry').hidden=true;
  const sb=mk('ghost','Share',()=>shareCard(bossCardSpec(C,st,G.tier,G.bossCh||[],G.stats.ok),sb));sb.id='shareBoss';x.append(sb);}
-function endPanel(s){G.state='menu';G.won=true;$('bRetry').hidden=false;const st=stars(),C=G.chap;cloudRunEnd('win',st);$('oX').innerHTML='';const cpm=logRun();
+function endPanel(s){G.state='menu';G.won=true;$('bRetry').hidden=false;const st=stars(),C=G.chap;cloudRunEnd('win',st);$('oX').innerHTML='';const cpm=logRun();metaBoss(G.chap.n,st);
  if(G.mode=='story'){const pc=prog.ch[C.n]||(prog.ch[C.n]={});const r=pc[G.tier]||(pc[G.tier]={stars:0,best:0});r.stars=Math.max(r.stars,st);r.best=Math.max(r.best,G.score);prog.played=true;saveProg();celeAdd('ch'+C.n);}
  $('oT').textContent=G.mode=='party'?'Party test complete!':'Chapter '+C.n+' complete!';const o=$('oS');o.textContent='';const sp=bStars(st,true);plate('CLEAR!');
  o.append(sp,s+' points · '+G.stats.ok+' chords right · '+G.stats.miss+' missed · '+TIERS[G.tier].name+(cpm?' · '+cpm+' chords/min':''));
@@ -149,4 +149,4 @@ function endPanel(s){G.state='menu';G.won=true;$('bRetry').hidden=false;const st
  if(G.mode=='story')stageButtons(st,C);
  if(G.mode=='story'&&G.tier>0&&st==1){const p=document.createElement('p');p.className='note';p.textContent='That was a tough one. You can switch to '+TIERS[G.tier-1].name+' any time.';const eb=document.createElement('button');eb.className='ghost';eb.textContent='Switch to '+TIERS[G.tier-1].name;eb.onclick=()=>{opt.tier=G.tier-1;saveOpt();eb.textContent='Switched ✓';hubInfo();};$('oX').append(p,eb);}
  if(G.mode=='story'&&G.tier<2&&st==3){const p=document.createElement('p');p.className='note';p.textContent='Three stars! Ready for '+TIERS[G.tier+1].name+'? Same story, harder chords.';const ub=document.createElement('button');ub.className='ghost';ub.textContent='Switch to '+TIERS[G.tier+1].name;ub.onclick=()=>{opt.tier=G.tier+1;saveOpt();ub.textContent='Switched ✓';hubInfo();};$('oX').append(p,ub);}
- $('bRetry').textContent='Play again';G.retry='again';$('over').hidden=false;}
+ metaResult($('oX'));$('bRetry').textContent='Play again';G.retry='again';$('over').hidden=false;}

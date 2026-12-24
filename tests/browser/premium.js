@@ -17,8 +17,8 @@ require('./guard');
 const path = require('path');
 const { chromium } = require('playwright');
 const mock = require('./cloudMock');
+let URL; // http, so saved settings survive a reload (see url in ios.js)
 const onArt = require('./onArt');
-const URL = 'file://' + path.resolve(__dirname, '..', '..', 'index.html');
 const fails = [], errs = [];
 require('fs').mkdirSync(path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1098'), { recursive: true });require('fs').mkdirSync(path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1126'), { recursive: true });
 const SHOTS = path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1154'); require('fs').mkdirSync(SHOTS, { recursive: true });
@@ -50,6 +50,7 @@ async function tryStart(p, cfg) { await p.evaluate(() => __m.toMenu()); await p.
 const LOCKED = [{ mode: 'story', ch: 4, how: 'play' }, { mode: 'story', ch: 7, how: 'boss' }, { mode: 'practice', world: 'jazz', len: 24 }, { mode: 'daily', tier: 1 }, { mode: 'speed', tier: 1 }];
 const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how: 'boss' }, { mode: 'practice', world: 'free', src: 'key', len: 8 }, { mode: 'practice', world: 'free', src: 'weak', len: 8 }];
 (async () => {
+  URL = await require('./ios').url(true);
   const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
   const world = await (async () => { const S = await open(b, {}, { pay: false }); const w = await S.p.evaluate(() => __m.PWORLDS.map(x => x.id)); await S.ctx.close(); return w; })();
   LOCKED[2].world = world[1]; FREE.push({ mode: 'practice', world: world[0], len: 24 });   // B-1118: the first (Easy) world is free, the rest is Premium

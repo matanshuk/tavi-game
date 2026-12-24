@@ -13,9 +13,6 @@ const EAR_SHOW_S=1.8;
 // ear training signs are taller (scale EAR_SIGN_S, the others .75), and the shown chord gets a wider sign than signW gives, so the name clears the wooden ends (about 19 px each) and the top and bottom edges
 const EAR_SIGN_S=1;
 function earSignW(n){const sz=txtPx(n.length<=3?16:n.length<=5?12:8);return Math.max(72,Math.ceil(n.length*sz+56));}
-// the text baseline that puts the glyphs (Press Start 2P: 7 of 8 rows above a blank row) in the middle of the board (rows 7 to 33 of the 36-px sign)
-const EAR_TXT_DY=0;
-function earTxtY(o,sz){return Math.round(o.sy+o.sh*20/36+txtPx(sz)*9/16)+EAR_TXT_DY;}
 function earShown(o){if(!earOn()||(o.st!='ok'&&o.st!='bad')||o.earT==null||T-o.t>EAR_SHOW_S)return null;return {nm:o.ch.name,col:o.st=='ok'?'#7be08a':'#ff8f6b'};}
 let earVoices=[];
 function earHush(){if(!ac)return;const t=ac.currentTime;for(const v of earVoices){try{v.e.gain.cancelScheduledValues(t);v.e.gain.setTargetAtTime(0,t,.04);v.os.forEach(o=>o.stop(t+.3));}catch(e){}}earVoices=[];}
@@ -35,8 +32,8 @@ function earRun(cfg,base,st){const prog=cfg.what=='prog',km=EAR_KEYS[cfg.key]?cf
  const src=prog?()=>earProg(Math.random,cfg.degs,4).map(d=>earDegChord(key,km,d)):()=>[0,1,2,3].map(()=>SP[Math.random()*12|0]+earType(pick(cfg.types)).q);
  const how=cfg.ear=='play'?'Listen, then play it':'Listen, then tap what it is';
  return {...base,ear:cfg.ear=='play'?'play':'guess',earWhat:prog?'prog':'types',earTypes:cfg.types.slice(),earDegs:cfg.degs.slice().sort(),earKey:key,earKm:km,earDeg:degOf,
-  world:'meadow',music:'meadow',bpm:60,stages:st(cfg.len,4,0,.2),src,free:true,len:cfg.len,stop:true,title:'Ear training',keyName:prog?keyLabel(key):null,
-  banner:[['Ear training',(prog?'Key of '+keyLabel(key)+' '+km+' · ':'')+how]]};}
+  world:'meadow',music:'meadow',bpm:60,beatBar:false,stages:st(cfg.len,4,0,.2),src,free:true,len:cfg.len,stop:true,title:'Ear training',keyName:prog?keyLabel(key)+(km=='minor'?'m':''):null,
+  banner:[['Ear training',how]]};}
 // the chord of a sign (after the 1 chord of the key, for progressions); the answer counts only after it has sounded
 function earSound(f){if(!ac)return;earHush();const R=G.run;let t=.05;
  if(R.earWhat=='prog'){const c=CH[earDegChord(R.earKey,R.earKm,1)];earPlay(earVoice(c.root,c.q),t,EAR_REF_S*.9);t+=EAR_REF_S;}
@@ -55,7 +52,9 @@ function earLose(f){fail(f,G.run.earWhat=='prog'?earLabel(f.ch):'Miss');G.earFre
  after(.35,()=>{if(earOn()&&ac){earHush();earPlay(earVoice(f.ch.root,f.ch.q),.02,EAR_CH_S);}});}
 // a tap in the answer bar (or a number key): right attacks, wrong shows the chord
 function earPick(a){const f=G.armed;if(!earOn()||G.run.ear!='guess'||G.state!='play'||G.paused||!f||f.st!='come'||f.earT==null)return;
- const right=G.run.earWhat=='prog'?G.run.earDeg[f.ch.name]==a:earTypeOf(f.ch)==a;right?earWin(f):earLose(f);}
+ const right=G.run.earWhat=='prog'?G.run.earDeg[f.ch.name]==a:earTypeOf(f.ch)==a;right?earWin(f):earLose(f);
+ // the answer bar says it too, where the player is looking: the right answer in green, a wrong tap in red
+ for(const x of earBar.querySelectorAll('.earAns')){const v=x.dataset.v,good=v==String(G.run.earWhat=='prog'?G.run.earDeg[f.ch.name]:earTypeOf(f.ch)),c=good?'yes':v==String(a)?'no':'';if(c){x.classList.add(c);setTimeout(()=>x.classList.remove(c),1200);}}}
 function earAgain(){const f=G.armed;if(earOn()&&G.state=='play'&&f&&f.st=='come'&&f.earT!=null)earSound(f);}
 function earGiveUp(){const f=G.armed;if(earOn()&&G.state=='play'&&f&&f.st=='come'&&f.earT!=null&&T>=f.earT)earLose(f);}
 // the bar under the stage: Again, and the answers (Guess it) or Show me (Play it); built once per run, shown only while the stage plays
@@ -63,7 +62,10 @@ const earBar=$('earBar');let earBarRun=null;
 function earBarSync(){const on=earOn()&&(G.state=='play'||G.state=='dying');
  if(on&&earBarRun!==G.run){earBarRun=G.run;const R=G.run;earBar.innerHTML='';
   const b=(t,f,cls='ghost',s)=>{const x=el('button',{type:'button',class:cls},t,s?el('small',{},s):null);x.addEventListener('pointerdown',e=>{e.preventDefault();f();});x.addEventListener('click',e=>{if(e.detail===0)f();});return x;};
+  // Guess it: the answers under the stage, in even rows of equal buttons; Play it: two small buttons in the strip of ground, like the button bar, so the keys sit right under the stage (B-1153)
+  const over=R.ear!='guess';earBar.classList.toggle('over',over);(over?$('box'):document.body).append(earBar);
   earBar.append(b('\u25B6 Again',earAgain,'ghost earAg'));
+  {const n=R.earWhat=='prog'?R.earDegs.length:R.earTypes.length;earBar.style.setProperty('--n',n>6&&R.earWhat!='prog'?Math.ceil(n/2):n);earBar.classList.toggle('two',!over&&n>6&&R.earWhat!='prog');}
   if(R.ear=='guess'){if(R.earWhat=='prog')for(const d of R.earDegs)earBar.append(b(String(d),()=>earPick(d),'ghost earAns earDeg',EAR_KEYS[R.earKm].rn[d-1]));else for(const id of R.earTypes)earBar.append(b(earType(id).n,()=>earPick(id),'ghost earAns'));
    if(kb.classList.contains('on'))showKb(false);}
   else earBar.append(b('Show me',earGiveUp,'ghost earGu'));
@@ -80,18 +82,15 @@ addEventListener('keydown',e=>{if(!earOn()||G.state!='play'||e.repeat)return;con
 // ---- the setup screen ----
 function earDraw(){if(scrKey!='ear')return;const B=$('scrB');B.innerHTML='';SCR.ear(B);}
 function earStart(){earSave();begin({mode:'practice',world:'free',ear:EAR.ear,what:EAR.what,types:EAR.types.slice(),degs:EAR.degs.slice(),key:EAR.key,rkey:EAR.rkey,len:EAR.len});}
-SCR.ear=B=>{$('scrT').textContent='Ear training';const T_=EAR.what=='types';
- B.append(el('p',{class:'note'},'Every sign hides its chord. Listen: name it right and you attack, miss and the sign shows what it was.'),
-  el('div',{class:'lab'},'How you answer'),seg([['guess','Guess it'],['play','Play it']],()=>EAR.ear,v=>{EAR.ear=v;earSave();earDraw();},'chips earMode'),
-  el('p',{class:'note'},EAR.ear=='play'?'Play the chord you heard on your piano (or the on-screen keys).':'Tap what you heard in the bar under the stage. No piano needed.'),
-  el('div',{class:'lab'},'What you hear'),seg([['types','Chord types'],['prog','Chords in a key']],()=>EAR.what,v=>{EAR.what=v;earSave();earDraw();},'chips earWhat'));
- const quick=(sets,cur,set)=>{const box=el('div',{class:'chips'});for(const [n,s] of sets){const b=el('button',{type:'button','aria-pressed':String(cur().slice().sort().join()==s.slice().sort().join())},n);b.onclick=()=>{set(s.slice());earSave();earDraw();};box.append(b);}return box;};
- const toggle=(list,id,min)=>{const i=list.indexOf(id);if(i>=0){if(list.length>min)list.splice(i,1);}else list.push(id);earSave();earDraw();};
- if(T_){const box=el('div',{class:'chips'});for(const t of EAR_TYPES){const b=el('button',{type:'button','aria-pressed':String(EAR.types.includes(t.id)),'data-v':t.id},t.n);b.onclick=()=>toggle(EAR.types,t.id,2);box.append(b);}
-  B.append(el('div',{class:'lab'},'Quick picks'),quick(EAR_SETS,()=>EAR.types,s=>EAR.types=s),el('div',{class:'lab'},'Chord types on the signs'),box);}
- else{const K=EAR_KEYS[EAR.key]||EAR_KEYS.major,box=el('div',{class:'chips earPad'});for(let d=1;d<=7;d++){const b=el('button',{type:'button','aria-pressed':String(EAR.degs.includes(d)),'data-v':String(d)},String(d),el('small',{},K.rn[d-1]));b.onclick=()=>toggle(EAR.degs,d,2);box.append(b);}
-  const rk=el('input',{type:'checkbox'});rk.checked=EAR.rkey;rk.onchange=()=>{EAR.rkey=rk.checked;earSave();};
-  B.append(el('div',{class:'lab'},'Key'),seg([['major','Major'],['minor','Minor']],()=>EAR.key,v=>{EAR.key=v;earSave();earDraw();},'chips'),el('label',{class:'chk'},rk,'A new key every round (else C)'),
-   el('p',{class:'note'},'The 1 chord of the key sounds first, then the chord on the sign.'),
-   el('div',{class:'lab'},'Quick picks'),quick(EAR_DSETS,()=>EAR.degs,s=>EAR.degs=s),el('div',{class:'lab'},'Chords on the signs'),box);}
- B.append(el('div',{class:'lab'},'Signs'),seg(EAR_NS.map(n=>[n,String(n)]),()=>EAR.len,v=>{EAR.len=v;earSave();},'chips'),btn('Start',earStart,'go earStart'));};
+// B-1153: rows of equal buttons with no labels over them; held sideways the choices stand beside the chords, so Start is on the screen without scrolling
+SCR.ear=B=>{$('scrT').textContent='Ear training';const L=el('div',{class:'earL'}),R=el('div',{class:'earR'}),K=EAR_KEYS[EAR.key]||EAR_KEYS.major;
+ const two=(opts,get,set,cls='')=>seg(opts,get,v=>{set(v);earSave();earDraw();},'chips earG '+cls);
+ const toggle=(list,id)=>{const i=list.indexOf(id);if(i<0)list.push(id);else if(list.length>2)list.splice(i,1);earSave();earDraw();};
+ const pad=(items,list,cls)=>{const box=el('div',{class:'chips earG '+cls});for(const [id,n,s] of items){const b=el('button',{type:'button','aria-pressed':String(list.includes(id)),'data-v':String(id)},n,s?el('small',{},s):null);b.onclick=()=>toggle(list,id);box.append(b);}return box;};
+ L.append(two([['guess','Guess it'],['play','Play it']],()=>EAR.ear,v=>EAR.ear=v,'earMode'),two([['types','Types'],['prog','In a key']],()=>EAR.what,v=>EAR.what=v,'earWhat'));
+ if(EAR.what=='types'){const T_=EAR_TYPES.map(t=>[t.id,t.n]);R.append(pad(T_.slice(0,6),EAR.types,'earTri'),pad(T_.slice(6),EAR.types,'earSev'));}
+ else{const rk=el('input',{type:'checkbox'});rk.checked=EAR.rkey;rk.onchange=()=>{EAR.rkey=rk.checked;earSave();};
+  L.append(two([['major','Major'],['minor','Minor']],()=>EAR.key,v=>EAR.key=v),el('label',{class:'chk'},rk,'A new key every round'));
+  R.append(pad(K.rn.map((r,i)=>[i+1,String(i+1),r]),EAR.degs,'earPad'));}
+ L.append(two(EAR_NS.map(n=>[n,n+' signs']),()=>EAR.len,v=>EAR.len=v));
+ B.append(el('div',{class:'earTwo'},L,R,btn('Start',earStart,'go earStart')));};

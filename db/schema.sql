@@ -156,6 +156,10 @@ language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'sign in first' using errcode = '42501'; end if;
   delete from public.progress where user_id = auth.uid();
+  delete from public.league_weeks where user_id = auth.uid();
+  delete from public.meta_items where user_id = auth.uid();
+  delete from public.meta_ledger where user_id = auth.uid();
+  delete from public.player_meta where user_id = auth.uid();
   if p_did is not null and length(p_did) between 1 and 64 then delete from public.events where did = p_did; end if;
 end $$;
 
@@ -254,3 +258,224 @@ language sql security definer stable set search_path = public as $$
 $$;
 revoke execute on function public.my_premium() from public, anon;
 grant execute on function public.my_premium() to authenticated;
+
+-- ---------- XP rewards, shop, invites, league (B-1140 to B-1146) ----------
+-- Everything goes through the meta_* functions: the tables have no policies, so nobody reads or writes them directly.
+-- meta_live() is the switch: false = only admins get anything. The page has the same switch (META_LIVE in src/js/36-meta.js; tests/checks/check-data.js checks the two agree).
+-- XP itself is counted in the game (like every play number) and travels in progress.data; coins, items and freezes exist only here.
+create or replace function public.meta_live() returns boolean language sql immutable as $$ select false $$;
+create table if not exists public.player_meta (
+  user_id uuid primary key references auth.users on delete cascade,
+  coins int not null default 0 check (coins >= 0),
+  freezes int not null default 0 check (freezes between 0 and 3),
+  paid_lv int not null default 1,               -- the level up to which level rewards were paid
+  skin text not null default '', fx text not null default '',
+  na smallint not null, nb smallint not null,   -- the nickname: two numbers into the word lists of the page, never typed text
+  code text not null unique,                    -- the personal invite code
+  invited_by uuid references auth.users on delete set null,
+  inv_done boolean not null default false,
+  league_out boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.meta_items (user_id uuid not null references auth.users on delete cascade, item text not null, at timestamptz not null default now(), primary key (user_id, item));
+create table if not exists public.meta_ledger (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users on delete cascade,
+  kind text not null, ref text not null, coins int not null default 0, at timestamptz not null default now(),
+  unique (user_id, kind, ref)                   -- a reward is paid once
+);
+create table if not exists public.league_weeks (
+  week date not null, user_id uuid not null references auth.users on delete cascade,
+  league smallint not null default 0, grp int not null, xp int not null default 0, primary key (week, user_id)
+);
+create index if not exists league_weeks_grp_idx on public.league_weeks (week, league, grp);
+alter table public.player_meta enable row level security;
+alter table public.meta_items enable row level security;
+alter table public.meta_ledger enable row level security;
+alter table public.league_weeks enable row level security;
+revoke all on public.player_meta, public.meta_items, public.meta_ledger, public.league_weeks from anon, authenticated;
+
+-- the catalogue: the prices that count (the page only shows them)
+create or replace function public.meta_shop() returns table (n int, item text, kind text, price int, how text) language sql immutable as $$
+  values (0, 'kit_frost', 'skin', 150, 'shop'), (1, 'kit_ever', 'skin', 150, 'shop'), (2, 'kit_dusk', 'skin', 300, 'shop'), (3, 'kit_gold', 'skin', 600, 'shop'),
+         (4, 'e_ice', 'fx', 300, 'shop'), (5, 'e_rose', 'fx', 600, 'shop'), (6, 'kit_night', 'skin', 0, 'box'), (7, 'e_lime', 'fx', 0, 'box'), (8, 'kit_duet', 'skin', 0, 'invite')
+$$;
+create or replace function public.meta_day() returns int language sql stable as $$ select floor(extract(epoch from now()) / 86400)::int $$;
+-- who is calling, or an error; makes the player's row on the first call
+create or replace function public.meta_me() returns uuid language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then raise exception 'sign in first' using errcode = '42501'; end if;
+  if not (public.meta_live() or public.is_admin()) then raise exception 'not open yet' using errcode = '42501'; end if;
+  insert into player_meta (user_id, na, nb, code) values (me, floor(random() * 24)::int, floor(random() * 24)::int, upper(substr(md5(me::text || random()::text), 1, 8))) on conflict (user_id) do nothing;
+  return me;
+end $$;
+create or replace function public.meta_out(me uuid) returns jsonb language sql security definer set search_path = public as $$
+  select jsonb_build_object('coins', m.coins, 'freezes', m.freezes, 'paid_lv', m.paid_lv, 'skin', m.skin, 'fx', m.fx, 'na', m.na, 'nb', m.nb, 'code', m.code, 'invited', m.invited_by is not null, 'inv_done', m.inv_done,
+    'friends', (select count(*) from player_meta f where f.invited_by = me and f.inv_done), 'day', public.meta_day(),
+    'items', coalesce((select jsonb_agg(i.item order by i.at) from meta_items i where i.user_id = me), '[]'::jsonb),
+    'boxes', coalesce((select jsonb_agg(l.kind) from meta_ledger l where l.user_id = me and l.kind in ('box', 'pbox') and l.at > now() - interval '2 days' and l.ref::int = public.meta_day()), '[]'::jsonb))
+  from player_meta m where m.user_id = me
+$$;
+create or replace function public.meta_state() returns jsonb language plpgsql security definer set search_path = public as $$
+begin return public.meta_out(public.meta_me()); end $$;
+
+-- 50 coins for each new level, at most 10 levels a day
+create or replace function public.meta_level(p_level int) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := public.meta_me(); m player_meta; done int; k int;
+begin
+  select * into m from player_meta where user_id = me for update;
+  select coalesce(sum(coins), 0) / 50 into done from meta_ledger where user_id = me and kind = 'level' and at > now() - interval '1 day';
+  k := least(coalesce(p_level, 1) - m.paid_lv, 10 - done);
+  if k > 0 then
+    insert into meta_ledger (user_id, kind, ref, coins) values (me, 'level', (m.paid_lv + k)::text, 50 * k);
+    update player_meta set coins = coins + 50 * k, paid_lv = paid_lv + k where user_id = me;
+  end if;
+  return public.meta_out(me) || jsonb_build_object('got', greatest(k, 0) * 50);
+end $$;
+
+-- a reward box: 'box' once a day (all three quests), 'pbox' one more a day for Premium. 20 to 40 coins always; 12 in 100: a streak freeze; 8 in 100: a look (coins instead when it is a double)
+create or replace function public.meta_box(p_kind text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := public.meta_me(); m player_meta; c int := 20 + floor(random() * 21)::int; r float := random(); it text; fz boolean := false; dup boolean := false; was int;
+begin
+  if p_kind not in ('box', 'pbox') then raise exception 'no such box'; end if;
+  if p_kind = 'pbox' and not coalesce((public.my_premium() ->> 'premium')::boolean, false) then raise exception 'Premium only' using errcode = '42501'; end if;
+  select * into m from player_meta where user_id = me for update;
+  insert into meta_ledger (user_id, kind, ref) values (me, p_kind, public.meta_day()::text) on conflict do nothing;
+  get diagnostics was = row_count;
+  if was = 0 then raise exception 'already opened'; end if;
+  if r < .12 then
+    if m.freezes < 3 then fz := true; else c := c + 20; end if;
+  elsif r < .20 then
+    select s.item into it from meta_shop() s where s.how = 'box' or (s.how = 'shop' and s.price <= 300) order by random() limit 1;
+    insert into meta_items (user_id, item) values (me, it) on conflict do nothing;
+    get diagnostics was = row_count;
+    if was = 0 then dup := true; c := c + 60; end if;
+  end if;
+  update player_meta set coins = coins + c, freezes = freezes + (case when fz then 1 else 0 end) where user_id = me;
+  update meta_ledger set coins = c where user_id = me and kind = p_kind and ref = public.meta_day()::text;
+  return public.meta_out(me) || jsonb_build_object('got', c, 'freeze', fz, 'item', it, 'dup', dup);
+end $$;
+
+create or replace function public.meta_buy(p_item text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := public.meta_me(); m player_meta; s record; pr int;
+begin
+  select * into s from meta_shop() x where x.item = p_item and x.how = 'shop';
+  if s.item is null then raise exception 'not for sale'; end if;
+  select * into m from player_meta where user_id = me for update;
+  if exists (select 1 from meta_items where user_id = me and item = p_item) then raise exception 'already yours'; end if;
+  pr := case when s.n = public.meta_day() % (select count(*) from meta_shop() where how = 'shop')::int then round(s.price * .8)::int else s.price end;   -- the deal of the day
+  if m.coins < pr then raise exception 'not enough coins'; end if;
+  insert into meta_items (user_id, item) values (me, p_item);
+  insert into meta_ledger (user_id, kind, ref, coins) values (me, 'buy', p_item, -pr);
+  update player_meta set coins = coins - pr where user_id = me;
+  return public.meta_out(me);
+end $$;
+
+-- wear something you own ('' = the usual look)
+create or replace function public.meta_wear(p_kind text, p_item text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := public.meta_me();
+begin
+  if p_item <> '' and not exists (select 1 from meta_items i join meta_shop() s on s.item = i.item where i.user_id = me and i.item = p_item and s.kind = p_kind) then raise exception 'not yours'; end if;
+  if p_kind = 'skin' then update player_meta set skin = p_item where user_id = me;
+  elsif p_kind = 'fx' then update player_meta set fx = p_item where user_id = me;
+  else raise exception 'no such kind'; end if;
+  return public.meta_out(me);
+end $$;
+
+-- use one streak freeze for one missed day (day number, local to the player)
+create or replace function public.meta_freeze(p_day int) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := public.meta_me(); was int;
+begin
+  if p_day is null or p_day < public.meta_day() - 6 or p_day > public.meta_day() + 1 then raise exception 'no such day'; end if;
+  perform 1 from player_meta where user_id = me for update;
+  if exists (select 1 from meta_ledger where user_id = me and kind = 'freeze' and ref = p_day::text) then return public.meta_out(me) || '{"ok":true}'; end if;
+  update player_meta set freezes = freezes - 1 where user_id = me and freezes > 0;
+  get diagnostics was = row_count;
+  if was = 0 then return public.meta_out(me) || '{"ok":false}'; end if;
+  insert into meta_ledger (user_id, kind, ref) values (me, 'freeze', p_day::text);
+  return public.meta_out(me) || '{"ok":true}';
+end $$;
+
+create or replace function public.meta_nick(p_a int, p_b int) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := public.meta_me();
+begin
+  if p_a is null or p_b is null or p_a not between 0 and 23 or p_b not between 0 and 23 then raise exception 'no such name'; end if;
+  update player_meta set na = p_a, nb = p_b where user_id = me;
+  return public.meta_out(me);
+end $$;
+
+-- a test purchase of coins: admins only, no money (the real one needs products in Paddle and the webhook)
+create or replace function public.meta_test_pack(p_pack text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := public.meta_me(); c int := case p_pack when 'p1' then 100 when 'p2' then 550 when 'p3' then 1200 end;
+begin
+  if not public.is_admin() then raise exception 'not allowed' using errcode = '42501'; end if;
+  if c is null then raise exception 'no such pack'; end if;
+  insert into meta_ledger (user_id, kind, ref, coins) values (me, 'test', p_pack || ' ' || clock_timestamp()::text, c);
+  update player_meta set coins = coins + c where user_id = me;
+  return public.meta_out(me) || jsonb_build_object('got', c);
+end $$;
+
+-- ---- invites: the friend joins with a code; when the friend beats the first boss, both are rewarded, once ----
+create or replace function public.meta_boss1(p_user uuid) returns boolean language sql security definer stable set search_path = public as $$
+  select exists (select 1 from progress p, jsonb_each(case when jsonb_typeof(p.data #> '{prog,ch,1}') = 'object' then p.data #> '{prog,ch,1}' else '{}'::jsonb end) t
+    where p.user_id = p_user and jsonb_typeof(t.value -> 'stars') = 'number' and (t.value ->> 'stars')::numeric > 0)
+$$;
+create or replace function public.meta_join(p_code text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := public.meta_me(); m player_meta; f player_meta;
+begin
+  select * into m from player_meta where user_id = me for update;
+  select * into f from player_meta where code = upper(trim(coalesce(p_code, '')));
+  if f.user_id is null then return public.meta_out(me) || '{"join":"unknown"}'; end if;
+  if f.user_id = me then return public.meta_out(me) || '{"join":"self"}'; end if;
+  if m.invited_by is not null then return public.meta_out(me) || '{"join":"already"}'; end if;
+  if not public.is_admin() and (public.meta_boss1(me) or f.invited_by = me) then return public.meta_out(me) || '{"join":"old"}'; end if;   -- only new players count (admins may try it)
+  update player_meta set invited_by = f.user_id where user_id = me;
+  return public.meta_out(me) || jsonb_build_object('join', 'ok', 'fa', f.na, 'fb', f.nb);
+end $$;
+create or replace function public.meta_invite_check() returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := public.meta_me(); m player_meta;
+begin
+  select * into m from player_meta where user_id = me for update;
+  if m.invited_by is null or m.inv_done or not public.meta_boss1(me) then return public.meta_out(me) || '{"got":0}'; end if;
+  update player_meta set inv_done = true, coins = coins + 100 where user_id = me;
+  insert into meta_ledger (user_id, kind, ref, coins) values (me, 'invited', m.invited_by::text, 100) on conflict do nothing;
+  insert into meta_items (user_id, item) values (m.invited_by, 'kit_duet') on conflict do nothing;
+  return public.meta_out(me) || '{"got":100}';
+end $$;
+
+-- ---- the weekly league: groups of up to 15 in the same league, by the XP of the week (Monday to Sunday, UTC); the top 3 move up, nobody moves down ----
+create or replace function public.league_sync(p_xp int) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := public.meta_me(); wk date := date_trunc('week', now() at time zone 'UTC')::date; w league_weeks; l league_weeks; rk int; lg int := 0; g int; up boolean := false; out_ boolean;
+begin
+  select league_out into out_ from player_meta where user_id = me;
+  if out_ then return jsonb_build_object('out', true); end if;
+  select * into l from league_weeks where user_id = me and week < wk order by week desc limit 1;
+  if l.user_id is not null then
+    select count(*) + 1 into rk from league_weeks o where o.week = l.week and o.league = l.league and o.grp = l.grp and o.xp > l.xp;
+    up := rk <= 3 and l.xp > 0 and l.league < 4; lg := l.league + (case when up then 1 else 0 end);
+  end if;
+  select * into w from league_weeks where week = wk and user_id = me;
+  if w.user_id is null then
+    perform pg_advisory_xact_lock(hashtext('league' || wk::text || lg::text));
+    select x.grp into g from league_weeks x where x.week = wk and x.league = lg group by x.grp having count(*) < 15 order by x.grp limit 1;
+    if g is null then select coalesce(max(x.grp), 0) + 1 into g from league_weeks x where x.week = wk and x.league = lg; end if;
+    insert into league_weeks (week, user_id, league, grp, xp) values (wk, me, lg, g, 0) on conflict do nothing;
+  end if;
+  update league_weeks set xp = greatest(xp, least(coalesce(p_xp, 0), 20000)) where week = wk and user_id = me returning * into w;
+  return jsonb_build_object('league', w.league, 'ends', extract(epoch from (wk + 7)::timestamp at time zone 'UTC')::bigint,
+    'last', case when l.user_id is null then null else jsonb_build_object('week', l.week, 'rank', rk, 'xp', l.xp, 'league', l.league, 'up', up) end,
+    'rows', (select jsonb_agg(jsonb_build_object('na', m.na, 'nb', m.nb, 'skin', m.skin, 'xp', o.xp, 'me', o.user_id = me) order by o.xp desc, m.created_at) from league_weeks o join player_meta m using (user_id) where o.week = wk and o.league = w.league and o.grp = w.grp and not m.league_out),
+    'friends', coalesce((select jsonb_agg(jsonb_build_object('na', m.na, 'nb', m.nb, 'skin', m.skin, 'xp', coalesce(o.xp, 0), 'me', m.user_id = me) order by coalesce(o.xp, 0) desc)
+      from player_meta m left join league_weeks o on o.user_id = m.user_id and o.week = wk
+      where not m.league_out and (m.user_id = me or m.invited_by = me or m.user_id = (select invited_by from player_meta where user_id = me))), '[]'::jsonb));
+end $$;
+create or replace function public.league_leave(p_out boolean) returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := public.meta_me();
+begin update player_meta set league_out = coalesce(p_out, false) where user_id = me; return jsonb_build_object('out', coalesce(p_out, false)); end $$;
+
+revoke execute on function public.meta_me(), public.meta_out(uuid), public.meta_boss1(uuid) from public, anon, authenticated;   -- only the functions below call them
+revoke execute on function public.meta_state(), public.meta_level(int), public.meta_box(text), public.meta_buy(text), public.meta_wear(text, text), public.meta_freeze(int), public.meta_nick(int, int), public.meta_test_pack(text),
+  public.meta_join(text), public.meta_invite_check(), public.league_sync(int), public.league_leave(boolean) from public, anon;
+grant execute on function public.meta_state(), public.meta_level(int), public.meta_box(text), public.meta_buy(text), public.meta_wear(text, text), public.meta_freeze(int), public.meta_nick(int, int), public.meta_test_pack(text),
+  public.meta_join(text), public.meta_invite_check(), public.league_sync(int), public.league_leave(boolean) to authenticated;

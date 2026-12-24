@@ -8,7 +8,7 @@
 require('./guard');
 const path=require('path');
 const {chromium}=require('playwright');
-const URL='file://'+path.resolve(__dirname,'..','..','index.html');
+let URL; // http, so saved settings survive a reload (see url in ios.js)
 const fails=[],errs=[];
 const ok=(c,msg)=>{console.log((c?'ok   ':'FAIL ')+msg);if(!c)fails.push(msg);};
 async function open(b,{init,midi}={}){
@@ -20,6 +20,7 @@ async function open(b,{init,midi}={}){
   await p.goto(URL);await p.waitForFunction(()=>window.__m&&!document.documentElement.classList.contains('boot'),null,{timeout:30000});
   return p;}
 (async()=>{
+  URL = await require('./ios').url(true);
   const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
 
   // ---- B-1010 ----
@@ -90,12 +91,13 @@ async function open(b,{init,midi}={}){
   {const p=await open(b,{init:{input:'keys',tier:1,onb:true,tips:{off:1}},midi:'granted'});
    ok(await p.evaluate(()=>{__m.toMenu();return !document.getElementById('midiBtn')&&!document.querySelector('#menu .midiBtn,#menu .midiNote');}),'start screen has no MIDI button or MIDI line');
    await p.evaluate(()=>__m.openScr('settings'));
-   ok(await p.evaluate(()=>!!document.querySelector('#scrB .midiBtn')&&!document.querySelector('#scrB .midiBtn').hidden),'Settings has the Connect MIDI button');
+   ok(await p.evaluate(()=>!document.querySelector('#scrB .midiBtn').getClientRects().length),'on the on-screen keys Settings shows no second MIDI button (B-1151)');
+   await p.evaluate(()=>{__m.opt.input='midi';__m.openScr('settings');});ok(await p.evaluate(()=>!!document.querySelector('#scrB .midiBtn').getClientRects().length),'with MIDI chosen but not yet allowed: the Connect MIDI button');
    await p.click('#scrB .midiBtn');await p.waitForTimeout(200);
    ok(await p.evaluate(()=>document.querySelector('#scrB .midiBtn').hidden&&document.querySelector('#scrB .midiNote').hidden),'MIDI permission granted: the button goes and no extra sentence is shown (B-1025)');
    await p.close();}
   {const p=await open(b,{init:{input:'keys',tier:1,onb:true,tips:{off:1}},midi:'denied'});
-   await p.evaluate(()=>__m.openScr('settings'));await p.click('#scrB .midiBtn');await p.waitForTimeout(200);
+   await p.evaluate(()=>__m.openScr('settings'));await p.click('#inSeg [data-v=midi]');await p.waitForTimeout(200);
    ok(await p.evaluate(()=>/blocked/.test(document.querySelector('#scrB .midiNote').textContent)),'MIDI permission refused: Settings explains how to allow it');
    await p.close();}
 
@@ -118,9 +120,9 @@ async function open(b,{init,midi}={}){
    const hud=()=>p.evaluate(()=>{const o=[],t=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(s){o.push(String(s));return t.apply(this,arguments);};try{__m.inputNow='mic';__m.det.ready=true;__m.det.best=null;__m.drawHud();}catch(e){o.push('ERR '+e);}CanvasRenderingContext2D.prototype.fillText=t;return o.join('|');});
    await p.evaluate(async()=>{__m.opt.input='keys';await __m.begin({mode:'practice',world:'pop',src:'random',quals:['maj'],roots:'all',len:30,bpm:60});});   // a run (no mic here), then the HUD is drawn as if the mic were the input
    await p.waitForFunction(()=>__m.G&&__m.G.state=='play',null,{timeout:30000});
-   ok(/Listening to your guitar/.test(await hud()),'HUD in guitar mode says "Listening to your guitar..."');
+   ok(/Listening\.\.\./.test(await hud()),'HUD in guitar mode says "Listening..."');
    await p.evaluate(()=>{__m.opt.play='piano';});
-   ok(/Listening to your piano/.test(await hud()),'HUD in piano mode says "Listening to your piano..."');
+   ok(/Listening\.\.\./.test(await hud()),'HUD in piano mode says "Listening..."');
    await p.evaluate(()=>{__m.opt.input='mic';__m.toMenu();__m.stopMic();__m.openScr('settings');});
    await p.click('#playRow [data-v="guitar"]');await p.click('#playRow [data-v="piano"]');ok(await p.evaluate(()=>!__m.isGtr()),'choosing Piano turns guitar detection off');
    await p.close();}

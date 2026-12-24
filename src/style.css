@@ -573,17 +573,127 @@ html.boot #boot{flex-direction:column;gap:22px}#boot .bootDots{display:flex;gap:
 @media (min-height:521px){#menu .panel{padding-top:22px}}/* B-1139: room for the version stamp now that the logo is gone (short phones keep every pixel) */
 @media (orientation:landscape) and (min-height:521px) and (max-height:740px){#menu .sub{display:none}}/* B-1137: a 720 px laptop screen: the tagline goes so the board fits with the free-week line and the feedback button */
 /* B-1138: Ear training (91-ear.js): the setup screen and the answer bar under the stage */
-.earMode,.earWhat{justify-content:center}
 .earPad button{min-width:56px;min-height:56px;padding:8px 10px;display:grid;align-content:center;gap:4px;font:var(--fh2)/1.1 var(--px)}.earPad small{font:var(--fs)/1.2 var(--pf)}
 html.big .earPad button{padding:8px 14px}
 #earBar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:stretch;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#120a16;touch-action:manipulation}
 #earBar[hidden]{display:none}
 #earBar button{min-height:44px;min-width:64px;padding:4px 12px;font:600 var(--fbtn)/1.2 var(--pf)}
 #earBar .earDeg{display:grid;align-content:center;gap:2px;min-width:52px;font:var(--fh2)/1.1 var(--px)}#earBar .earDeg small{font:var(--fs)/1.1 var(--pf)}
+/* ---- the new layer (B-1140 to B-1146): level bar, quests, shop, race, league ---- */
+.metaBar{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:center;width:100%;margin:6px 0 0;padding:6px 10px;min-height:44px;border:2px solid #7a4a26;background:rgba(122,74,38,.12);cursor:pointer;color:#3a1e08}
+.metaBar[hidden]{display:none}.metaBar .xpBar{flex:1 1 180px}.mbR{display:flex;gap:12px;align-items:center}.mbQ{font:600 var(--fs)/1.3 var(--pf);white-space:nowrap}
+.xpBar{display:flex;align-items:center;gap:8px;min-width:0}
+.xpL{flex:none;min-width:30px;height:30px;padding:0 6px;box-sizing:border-box;display:grid;place-items:center;background:var(--gold);border:2px solid var(--ink);color:var(--ink);font:var(--fch)/1 var(--px)}
+.xpT{position:relative;display:block;flex:1;min-width:0;height:22px;background:#4a2a14;border:2px solid var(--ink);overflow:hidden}
+html.big .xpT{height:28px}.xpT i{position:absolute;left:0;top:0;bottom:0;background:#1f8a7d}.xpT em{position:relative;display:block;text-align:center;color:#fffdf5;text-shadow:1px 1px 0 var(--ink);font:normal var(--fs)/1.5 var(--pf)}
+.coins{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.coins img{image-rendering:pixelated;width:24px;height:24px}.coins b{font:600 var(--fbtn)/1.2 var(--pf)}
+.xpRes{display:grid;gap:6px;padding:4px 6px;color:#3a1e08}.xpRes>b{font:600 var(--fbtn)/1.2 var(--pf);text-align:center}
+.clubTop{display:flex;align-items:center;gap:12px;justify-content:space-between;color:#3a1e08}.clubTop .xpBar,.clubTop .note{flex:1;margin:0}
+.quests{display:grid;gap:8px}.quest{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 10px;background:rgba(122,74,38,.12);color:#3a1e08}.quest>b{grid-column:1/-1;font:600 var(--fb)/1.3 var(--pf)}.quest .xpT:last-child{grid-column:1/-1}.quest.done{background:rgba(255,213,107,.35)}.quest .qSwap{min-height:36px;padding:2px 10px}
+.boxes button,.packs button{min-height:56px}.boxes button:disabled{opacity:.7;cursor:default}.packs{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))!important}
+.signNote{display:grid;gap:8px}.lookPic{image-rendering:pixelated;display:block;flex:none}
+.shopStage{width:100%;max-width:480px;margin:0 auto;display:block;image-rendering:pixelated;border:3px solid var(--ink);box-sizing:border-box}
+.shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.lookPic{max-width:100%;height:auto}.shopItem{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:space-between;gap:5px;padding:10px 8px;background:rgba(122,74,38,.12);border:3px solid transparent;cursor:pointer;text-align:center;color:#3a1e08}.shopItem.sel{border-color:#c2410c;background:rgba(255,213,107,.35)}.shopItem b{font:600 var(--fb)/1.2 var(--pf)}.shopItem small{font:var(--fs)/1.3 var(--pf)}.shopItem button{width:100%;min-height:44px}
+/* the duel: two health bars that empty towards the outside, heads, the row to a heavy hit */
+#raceHud{position:absolute;inset:0;z-index:3;pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 10px;align-items:start;align-content:start;max-width:720px;margin:0 auto;padding:6px 10px}
+#raceHud[hidden]{display:none}.dS{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 6px;align-items:center}.dS.op{grid-template-columns:minmax(0,1fr) 44px}.dS.op .dP{order:2}.dP{grid-row:span 2;width:44px;height:38px;overflow:hidden;background:#4a2a5e;border:2px solid #ffc23d;display:grid;place-items:center}.dS.op .dP{grid-area:1/2/3/3}.dS.op .dB{grid-area:1/1}.dS.op .dR{grid-area:2/1;justify-content:flex-start;flex-direction:row-reverse}.op .lookPic{transform:scaleX(-1)}
+.dB{display:block;height:18px;background:#3a1420;border:2px solid #fff4dc;outline:2px solid #2b1a12;overflow:hidden}.dB i{display:block;height:100%;background:#5fc46a;transition:width .25s steps(5)}.op .dB{transform:scaleX(-1)}.low .dB i{background:#ff5a3c;animation:lowB .5s steps(2) infinite}@keyframes lowB{50%{background:#ffc23d}}
+.dR{display:flex;gap:4px}.dR i{width:12px;height:8px;background:rgba(43,26,18,.75);border:1px solid #fff4dc}.dR i.on{background:#ffc23d}
+#raceT{font:var(--fh2)/38px var(--px);color:#fff4dc;text-shadow:2px 2px 0 #2b1a12;min-width:52px;text-align:center}#raceBig{position:absolute;left:0;right:0;top:24%;text-align:center;font:48px/1.2 var(--px);color:#ffc23d;text-shadow:4px 4px 0 #2b1a12}
+.dRes{display:flex;gap:12px;justify-content:center;align-items:center}.dW{display:grid;justify-items:center;gap:3px}.dW .dB{width:72px;height:12px}.dN{display:block;margin-top:4px;font:var(--fs)/1.3 var(--pf)}
+.raceSay{display:flex;gap:8px;justify-content:center}.raceSay button{width:48px;height:44px;border:0;background:rgba(122,74,38,.16);font-size:24px;line-height:44px;padding:0;cursor:pointer}#raceSaid{min-height:32px;margin:0;font-size:26px;line-height:32px;text-align:center}#raceSaid:empty{display:none}.go.call{animation:hintBob .6s steps(2) infinite}
+.duelVs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;justify-items:center;padding:14px 8px 10px;color:#fff4dc;background:linear-gradient(#2a1a55 78%,#6fbf4a 78%,#3f8a45 82%);border:3px solid var(--ink)}.duelVs .dV{display:grid;justify-items:center;gap:8px;min-width:0}.duelVs b{font:600 var(--fb)/1.2 var(--pf);color:#fff4dc;text-shadow:1px 1px 0 #1a1020;text-align:center}.duelVs em{font:normal var(--fh1)/1 var(--px);color:#ffc23d;text-shadow:3px 3px 0 #1a1020}.lookPic.none{filter:brightness(0) opacity(.55)}.wait .none{animation:waitB .8s steps(2) infinite}@keyframes waitB{50%{opacity:.35}}
+.raceMsg{padding:10px;background:rgba(255,213,107,.45);color:#3a1e08;font:var(--fb)/1.4 var(--pf)}
+.roomCode{font:var(--fh1)/1.4 var(--px);text-align:center;color:#6a1f06;user-select:all}.roomRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.roomRow input{min-width:0;min-height:44px;box-sizing:border-box;border:3px solid var(--ink);background:#fffdf5;color:var(--ink);padding:0 10px;font:600 var(--fbtn)/1.2 var(--pf);text-transform:uppercase}
+.invBox{display:flex;gap:12px;align-items:center;justify-content:center;color:#3a1e08}.duelFriend{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;align-items:center}.nickRow{grid-template-columns:1fr 1fr}
+.lgRow{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:2px 10px;background:rgba(122,74,38,.12);color:#3a1e08;font:var(--fb)/1.3 var(--pf);text-align:left}.lgRow b{font:600 var(--fb)/1 var(--pf)}.lgRow em{font-style:normal;white-space:nowrap}.lgRow.up{border-left:4px solid #1f8a7d}.lgRow.me{background:rgba(255,213,107,.5)}
+#menu .panel{align-content:safe center}#pvBtn[hidden]{display:none}#pvBtn[aria-pressed=true]{border-image-source:var(--ui-gn)}#pvBtn[aria-pressed=true] b{color:#3a1e08;text-shadow:none}/* the admins' switch for the new layer */
+@media (orientation:landscape) and (max-height:520px){#menu .panel:has(#metaBar:not([hidden])) .sub{display:none}#menu .metaBar{margin-top:20px}}/* no room for the tagline next to the level bar */
 #menu .card:not(.hot):not(.wide) b{margin-bottom:calc(1.5px - .2em)}#menu .card:not(.hot):not(.wide) img{margin-top:1.5px}/* B-1148: the empty strip under the letters doesn't count when icon and label are centred */
 @media (max-width:400px){html.big .seg button,html.big .seg3 button{padding-left:10px;padding-right:10px}}
 #menu .card.hot:not(.hasSub){row-gap:0}.earPad button,html.big .earPad button{padding-top:12px}
 #a2h .go,#a2h .ghost{padding-left:6px;padding-right:6px}@media (max-width:400px){html.big .panel button.ghost:not(.midiBtn):not(.lvTog):not(.imp):not(.qSwap){padding-left:12px;padding-right:12px}}
+.quest{grid-template-columns:minmax(0,1fr) 44px}.quest .qSwap,html.big .panel .quest button.qSwap{min-height:40px;padding:0;font-size:20px;line-height:1}.bxT{display:flex;gap:8px;align-items:center;justify-content:center}.chestPic{width:32px;height:28px;flex:none}.boxInfo{display:flex;gap:14px;align-items:center;justify-content:center;color:#3a1e08;font:600 var(--fb)/1.3 var(--pf)}.oddsB{width:32px;height:32px;padding:0;border:2px solid #7a4a26;background:rgba(255,244,220,.6);color:#3a1e08;font:600 var(--fb)/1 var(--pf);cursor:pointer}#odds[hidden]{display:none}
+.shopItem{position:relative}.shopItem.own{background:rgba(95,196,106,.22)}.deal{position:absolute;top:4px;left:4px;z-index:1;padding:3px 6px;background:#c2410c;color:#fff;font:600 var(--fs)/1.2 var(--pf)}.deal small{display:block;font:var(--fs)/1.2 var(--pf)}.getIt{display:flex;gap:6px;align-items:center;justify-content:center;min-height:44px;font:var(--fs)/1.2 var(--pf)}.getIt img{width:24px;height:24px;image-rendering:pixelated}#shopMsg{min-height:1.4em}
+.lgHead{display:flex;align-items:center;justify-content:center;gap:10px;color:#3a1e08}.lgHead img{width:36px;height:36px;image-rendering:pixelated}.lgHead b{font:var(--fh2)/1.2 var(--px)}.lgHead span{font:600 var(--fb)/1.2 var(--pf)}.lgCut{border-top:3px dashed #1f8a7d;color:#145c53;text-align:center;padding-top:2px;font:600 var(--fs)/1.3 var(--pf)}.lgLeave{justify-self:center}
+.clubHub{grid-template-columns:repeat(3,minmax(0,1fr))!important}.clubHub .card{grid-template-columns:1fr;justify-items:center;text-align:center}#menu .clubHub .card,#scrB .clubHub .card{padding-top:10px;padding-bottom:4px}
+#duelCh{position:relative;grid-column:1/-1;justify-self:center;margin-top:4px;display:grid;justify-items:center;gap:6px;min-width:150px;box-sizing:border-box;padding:12px 18px 10px;border:8px solid;border-image:var(--ui-wn) 5 fill/8px stretch;color:#fff4dc}#duelCh[hidden]{display:none}#duelCh b{font:32px/1 var(--px);text-shadow:3px 3px 0 #2b1a12}#duelCh b.pop{animation:chPop .18s steps(3)}@keyframes chPop{0%{transform:scale(1.35)}}#duelCh span{display:flex;gap:10px;min-height:16px;font:16px/1 var(--px)}#duelCh span:empty{display:none}#duelCh span i{font-style:normal;text-shadow:2px 2px 0 #2b1a12}#duelCh .ok{color:#8df29c}#duelCh .no{color:#ff9a8a}#duelCh small{position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);padding:8px 10px;background:rgba(43,26,18,.7);white-space:nowrap;font:16px/1 var(--px)}#duelCh small:empty{display:none}
+.shopItem{grid-template-rows:auto 1fr auto}.shopItem b{align-self:center}.shopItem button,html.big .shopItem button{height:48px;padding:0}.shopItem .coins{transform:translateY(2px)}.invBox{flex-wrap:nowrap}.invBox button{min-width:0;flex:0 1 auto}@media (max-width:340px){html.big .invBox .lookPic{display:none}}@media (max-width:400px){.invBox{gap:4px}.invBox .coins{gap:2px}#scrB .clubHub .card{padding-left:0;padding-right:0}html.big #scrB .clubHub .card b{font-size:16px}}
+#scrB .raceFindBtn{width:100%;max-width:440px;justify-self:center}.duelVs{width:100%;max-width:560px;box-sizing:border-box;justify-self:center}
+@media (orientation:landscape) and (max-height:520px){.quests{grid-template-columns:repeat(3,minmax(0,1fr))}.quest{align-content:space-between}.shopStage{max-width:260px}.duelVs{padding:6px 8px 6px}.duelVs .lookPic{height:96px;width:auto!important}.duelVs .dV{gap:2px}.nickRow{max-width:440px;width:100%;justify-self:center}}
+/* ---- B-1151: what Matan would point at ---- */
+.pxI{image-rendering:pixelated;height:auto;vertical-align:middle;flex:none}#menu .sub[hidden]{display:none}#scrB a{color:inherit}
+.pstat b{display:flex;gap:6px;align-items:center;justify-content:center}.lockN img,.tile .lk img{width:18px;height:18px;image-rendering:pixelated;vertical-align:middle;margin-right:6px;border:0;display:inline;aspect-ratio:auto;background:none;filter:none}
+/* three choices stand in one row, not two and one; four are two and two */
+@media (min-width:360px){html:not(.big) .seg3:not(.tiers):has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
+.item .acts.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;max-width:440px;box-sizing:border-box}.item .acts.lv:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}.item .acts.lv button{padding-left:4px;padding-right:4px}.item .acts.lv .imp:nth-child(odd){grid-column:1/-1}
+@media (max-width:359px){.item .acts.lv{grid-template-columns:repeat(2,minmax(0,1fr))}}html.big .item .acts.lv{grid-template-columns:1fr}
+.item .chl{font:600 var(--fbtn)/1.4 var(--pf);color:#6a1f06}
+@media (orientation:landscape) and (max-height:520px){#scrB .seg3:not(.seg4){width:100%;max-width:520px}.pkRow{max-width:520px}#fbText{min-height:76px;height:84px}}
+#fbText{background:rgba(255,244,220,.55)}
+.row.two>.go{width:100%!important;min-height:56px}
+/* home: the admins' two cards are slim, so the board fits a screen without scrolling */
+#menu .card[data-go=admin],#menu #pvBtn{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:8px;min-height:0;padding-top:9px;padding-bottom:9px}#menu .card[data-go=admin][hidden],#menu #pvBtn[hidden]{display:none}#menu .card[data-go=admin] img,#menu #pvBtn img{width:24px;height:24px}#menu .card[data-go=admin] b,#menu #pvBtn b{margin:0}
+.xpT em{position:absolute;inset:0;display:grid;place-items:center;line-height:1}@media (orientation:landscape) and (min-height:521px){#menu .xpT{height:26px}}
+/* your journey */
+.boxRow{display:grid;gap:8px}.frz{display:flex;gap:6px;align-items:center}.frz .no{filter:grayscale(1) opacity(.35)}.panel button.oddsB{width:44px;min-height:40px;padding:0;border:7px solid;border-image:var(--ui-wn) 5 fill/7px stretch;background:none;color:#fffdf5;font:600 var(--fbtn)/1 var(--pf)}
+.boxes button:disabled{opacity:1;filter:grayscale(.75) brightness(.9)}
+/* the duel's screen */
+.duelVs{display:grid;grid-template-columns:minmax(0,1fr);gap:0;justify-items:stretch;padding:0!important;background:none;color:#fff4dc}.duelVs .dPic{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;justify-items:center;padding:12px 8px 0;background:linear-gradient(#2a1a55 calc(100% - 18px),#6fbf4a calc(100% - 18px),#6fbf4a calc(100% - 14px),#3f8a45 calc(100% - 14px))}
+.duelVs .dPic em{align-self:center}.duelVs .dPic .lookPic{margin-bottom:-4px}.dNm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center;min-height:44px;padding:4px 8px;background:#5a3218;border-top:3px solid var(--ink)}
+.nickB{min-height:36px;padding:0 6px;border:0;background:none;color:#ffe9b0;font:600 var(--fb)/1.2 var(--pf);text-shadow:1px 1px 0 #1a1020;cursor:pointer}.nickB::after{content:'';display:inline-block;margin-left:7px;border:5px solid transparent;border-top:6px solid #ffc23d;border-bottom:0;vertical-align:middle}
+.roomRow input{border:0;outline:3px solid #6b3f20;outline-offset:-3px;background:rgba(255,244,220,.55);color:#3a1e08;text-align:center}.roomRow input::placeholder{color:#8a6a4a}
+.duelHome,.duelL,.duelR{display:grid;gap:10px;align-content:center}.duelR>.go,.duelR>.ghost{justify-self:center;width:min(280px,100%)}.duelR .raceFindBtn,.duelR .duelFriend>.ghost{width:100%!important;max-width:none!important}
+#raceHud:not([hidden])~#btns :is(#bKb,#bSet,#bMenuTop,#bEye),body:has(#raceHud:not([hidden])) #btns :is(#bKb,#bSet,#bMenuTop,#bEye){display:none}/* a duel has pause and sound only: the bar stood on the hero's feet */
+#duelCh small{padding:6px 10px;background:none;border:8px solid;border-image:var(--ui-wn) 5 fill/8px stretch}#duelCh small:empty{display:none}
+.dRes{gap:20px;align-items:start}.dW{width:112px;gap:5px}.dW .dB{width:88px;height:14px}.dW.op .lookPic{transform:scaleX(-1)}.dN{margin:0;font:600 var(--fb)/1.2 var(--pf)}.raceSay button{display:grid;place-items:center}
+.shopTwo,.shopSide{display:grid;gap:10px;min-width:0}
+@media (orientation:landscape) and (max-height:520px){
+ .boxRow{grid-template-columns:minmax(0,1fr) auto;align-items:center}.boxes button{min-height:52px}
+ #scrB .clubHub .card{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:8px;min-height:0;padding-top:8px;padding-bottom:8px}#scrB .clubHub .card img{width:26px;height:26px}
+ .quest{padding:4px 8px;gap:4px 8px}#scr .panel:has(.quests)>#scrB,#scr .panel:has(.duelHome)>#scrB{gap:8px!important}
+ .duelHome{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:14px}.duelR .duelFriend{grid-template-columns:1fr}
+ .shopTwo{grid-template-columns:250px minmax(0,1fr);align-items:start}.shopSide{position:sticky;top:0}.shopItem .lookPic{height:96px;width:auto!important}.shopItem{padding:6px}
+}
+#midiRow{display:grid;gap:8px}#midiRow[hidden],#midiRow:not(:has(>:not([hidden]))){display:none}#midiRow .midiBtn{justify-self:center;width:min(280px,100%)}
+html:not(.big) .row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.deal{position:static;display:block;width:max-content;max-width:100%;margin:4px auto 0}
+@media (orientation:landscape) and (max-height:520px) and (min-width:600px){html:not(.big) .item .acts.lv:has(>:nth-child(4)){grid-template-columns:repeat(auto-fit,minmax(138px,1fr));max-width:660px}html:not(.big) .item .acts.lv .imp:nth-child(odd){grid-column:auto}}
+@media (orientation:landscape) and (max-height:520px){#scrB .sl{max-width:520px}#menu .card[data-go=admin],#menu #pvBtn{min-height:36px;padding-top:4px;padding-bottom:4px}#menu .card[data-go=admin] img,#menu #pvBtn img{width:18px;height:18px}}
+@media (max-width:440px){html:not(.big) .seg3:has(>:nth-child(3):last-child) button,html:not(.big) .item .acts.lv button{margin-left:0;margin-right:0;padding-left:0;padding-right:0}html:not(.big) .seg3:has(>:nth-child(3):last-child),html:not(.big) .item .acts.lv{column-gap:0}}
+html.big .item .acts.lv,html.big .row.two{grid-template-columns:minmax(0,300px)}html.big .row.two{justify-content:center}
+@media (max-width:380px){html:not(.big) .item .acts.lv{width:calc(100% + 8px);margin:0 -4px}}
+html.big .panel .boxInfo button.oddsB{padding:0!important}@media (orientation:landscape) and (max-height:520px){html.big .duelR .invBox .lookPic{display:none}}
+@media (orientation:landscape) and (max-height:520px){html.big #pz .pzBtns button{line-height:1}}/* the line has to be shorter than the 24 px inside the button: Safari pushes a taller one down */
+@media (orientation:landscape) and (max-height:340px){#menu .card.hot,html.big #menu .card.hot{padding-top:4px;padding-bottom:4px}}/* the smallest phone held sideways: the home screen fits without scrolling (phone.js) */
+/* B-1153: nothing covers anything while playing: the button bar fits the strip of ground under the feet (--btnH from barFit, 70-viewport.js) */
+#btns{bottom:3px}#btns button,html #btns button{min-height:var(--btnH,38px)!important;height:var(--btnH,38px)}#btns button img{width:auto;height:auto;max-width:30px;max-height:calc(var(--btnH,38px) - 10px)}
+#earBar:not(.over){display:grid;grid-template-columns:auto repeat(var(--n),minmax(0,96px));gap:6px;align-items:stretch}#earBar:not(.over)[hidden]{display:none}
+#earBar.two .earAg{grid-row:span 2;align-self:center}#earBar:not(.over) button{min-width:0;padding-left:0;padding-right:0}#earBar:not(.over) .earAg{padding:4px 8px}
+#earBar.over{position:absolute;right:8px;bottom:3px;padding:0;background:none;z-index:4}#earBar.over button{min-height:var(--btnH,38px);height:var(--btnH,38px);min-width:0;padding:0 10px;border:2px solid #b07a3a;border-image:none;background:rgba(30,18,12,.78);white-space:nowrap}
+#toast{top:var(--toastT,52px)}
+#earBar .yes,#earBar .no{outline:3px solid #7be08a;outline-offset:-3px}#earBar .no{outline-color:#ff6b4a}
+/* B-1153: the ear training setup: every row is full, its buttons equal */
+.earTwo,.earL,.earR{display:grid;gap:10px;align-content:center}.earTwo{gap:16px}#scr .earG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}#scr .earG button{width:100%;min-width:0;padding-left:0;padding-right:0}
+#scr .earTri{grid-template-columns:repeat(3,minmax(0,1fr))}#scr .earSev{grid-template-columns:repeat(6,minmax(0,1fr))}#scr .earSev button{grid-column:span 2}#scr .earSev button:nth-child(n+4){grid-column:span 3}
+#scr .earPad{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.earL .chk{justify-self:center}
+@media (orientation:landscape) and (max-height:520px){.earTwo{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px 24px;align-items:start;grid-template-rows:auto 1fr}.earTwo .earR{grid-row:span 2}.earTwo>.go{grid-column:1;align-self:end}}
+@media (orientation:portrait) and (max-height:600px){.earTwo,.earL,.earR{gap:5px}}
+#scr .earG.g3{grid-template-columns:repeat(3,minmax(0,1fr))}@media (orientation:portrait){html.big #scr .earG.g3{grid-template-columns:minmax(0,1fr)}}
+/* held sideways: the three small planks (Settings, Admin, New) share one row, so the admins' home does not scroll either */
+@media (orientation:landscape) and (max-height:520px){html:not(.big) #menu .hub:has(#adminCard:not([hidden])){grid-template-columns:repeat(6,minmax(0,1fr))}html:not(.big) #menu .hub:has(#adminCard:not([hidden]))>.card{grid-column:span 3}html:not(.big) #menu .hub:has(#adminCard:not([hidden]))>.card.hot{grid-column:1/-1}html:not(.big) #menu .hub:has(#adminCard:not([hidden]))>:is([data-go=settings],#adminCard,#pvBtn){grid-column:span 2;width:100%;padding-left:2px;padding-right:2px;gap:6px}}
+.earL.left .chk{justify-self:start}
+#scr .seg3.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (orientation:landscape) and (max-height:520px){#scr .earTwo .seg3.two button{min-height:42px;padding-top:7px;padding-bottom:7px}#scr .earTwo .seg3.two{margin:0}}
+@media (orientation:landscape) and (max-height:340px){.earTwo:has(.left){grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.earTwo{row-gap:2px;column-gap:16px}.earTwo>*{gap:4px}}
+.earTwo>.go{width:100%;max-width:360px;justify-self:center}
+@media (max-width:620px){#scr .earG.g3,#scr .earPad{column-gap:0}}
+@media (orientation:landscape) and (max-height:520px) and (max-width:700px){html.big .earTwo{grid-template-columns:minmax(0,1fr);grid-template-rows:none}html.big .earTwo .earR{grid-row:auto}}
+/* upright and narrow: the answers and the seven degrees go four in a row, every row full */
+@media (orientation:portrait) and (max-width:620px){#scr .earPad{grid-template-columns:repeat(12,minmax(0,1fr))}#scr .earPad button{grid-column:span 3}#scr .earPad button:nth-child(n+5){grid-column:span 4}
+ #earBar:not(.over){grid-template-columns:repeat(4,minmax(0,1fr))}#earBar:not(.over) .earAg{grid-row:auto;grid-column:1/-1;justify-self:center;padding:4px 14px}}
+@media (orientation:portrait) and (max-width:400px){html.big #scr .earTri{grid-template-columns:repeat(2,minmax(0,1fr))}html.big #scr .earSev button{grid-column:span 3}html.big #scr .earSev button:last-child{grid-column:1/-1}html.big #earBar:not(.over){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (orientation:landscape) and (max-height:340px){.earTwo>*{gap:3px}}
 /* B-1155: the feedback button is a small side button on one line, not a plank as big as the cards */
 #menu .fbLink{width:max-content;min-height:30px;padding:3px 10px;border-width:6px;border-image-width:6px;font:600 var(--fs)/1.25 var(--pf);white-space:nowrap}
 /* B-1155: the frame of a tall card keeps its thickness (slice 8 = the whole frame) instead of growing with the card, so it stays away from the label */
@@ -611,3 +721,13 @@ html.big #earBar button{min-height:56px}
 .premBuy>button,.premBuy .bestWrap>button{border-image-slice:8 fill;border-image-width:11px}
 @media (max-width:360px){.premBuy>button,.premBuy .bestWrap>button{border-image-width:9px}}
 html.big #menu .trialLink{padding-left:12px;padding-right:12px}
+/* B-1153 with B-1155: a narrow answer in the ear bar gets a thinner frame, so its word stays clear of it */
+#earBar:not(.over) button{border-image-width:5px}#earBar:not(.over) .earAg{padding-top:6px;padding-bottom:8px}
+@media (orientation:landscape) and (max-width:700px){#earBar:not(.over){gap:4px;padding-left:4px;padding-right:4px}html.big #earBar .earAns:not(.earDeg){font-size:18px}}
+@media (max-width:360px){#earBar:not(.over){gap:3px;padding-left:4px;padding-right:4px}}
+@media (orientation:landscape) and (max-height:520px){#scr .earTwo .seg3.two button:has(small){padding-top:7px;padding-bottom:10px}html.big #scr .earTwo .seg3.two button:has(small){padding-top:8px;padding-bottom:12px}}
+/* B-1155 on the new layer's screens: the words stay clear of the frame */
+.panel .boxes button{padding-top:9px;padding-bottom:12px;min-height:60px}.panel .packs button{padding-top:10px;padding-bottom:15px;min-height:66px}html.big #scrB .packs button.ghost{padding-top:14px;padding-bottom:17px}
+#scrB .clubHub .card,#menu .clubHub .card{border-image-width:9px;padding-top:11px;padding-bottom:9px}
+#menu #pvBtn,#menu .card[data-go=admin]{border-image-width:8px}
+@media (min-width:700px) and (min-height:521px){html.big #scrB .clubHub .card{padding-top:15px}}@media (max-width:360px){#scrB .clubHub .card{border-image-width:7px}}

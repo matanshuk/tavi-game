@@ -120,6 +120,53 @@ ok(fnd(4) === 'f', 'founder: a refunded purchase does not count');
 ok(fnd(5) === 't', 'founder: a row without purchased_at falls back to created_at');
 ok(psql('select public.is_founder(\'00000000-0000-4000-8000-0000000000f1\');', 'authenticated', 'x@y.com').status !== 0, 'founder: is_founder() cannot be called by a player (only my_premium() does)');
 x = psql('select public.my_premium();', 'authenticated', 'x@y.com'); ok(!x.status && /"premium": false/.test(x.out) && /"founder": false/.test(x.out), 'my_premium() answers {premium:false, founder:false} for no purchase: ' + (x.out + x.err));
+// ---- XP rewards, shop, invites, league (B-1140 to B-1146) ----
+// auth.uid() reads the email's row here, so each call below is made by a real player
+must(`create or replace function auth.uid() returns uuid language sql stable security definer as $$ select id from auth.users where email = auth.jwt() ->> 'email' $$;
+ insert into auth.users (id, email) values ('00000000-0000-4000-8000-0000000000a1', '${ADMIN}'), ('00000000-0000-4000-8000-0000000000a2', 'barshuker@gmail.com');`);
+const BAR = 'barshuker@gmail.com', call = (sql, who) => { const q = psql('select public.' + sql + ';', 'authenticated', who); return q.status ? { err: q.err } : JSON.parse(q.out.split('\n').pop()); };
+ok(/not open yet/.test(call('meta_state()', 'a@x.com').err || ''), 'meta: a player who is not an admin gets nothing while meta_live() is false');
+ok(psql('select public.meta_state();', 'anon').status !== 0, 'meta: anon cannot call it');
+ok(psql('select coins from player_meta;', 'authenticated', ADMIN).status !== 0 && psql(`update player_meta set coins = 999;`, 'authenticated', ADMIN).status !== 0, 'meta: the tables are closed, even to an admin');
+ok(psql(`select public.meta_out('00000000-0000-4000-8000-0000000000a1');`, 'authenticated', 'a@x.com').status !== 0, 'meta: another player\'s state cannot be read');
+let M = call('meta_state()', ADMIN); ok(M.coins === 0 && M.freezes === 0 && M.items.length === 0 && /^[0-9A-F]{8}$/.test(M.code) && M.na >= 0 && M.na < 24, 'meta: a new row: ' + JSON.stringify(M));
+M = call('meta_level(4)', ADMIN); ok(M.coins === 150 && M.got === 150 && M.paid_lv === 4, 'level 4 pays 3 x 50 coins: ' + JSON.stringify(M));
+M = call('meta_level(4)', ADMIN); ok(M.coins === 150 && M.got === 0, 'the same level is paid once');
+M = call('meta_level(99)', ADMIN); ok(M.coins === 500, 'at most 10 levels a day are paid, got ' + M.coins);
+M = call(`meta_box('box')`, ADMIN); ok(M.got >= 20 && M.got <= 100 && M.boxes.includes('box'), 'the box pays coins: ' + JSON.stringify(M));
+ok(/already opened/.test(call(`meta_box('box')`, ADMIN).err || ''), 'one box a day');
+ok(call(`meta_box('pbox')`, ADMIN).boxes.length === 2, 'Premium (an admin counts) opens a second box');
+ok(/no such box/.test(call(`meta_box('x')`, ADMIN).err || ''), 'an unknown box is refused');
+must(`delete from meta_items; update player_meta set coins = 700, freezes = 1;`);
+const day = +must('select public.meta_day();'), deal = day % 6, pr = [150, 150, 300, 600, 300, 600];
+M = call(`meta_buy('kit_gold')`, ADMIN); ok(M.coins === 700 - (deal === 3 ? 480 : 600) && M.items.includes('kit_gold'), 'buying takes the price: ' + JSON.stringify(M));
+ok(/already yours/.test(call(`meta_buy('kit_gold')`, ADMIN).err || ''), 'an item is bought once');
+ok(/not enough/.test(call(`meta_buy('e_rose')`, ADMIN).err || ''), 'no credit');
+ok(/not for sale/.test(call(`meta_buy('kit_duet')`, ADMIN).err || ''), 'the invite skin is not for sale');
+ok(call(`meta_wear('skin', 'kit_gold')`, ADMIN).skin === 'kit_gold' && /not yours/.test(call(`meta_wear('skin', 'kit_dusk')`, ADMIN).err || '') && /not yours/.test(call(`meta_wear('fx', 'kit_gold')`, ADMIN).err || ''), 'only an owned item of that kind is worn');
+must('update player_meta set coins = 1000;'); { const id = ['kit_frost', 'kit_ever', 'kit_dusk', 'kit_gold', 'e_ice', 'e_rose'][deal]; must(`delete from meta_items where item = '${id}'; delete from meta_ledger where ref = '${id}';`); ok(call(`meta_buy('${id}')`, ADMIN).coins === 1000 - pr[deal] * .8, 'the deal of the day is 20% off'); }
+M = call(`meta_freeze(${day - 2})`, ADMIN); ok(M.ok && M.freezes === 0, 'a freeze is used');
+ok(call(`meta_freeze(${day - 2})`, ADMIN).ok === true && call(`meta_freeze(${day - 1})`, ADMIN).ok === false, 'the same day costs nothing more; without a freeze it says no');
+ok(call('meta_nick(3, 5)', ADMIN).na === 3 && call('meta_nick(24, 0)', ADMIN).err, 'the nickname comes from the lists');
+ok(call(`meta_test_pack('p2')`, ADMIN).got === 550, 'a test coin pack (admins)');
+// invites
+call('meta_state()', BAR); const code = call('meta_state()', ADMIN).code;
+ok(call(`meta_join('${code}')`, ADMIN).join === 'self' && call(`meta_join('nope')`, BAR).join === 'unknown', 'a wrong code and your own code are refused');
+ok(call(`meta_join('${code.toLowerCase()}')`, BAR).join === 'ok' && call(`meta_join('${code}')`, BAR).join === 'already', 'a friend joins once');
+ok(call('meta_invite_check()', BAR).got === 0, 'no reward before the first boss');
+must(`insert into progress (user_id, data) values ('00000000-0000-4000-8000-0000000000a2', '{"prog":{"ch":{"1":{"0":{"stars":2,"best":10}}}}}');`);
+M = call('meta_invite_check()', BAR); ok(M.got === 100 && call('meta_invite_check()', BAR).got === 0, 'the friend gets 100 coins once');
+M = call('meta_state()', ADMIN); ok(M.items.includes('kit_duet') && M.friends === 1, 'the inviter gets the Duet skin');
+// the league
+let LG = call('league_sync(120)', ADMIN); ok(LG.league === 0 && LG.rows.length === 1 && LG.rows[0].me && LG.rows[0].xp === 120, 'league: the first week: ' + JSON.stringify(LG));
+LG = call('league_sync(300)', BAR); ok(LG.rows.length === 2 && LG.rows[0].xp === 300 && LG.rows[0].me && LG.friends.length === 2, 'league: both in one group, by XP; the friends board has both');
+ok(call('league_sync(50)', BAR).rows[0].xp === 300, 'league: the week\'s XP never goes down');
+must(`update league_weeks set week = week - 7;`); LG = call('league_sync(5)', BAR); ok(LG.league === 1 && LG.last.up && LG.last.rank === 1, 'league: the top 3 move up: ' + JSON.stringify(LG));
+ok(call('league_leave(true)', BAR).out && call('league_sync(9)', BAR).out && call('league_sync(9)', ADMIN).friends.length === 1, 'league: leaving hides the player');
+must(`insert into auth.users (id, email) select ('00000000-0000-4000-9000-' || lpad(g::text, 12, '0'))::uuid, 'l' || g from generate_series(1, 20) g; insert into player_meta (user_id, na, nb, code) select id, 1, 1, email from auth.users where email like 'l%' and email !~ '@';
+ insert into league_weeks (week, user_id, league, grp, xp) select date_trunc('week', now() at time zone 'UTC')::date, id, 0, 1, 5 from auth.users where email ~ '^l[0-9]+$' limit 15; delete from league_weeks where user_id = '00000000-0000-4000-8000-0000000000a1';`);
+ok(call('league_sync(9)', ADMIN).rows.length === 1, 'league: a full group of 15 opens a new one');
+x = psql('select public.delete_my_data();', 'authenticated', BAR); ok(!x.status && must(`select (select count(*) from player_meta where user_id = '00000000-0000-4000-8000-0000000000a2') + (select count(*) from meta_ledger where user_id = '00000000-0000-4000-8000-0000000000a2') + (select count(*) from league_weeks where user_id = '00000000-0000-4000-8000-0000000000a2');`) === '0', 'delete_my_data removes the player\'s coins, items and league rows: ' + x.err);
 // B-1154: the payment functions write as service_role with only the rights schema.sql gives; a late (older) event must not overwrite a newer one
 const S1 = "'f3', '00000000-0000-4000-8000-0000000000f3', 'monthly'";
 x = psql(`insert into entitlements (id, user_id, plan, status, event_at, cancel_at) values (${S1}, 'active', now(), null) on conflict (id) do nothing; update entitlements set status = 'canceled', event_at = timestamptz '2026-12-25 10:00Z' where id = 'f3' and (event_at is null or event_at <= '2026-12-25 10:00Z'); update entitlements set status = 'active' where id = 'f3' and (event_at is null or event_at <= '2026-12-25 09:00Z'); select status from entitlements where id = 'f3';`, 'service_role');

@@ -9,7 +9,7 @@ require('./guard');
 const path = require('path');
 const { chromium } = require('playwright');
 const mock = require('./cloudMock');
-const URL = 'file://' + path.resolve(__dirname, '..', '..', 'index.html');
+let URL; // http, so saved settings survive a reload (see url in ios.js)
 const fails = [], errs = [];
 const ok = (c, msg) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails.push(msg); };
 const OPT = { input: 'keys', tier: 1, onb: true, tips: { off: 1 } };
@@ -17,7 +17,7 @@ async function open(b, o, { prog, hash = '', cloud = true } = {}) {
   const ctx = await b.newContext({ viewport: { width: 960, height: 640 } });
   const S = cloud ? await mock.install(ctx, o) : { reqs: [], events: [] };
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e)));
-  S.outside = []; p.on('request', r => { if (/^https?:/.test(r.url())) S.outside.push(r.url()); });
+  S.outside = []; p.on('request', r => { if (/^https?:/.test(r.url()) && !r.url().startsWith(URL.replace('index.html', ''))) S.outside.push(r.url()); });
   await p.addInitScript(([opt, pr]) => { if (!localStorage.getItem('tavi-ch1')) localStorage.setItem('tavi-ch1', JSON.stringify(opt)); if (pr && !sessionStorage.getItem('tavi-seeded')) { sessionStorage.setItem('tavi-seeded', '1'); localStorage.setItem('tavi-ch1-prog', JSON.stringify(pr.prog || pr)); if (pr.owner) localStorage.setItem('tavi-owner', pr.owner); } }, [OPT, prog]);// seeded once per tab, so a reload by the game (sign-out, B-1106) does not seed it again
   await p.goto(URL + hash); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
   await p.waitForTimeout(300); S.p = p; S.ctx = ctx; return S;
@@ -35,6 +35,7 @@ async function playRun(p, n, end) {
   if (end == 'win') await p.evaluate(() => __m.runEnd(true)); else if (end == 'menu') await p.evaluate(() => __m.toMenu());
 }
 (async () => {
+  URL = await require('./ios').url(true);
   const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 
   // ---- guest: no config ----
@@ -306,7 +307,7 @@ async function playRun(p, n, end) {
       ok(!bad.length, `layout ${w}x${h}: ${what} fits` + (bad.length ? ' (' + bad.join(' | ') + ')' : '')); };
     ok((await p.evaluate(() => document.getElementById('playersLine').textContent)) == '12,000+ players', `layout ${w}: players line "${await p.evaluate(() => document.getElementById('playersLine').textContent)}"`);
     await fit('the menu'); await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1111', `menu-${w}.png`) });
-    await p.click('#fbHome'); await p.waitForTimeout(250); await p.fill('#fbText', 'Some text '.repeat(30)); await fit('the feedback screen'); await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1111', `feedback-${w}.png`) });
+    await p.evaluate(() => __m.openScr('feedback')); await p.waitForTimeout(250); await p.fill('#fbText', 'Some text '.repeat(30)); await fit('the feedback screen'); await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1111', `feedback-${w}.png`) });
     await p.evaluate(() => { __m.toMenu(); __m.openScr('admin'); }); await p.waitForFunction(() => document.getElementById('adminFeedback'), null, { timeout: 5000 }); await p.waitForTimeout(200);
     await fit('the Admin screen'); await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1110', `admin-${w}.png`), fullPage: false });
     await S.ctx.close();
