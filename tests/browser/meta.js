@@ -32,9 +32,12 @@ const shown = p => p.waitForFunction(() => !document.getElementById('over').hidd
 const parts = {
   async gate() {
     const vis = p => p.evaluate(() => ({ on: __m.metaOn(), btn: !document.getElementById('pvBtn').hidden, bar: !document.getElementById('metaBar').hidden }));
-    for (const [name, o, st] of [['a guest', { session: false, admin: false }], ['a signed-in player', { admin: false }], ['an admin with it off', {}, { opt: { preview: false } }]]) {
-      const { p, S, ctx } = await open({ ...o, noWal: true }, st); await p.waitForTimeout(900); const v = await vis(p);
+    const over = { prog: { trial0: Date.now() - 8 * 864e5 } };// the free week is over: the paywall is on (B-1156)
+    for (const [name, o, st, q] of [['a guest', { session: false, admin: false }], ['a signed-in player', { admin: false }], ['a guest after the free week', { session: false, admin: false }, over], ['a player after the free week', { admin: false }, over], ['a guest with an invite link', { session: false, admin: false }, over, '?inv=ABCD1234'], ['a player with a room link', { admin: false }, over, '?room=ABCD'], ['an admin with it off', {}, { opt: { preview: false } }]]) {
+      const { p, S, ctx } = await open({ ...o, noWal: true }, st, URL_ + (q || '')); await p.waitForTimeout(900); const v = await vis(p);
       ok(!v.on && !v.bar && v.btn === (name === 'an admin with it off'), name + ': nothing new shows' + (v.btn ? ', only the button' : '') + ' ' + JSON.stringify(v));
+      const t = await p.evaluate(() => { let t = ''; for (const k of ['premium', 'practice', 'progress', 'settings']) { __m.openScr(k); t += document.getElementById('scr').innerText + '\n'; } __m.toMenu(); return t + document.getElementById('menu').innerText; });
+      if (o.admin === false) ok(!/\b(duel|league|shop|coins?|quests?|XP)\b|your journey/i.test(t), name + ': no word of it on the menus ' + (t.match(/.*\b(duel|league|shop|coins?|quests?|XP)\b.*/i) || ''));
       await p.evaluate(() => __m.begin({ mode: 'story', ch: 1, how: 'play', stage: 0 })); await p.waitForFunction(() => __m.G.state === 'play'); await playN(p, 2, () => __m.G.stats.ok);
       const r = await p.evaluate(() => [__m.G.stats.ok, __m.prog.xp, __m.prog.q]); ok(r[0] >= 2 && r[1] == null && r[2] == null && !S.metaCalls.length, name + ': no XP, no quests, no calls');
       if (name === 'an admin with it off') { await p.evaluate(() => __m.toMenu()); await p.click('#pvBtn'); await p.waitForFunction(() => __m.WAL); const w = await vis(p); ok(w.on && w.bar, 'the button turns it on'); await p.click('#pvBtn'); const z = await vis(p); ok(!z.on && !z.bar, 'and off again'); }
