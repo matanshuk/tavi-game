@@ -313,7 +313,7 @@ if(FREE.src=='key'){FREE.src='scale';FREE.skey=FREE.key||0;FREE.scale=FREE.minor
 SCR.free=B=>{$('scrT').textContent='Free practice';const save=()=>{try{localStorage.setItem('tavi-free',JSON.stringify(FREE));}catch(e){}};
  const keyBox=el('div',{style:'display:grid;gap:8px'}),rndBox=el('div',{style:'display:grid;gap:8px'}),scBox=el('div',{style:'display:grid;gap:8px'});
  const showSrc=()=>{keyBox.style.display=FREE.src=='key'?'grid':'none';rndBox.style.display=FREE.src=='random'?'grid':'none';scBox.style.display=FREE.src=='scale'?'grid':'none';};
- const L=el('div',{class:'earL left'}),R=el('div',{class:'earR'});// B-1152: held sideways it is two halves, so Start is in sight without scrolling
+ const L=el('div',{class:'earL left'}),R=el('div',{class:'earR'});// B-1153: held sideways it is two halves, so Start is in sight without scrolling
  L.append(seg([['random','Random'],['scale','A scale']],()=>FREE.src,v=>{FREE.src=v;save();showSrc();},'seg3 two'));
  keyBox.append(el('div',{class:'lab'},'Key'),seg([0,7,2,9,4,5,10,3].map(k=>[k,SP[k]]),()=>FREE.key,v=>{FREE.key=v;save();},'chips'),seg([[false,'Major'],[true,'Minor']],()=>FREE.minor,v=>{FREE.minor=v;save();},'chips'),
   el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'Use 7th chords (Cmaj7, Dm7, G7...)'));

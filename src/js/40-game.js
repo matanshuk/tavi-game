@@ -15,10 +15,10 @@ const BADGES=[['first','First chord','Play your first chord right'],['c100','100
 const badgeKey=(id,got)=>!got?'star_big_empty':/^(master|allstars|founder)$/.test(id)?'medal_gold':/^c/.test(id)?'star_big_full':'medal_silver';
 const badgeIcon=(id,got=true)=>UIK[badgeKey(id,got)]||'';
 const toastQ=[];let toastBusy=false,toastNow=null;
-// a stage banner or a boss begins while a note is showing: it steps back and comes again later (B-1152)
+// a stage banner or a boss begins while a note is showing: it steps back and comes again later (B-1153)
 function toastPark(){if(!toastNow)return;toastQ.unshift(toastNow);toastNow=null;$('toast').classList.remove('on');}
 function toastNext(){const el=$('toast');if(!el||toastBusy||!toastQ.length)return;
- if(playing()&&(G.state=='boss'||bannerOn())){setTimeout(toastNext,500);return;}// B-1152: never over a stage banner or a boss's signs
+ if(playing()&&(G.state=='boss'||bannerOn())){setTimeout(toastNext,500);return;}// B-1153: never over a stage banner or a boss's signs
  toastBusy=true;const [id,nm,lab,img]=toastNow=toastQ.shift();el.replaceChildren();const ic=new Image();ic.src=img||badgeIcon(id);const t=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent=lab||'Badge earned!';b.textContent=nm;t.append(sm,b);el.append(ic,t);el.hidden=false;void el.offsetWidth;el.classList.add('on');
  setTimeout(()=>{toastNow=null;el.classList.remove('on');setTimeout(()=>{el.hidden=true;toastBusy=false;toastNext();},450);},3200);}
 function badgeToast(id,nm){toastQ.push([id,nm]);toastNext();}

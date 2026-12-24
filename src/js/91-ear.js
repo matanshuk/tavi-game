@@ -62,7 +62,7 @@ const earBar=$('earBar');let earBarRun=null;
 function earBarSync(){const on=earOn()&&(G.state=='play'||G.state=='dying');
  if(on&&earBarRun!==G.run){earBarRun=G.run;const R=G.run;earBar.innerHTML='';
   const b=(t,f,cls='ghost',s)=>{const x=el('button',{type:'button',class:cls},t,s?el('small',{},s):null);x.addEventListener('pointerdown',e=>{e.preventDefault();f();});x.addEventListener('click',e=>{if(e.detail===0)f();});return x;};
-  // Guess it: the answers under the stage, in even rows of equal buttons; Play it: two small buttons in the strip of ground, like the button bar, so the keys sit right under the stage (B-1152)
+  // Guess it: the answers under the stage, in even rows of equal buttons; Play it: two small buttons in the strip of ground, like the button bar, so the keys sit right under the stage (B-1153)
   const over=R.ear!='guess';earBar.classList.toggle('over',over);(over?$('box'):document.body).append(earBar);
   earBar.append(b('\u25B6 Again',earAgain,'ghost earAg'));
   {const n=R.earWhat=='prog'?R.earDegs.length:R.earTypes.length;earBar.style.setProperty('--n',n>6&&R.earWhat!='prog'?Math.ceil(n/2):n);earBar.classList.toggle('two',!over&&n>6&&R.earWhat!='prog');}
@@ -82,7 +82,7 @@ addEventListener('keydown',e=>{if(!earOn()||G.state!='play'||e.repeat)return;con
 // ---- the setup screen ----
 function earDraw(){if(scrKey!='ear')return;const B=$('scrB');B.innerHTML='';SCR.ear(B);}
 function earStart(){earSave();begin({mode:'practice',world:'free',ear:EAR.ear,what:EAR.what,types:EAR.types.slice(),degs:EAR.degs.slice(),key:EAR.key,rkey:EAR.rkey,len:EAR.len});}
-// B-1152: rows of equal buttons with no labels over them; held sideways the choices stand beside the chords, so Start is on the screen without scrolling
+// B-1153: rows of equal buttons with no labels over them; held sideways the choices stand beside the chords, so Start is on the screen without scrolling
 SCR.ear=B=>{$('scrT').textContent='Ear training';const L=el('div',{class:'earL'}),R=el('div',{class:'earR'}),K=EAR_KEYS[EAR.key]||EAR_KEYS.major;
  const two=(opts,get,set,cls='')=>seg(opts,get,v=>{set(v);earSave();earDraw();},'chips earG '+cls);
  const toggle=(list,id)=>{const i=list.indexOf(id);if(i<0)list.push(id);else if(list.length>2)list.splice(i,1);earSave();earDraw();};

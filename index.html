@@ -683,14 +683,14 @@ html.big .item .acts.lv,html.big .row.two{grid-template-columns:minmax(0,300px)}
 html.big .panel .boxInfo button.oddsB{padding:0!important}@media (orientation:landscape) and (max-height:520px){html.big .duelR .invBox .lookPic{display:none}}
 @media (orientation:landscape) and (max-height:520px){html.big #pz .pzBtns button{line-height:1}}/* the line has to be shorter than the 24 px inside the button: Safari pushes a taller one down */
 @media (orientation:landscape) and (max-height:340px){#menu .card.hot,html.big #menu .card.hot{padding-top:4px;padding-bottom:4px}}/* the smallest phone held sideways: the home screen fits without scrolling (phone.js) */
-/* B-1152: nothing covers anything while playing: the button bar fits the strip of ground under the feet (--btnH from barFit, 70-viewport.js) */
+/* B-1153: nothing covers anything while playing: the button bar fits the strip of ground under the feet (--btnH from barFit, 70-viewport.js) */
 #btns{bottom:3px}#btns button,html #btns button{min-height:var(--btnH,38px)!important;height:var(--btnH,38px)}#btns button img{width:auto;height:auto;max-width:30px;max-height:calc(var(--btnH,38px) - 10px)}
 #earBar:not(.over){display:grid;grid-template-columns:auto repeat(var(--n),minmax(0,96px));gap:6px;align-items:stretch}#earBar:not(.over)[hidden]{display:none}
 #earBar.two .earAg{grid-row:span 2;align-self:center}#earBar:not(.over) button{min-width:0;padding-left:0;padding-right:0}#earBar:not(.over) .earAg{padding:4px 8px}
 #earBar.over{position:absolute;right:8px;bottom:3px;padding:0;background:none;z-index:4}#earBar.over button{min-height:var(--btnH,38px);height:var(--btnH,38px);min-width:0;padding:0 10px;border:2px solid #b07a3a;border-image:none;background:rgba(30,18,12,.78);white-space:nowrap}
 #toast{top:var(--toastT,52px)}
 #earBar .yes,#earBar .no{outline:3px solid #7be08a;outline-offset:-3px}#earBar .no{outline-color:#ff6b4a}
-/* B-1152: the ear training setup: every row is full, its buttons equal */
+/* B-1153: the ear training setup: every row is full, its buttons equal */
 .earTwo,.earL,.earR{display:grid;gap:10px;align-content:center}.earTwo{gap:16px}#scr .earG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}#scr .earG button{width:100%;min-width:0;padding-left:0;padding-right:0}
 #scr .earTri{grid-template-columns:repeat(3,minmax(0,1fr))}#scr .earSev{grid-template-columns:repeat(6,minmax(0,1fr))}#scr .earSev button{grid-column:span 2}#scr .earSev button:nth-child(n+4){grid-column:span 3}
 #scr .earPad{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.earL .chk{justify-self:center}
@@ -1785,10 +1785,10 @@ const BADGES=[['first','First chord','Play your first chord right'],['c100','100
 const badgeKey=(id,got)=>!got?'star_big_empty':/^(master|allstars|founder)$/.test(id)?'medal_gold':/^c/.test(id)?'star_big_full':'medal_silver';
 const badgeIcon=(id,got=true)=>UIK[badgeKey(id,got)]||'';
 const toastQ=[];let toastBusy=false,toastNow=null;
-// a stage banner or a boss begins while a note is showing: it steps back and comes again later (B-1152)
+// a stage banner or a boss begins while a note is showing: it steps back and comes again later (B-1153)
 function toastPark(){if(!toastNow)return;toastQ.unshift(toastNow);toastNow=null;$('toast').classList.remove('on');}
 function toastNext(){const el=$('toast');if(!el||toastBusy||!toastQ.length)return;
- if(playing()&&(G.state=='boss'||bannerOn())){setTimeout(toastNext,500);return;}// B-1152: never over a stage banner or a boss's signs
+ if(playing()&&(G.state=='boss'||bannerOn())){setTimeout(toastNext,500);return;}// B-1153: never over a stage banner or a boss's signs
  toastBusy=true;const [id,nm,lab,img]=toastNow=toastQ.shift();el.replaceChildren();const ic=new Image();ic.src=img||badgeIcon(id);const t=document.createElement('div'),sm=document.createElement('small'),b=document.createElement('b');sm.textContent=lab||'Badge earned!';b.textContent=nm;t.append(sm,b);el.append(ic,t);el.hidden=false;void el.offsetWidth;el.classList.add('on');
  setTimeout(()=>{toastNow=null;el.classList.remove('on');setTimeout(()=>{el.hidden=true;toastBusy=false;toastNext();},450);},3200);}
 function badgeToast(id,nm){toastQ.push([id,nm]);toastNext();}
@@ -3100,7 +3100,7 @@ function drawParty(){
   if(m.mode=='apart'){const r=5+Math.sin(T*10)*1.5;g.fillStyle='rgba(255,213,107,.35)';g.beginPath();g.arc(Math.round(m.x+14),Math.round(m.y-20),r+4,0,7);g.fill();g.fillStyle='#fff1a8';g.beginPath();g.arc(Math.round(m.x+14),Math.round(m.y-20),r,0,7);g.fill();}}
 }
 let signsAt=[];// the boxes of the signs drawn so far in this frame
-// B-1152: on a small stage two signs can be wider than the way between them: the later one hangs above the earlier one (eased, so it comes down gently when that one is gone)
+// B-1153: on a small stage two signs can be wider than the way between them: the later one hangs above the earlier one (eased, so it comes down gently when that one is gone)
 function signLift(o,sy,w,hh){const l=o.x-w/2,r=o.x+w/2;let y=sy;
  const hit=y=>signsAt.find(p=>l<p.r+4&&r>p.l-4&&y<p.b+2&&y+hh>p.t-2);
  for(let i=0;i<4;i++){const p=hit(y);if(!p)break;y=p.t-hh-4;}
@@ -3135,7 +3135,7 @@ function mudRings(x,k,a=1){g.lineWidth=2;for(let i=0;i<2;i++){const r=((T*14+i*1
 const txtPx=size=>Math.max(Math.ceil(12*dpr/8)*8,Math.round(size*K/8)*8)/K;
 const nmSz=n=>n.length<=3?16:n.length<=5?12:8;// the size of a chord name by its length
 function signW(n){return Math.max(63,Math.ceil(n.length*txtPx(nmSz(n))+16));}// Press Start 2P: every letter is one em wide
-// B-1152: on a small stage the text keeps its readable size, so the sign grows with it: its board (rows 7 to 33 of the 36-px art) clears the letters by 3 px above and below
+// B-1153: on a small stage the text keeps its readable size, so the sign grows with it: its board (rows 7 to 33 of the 36-px art) clears the letters by 3 px above and below
 function signH(n,base){return Math.max(base,Math.ceil((txtPx(nmSz(n))*7/8+6)*36/26));}
 // the baseline that puts a line of Press Start 2P (letters fill 7 of the 8 rows, a blank row under them) in the middle of the board of a sign, or around a centre line
 const midY=(y,size)=>y+txtPx(size)*9/16,signTxtY=(y,hh,size)=>midY(y+hh*20/36,size);
@@ -3169,7 +3169,7 @@ function drawBoss(){const b=G.boss;if(b.kind=='willow'){drawWillow(b);return;}if
  if(b.open||(b.fin&&b.fin.st=='prompt')){g.fillStyle='rgba(255,90,40,'+(.2+.15*Math.sin(T*10))+')';g.beginPath();g.arc(b.x-6,FY-70,30,0,7);g.fill();}}
 
 let K=1,dpr=1;
-// ---- B-1152: where things of the HUD go. Texts keep a readable size on every screen (txtPx), so on a small stage they take more of it: every place is worked out from the real text size, never fixed ----
+// ---- B-1153: where things of the HUD go. Texts keep a readable size on every screen (txtPx), so on a small stage they take more of it: every place is worked out from the real text size, never fixed ----
 const HUD_X=10;// from the sides of the picture
 const hudRow=()=>Math.max(16,4+txtPx(16)*7/16);// the centre line of the top row: score, title or count, combo and hearts
 const bannerOn=()=>!!(G.banner&&T-G.banner.t<2.8&&playing()&&!raceOn());
@@ -3242,7 +3242,7 @@ function drawHud(){
   if(a<.3){h.globalAlpha=1-a/.3;float(f.k=='perfect'?'PERFECT':f.k=='good'?'GOOD':'MISS',f.x,Math.round(f.y-40-a*30),f.k=='perfect'?'#ffd56b':f.k=='good'?'#7be0b4':'#c9c0c9',f);h.globalAlpha=1;}}
  for(const p of pops){h.globalAlpha=Math.min(1,p.life*2);float(p.t,p.x,p.y,p.c,p);}h.globalAlpha=1;
 }
-// the wooden board that opens a stage: the title and up to three lines; the board grows with the text, which stays inside its frame (B-1152)
+// the wooden board that opens a stage: the title and up to three lines; the board grows with the text, which stays inside its frame (B-1153)
 function drawBanner(txt,drawn){const k=(T-G.banner.t)/2.8,boss=G.state=='boss'||G.banner.boss,pl=UIIMG[boss?'banner_boss':'banner_plaque'],u=txtPx(8),u2=txtPx(16),LH_=u*1.5;
  const wrap=(s,n)=>{const out=[''];for(const w of (s||'').split(' ')){const i=out.length-1;if(out[i]&&(out[i]+' '+w).length>n)out.push(w);else out[i]=out[i]?out[i]+' '+w:w;}return out.filter(Boolean);};
  let s=1,L=[],ts=16;for(;;s+=.08){const iw=320*s;ts=G.banner.a.length*u2<=iw?16:8;L=wrap(G.banner.b,Math.floor(iw/u));if((G.banner.a.length*txtPx(ts)<=iw&&txtPx(ts)+L.length*LH_<=50*s)||416*s>LW-20||s>2.2)break;}
@@ -3253,7 +3253,7 @@ function drawBanner(txt,drawn){const k=(T-G.banner.t)/2.8,boss=G.state=='boss'||
 function acc(){const n=G.stats.ok+G.stats.miss;return n?Math.round(G.stats.ok/n*100):100;}
 // 70-viewport.js (phone layout): The frame loop, resize, and the phone rotation prompt.
 let TS=1;function frame(ts){const dt=Math.min(.05,(ts-last)/1000)*TS;last=ts;try{syncRot();syncSnd();musicTick();update(dt);draw();}catch(e){console.error(e);}requestAnimationFrame(frame);}
-// B-1152: the button bar stays inside the strip of ground under the characters' feet, however small the stage gets (on-screen keys, the answer bar), so it never covers them.
+// B-1153: the button bar stays inside the strip of ground under the characters' feet, however small the stage gets (on-screen keys, the answer bar), so it never covers them.
 // BARL, BARR: the free part of that strip in game px (the beat bar and the mic line go there, see hudZone)
 let BARL=0,BARR=W;
 function barFit(sc,r){const top=(OY+FY+3)*sc,hh=Math.max(28,Math.min(46,Math.floor(r.height-top-6)));document.documentElement.style.setProperty('--btnH',hh+'px');document.documentElement.style.setProperty('--toastT',Math.ceil((OY+hudRow()+12)*sc)+'px');
@@ -3832,7 +3832,7 @@ addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloud
 $('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
 $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.13 · f097f31';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.13 · cec7825';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
 function openScr(k){if(k!='online')onlineBack();scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',ear:'practice',onb:'settings',feedback:fbBack,shop:'club',online:'club',league:'club'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
@@ -4087,7 +4087,7 @@ if(FREE.src=='key'){FREE.src='scale';FREE.skey=FREE.key||0;FREE.scale=FREE.minor
 SCR.free=B=>{$('scrT').textContent='Free practice';const save=()=>{try{localStorage.setItem('tavi-free',JSON.stringify(FREE));}catch(e){}};
  const keyBox=el('div',{style:'display:grid;gap:8px'}),rndBox=el('div',{style:'display:grid;gap:8px'}),scBox=el('div',{style:'display:grid;gap:8px'});
  const showSrc=()=>{keyBox.style.display=FREE.src=='key'?'grid':'none';rndBox.style.display=FREE.src=='random'?'grid':'none';scBox.style.display=FREE.src=='scale'?'grid':'none';};
- const L=el('div',{class:'earL left'}),R=el('div',{class:'earR'});// B-1152: held sideways it is two halves, so Start is in sight without scrolling
+ const L=el('div',{class:'earL left'}),R=el('div',{class:'earR'});// B-1153: held sideways it is two halves, so Start is in sight without scrolling
  L.append(seg([['random','Random'],['scale','A scale']],()=>FREE.src,v=>{FREE.src=v;save();showSrc();},'seg3 two'));
  keyBox.append(el('div',{class:'lab'},'Key'),seg([0,7,2,9,4,5,10,3].map(k=>[k,SP[k]]),()=>FREE.key,v=>{FREE.key=v;save();},'chips'),seg([[false,'Major'],[true,'Minor']],()=>FREE.minor,v=>{FREE.minor=v;save();},'chips'),
   el('label',{class:'chk'},(()=>{const c=el('input',{type:'checkbox'});c.checked=FREE.sev;c.onchange=()=>{FREE.sev=c.checked;save();};return c;})(),'Use 7th chords (Cmaj7, Dm7, G7...)'));
@@ -4353,7 +4353,7 @@ const earBar=$('earBar');let earBarRun=null;
 function earBarSync(){const on=earOn()&&(G.state=='play'||G.state=='dying');
  if(on&&earBarRun!==G.run){earBarRun=G.run;const R=G.run;earBar.innerHTML='';
   const b=(t,f,cls='ghost',s)=>{const x=el('button',{type:'button',class:cls},t,s?el('small',{},s):null);x.addEventListener('pointerdown',e=>{e.preventDefault();f();});x.addEventListener('click',e=>{if(e.detail===0)f();});return x;};
-  // Guess it: the answers under the stage, in even rows of equal buttons; Play it: two small buttons in the strip of ground, like the button bar, so the keys sit right under the stage (B-1152)
+  // Guess it: the answers under the stage, in even rows of equal buttons; Play it: two small buttons in the strip of ground, like the button bar, so the keys sit right under the stage (B-1153)
   const over=R.ear!='guess';earBar.classList.toggle('over',over);(over?$('box'):document.body).append(earBar);
   earBar.append(b('\u25B6 Again',earAgain,'ghost earAg'));
   {const n=R.earWhat=='prog'?R.earDegs.length:R.earTypes.length;earBar.style.setProperty('--n',n>6&&R.earWhat!='prog'?Math.ceil(n/2):n);earBar.classList.toggle('two',!over&&n>6&&R.earWhat!='prog');}
@@ -4373,7 +4373,7 @@ addEventListener('keydown',e=>{if(!earOn()||G.state!='play'||e.repeat)return;con
 // ---- the setup screen ----
 function earDraw(){if(scrKey!='ear')return;const B=$('scrB');B.innerHTML='';SCR.ear(B);}
 function earStart(){earSave();begin({mode:'practice',world:'free',ear:EAR.ear,what:EAR.what,types:EAR.types.slice(),degs:EAR.degs.slice(),key:EAR.key,rkey:EAR.rkey,len:EAR.len});}
-// B-1152: rows of equal buttons with no labels over them; held sideways the choices stand beside the chords, so Start is on the screen without scrolling
+// B-1153: rows of equal buttons with no labels over them; held sideways the choices stand beside the chords, so Start is on the screen without scrolling
 SCR.ear=B=>{$('scrT').textContent='Ear training';const L=el('div',{class:'earL'}),R=el('div',{class:'earR'}),K=EAR_KEYS[EAR.key]||EAR_KEYS.major;
  const two=(opts,get,set,cls='')=>seg(opts,get,v=>{set(v);earSave();earDraw();},'chips earG '+cls);
  const toggle=(list,id)=>{const i=list.indexOf(id);if(i<0)list.push(id);else if(list.length>2)list.splice(i,1);earSave();earDraw();};

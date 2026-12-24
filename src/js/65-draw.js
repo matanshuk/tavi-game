@@ -145,7 +145,7 @@ function drawParty(){
   if(m.mode=='apart'){const r=5+Math.sin(T*10)*1.5;g.fillStyle='rgba(255,213,107,.35)';g.beginPath();g.arc(Math.round(m.x+14),Math.round(m.y-20),r+4,0,7);g.fill();g.fillStyle='#fff1a8';g.beginPath();g.arc(Math.round(m.x+14),Math.round(m.y-20),r,0,7);g.fill();}}
 }
 let signsAt=[];// the boxes of the signs drawn so far in this frame
-// B-1152: on a small stage two signs can be wider than the way between them: the later one hangs above the earlier one (eased, so it comes down gently when that one is gone)
+// B-1153: on a small stage two signs can be wider than the way between them: the later one hangs above the earlier one (eased, so it comes down gently when that one is gone)
 function signLift(o,sy,w,hh){const l=o.x-w/2,r=o.x+w/2;let y=sy;
  const hit=y=>signsAt.find(p=>l<p.r+4&&r>p.l-4&&y<p.b+2&&y+hh>p.t-2);
  for(let i=0;i<4;i++){const p=hit(y);if(!p)break;y=p.t-hh-4;}
@@ -180,7 +180,7 @@ function mudRings(x,k,a=1){g.lineWidth=2;for(let i=0;i<2;i++){const r=((T*14+i*1
 const txtPx=size=>Math.max(Math.ceil(12*dpr/8)*8,Math.round(size*K/8)*8)/K;
 const nmSz=n=>n.length<=3?16:n.length<=5?12:8;// the size of a chord name by its length
 function signW(n){return Math.max(63,Math.ceil(n.length*txtPx(nmSz(n))+16));}// Press Start 2P: every letter is one em wide
-// B-1152: on a small stage the text keeps its readable size, so the sign grows with it: its board (rows 7 to 33 of the 36-px art) clears the letters by 3 px above and below
+// B-1153: on a small stage the text keeps its readable size, so the sign grows with it: its board (rows 7 to 33 of the 36-px art) clears the letters by 3 px above and below
 function signH(n,base){return Math.max(base,Math.ceil((txtPx(nmSz(n))*7/8+6)*36/26));}
 // the baseline that puts a line of Press Start 2P (letters fill 7 of the 8 rows, a blank row under them) in the middle of the board of a sign, or around a centre line
 const midY=(y,size)=>y+txtPx(size)*9/16,signTxtY=(y,hh,size)=>midY(y+hh*20/36,size);
@@ -214,7 +214,7 @@ function drawBoss(){const b=G.boss;if(b.kind=='willow'){drawWillow(b);return;}if
  if(b.open||(b.fin&&b.fin.st=='prompt')){g.fillStyle='rgba(255,90,40,'+(.2+.15*Math.sin(T*10))+')';g.beginPath();g.arc(b.x-6,FY-70,30,0,7);g.fill();}}
 
 let K=1,dpr=1;
-// ---- B-1152: where things of the HUD go. Texts keep a readable size on every screen (txtPx), so on a small stage they take more of it: every place is worked out from the real text size, never fixed ----
+// ---- B-1153: where things of the HUD go. Texts keep a readable size on every screen (txtPx), so on a small stage they take more of it: every place is worked out from the real text size, never fixed ----
 const HUD_X=10;// from the sides of the picture
 const hudRow=()=>Math.max(16,4+txtPx(16)*7/16);// the centre line of the top row: score, title or count, combo and hearts
 const bannerOn=()=>!!(G.banner&&T-G.banner.t<2.8&&playing()&&!raceOn());
@@ -287,7 +287,7 @@ function drawHud(){
   if(a<.3){h.globalAlpha=1-a/.3;float(f.k=='perfect'?'PERFECT':f.k=='good'?'GOOD':'MISS',f.x,Math.round(f.y-40-a*30),f.k=='perfect'?'#ffd56b':f.k=='good'?'#7be0b4':'#c9c0c9',f);h.globalAlpha=1;}}
  for(const p of pops){h.globalAlpha=Math.min(1,p.life*2);float(p.t,p.x,p.y,p.c,p);}h.globalAlpha=1;
 }
-// the wooden board that opens a stage: the title and up to three lines; the board grows with the text, which stays inside its frame (B-1152)
+// the wooden board that opens a stage: the title and up to three lines; the board grows with the text, which stays inside its frame (B-1153)
 function drawBanner(txt,drawn){const k=(T-G.banner.t)/2.8,boss=G.state=='boss'||G.banner.boss,pl=UIIMG[boss?'banner_boss':'banner_plaque'],u=txtPx(8),u2=txtPx(16),LH_=u*1.5;
  const wrap=(s,n)=>{const out=[''];for(const w of (s||'').split(' ')){const i=out.length-1;if(out[i]&&(out[i]+' '+w).length>n)out.push(w);else out[i]=out[i]?out[i]+' '+w:w;}return out.filter(Boolean);};
  let s=1,L=[],ts=16;for(;;s+=.08){const iw=320*s;ts=G.banner.a.length*u2<=iw?16:8;L=wrap(G.banner.b,Math.floor(iw/u));if((G.banner.a.length*txtPx(ts)<=iw&&txtPx(ts)+L.length*LH_<=50*s)||416*s>LW-20||s>2.2)break;}

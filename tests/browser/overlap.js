@@ -1,4 +1,4 @@
-// Nothing covers anything during play (B-1152): every text drawn on the HUD canvas (fillText) is recorded for one frame at a time while a run plays,
+// Nothing covers anything during play (B-1153): every text drawn on the HUD canvas (fillText) is recorded for one frame at a time while a run plays,
 // and no two texts may touch, no text may lie under the button bar, on the hearts or on the hero's head, no button may cover the hero, and the hero stays on the screen.
 // Menus and dialogs are layout.js's job; this one plays: every kind of run, with and without the on-screen keys, on phones held sideways and on a computer.
 // Usage: node tests/browser/overlap.js [WxH,WxH]   (SHOTS=dir saves a picture of each problem)

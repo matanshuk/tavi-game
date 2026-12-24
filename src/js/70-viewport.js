@@ -1,6 +1,6 @@
 // 70-viewport.js (phone layout): The frame loop, resize, and the phone rotation prompt.
 let TS=1;function frame(ts){const dt=Math.min(.05,(ts-last)/1000)*TS;last=ts;try{syncRot();syncSnd();musicTick();update(dt);draw();}catch(e){console.error(e);}requestAnimationFrame(frame);}
-// B-1152: the button bar stays inside the strip of ground under the characters' feet, however small the stage gets (on-screen keys, the answer bar), so it never covers them.
+// B-1153: the button bar stays inside the strip of ground under the characters' feet, however small the stage gets (on-screen keys, the answer bar), so it never covers them.
 // BARL, BARR: the free part of that strip in game px (the beat bar and the mic line go there, see hudZone)
 let BARL=0,BARR=W;
 function barFit(sc,r){const top=(OY+FY+3)*sc,hh=Math.max(28,Math.min(46,Math.floor(r.height-top-6)));document.documentElement.style.setProperty('--btnH',hh+'px');document.documentElement.style.setProperty('--toastT',Math.ceil((OY+hudRow()+12)*sc)+'px');
