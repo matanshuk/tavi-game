@@ -29,6 +29,8 @@ const FAKE_PADDLE = `window.Paddle={_cb:null,opened:[],Environment:{set(e){Paddl
 const DAY = 86400000;
 // prog on the device: by default the free week is long over (so the locks are tested); {trial0: Date.now()} starts it now; null leaves a brand new player
 const OLD = () => ({ trial0: Date.now() - 30 * DAY, lk: 1, played: true, tot: 50 });
+// screen sizes run three at a time, so the whole file stays well inside the guard's time limit
+async function sideBySide(list, f) { const q = [...list]; await Promise.all([0, 1, 2].map(async () => { while (q.length) await f(q.shift()); })); }
 async function open(b, o, { pay = true, vw = 960, vh = 640, prog = OLD() } = {}) {
   const ctx = await b.newContext({ viewport: { width: vw, height: vh } });
   const S = await mock.install(ctx, o);
@@ -338,7 +340,7 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
   }
 
   // ---- B-1154: the Premium player's screen and home line fit without scrolling; a booked cancel says "ends", not "renews" ----
-  for (const [w, h] of [[1280, 720], [960, 640], [844, 390], [667, 375], [430, 932], [375, 667], [320, 568]]) {
+  await sideBySide([[1280, 720], [960, 640], [844, 390], [667, 375], [430, 932], [375, 667], [320, 568]], async ([w, h]) => {
     const S = await open(b, { session: true, premium: { premium: true, plan: 'monthly', status: 'active', ending: w == 320, expires_at: '2027-01-24T16:24:19Z', founder: true } }, { vw: w, vh: h, prog: { ...OLD(), trial0: Date.now() - DAY, off: { d0: 1 } } }), p = S.p;
     await p.waitForFunction(() => __m.premSt.on, null, { timeout: 10000 }); await p.evaluate(() => __m.toMenu()); await p.waitForTimeout(400);
     const fits = sel => p.evaluate(s => { const q = document.querySelector(s); return q.scrollHeight <= q.clientHeight + 1 && q.scrollWidth <= q.clientWidth + 1; }, sel);
@@ -347,10 +349,10 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     ok(await fits('#scr .panel') && (w == 320 ? / ends /.test(await txt(p)) : / renews /.test(await txt(p))), 'B-1154 ' + w + 'x' + h + ': the Premium screen fits, with the right date line');
     await p.screenshot({ path: path.resolve(SHOTS, 'premium-' + w + 'x' + h + '.png') });
     await S.ctx.close();
-  }
+  });
 
   // ---- layout ----
-  for (const [w, h] of [[320, 640], [375, 700], [430, 900], [1280, 800]]) {
+  await sideBySide([[320, 640], [375, 700], [430, 900], [1280, 800]], async ([w, h]) => {
     const S = await open(b, { session: true }, { vw: w, vh: h }), p = S.p;
     await p.waitForFunction(() => __m.cloudSt.user, null, { timeout: 10000 });
     await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(300);
@@ -362,10 +364,10 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'screens', 'premium-' + w + '.png') });
     await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1098', 'premium-' + w + '.png') });
     await S.ctx.close();
-  }
+  });
 
   // B-1126: bigger readable text must not bring scrolling back: the Premium screen and the home screen fit without scrolling (Matan asked for this explicitly) at every size that matters
-  for (const [w, h] of [[1280, 720], [960, 640], [844, 390], [667, 375], [430, 932], [375, 667], [320, 568]]) {
+  await sideBySide([[1280, 720], [960, 640], [844, 390], [667, 375], [430, 932], [375, 667], [320, 568]], async ([w, h]) => {
     for (const [what, prog] of [['free week over', { ...OLD(), off: { end: 1, d0: 1, b3: 1 }, offerDay: Math.floor(Date.now() / DAY) }], ['inside the free week', { trial0: Date.now() - 4 * DAY + 3600000, lk: 1, played: true, tot: 50, off: { d0: 1 } }]]) {
       const S = await open(b, { session: true }, { vw: w, vh: h, prog }), p = S.p;
       await p.waitForFunction(() => __m.cloudSt.user, null, { timeout: 10000 });
@@ -378,15 +380,15 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
       if (what == 'free week over') await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1126', 'premium-' + w + 'x' + h + '.png') });
       await S.ctx.close();
     }
-  }
+  });
 
   // the free-week line on the home screen fits (B-1100)
-  for (const [w, h] of [[320, 640], [375, 700], [430, 900], [1280, 800]]) {
+  await sideBySide([[320, 640], [375, 700], [430, 900], [1280, 800]], async ([w, h]) => {
     const S = await open(b, {}, { vw: w, vh: h, prog: { trial0: Date.now() - 4 * DAY + 3600000, lk: 1 } }), p = S.p; await p.evaluate(() => __m.toMenu()); await p.waitForTimeout(300);
     const r = await p.evaluate(() => { const e = document.getElementById('trialLine'), q = e.getBoundingClientRect(), pn = document.querySelector('#menu .panel').getBoundingClientRect(); return { t: e.textContent, over: e.scrollWidth > e.clientWidth + 1 || q.right > pn.right + 1 || q.left < pn.left - 1, vis: !e.hidden && q.height > 0, side: document.documentElement.scrollWidth > innerWidth }; });
     ok(r.vis && !r.over && !r.side && /ends in 3d \d+h/.test(r.t), 'layout ' + w + 'x' + h + ': the home screen free-week line fits: "' + r.t + '"');
     await S.ctx.close();
-  }
+  });
 
   await b.close();
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
