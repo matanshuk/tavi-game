@@ -11,8 +11,8 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
-| 2026-12-24 18:36 | bug | First live purchase: the server could not save it (the payment functions had no write right on `entitlements`), so nobody who paid would have become Premium after the free week. Right granted in Supabase and in `db/schema.sql`, with a check. Also: a late retry from Paddle can no longer bring a canceled plan back, and a booked cancel says "ends", not "renews" | Matan | B-1154 #PRN |
-| 2026-12-24 18:36 | feature | It is clear that you are Premium (v0.12.2): "You're Premium!" on the home screen right after paying, a gold Premium line there, a Premium screen with the plan and no prices, no second payment | Matan | B-1154 #PRN |
+| 2026-12-24 18:36 | bug | First live purchase: the server could not save it (the payment functions had no write right on `entitlements`), so nobody who paid would have become Premium after the free week. Right granted in Supabase and in `db/schema.sql`, with a check. Also: a late retry from Paddle can no longer bring a canceled plan back, and a booked cancel says "ends", not "renews" | Matan | B-1154 #31 |
+| 2026-12-24 18:36 | feature | It is clear that you are Premium (v0.12.2): "You're Premium!" on the home screen right after paying, a gold Premium line there, a Premium screen with the plan and no prices, no second payment | Matan | B-1154 #31 |
 | 2026-12-24 18:06 | feature | Payments point at the live Paddle account (live client token and price ids), still only in a browser that opened `?paytest=1`, for a real test purchase before opening to everyone; version 0.12.1 | Matan | B-1152 |
 | 2026-12-23 21:02 | workflow | The game moves to https://tavichords.com/ on Cloudflare Pages: address on the share card, terms, about and docs; the old address sends players on, except a guest with saved progress | Matan | B-1152 |
 | 2026-12-19 01:15 | feature | TAVI logo moved from the home screen to the loading screen and the first-run welcome | Matan | B-1139 |
