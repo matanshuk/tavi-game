@@ -462,6 +462,12 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
 .premBuy button span{display:flex;flex-direction:column;align-items:center;gap:4px}
 .premBuy button small{opacity:.95}
 
+/* B-1154: the Premium player's own screen, and the medal on the home screen's Premium line */
+.premOn{display:grid;gap:8px;justify-items:center;text-align:center;width:min(100%,340px);margin:0 auto}.premOn p{margin:0}.premOn>button,.premOn>a{width:100%}
+.premMedal{height:64px;image-rendering:pixelated}.premYou{font:700 var(--fpH)/1.2 var(--pf);color:#7a2408}
+.premList{list-style:none;margin:0;padding:0;text-align:left;font:var(--fb)/1.4 var(--pf)}.premList li::before{content:'\2713';color:#2f7a2b;font-weight:700;margin-right:8px}
+.premStar{height:20px;image-rendering:pixelated;vertical-align:middle;margin-right:6px}
+@media (orientation:landscape) and (max-height:520px){.premOn{width:min(100%,600px);grid-template-columns:1fr 1fr;gap:6px 10px}.premOn>*{grid-column:1/-1}.premMedal{height:40px}.premList{display:none}.premOn>button.go{grid-column:1}.premOn>a{grid-column:2}}
 a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 /* B-1111 feedback, B-1104 players line */
 #playersLine{margin:2px 0 0;font-size:var(--fs)}
@@ -788,7 +794,7 @@ function cloudToken(){const s=cloudSess;if(!s)return Promise.resolve('');if(s.ex
   if(!r)return s.exp>cloudNow()?s.at:'';
   if(r.ok){const j=await r.json();cloudStore({...s,at:j.access_token,rt:j.refresh_token||s.rt,exp:cloudNow()+(+j.expires_in||3600)});return cloudSess.at;}
   if(r.status>=400&&r.status<500)cloudDrop();return '';}finally{cloudTokP=null;}})());}
-function cloudDrop(){premSt.on=false;premSt.founder=false;premSt.plan='';premSt.checked=false;cloudStore(null);cloudSt.user=null;cloudSt.admin=false;cloudSt.pulled=false;cloudSt.dirty=false;cloudSt.sync='';cloudChanged();}
+function cloudDrop(){premSt.on=false;premSt.founder=false;premSt.plan='';premSt.checked=false;premSt.ending=false;cloudStore(null);cloudSt.user=null;cloudSt.admin=false;cloudSt.pulled=false;cloudSt.dirty=false;cloudSt.sync='';cloudChanged();}
 // the implicit flow brings the tokens back in the page's #hash: read them and wipe the address bar
 function cloudReadHash(){const h=location.hash;if(!/[#&](access_token|error_description)=/.test('#'+h.replace(/^#/,'')))return false;
  const q=new URLSearchParams(h.replace(/^#/,''));try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
@@ -807,7 +813,8 @@ async function cloudAdminCheck(){cloudSt.admin=false;const t=await cloudToken();
 // signed in (or still signed in from before): who, whether admin, then the merge with the cloud copy
 async function cloudStart(){cloudSt.user=cloudSess&&cloudSess.user||null;cloudChanged();await cloudWho();if(!cloudSt.user)return;
  const ow=cloudOwner();if(ow&&ow!=cloudSt.user.id){try{for(const k of CLOUD_LOCAL)localStorage.removeItem(k);}catch(e){}cloudSetOwner('');location.reload();return;}// another account's progress is on this device (its session ended without a sign-out): start this account from its own cloud copy
- cloudChanged();await Promise.all([cloudAdminCheck(),cloudSync(),premCheck()]);cloudChanged();}
+ cloudChanged();await Promise.all([cloudAdminCheck(),cloudSync(),premCheck()]);cloudChanged();premCele();}
+function premCele(){if(document.documentElement.classList.contains('boot')){setTimeout(premCele,300);return;}if((prog.celeQ||[]).some(q=>q[0]=='prem')&&$('askO').hidden)celeShow();}// B-1154: bought on another device or in a closed tab: said on the home screen as soon as it is known
 // ---------- progress: pull, merge, apply, push ----------
 const cloudCopy=()=>({v:1,prog:JSON.parse(JSON.stringify(prog)),stats:JSON.parse(JSON.stringify(stats))});
 function cloudApply(m){for(const k of Object.keys(prog))delete prog[k];Object.assign(prog,JSON.parse(JSON.stringify(m.prog)));
@@ -879,7 +886,7 @@ const PAY=(typeof window!='undefined'&&window.__TAVI_PAY)||{mode:'test',env:'pro
  price:{monthly:'pri_01majgtf1k9nea3h0as11t65ac',lifetime:'pri_01majgvq027ctrg8ped8400w0f'},label:{monthly:'$4.99 a month',lifetime:'$19.99 once, forever'}};
 const payTest=(()=>{try{const q=new URLSearchParams(location.search).get('paytest');if(q=='1')localStorage.setItem('tavi-paytest','1');else if(q=='0')localStorage.removeItem('tavi-paytest');return localStorage.getItem('tavi-paytest')=='1';}catch(e){return false;}})();
 const PADDLE_JS='https://cdn.paddle.com/paddle/v2/paddle.js';
-const premSt={on:false,plan:'',status:'',exp:null,checked:false,msg:'',founder:false};
+const premSt={on:false,plan:'',status:'',exp:null,ending:false,checked:false,msg:'',founder:false};
 const payOn=()=>cloudOn()&&!!PAY.token&&!!PAY.price.monthly&&!!PAY.price.lifetime&&(PAY.mode=='live'||payTest);
 const premium=()=>!payOn()||premSt.on||trialLeft()>0;// access: everything while payments are off, once paid, and during the free week (B-1100)
 const FREE_CHAPTERS=3;// story chapters 1-3 are free
@@ -908,36 +915,40 @@ function offerDue(){if(!payOn()||premSt.on||!opt.onb||prog.offerDay==dayNum())re
  return '';}
 function offerMark(k,auto){prog.off=prog.off||{};prog.off[k]=1;if(auto)prog.offerDay=dayNum();saveProg();}
 function offerAuto(){const k=offerDue();if(!k)return false;premCtx={k:k=='boss3'?'boss3':k=='end'?'end':'day0'};offerMark(k=='day0'?'d0':k,true);openScr('premium');return true;}
-function trialShow(){const e=$('trialLine');if(!e)return;const t=premSt.on?'':trialLeft()>0?'Free Premium ends in '+fmtLeft(trialLeft()):'';e.textContent=t;e.hidden=!t;}
+// a real purchase (not an admin), and: is this account's state still unknown (signed in, the server has not answered yet)
+const premPaid=()=>payOn()&&premSt.on&&premSt.plan!='admin',premAsking=()=>payOn()&&!!cloudSess&&!premSt.checked;
+// B-1154: the gold line on the home screen: "Premium" once it is on, else the free week's countdown (not while the server is still being asked, so a paying player never sees a countdown)
+function trialShow(){const e=$('trialLine');if(!e)return;const on=payOn()&&premSt.on,t=on?'Premium':trialLeft()>0&&!premAsking()?'Free Premium ends in '+fmtLeft(trialLeft()):'';
+ e.replaceChildren(...(on?[premStar(),t]:[t]));e.classList.toggle('isPrem',on);e.hidden=!t;}
 function premTick(){trialShow();const a=$('premTrial');if(a&&trialLeft()>0)a.textContent='Your free Premium ends in '+fmtLeft(trialLeft());const b=$('premLaunch');if(b&&launchLeft()>0)b.textContent='Launch bonus ends in '+fmtLeft(launchLeft());}
 async function premCheck(){const t=await cloudToken();if(!t){premSt.on=false;return;}
  const r=await cloudReq('POST','/rest/v1/rpc/my_premium',{tok:t,body:{}});if(!r||!r.ok)return;// offline: keep what we knew
  let j={};try{j=await r.json()||{};}catch(e){}
- premSt.on=!!j.premium;premSt.plan=j.plan||'';premSt.status=j.status||'';premSt.exp=j.expires_at||null;premSt.checked=true;premSt.founder=!!j.founder;
- if(premSt.founder)badge('founder');trialShow();}// B-1100: the server says whether this account bought before LAUNCH_END; the badge follows
+ premSt.on=!!j.premium;premSt.plan=j.plan||'';premSt.status=j.status||'';premSt.exp=j.expires_at||null;premSt.ending=!!j.ending;premSt.checked=true;premSt.founder=!!j.founder;
+ if(premSt.on)premUnconfirmed=false;if(premSt.founder)badge('founder');if(premPaid())celeAdd('prem');trialShow();}// B-1100: the server says whether this account bought before LAUNCH_END; the badge follows
 let paddleP=null;
 function payLoad(){return paddleP||(paddleP=new Promise((res,rej)=>{if(window.Paddle)return res(window.Paddle);
   const s=document.createElement('script');s.src=PADDLE_JS;s.onload=()=>window.Paddle?res(window.Paddle):rej(new Error('paddle'));s.onerror=()=>rej(new Error('paddle'));document.head.append(s);})
  .then(P=>{if(PAY.env=='sandbox')P.Environment.set('sandbox');P.Initialize({token:PAY.token,eventCallback:payEvent});return P;})
  .catch(e=>{paddleP=null;throw e;}));}
-async function payBuy(plan){if(!payOn()||!PAY.price[plan])return;if(!cloudSt.user){cloudSignIn();return;}
+async function payBuy(plan){if(!payOn()||!PAY.price[plan]||premSt.on||premBusy)return;if(!cloudSt.user){cloudSignIn();return;}
  let P;try{P=await payLoad();}catch(e){premSt.msg='Could not open the checkout. Check your connection and try again.';cloudChanged();return;}
  P.Checkout.open({items:[{priceId:PAY.price[plan],quantity:1}],...(cloudSt.user.email?{customer:{email:cloudSt.user.email}}:{}),customData:{user_id:cloudSt.user.id}});}
 function payEvent(e){if(e&&e.name=='checkout.completed')premWait(e.data&&(e.data.transaction_id||e.data.id));}
 // B-1097: right after the payment the game tells the paddle-confirm function (the signed-in player's token and the transaction id); it checks the payment with Paddle and
 // writes the entitlement at once. Meanwhile the game asks the server every 0.5 s for 10 s, then every 2 s (the webhook is the fallback), and the Premium screen says "Unlocking...".
-let premBusy=false;
+let premBusy=false,premUnconfirmed=false;// premUnconfirmed: paid in this visit, but the server has not confirmed it yet
 async function premConfirm(txn){if(!txn)return false;// asks again (up to 4 times, 2 s apart) while Paddle has not finished the payment; a refusal (403) or a missing answer stops it
  for(let k=0;k<4&&!premSt.on;k++){if(k)await new Promise(r=>setTimeout(r,2000));const t=await cloudToken();if(!t)return false;
   const r=await cloudReq('POST','/functions/v1/paddle-confirm',{tok:t,body:{txn}});if(!r)return false;let j={};try{j=await r.json();}catch(e){}
   if(j.ok){await premCheck();return true;}if(!j.pending)return false;}
  return false;}
-async function premWait(txn){if(premBusy)return;premBusy=true;premSt.msg='Payment received. Unlocking Premium...';cloudChanged();
+async function premWait(txn){if(premBusy)return;premBusy=true;premSt.msg='Payment received. Unlocking Premium...';delete (prog.cele||{}).prem;cloudChanged();if(scrKey=='premium'&&!$('scr').hidden)openScr('premium');
  try{const cf=premConfirm(txn);
   for(let i=0;i<40;i++){if(i>0)await new Promise(r=>setTimeout(r,i<=20?500:2000));await premCheck();
-   if(premSt.on){premSt.msg='';try{window.Paddle&&window.Paddle.Checkout.close();}catch(e){}cloudChanged();if(scrKey=='premium')openScr('premium');return;}}
+   if(premSt.on){premSt.msg='';try{window.Paddle&&window.Paddle.Checkout.close();}catch(e){}cloudChanged();if(!playing())toMenu();return;}}// B-1154: home, where the "You're Premium!" celebration opens (87-celebrate.js)
   await cf;
-  premSt.msg='Payment received. Premium can take a minute: tap Restore purchases in Settings.';cloudChanged();}finally{premBusy=false;}}
+  premUnconfirmed=true;premSt.msg='Payment received. Premium can take a minute: tap Check again.';cloudChanged();}finally{premBusy=false;if(!premSt.on&&scrKey=='premium'&&!$('scr').hidden)openScr('premium');}}
 async function premRestore(){premSt.msg='Checking...';cloudChanged();await premCheck();premSt.msg=premSt.on?'Premium is active.':'No Premium found on this account.';cloudChanged();}
 
 // 20-audio.js (audio/input): Web Audio: the audio context, piano samples, note and noise voices, sound effects, volume and mute.
@@ -3440,6 +3451,7 @@ function celeAdd(key,n=0){if(!celeOn())return;prog.cele=prog.cele||{};prog.celeQ
 const celeTitleCase=s=>String(s||'').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
 // what a moment shows: the big line, the small line, a medal (1 bronze to 3 gold), the animation (buddy strip or the hero), whether it can be shared
 function celeInfo(key,n){
+ if(key=='prem')return {title:"You're Premium!",line:'Every chapter, world and challenge is open. Thank you!',medal:3,badge:premSt.founder?'founder':'',chest:1};// B-1154
  if(key[0]=='c'&&key[1]=='h'){const C=CHAPTERS[+key.slice(2)]||CHAPTERS[1],first=key=='ch1';return {title:first?'Your first boss!':'Boss beaten!',line:celeTitleCase(C.bossName)+(first?' is beaten.':' falls.'),medal:3,hero:1,share:1};}
  if(key[0]=='c')return {title:key=='c1000'?'1,000 chords!':key.slice(1)+' chords!',line:'You have played '+(+key.slice(1)).toLocaleString('en-US')+' chords. Keep going!',medal:key=='c100'?1:key=='c500'?2:3,chest:1,share:1};
  if(key.slice(0,2)=='sk')return {title:n+'-day streak!',line:'You played '+n+' days in a row. Your buddy is proud.',medal:n<7?1:n<14?2:3,buddy:'sb'+bStage(n)+'_cele',share:n==7};
@@ -3450,7 +3462,7 @@ function celeShow(then){
  const q=prog.celeQ||[];if(!q.length||$('menu').hidden||playing()){return false;}
  const [key,n]=q.shift();prog.cele=prog.cele||{};prog.cele[key]=1;saveProg();const i=celeInfo(key,n);
  $('celT').textContent=i.title;$('celS').textContent=i.line;const md=$('celM');md.textContent='';
- if(i.medal){const m=new Image();m.src=UIK[['','medal_bronze','medal_silver','medal_gold'][i.medal]]||'';m.alt='';md.append(m);}
+ if(i.medal){const m=new Image();m.src=(i.badge&&badgeIcon(i.badge))||UIK[['','medal_bronze','medal_silver','medal_gold'][i.medal]]||'';m.alt='';md.append(m);}
  const sh=$('celShare');sh.hidden=!i.share;sh.textContent='Share';sh.disabled=false;
  sh.onclick=()=>shareCard(key[0]=='c'&&key[1]=='h'?{...celeCardSpec(i),title:i.line,head:i.title.toUpperCase()}:celeCardSpec(i),sh);
  const c=$('celC'),x=c.getContext('2d');x.imageSmoothingEnabled=false;const t0=performance.now();let run=true;celeRun=i;
@@ -3578,7 +3590,7 @@ addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloud
 $('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
 $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.12.1 · 2f28f7e';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.12.2 · 1f087f1';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
 function openScr(k){scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',ear:'practice',onb:'settings',feedback:fbBack}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
@@ -3943,17 +3955,24 @@ function acctRows(){const rows=[el('div',{class:'lab'},'Account')];
 const TERMS_URL='terms.html',REFUNDS_URL='refunds.html';
 const premTag=()=>premium()?null:el('span',{class:'premTag'},'PREMIUM');// a small gold tag on what needs Premium
 function premPlanText(){if(!premSt.on)return 'Free';if(premSt.plan=='admin')return 'Premium (admin)';if(premSt.plan=='lifetime')return 'Premium, lifetime';
- const d=premSt.exp?new Date(premSt.exp).toLocaleDateString():'';return 'Premium, monthly'+(d?(premSt.status=='canceled'?' · ends '+d:' · renews '+d):'');}
+ const d=premSt.exp?new Date(premSt.exp).toLocaleDateString():'';return 'Premium, monthly'+(d?(premSt.status=='canceled'||premSt.ending?' · ends '+d:' · renews '+d):'');}
 function premRows(){return [el('p',{class:'note'},'Plan: '+premPlanText()),el('p',{class:'note',id:'premMsg'},premSt.msg),
  el('div',{class:'row'},premSt.on?el('a',{class:'ghost btnLink',href:'https://paddle.net',target:'_blank',rel:'noopener'},'Manage subscription'):btn('Get Premium',()=>openScr('premium'),'go'),btn('Restore purchases',premRestore))];}
 // B-1098 / B-1109 / B-1100: one Premium screen for every way in (a locked item, the free week, the chapter 3 high point, the end of the free week):
 // a headline for why it opened, a Free vs Premium table, the two prices (large), the launch bonus, "Continue free" (always), then the small print.
 const premHead=(t,sub,id)=>el('div',{class:'premHead'},el('b',{},t),sub?el('p',{id:id||null},sub):null);
 const priceOf=l=>{const m=/^(\S+)\s*(.*)$/.exec(l||'')||['',l||'',''];return [m[1],m[2]];};
+// B-1154: what a Premium player sees instead of the shop: the medal, the plan with its date, what is open, play. While a payment is being confirmed (or the server has not answered yet): one line and "Check again", no prices.
+const premStar=()=>el('img',{class:'premStar',src:UIK.medal_gold||'',alt:''}),premWaiting=()=>premBusy||premAsking()||premUnconfirmed;
+function premStatus(B){
+ if(!premSt.on){B.append(el('div',{class:'premOn'},el('p',{id:'premMsg'},premSt.msg||'Checking your Premium...'),premBusy?null:btn('Check again',premRestore,'go'),btn('Back to the menu',()=>toMenu())));return;}
+ B.append(el('div',{class:'premOn'},el('img',{class:'premMedal',src:premSt.founder?badgeIcon('founder'):UIK.medal_gold||'',alt:''}),premSt.founder?el('small',{},'Founder'):null,el('b',{class:'premYou'},"You're Premium!"),
+  el('p',{},premPlanText().replace(/^Premium\W*/,'').replace(/\)$/,'').replace(/^./,c=>c.toUpperCase())),
+  el('ul',{class:'premList'},...['All 7 chapters and bosses','All '+PWORLDS.length+' practice worlds','Daily run and Speed Climb'].map(t=>el('li',{},t))),
+  btn('Play',()=>$('contBtn').click(),'go'),premPaid()?el('a',{class:'ghost btnLink',href:'https://paddle.net',target:'_blank',rel:'noopener'},'Manage subscription'):null));}
 SCR.premium=B=>{$('scrT').textContent='Tavi Premium';const ctx=premCtx||premCtxLast||{};premCtx=null;premCtxLast=scrKey=='premium'?ctx:null;
- if(premSt.on||!payOn()){B.append(el('p',{class:'note'},payOn()?'Premium is active. Every world, chapter and challenge is open. Thank you!':'Everything is open.'));
-  if(premSt.founder)B.append(el('div',{class:'founder'},el('img',{src:badgeIcon('founder'),alt:''}),el('span',{},el('b',{},'Founder'),' You bought Premium in the launch weeks. Thank you for being here from the start!')));
-  B.append(btn('Play the story',()=>openScr('story'),'go'));return;}
+ if(!payOn()){B.append(el('p',{class:'note'},'Everything is open.'),btn('Play the story',()=>openScr('story'),'go'));return;}
+ if(premSt.on||premWaiting()){premStatus(B);return;}// B-1154: never the prices for someone who has paid
  const tl=trialLeft(),teaser=ctx.k=='boss3'||ctx.ch==4;if(teaser)offerMark('b3');
  // B-1129: two columns (why + table | the buy area) that sit side by side on short landscape screens, so the whole screen fits without scrolling
  const Bo=B,cA=el('div',{class:'premCol'}),cB=el('div',{class:'premCol premBuyCol'});Bo.append(el('div',{class:'premCols'},cA,cB));B=cA;
@@ -3978,7 +3997,7 @@ SCR.premium=B=>{$('scrT').textContent='Tavi Premium';const ctx=premCtx||premCtxL
  B.append(el('p',{class:'note',id:'premMsg'},premSt.msg));cA.append(el('p',{class:'note premFine'},'Under 18? Ask a parent. Paid via Paddle. ',lk(TERMS_URL,'Terms'),' · ',lk(REFUNDS_URL,'Refunds'),' · ',lk(ABOUT_URL,'About'),' · ',lk(PRIVACY_URL,'Privacy'),...(rs?[' · ',rs]:[])));};
 // the screens that show different things for a signed-in player or an admin are built again when that changes
 function cloudChanged(){const c=$('adminCard');if(c)c.hidden=!cloudAdmin();
- const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin()+'|'+premium();const pm=$('premMsg');if(pm)pm.textContent=premSt.msg;const was=cloudSt.sig;cloudSt.sig=sig;
+ const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin()+'|'+premium()+'|'+premSt.on+premSt.plan+premSt.ending+premAsking();const pm=$('premMsg');if(pm)pm.textContent=premSt.msg;const was=cloudSt.sig;cloudSt.sig=sig;
  const s=$('acctSync');if(s)s.textContent=syncText();
  if(sig!=was&&was!==''&&!$('scr').hidden&&!setOver&&(scrKey=='settings'||scrKey=='story'||scrKey=='premium'||scrKey=='practice'||scrKey=='chal')){const p=$('scr').querySelector('.panel'),y=p.scrollTop;openScr(scrKey);p.scrollTop=y;}}
 // B-1111: "Tell us what you think": one box, sent anonymously with a device code (nothing is sent for an empty box)

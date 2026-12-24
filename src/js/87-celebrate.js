@@ -5,6 +5,7 @@ function celeAdd(key,n=0){if(!celeOn())return;prog.cele=prog.cele||{};prog.celeQ
 const celeTitleCase=s=>String(s||'').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
 // what a moment shows: the big line, the small line, a medal (1 bronze to 3 gold), the animation (buddy strip or the hero), whether it can be shared
 function celeInfo(key,n){
+ if(key=='prem')return {title:"You're Premium!",line:'Every chapter, world and challenge is open. Thank you!',medal:3,badge:premSt.founder?'founder':'',chest:1};// B-1154
  if(key[0]=='c'&&key[1]=='h'){const C=CHAPTERS[+key.slice(2)]||CHAPTERS[1],first=key=='ch1';return {title:first?'Your first boss!':'Boss beaten!',line:celeTitleCase(C.bossName)+(first?' is beaten.':' falls.'),medal:3,hero:1,share:1};}
  if(key[0]=='c')return {title:key=='c1000'?'1,000 chords!':key.slice(1)+' chords!',line:'You have played '+(+key.slice(1)).toLocaleString('en-US')+' chords. Keep going!',medal:key=='c100'?1:key=='c500'?2:3,chest:1,share:1};
  if(key.slice(0,2)=='sk')return {title:n+'-day streak!',line:'You played '+n+' days in a row. Your buddy is proud.',medal:n<7?1:n<14?2:3,buddy:'sb'+bStage(n)+'_cele',share:n==7};
@@ -15,7 +16,7 @@ function celeShow(then){
  const q=prog.celeQ||[];if(!q.length||$('menu').hidden||playing()){return false;}
  const [key,n]=q.shift();prog.cele=prog.cele||{};prog.cele[key]=1;saveProg();const i=celeInfo(key,n);
  $('celT').textContent=i.title;$('celS').textContent=i.line;const md=$('celM');md.textContent='';
- if(i.medal){const m=new Image();m.src=UIK[['','medal_bronze','medal_silver','medal_gold'][i.medal]]||'';m.alt='';md.append(m);}
+ if(i.medal){const m=new Image();m.src=(i.badge&&badgeIcon(i.badge))||UIK[['','medal_bronze','medal_silver','medal_gold'][i.medal]]||'';m.alt='';md.append(m);}
  const sh=$('celShare');sh.hidden=!i.share;sh.textContent='Share';sh.disabled=false;
  sh.onclick=()=>shareCard(key[0]=='c'&&key[1]=='h'?{...celeCardSpec(i),title:i.line,head:i.title.toUpperCase()}:celeCardSpec(i),sh);
  const c=$('celC'),x=c.getContext('2d');x.imageSmoothingEnabled=false;const t0=performance.now();let run=true;celeRun=i;

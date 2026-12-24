@@ -1,5 +1,5 @@
 // check-paddle (B-1092): the paddle-webhook logic: signatures and how each Paddle event changes Premium. No network.
-import { verify, route, hmacHex } from '../../db/functions/paddle-webhook/logic.mjs';
+import { verify, route, hmacHex, notNewer } from '../../db/functions/paddle-webhook/logic.mjs';
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } };
 const S = 'pdl_ntfset_test_secret', U = '3f2b6c1e-8a4d-4c2e-9b1a-0d5e7f9a1b2c', now = 1797300000;
 const sign = async (raw, ts = now, sec = S) => `ts=${ts};h1=${await hmacHex(sec, ts + ':' + raw)}`;
@@ -37,6 +37,12 @@ a = route({ event_type: 'subscription.created', data: { id: 'sub_9', status: 'ac
 ok(a.row.purchased_at === '2026-12-21T08:00:00Z', 'monthly row carries the start time');
 a = route(sub('updated'));
 ok(!('purchased_at' in a.row), 'an event without a time does not overwrite the stored purchase time with null');
+// B-1154: a cancel booked for the end of the period; an immediate cancel ends now; late events are filtered by time
+a = route({ event_type: 'subscription.updated', data: { ...sub('updated').data, status: 'active', scheduled_change: { action: 'cancel', effective_at: '2027-01-14T00:00:00Z' } } });
+ok(a.row.status === 'active' && a.row.cancel_at === '2027-01-14T00:00:00Z' && route(sub('created')).row.cancel_at === null, 'cancel at period end: still active, marked as ending');
+a = route({ event_type: 'subscription.canceled', data: { ...sub('canceled').data, current_billing_period: null, canceled_at: '2026-12-24T17:00:00Z' } });
+ok(a.row.expires_at === '2026-12-24T17:00:00Z', 'immediate cancel: access ends at the cancel time');
+ok(decodeURIComponent(notNewer('2026-12-24T17:00:00Z')) === 'or=(event_at.is.null,event_at.lte."2026-12-24T17:00:00Z")', 'late event filter');
 ok(route({ event_type: 'customer.created', data: {} }).op === 'ignore', 'other events ignored');
 console.log(bad ? bad + ' paddle check(s) failed' : 'paddle webhook: signatures and events OK');
 process.exit(bad ? 1 : 0);

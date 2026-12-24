@@ -432,6 +432,12 @@ body:has(#pz:not([hidden])) #btns{z-index:30}/* B-1027: the button bar (with Set
 .premBuy button span{display:flex;flex-direction:column;align-items:center;gap:4px}
 .premBuy button small{opacity:.95}
 
+/* B-1154: the Premium player's own screen, and the medal on the home screen's Premium line */
+.premOn{display:grid;gap:8px;justify-items:center;text-align:center;width:min(100%,340px);margin:0 auto}.premOn p{margin:0}.premOn>button,.premOn>a{width:100%}
+.premMedal{height:64px;image-rendering:pixelated}.premYou{font:700 var(--fpH)/1.2 var(--pf);color:#7a2408}
+.premList{list-style:none;margin:0;padding:0;text-align:left;font:var(--fb)/1.4 var(--pf)}.premList li::before{content:'\2713';color:#2f7a2b;font-weight:700;margin-right:8px}
+.premStar{height:20px;image-rendering:pixelated;vertical-align:middle;margin-right:6px}
+@media (orientation:landscape) and (max-height:520px){.premOn{width:min(100%,600px);grid-template-columns:1fr 1fr;gap:6px 10px}.premOn>*{grid-column:1/-1}.premMedal{height:40px}.premList{display:none}.premOn>button.go{grid-column:1}.premOn>a{grid-column:2}}
 a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 /* B-1111 feedback, B-1104 players line */
 #playersLine{margin:2px 0 0;font-size:var(--fs)}

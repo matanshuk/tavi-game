@@ -10,6 +10,7 @@
 //  B-1109: the Free vs Premium table, Continue free on every Premium screen, one automatic offer a day, only back on the menu (never in a run), the day-0 offer after the first boss
 //  B-1100: the free week (7 days from prog.trial0, then locked, "Your free week is over"), its countdown on the home screen and the Premium screen, the launch bonus timer before and
 //          after LAUNCH_END, the Founder badge (the server's word), the paywall after boss 3 with the chapter 4 teaser (a note instead during the free week)
+//  B-1154: after paying: "You're Premium!" on the home screen, the Premium line there, a Premium screen without prices, no second payment, "ends" for a booked cancel
 //  B-1118: the weak-chord drill, Free practice and the first practice world stay free
 // Usage: node tests/browser/premium.js
 require('./guard');
@@ -19,6 +20,7 @@ const mock = require('./cloudMock');
 const URL = 'file://' + path.resolve(__dirname, '..', '..', 'index.html');
 const fails = [], errs = [];
 require('fs').mkdirSync(path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1098'), { recursive: true });require('fs').mkdirSync(path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1126'), { recursive: true });
+const SHOTS = path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1154'); require('fs').mkdirSync(SHOTS, { recursive: true });
 const ok = (c, msg) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails.push(msg); };
 const OPT = { input: 'keys', tier: 1, onb: true, tips: { off: 1 }, goal: 40 };// goal: the daily-goal question (B-1120) comes before the first offer, so these tests start with a goal chosen; firstrun.js checks the question
 const PAY = { mode: 'live', env: 'sandbox', token: 'test_token', price: { monthly: 'pri_month', lifetime: 'pri_life' }, label: { monthly: '$4.99 a month', lifetime: '$19.99 once, forever' } };
@@ -91,8 +93,9 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
 
   // ---- signed in, buys lifetime ----
   {
-    const S = await open(b, { session: true }), p = S.p;
-    await p.waitForFunction(() => __m.cloudSt.user, null, { timeout: 10000 });
+    // inside the free week, like a real first buyer (access was already open, so only the paid state changes)
+    const S = await open(b, { session: true }, { prog: { ...OLD(), trial0: Date.now() - DAY, off: { d0: 1 } } }), p = S.p; await p.evaluate(() => localStorage.setItem('tavi-cele', '1'));
+    await p.waitForFunction(() => __m.cloudSt.user && __m.premSt.checked, null, { timeout: 10000 });
     ok(S.reqs.some(r => r.path.startsWith('/rest/v1/rpc/my_premium')), 'signed in: Premium state asked from the server');
     await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(200);
     const t = await txt(p);
@@ -104,19 +107,28 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     S.o.confirm = { status: 200, body: { ok: true, plan: 'lifetime' }, premium: { premium: true, plan: 'lifetime', status: 'active' } };
     const t0 = Date.now(); S.o.premium = { premium: false };
     await p.evaluate(() => Paddle._cb({ name: 'checkout.completed', data: { transaction_id: 'txn_01hv8wptq8987qeqzq7xyl3bnb' } }));
-    ok(/Unlocking/.test(await p.evaluate(() => document.getElementById('premMsg').textContent)), 'checkout.completed: the Premium screen says "Unlocking..." at once');
-    await p.waitForFunction(() => __m.premium(), null, { timeout: 10000 });
+    ok(await p.evaluate(() => /Unlocking/.test(document.getElementById('premMsg').textContent) && !document.querySelector('.premBuy')), 'checkout.completed: the Premium screen says "Unlocking..." at once, without the prices');
+    await p.waitForFunction(() => __m.premSt.on, null, { timeout: 10000 });
     ok(Date.now() - t0 < 3000, 'checkout.completed: unlocked without a reload in ' + (Date.now() - t0) + ' ms');
     ok(S.confirms.length == 1 && S.confirms[0].body.txn == 'txn_01hv8wptq8987qeqzq7xyl3bnb' && /^Bearer \S+/.test(S.confirms[0].auth), 'B-1097: the game sent the transaction id to paddle-confirm with the player token: ' + JSON.stringify(S.confirms[0]));
-    await p.waitForTimeout(300);
-    ok(/Premium is active/.test(await txt(p)), 'Premium screen says it is active');
+    // B-1154: home, "You're Premium!", the gold Premium line, and no prices anywhere
+    await p.waitForFunction(() => !document.getElementById('celO').hidden, null, { timeout: 5000 });
+    ok(await p.textContent('#celT') == "You're Premium!" && await p.evaluate(() => !document.getElementById('menu').hidden), 'B-1154: after paying, the home screen opens "You\'re Premium!"');
+    await p.waitForTimeout(1200); await p.screenshot({ path: path.resolve(SHOTS, 'celebration.png') });
+    await p.click('#celGo'); await p.waitForTimeout(300);
+    ok(await p.textContent('#trialLine') == 'Premium', 'B-1154: the home screen says Premium');
+    await p.screenshot({ path: path.resolve(SHOTS, 'home.png') });
+    await p.click('#trialLine'); await p.waitForTimeout(300);
+    ok(/You're Premium!/.test(await txt(p)) && !/\$|Continue free|MONTHLY/.test(await txt(p)), 'B-1154: the Premium screen says it is on and shows no prices');
+    await p.evaluate(() => { Paddle.opened.length = 0; return __m.payBuy('monthly'); });
+    ok(await p.evaluate(() => !Paddle.opened.length), 'B-1154: a Premium player cannot pay twice');
     for (const c of LOCKED.slice(0, 1)) ok(!(await p.evaluate(c => __m.needsPremium(c) && !__m.premium(), c)), 'Premium: ' + JSON.stringify(c) + ' opens');
     await p.evaluate(() => __m.openScr('settings')); await p.waitForTimeout(300);
     ok(/Premium, lifetime/.test(await txt(p)) && /Restore purchases/.test(await txt(p)), 'Settings: plan shown with Restore purchases');
     // a refund: the server says no more Premium; Restore purchases locks again
     S.o.premium = { premium: false };
     await p.evaluate(() => __m.premRestore()); await p.waitForTimeout(300);
-    ok(await p.evaluate(() => !__m.premium()), 'after a refund, Restore purchases locks again');
+    ok(await p.evaluate(() => !__m.premSt.on), 'after a refund, Restore purchases locks again');
     await S.ctx.close();
   }
 
@@ -322,6 +334,18 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     ok(await p.evaluate(() => __m.offerDue()) == '', 'boss 3 inside the free week: no paywall offer is due');
     const msg = await p.evaluate(() => { const G = __m.G; G.mode = 'story'; G.chap = __m.CH ? { n: 3, title: '', ...{} } : { n: 3 }; G.tier = 1; G.stats = { ok: 10, miss: 0 }; G.score = 100; G.run = {}; try { __m.endPanel('100'); } catch (e) { return 'ERR ' + e.message; } return document.getElementById('oX').textContent; });
     ok(/Chapter 4 is in your free week: \d+d \d+h left\./.test(msg), 'boss 3 inside the free week: "Chapter 4 is in your free week: N days left" on the results: ' + String(msg).slice(0, 120));
+    await S.ctx.close();
+  }
+
+  // ---- B-1154: the Premium player's screen and home line fit without scrolling; a booked cancel says "ends", not "renews" ----
+  for (const [w, h] of [[1280, 720], [960, 640], [844, 390], [667, 375], [430, 932], [375, 667], [320, 568]]) {
+    const S = await open(b, { session: true, premium: { premium: true, plan: 'monthly', status: 'active', ending: w == 320, expires_at: '2027-01-24T16:24:19Z', founder: true } }, { vw: w, vh: h, prog: { ...OLD(), trial0: Date.now() - DAY, off: { d0: 1 } } }), p = S.p;
+    await p.waitForFunction(() => __m.premSt.on, null, { timeout: 10000 }); await p.evaluate(() => __m.toMenu()); await p.waitForTimeout(400);
+    const fits = sel => p.evaluate(s => { const q = document.querySelector(s); return q.scrollHeight <= q.clientHeight + 1 && q.scrollWidth <= q.clientWidth + 1; }, sel);
+    ok(await p.textContent('#trialLine') == 'Premium' && await fits('#menu .panel'), 'B-1154 ' + w + 'x' + h + ': the home screen says Premium and fits');
+    await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(300);
+    ok(await fits('#scr .panel') && (w == 320 ? / ends /.test(await txt(p)) : / renews /.test(await txt(p))), 'B-1154 ' + w + 'x' + h + ': the Premium screen fits, with the right date line');
+    await p.screenshot({ path: path.resolve(SHOTS, 'premium-' + w + 'x' + h + '.png') });
     await S.ctx.close();
   }
 

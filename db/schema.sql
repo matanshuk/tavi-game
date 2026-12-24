@@ -220,6 +220,9 @@ drop policy if exists entitlements_select on public.entitlements;
 create policy entitlements_select on public.entitlements for select to authenticated using (user_id = auth.uid());
 revoke all on public.entitlements from anon, authenticated;
 grant select on public.entitlements to authenticated;
+grant select, insert, update on public.entitlements to service_role;   -- B-1154: spelled out, because this project does not give new tables to the service role by default (the first live purchase failed on it)
+alter table public.entitlements add column if not exists event_at timestamptz;    -- B-1154: when Paddle's last applied event happened; an older event that arrives late (a retry) never overwrites a newer one
+alter table public.entitlements add column if not exists cancel_at timestamptz;   -- B-1154: the player asked to cancel at the end of the period: still active until then, will not renew
 
 -- B-1100 Founder: whoever bought Premium (either plan) before the launch bonus ended is a Founder, for good (even after a cancel; not after a refund).
 -- The decision is made here, on the server, from the purchase time: purchased_at is Paddle's own time (the webhook and paddle-confirm fill it); rows without it use created_at.
@@ -242,7 +245,7 @@ create or replace function public.my_premium() returns jsonb
 language sql security definer stable set search_path = public as $$
   select case when public.is_admin() then jsonb_build_object('premium', true, 'plan', 'admin', 'founder', false)
   else coalesce((
-    select jsonb_build_object('premium', true, 'plan', e.plan, 'status', e.status, 'expires_at', e.expires_at, 'founder', public.is_founder(auth.uid()))
+    select jsonb_build_object('premium', true, 'plan', e.plan, 'status', e.status, 'expires_at', e.expires_at, 'ending', e.cancel_at is not null, 'founder', public.is_founder(auth.uid()))
     from public.entitlements e
     where e.user_id = auth.uid() and e.product = 'premium' and e.status <> 'revoked'
       and (e.status in ('active', 'trialing', 'past_due') or e.expires_at > now())

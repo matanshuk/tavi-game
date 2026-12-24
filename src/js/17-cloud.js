@@ -38,7 +38,7 @@ function cloudToken(){const s=cloudSess;if(!s)return Promise.resolve('');if(s.ex
   if(!r)return s.exp>cloudNow()?s.at:'';
   if(r.ok){const j=await r.json();cloudStore({...s,at:j.access_token,rt:j.refresh_token||s.rt,exp:cloudNow()+(+j.expires_in||3600)});return cloudSess.at;}
   if(r.status>=400&&r.status<500)cloudDrop();return '';}finally{cloudTokP=null;}})());}
-function cloudDrop(){premSt.on=false;premSt.founder=false;premSt.plan='';premSt.checked=false;cloudStore(null);cloudSt.user=null;cloudSt.admin=false;cloudSt.pulled=false;cloudSt.dirty=false;cloudSt.sync='';cloudChanged();}
+function cloudDrop(){premSt.on=false;premSt.founder=false;premSt.plan='';premSt.checked=false;premSt.ending=false;cloudStore(null);cloudSt.user=null;cloudSt.admin=false;cloudSt.pulled=false;cloudSt.dirty=false;cloudSt.sync='';cloudChanged();}
 // the implicit flow brings the tokens back in the page's #hash: read them and wipe the address bar
 function cloudReadHash(){const h=location.hash;if(!/[#&](access_token|error_description)=/.test('#'+h.replace(/^#/,'')))return false;
  const q=new URLSearchParams(h.replace(/^#/,''));try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
@@ -57,7 +57,8 @@ async function cloudAdminCheck(){cloudSt.admin=false;const t=await cloudToken();
 // signed in (or still signed in from before): who, whether admin, then the merge with the cloud copy
 async function cloudStart(){cloudSt.user=cloudSess&&cloudSess.user||null;cloudChanged();await cloudWho();if(!cloudSt.user)return;
  const ow=cloudOwner();if(ow&&ow!=cloudSt.user.id){try{for(const k of CLOUD_LOCAL)localStorage.removeItem(k);}catch(e){}cloudSetOwner('');location.reload();return;}// another account's progress is on this device (its session ended without a sign-out): start this account from its own cloud copy
- cloudChanged();await Promise.all([cloudAdminCheck(),cloudSync(),premCheck()]);cloudChanged();}
+ cloudChanged();await Promise.all([cloudAdminCheck(),cloudSync(),premCheck()]);cloudChanged();premCele();}
+function premCele(){if(document.documentElement.classList.contains('boot')){setTimeout(premCele,300);return;}if((prog.celeQ||[]).some(q=>q[0]=='prem')&&$('askO').hidden)celeShow();}// B-1154: bought on another device or in a closed tab: said on the home screen as soon as it is known
 // ---------- progress: pull, merge, apply, push ----------
 const cloudCopy=()=>({v:1,prog:JSON.parse(JSON.stringify(prog)),stats:JSON.parse(JSON.stringify(stats))});
 function cloudApply(m){for(const k of Object.keys(prog))delete prog[k];Object.assign(prog,JSON.parse(JSON.stringify(m.prog)));
@@ -129,7 +130,7 @@ const PAY=(typeof window!='undefined'&&window.__TAVI_PAY)||{mode:'test',env:'pro
  price:{monthly:'pri_01majgtf1k9nea3h0as11t65ac',lifetime:'pri_01majgvq027ctrg8ped8400w0f'},label:{monthly:'$4.99 a month',lifetime:'$19.99 once, forever'}};
 const payTest=(()=>{try{const q=new URLSearchParams(location.search).get('paytest');if(q=='1')localStorage.setItem('tavi-paytest','1');else if(q=='0')localStorage.removeItem('tavi-paytest');return localStorage.getItem('tavi-paytest')=='1';}catch(e){return false;}})();
 const PADDLE_JS='https://cdn.paddle.com/paddle/v2/paddle.js';
-const premSt={on:false,plan:'',status:'',exp:null,checked:false,msg:'',founder:false};
+const premSt={on:false,plan:'',status:'',exp:null,ending:false,checked:false,msg:'',founder:false};
 const payOn=()=>cloudOn()&&!!PAY.token&&!!PAY.price.monthly&&!!PAY.price.lifetime&&(PAY.mode=='live'||payTest);
 const premium=()=>!payOn()||premSt.on||trialLeft()>0;// access: everything while payments are off, once paid, and during the free week (B-1100)
 const FREE_CHAPTERS=3;// story chapters 1-3 are free
@@ -158,35 +159,39 @@ function offerDue(){if(!payOn()||premSt.on||!opt.onb||prog.offerDay==dayNum())re
  return '';}
 function offerMark(k,auto){prog.off=prog.off||{};prog.off[k]=1;if(auto)prog.offerDay=dayNum();saveProg();}
 function offerAuto(){const k=offerDue();if(!k)return false;premCtx={k:k=='boss3'?'boss3':k=='end'?'end':'day0'};offerMark(k=='day0'?'d0':k,true);openScr('premium');return true;}
-function trialShow(){const e=$('trialLine');if(!e)return;const t=premSt.on?'':trialLeft()>0?'Free Premium ends in '+fmtLeft(trialLeft()):'';e.textContent=t;e.hidden=!t;}
+// a real purchase (not an admin), and: is this account's state still unknown (signed in, the server has not answered yet)
+const premPaid=()=>payOn()&&premSt.on&&premSt.plan!='admin',premAsking=()=>payOn()&&!!cloudSess&&!premSt.checked;
+// B-1154: the gold line on the home screen: "Premium" once it is on, else the free week's countdown (not while the server is still being asked, so a paying player never sees a countdown)
+function trialShow(){const e=$('trialLine');if(!e)return;const on=payOn()&&premSt.on,t=on?'Premium':trialLeft()>0&&!premAsking()?'Free Premium ends in '+fmtLeft(trialLeft()):'';
+ e.replaceChildren(...(on?[premStar(),t]:[t]));e.classList.toggle('isPrem',on);e.hidden=!t;}
 function premTick(){trialShow();const a=$('premTrial');if(a&&trialLeft()>0)a.textContent='Your free Premium ends in '+fmtLeft(trialLeft());const b=$('premLaunch');if(b&&launchLeft()>0)b.textContent='Launch bonus ends in '+fmtLeft(launchLeft());}
 async function premCheck(){const t=await cloudToken();if(!t){premSt.on=false;return;}
  const r=await cloudReq('POST','/rest/v1/rpc/my_premium',{tok:t,body:{}});if(!r||!r.ok)return;// offline: keep what we knew
  let j={};try{j=await r.json()||{};}catch(e){}
- premSt.on=!!j.premium;premSt.plan=j.plan||'';premSt.status=j.status||'';premSt.exp=j.expires_at||null;premSt.checked=true;premSt.founder=!!j.founder;
- if(premSt.founder)badge('founder');trialShow();}// B-1100: the server says whether this account bought before LAUNCH_END; the badge follows
+ premSt.on=!!j.premium;premSt.plan=j.plan||'';premSt.status=j.status||'';premSt.exp=j.expires_at||null;premSt.ending=!!j.ending;premSt.checked=true;premSt.founder=!!j.founder;
+ if(premSt.on)premUnconfirmed=false;if(premSt.founder)badge('founder');if(premPaid())celeAdd('prem');trialShow();}// B-1100: the server says whether this account bought before LAUNCH_END; the badge follows
 let paddleP=null;
 function payLoad(){return paddleP||(paddleP=new Promise((res,rej)=>{if(window.Paddle)return res(window.Paddle);
   const s=document.createElement('script');s.src=PADDLE_JS;s.onload=()=>window.Paddle?res(window.Paddle):rej(new Error('paddle'));s.onerror=()=>rej(new Error('paddle'));document.head.append(s);})
  .then(P=>{if(PAY.env=='sandbox')P.Environment.set('sandbox');P.Initialize({token:PAY.token,eventCallback:payEvent});return P;})
  .catch(e=>{paddleP=null;throw e;}));}
-async function payBuy(plan){if(!payOn()||!PAY.price[plan])return;if(!cloudSt.user){cloudSignIn();return;}
+async function payBuy(plan){if(!payOn()||!PAY.price[plan]||premSt.on||premBusy)return;if(!cloudSt.user){cloudSignIn();return;}
  let P;try{P=await payLoad();}catch(e){premSt.msg='Could not open the checkout. Check your connection and try again.';cloudChanged();return;}
  P.Checkout.open({items:[{priceId:PAY.price[plan],quantity:1}],...(cloudSt.user.email?{customer:{email:cloudSt.user.email}}:{}),customData:{user_id:cloudSt.user.id}});}
 function payEvent(e){if(e&&e.name=='checkout.completed')premWait(e.data&&(e.data.transaction_id||e.data.id));}
 // B-1097: right after the payment the game tells the paddle-confirm function (the signed-in player's token and the transaction id); it checks the payment with Paddle and
 // writes the entitlement at once. Meanwhile the game asks the server every 0.5 s for 10 s, then every 2 s (the webhook is the fallback), and the Premium screen says "Unlocking...".
-let premBusy=false;
+let premBusy=false,premUnconfirmed=false;// premUnconfirmed: paid in this visit, but the server has not confirmed it yet
 async function premConfirm(txn){if(!txn)return false;// asks again (up to 4 times, 2 s apart) while Paddle has not finished the payment; a refusal (403) or a missing answer stops it
  for(let k=0;k<4&&!premSt.on;k++){if(k)await new Promise(r=>setTimeout(r,2000));const t=await cloudToken();if(!t)return false;
   const r=await cloudReq('POST','/functions/v1/paddle-confirm',{tok:t,body:{txn}});if(!r)return false;let j={};try{j=await r.json();}catch(e){}
   if(j.ok){await premCheck();return true;}if(!j.pending)return false;}
  return false;}
-async function premWait(txn){if(premBusy)return;premBusy=true;premSt.msg='Payment received. Unlocking Premium...';cloudChanged();
+async function premWait(txn){if(premBusy)return;premBusy=true;premSt.msg='Payment received. Unlocking Premium...';delete (prog.cele||{}).prem;cloudChanged();if(scrKey=='premium'&&!$('scr').hidden)openScr('premium');
  try{const cf=premConfirm(txn);
   for(let i=0;i<40;i++){if(i>0)await new Promise(r=>setTimeout(r,i<=20?500:2000));await premCheck();
-   if(premSt.on){premSt.msg='';try{window.Paddle&&window.Paddle.Checkout.close();}catch(e){}cloudChanged();if(scrKey=='premium')openScr('premium');return;}}
+   if(premSt.on){premSt.msg='';try{window.Paddle&&window.Paddle.Checkout.close();}catch(e){}cloudChanged();if(!playing())toMenu();return;}}// B-1154: home, where the "You're Premium!" celebration opens (87-celebrate.js)
   await cf;
-  premSt.msg='Payment received. Premium can take a minute: tap Restore purchases in Settings.';cloudChanged();}finally{premBusy=false;}}
+  premUnconfirmed=true;premSt.msg='Payment received. Premium can take a minute: tap Check again.';cloudChanged();}finally{premBusy=false;if(!premSt.on&&scrKey=='premium'&&!$('scr').hidden)openScr('premium');}}
 async function premRestore(){premSt.msg='Checking...';cloudChanged();await premCheck();premSt.msg=premSt.on?'Premium is active.':'No Premium found on this account.';cloudChanged();}
 
