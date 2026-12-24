@@ -7,7 +7,7 @@ const path=require('path');
 const ios=require('./ios');
 // B-32: every menu must fit both ways round on a phone: portrait 320-430 wide, landscape 568x320 to 932x430
 const ONLY=(process.env.LAYOUT_ONLY||'').split(',').filter(Boolean);// LAYOUT_ONLY=375x667,320x568 runs just those sizes (quick iteration)
-const SIZES0=[[320,568],[375,667],[430,932],[844,390],[667,375],[568,320],[932,430],[1280,720],[768,1024],[1024,768],[1180,820]];// B-1028: the iPad sizes too
+const SIZES0=[[320,568],[375,667],[430,932],[844,390],[667,375],[568,320],[932,430],[1280,720],[768,1024],[1024,768],[1180,820],[960,640]];// B-1028: the iPad sizes too; B-1155: a small browser window
 // Playwright's WebKit on Windows has no Web Audio (AudioContext is undefined), so a run can't start there: the screens that need a run are skipped
 const SIZES=ONLY.length?SIZES0.filter(([w,h])=>ONLY.includes(w+'x'+h)):SIZES0;
 const BIGSIZES0=[[320,568],[375,667],[430,932],[667,375],[844,390],[1280,720]];// B-1128: every screen again with Settings > Text size: Large
@@ -21,6 +21,7 @@ const SCREENS=[
   ['menu (Continue: a long label, today\'s goal)',()=>{__m.prog.played=true;__m.prog.told={1:1};__m.prog.ch={1:{1:{stars:2}},2:{1:{stars:2}},3:{1:{stars:2}},4:{1:{stars:2}},5:{1:{stars:2}},6:{1:{stars:2}}};__m.prog.sc={7:3};const d=Math.floor(Date.now()/86400000);__m.prog.days={[d]:{n:12,ok:10,cpm:5},[d-1]:{n:99,ok:99,cpm:5}};__m.toMenu();}],
   ['menu (Add to home screen card)',()=>{__m.prog.days={1:{n:5,ok:5,cpm:1},2:{n:5,ok:5,cpm:1}};__m.a2hEvt=null;__m.toMenu();const c=document.getElementById('a2h');if(c.hidden){c.hidden=false;document.getElementById('a2hS').textContent='Tap the Share button, then "Add to Home Screen".';c.dataset.k='ios';document.getElementById('a2hGo').hidden=true;}}],
   ['menu (Add to home screen card, Android)',()=>{__m.prog.days={1:{n:5,ok:5,cpm:1},2:{n:5,ok:5,cpm:1}};__m.toMenu();const c=document.getElementById('a2h');c.hidden=false;document.getElementById('a2hS').textContent='It opens like an app, full screen, one tap from your home screen.';c.dataset.k='android';document.getElementById('a2hGo').hidden=false;}],
+  ['menu (free-week line and the feedback button)',()=>{__m.toMenu();document.getElementById('fbHome').hidden=false;const t=document.getElementById('trialLine');t.hidden=false;t.textContent='Free Premium ends in 6 d 23 h';}],// B-1155: both show only with the cloud on
   ['story map',()=>__m.openScr('story')],
   ['story map info',()=>{__m.openScr('story');document.querySelector('.jmap .nd:not([disabled])').click();}],
   ['practice',()=>{__m.openScr('practice');document.querySelectorAll('.more').forEach(m=>m.hidden=false);}],
@@ -55,7 +56,8 @@ function menuExtras(){
     const rg=document.createRange();rg.selectNodeContents(kv);if(new Set([...rg.getClientRects()].map(x=>Math.round(x.top/4))).size>1)out.push(['#hubInfo .kv','setting "'+kv.textContent+'" wraps']);}
   const above=r(sub).top-r(logo).bottom,below=r(hot).top-r(sub).bottom;
   // B-1119: a short portrait phone (and, B-1126, a sideways phone under 340 px tall) drops the tagline so Continue and the five cards stay on one screen
-  if(getComputedStyle(sub).display=='none'){if(!(innerHeight>innerWidth&&innerHeight<=740||innerWidth>innerHeight&&(innerHeight<=340||innerHeight>520&&innerHeight<=740)))out.push(['#menu .sub','tagline hidden on a screen that has room for it']);}
+  if(sub.hidden){if(!/Today/.test(info.textContent))out.push(['#menu .sub','B-1151: tagline hidden from a player who has not started']);}
+  else if(getComputedStyle(sub).display=='none'){if(!(innerHeight>innerWidth&&innerHeight<=740||innerWidth>innerHeight&&(innerHeight<=340||innerHeight>520&&innerHeight<=740)))out.push(['#menu .sub','tagline hidden on a screen that has room for it']);}
   else if(getComputedStyle(logo).display!='none'&&!(innerWidth>innerHeight&&innerHeight<=820&&innerWidth>=760||innerWidth>innerHeight&&innerHeight<=520)&&Math.abs(above-below)>6)out.push(['#menu .sub','tagline not centred between logo and Story button (above '+Math.round(above)+'px, below '+Math.round(below)+'px)']);
   const b=hot.querySelector('b'),s0=hot.querySelector('small'),s=s0&&!s0.hidden?s0:null,im=hot.querySelector('img');// B-1119: the wide gold card is Continue (a subtitle: where), or "Start your adventure" / "Story complete"
   const mid=e=>r(e).top+r(e).height/2,bs=r(b).top,ss=s?r(s).bottom:r(b).bottom,cy=(bs+ss)/2;
@@ -65,8 +67,8 @@ function menuExtras(){
   { const q=r(hot); for(const e of [b,s].filter(Boolean)){const t=r(e); if(t.left<q.left+6||t.right>q.right-6||t.bottom>q.bottom-6)out.push(['.card.hot','"'+e.textContent+'" touches the edge of the Continue button']);} }
   // the home screen has to show every card without scrolling (B-1119: six cards)
   { const pn=document.querySelector('#menu .panel'); if(innerHeight>innerWidth&&pn.scrollHeight>pn.clientHeight+4&&!document.getElementById('a2h').offsetParent)out.push(['#menu .panel','the home screen scrolls ('+pn.scrollHeight+' > '+pn.clientHeight+') in portrait']); }
-  // B-1046: in portrait the label of a small card keeps a visible gap above the bottom bevel of the plank art (the art is thicker than the CSS border, so measure from the outer edge: at least 18 px)
-  if(innerHeight>innerWidth)for(const cd of document.querySelectorAll('#menu .card:not(.hot):not([hidden])')){const bb=cd.querySelector('b');if(bb&&r(cd).bottom-r(bb).bottom<18)out.push(['#menu .card','label "'+bb.textContent+'" is only '+Math.round(r(cd).bottom-r(bb).bottom)+' px above the card bottom (need 18)']);}
+  // B-1046: in portrait the label of a small card keeps a visible gap above the bottom bevel of the plank art (measured from the outer edge: at least 14 px; 18 until B-1148 evened out the button art)
+  if(innerHeight>innerWidth)for(const cd of document.querySelectorAll('#menu .card:not(.hot):not([hidden])')){const bb=cd.querySelector('b');if(bb&&r(cd).bottom-r(bb).bottom<14)out.push(['#menu .card','label "'+bb.textContent+'" is only '+Math.round(r(cd).bottom-r(bb).bottom)+' px above the card bottom (need 14)']);}
   // B-1046: the Test build button in Settings is checked by the general text-fit rules (one line at 320)
   if(/browser will ask/i.test(document.getElementById('menu').textContent))out.push(['#menu','"Your browser will ask" line is still there']);
   if(document.querySelector('#menu .midiBtn,#menu .midiNote,#midiBtn'))out.push(['#menu','B-1013: the MIDI button must be only in Settings']);
@@ -189,13 +191,14 @@ function inspect(PAD,ART){
       const art=box.matches('button')&&getComputedStyle(box).borderImageSource!='none'&&box.getBoundingClientRect().width>=160?ART:0,PX=PAD+art;
       const bad=[];if(dl<PX-.5)bad.push('left '+dl.toFixed(1)+(art?', art needs '+PX:''));if(dr<PX-.5)bad.push('right '+dr.toFixed(1)+(art?', art needs '+PX:''));
       if(!panel&&dt<PAD-.5)bad.push('top '+dt.toFixed(1));if(!panel&&db<PAD-.5)bad.push('bottom '+db.toFixed(1));
-      // plank art (btn_*_normal.png, 96x32 px, slice 5 stretched into the border width): measured insets of the corner ornaments and the bottom bevel
+      // plank art (btn_*_normal.png, 96x30 px after build.py evens it out, slice 5 stretched into the border width): measured insets of the corner ornaments and the bottom bevel
       if(box.matches('.lvl')){const R=box.getBoundingClientRect(),bw=parseFloat(getComputedStyle(box).borderLeftWidth),cw=R.width-2*bw,chh=R.height-2*bw,CLR=8;
-        const bb=bt_,lx=bw+7/86*cw+CLR,tp=bw+2/22*chh+CLR,bt=bw+5/22*chh+CLR;
+        const bb=bt_,lx=bw+7/86*cw+CLR,tp=bw+3/20*chh+CLR,bt=tp;
         if(l-R.left<lx-.5)bad.push('left '+(l-R.left).toFixed(1)+' < ornament '+lx.toFixed(0));
         if(R.right-r<lx-.5)bad.push('right '+(R.right-r).toFixed(1)+' < ornament '+lx.toFixed(0));
         if(t-R.top<tp-.5)bad.push('top '+(t-R.top).toFixed(1)+' < '+tp.toFixed(0));
         if(R.bottom-bb<bt-.5)bad.push('bottom '+(R.bottom-bb).toFixed(1)+' < bevel '+bt.toFixed(0));}
+      if(box.matches('#fbHome,#trialLine'))bad.length=0;// B-1155: small side buttons by design: onArt.js keeps their text off the frame
       if(bad.length)add(n.parentElement,'text too close to the edge of '+name(box)+' ('+bad.join(', ')+' px)');
     }
   }
@@ -256,7 +259,10 @@ function typeExtras(){
         for(const [sel,msg] of await p.evaluate('('+inspect.toString()+')('+PAD+','+ART+')'))bad.push([nm,SZ,sel,msg]);
         for(const [sel,msg] of await p.evaluate('('+titleExtras.toString()+')()'))bad.push([nm,SZ,sel,msg]);
         for(const [sel,msg] of await p.evaluate('('+typeExtras.toString()+')()'))bad.push([nm,SZ,sel,msg]);// B-1124/B-1125/B-1126: type scale, size, contrast
+        for(const [sel,msg] of await p.evaluate('('+require('./centre').toString()+')()'))bad.push([nm,SZ,sel,msg]);// B-1148: text in the middle of its button
+        for(const [sel,msg] of await p.evaluate('('+require('./onArt').toString()+')()'))bad.push([nm,SZ,sel,msg]);// B-1155: text clear of the button art
         if(nm=='story map')for(const [sel,msg] of await p.evaluate('('+mapExtras.toString()+')()'))bad.push([nm,SZ,sel,msg]);
+        if(nm.startsWith('results'))for(const m of await p.evaluate(()=>{const B=document.getElementById('oBd').getBoundingClientRect();return [...document.querySelectorAll('#oBd *')].filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return r.top<B.top-1||r.bottom>B.bottom+1;}).map(e=>e.tagName+' "'+e.textContent.slice(0,24)+'"');}))bad.push([nm,SZ,'#oBd',m+' sticks out of the results board']);// B-1155
         if(nm.startsWith('results')){const rb=await p.evaluate(()=>['bRetry','bMenu'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return Math.round(r.width);}));// B-1028: the results buttons keep their normal size
           if(rb.some(x=>x>300))bad.push([nm,SZ,'#bRetry,#bMenu','results buttons stretch ('+rb.join(' / ')+' px wide, max 300)']);
           const xb=await p.evaluate(()=>[...document.querySelectorAll('#oX>button')].map(b=>Math.round(b.getBoundingClientRect().width)));// the extra buttons inside the results panel

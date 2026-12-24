@@ -17,6 +17,7 @@ require('./guard');
 const path = require('path');
 const { chromium } = require('playwright');
 const mock = require('./cloudMock');
+const onArt = require('./onArt');
 const URL = 'file://' + path.resolve(__dirname, '..', '..', 'index.html');
 const fails = [], errs = [];
 require('fs').mkdirSync(path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1098'), { recursive: true });require('fs').mkdirSync(path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1126'), { recursive: true });
@@ -27,6 +28,7 @@ const PAY = { mode: 'live', env: 'sandbox', token: 'test_token', price: { monthl
 // a fake Paddle.js: records Checkout.open and lets the test fire checkout.completed
 const FAKE_PADDLE = `window.Paddle={_cb:null,opened:[],Environment:{set(e){Paddle.env=e;}},Initialize(o){Paddle.token=o.token;Paddle._cb=o.eventCallback;},Checkout:{open(o){Paddle.opened.push(o);},close(){Paddle.closed=true;}}};`;
 const DAY = 86400000;
+const offFrame = async (p, what) => { const art = await p.evaluate(onArt); ok(!art.length, 'button art, ' + what + ': every text stays off the frame of its button' + (art.length ? ': ' + art.map(x => x.join(' ')).join(' | ') : '')); };// B-1155
 // prog on the device: by default the free week is long over (so the locks are tested); {trial0: Date.now()} starts it now; null leaves a brand new player
 const OLD = () => ({ trial0: Date.now() - 30 * DAY, lk: 1, played: true, tot: 50 });
 // screen sizes run three at a time, so the whole file stays well inside the guard's time limit
@@ -345,8 +347,10 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     await p.waitForFunction(() => __m.premSt.on, null, { timeout: 10000 }); await p.evaluate(() => __m.toMenu()); await p.waitForTimeout(400);
     const fits = sel => p.evaluate(s => { const q = document.querySelector(s); return q.scrollHeight <= q.clientHeight + 1 && q.scrollWidth <= q.clientWidth + 1; }, sel);
     ok(await p.textContent('#trialLine') == 'Premium' && await fits('#menu .panel'), 'B-1154 ' + w + 'x' + h + ': the home screen says Premium and fits');
+    await offFrame(p, 'home of a Premium player ' + w + 'x' + h);
     await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(300);
     ok(await fits('#scr .panel') && (w == 320 ? / ends /.test(await txt(p)) : / renews /.test(await txt(p))), 'B-1154 ' + w + 'x' + h + ': the Premium screen fits, with the right date line');
+    await offFrame(p, 'Premium bought ' + w + 'x' + h);
     await p.screenshot({ path: path.resolve(SHOTS, 'premium-' + w + 'x' + h + '.png') });
     await S.ctx.close();
   });
@@ -375,6 +379,7 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
       const hm = await p.evaluate(() => { const pn = document.querySelector('#menu .panel'); return { vis: !document.getElementById('menu').hidden, sh: pn.scrollHeight, ch: pn.clientHeight }; });
       ok(!hm.vis || hm.sh <= hm.ch + 1, 'no scroll ' + w + 'x' + h + ' (' + what + '): the home screen fits (' + hm.sh + ' <= ' + hm.ch + ')');
       await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(400);
+      await offFrame(p, 'Premium ' + w + 'x' + h + ' (' + what + ')');
       const pm = await p.evaluate(() => { const pn = document.querySelector('#scr .panel'); return { sh: pn.scrollHeight, ch: pn.clientHeight, t: document.getElementById('scrT').textContent }; });
       ok(pm.t == 'Tavi Premium' && pm.sh <= pm.ch + 1, 'no scroll ' + w + 'x' + h + ' (' + what + '): the Premium screen fits (' + pm.sh + ' <= ' + pm.ch + ')');
       if (what == 'free week over') await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1126', 'premium-' + w + 'x' + h + '.png') });
