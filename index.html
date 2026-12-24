@@ -1027,7 +1027,7 @@ async function playersLoad(){if(!cloudOn())return;let c=null;try{c=JSON.parse(lo
 function cloudInit(){if(!cloudOn())return;
  try{cloudSess=JSON.parse(localStorage.getItem('tavi-auth')||'null');}catch(e){cloudSess=null;}
  cloudReadHash();trialInit();playersLoad();setInterval(premTick,30000);
- cloudEvent('visit',{ver:TAVI_VERSION,tier:opt.tier,input:opt.input,play:opt.play||'piano'});
+ cloudEvent('visit',{ver:TAVI_VERSION,tier:opt.tier,input:opt.input,play:opt.play||'piano',...(linkIn.src?{src:linkIn.src}:{})});
  if(cloudSess)cloudStart();
  addEventListener('online',()=>{if(cloudSt.dirty)cloudSync();});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!='hidden')return;cloudFlush();if(cloudSt.dirty)cloudPush(null,true);});}
@@ -1039,6 +1039,12 @@ function cloudInit(){if(!cloudOn())return;
 const PAY=(typeof window!='undefined'&&window.__TAVI_PAY)||{mode:'live',env:'production',token:'live_c7e7f11ad5d292e227a84471f0b',
  price:{monthly:'pri_01majgtf1k9nea3h0as11t65ac',lifetime:'pri_01majgvq027ctrg8ped8400w0f'},label:{monthly:'$4.99 a month',lifetime:'$19.99 once, forever'}};
 const payTest=(()=>{try{const q=new URLSearchParams(location.search).get('paytest');if(q=='1')localStorage.setItem('tavi-paytest','1');else if(q=='0')localStorage.removeItem('tavi-paytest');return localStorage.getItem('tavi-paytest')=='1';}catch(e){return false;}})();
+// B-1157: links from our posts. ?code=TAVI10 keeps a discount code for the checkout (only the codes listed here, which exist in Paddle), ?s=ig says which network the visit came from
+// (letters and digits only, sent once with the anonymous visit event). Both stay on the device; the first network wins, the last code wins.
+const PROMOS={TAVI10:10};// code: percent off, the same as in Paddle
+const linkIn=(()=>{const o={code:'',src:''};try{const q=new URLSearchParams(location.search),c=(q.get('code')||'').toUpperCase(),s=(q.get('s')||'').toLowerCase();
+ if(PROMOS[c])localStorage.setItem('tavi-code',c);if(/^[a-z0-9]{1,12}$/.test(s)&&!localStorage.getItem('tavi-src'))localStorage.setItem('tavi-src',s);
+ o.code=localStorage.getItem('tavi-code')||'';if(!PROMOS[o.code])o.code='';o.src=localStorage.getItem('tavi-src')||'';}catch(e){}return o;})();
 const PADDLE_JS='https://cdn.paddle.com/paddle/v2/paddle.js';
 const premSt={on:false,plan:'',status:'',exp:null,ending:false,checked:false,msg:'',founder:false};
 const payOn=()=>cloudOn()&&!!PAY.token&&!!PAY.price.monthly&&!!PAY.price.lifetime&&(PAY.mode=='live'||payTest);
@@ -1087,7 +1093,7 @@ function payLoad(){return paddleP||(paddleP=new Promise((res,rej)=>{if(window.Pa
  .catch(e=>{paddleP=null;throw e;}));}
 async function payBuy(plan){if(!payOn()||!PAY.price[plan]||premSt.on||premBusy)return;if(!cloudSt.user){cloudSignIn();return;}
  let P;try{P=await payLoad();}catch(e){premSt.msg='Could not open the checkout. Check your connection and try again.';cloudChanged();return;}
- P.Checkout.open({items:[{priceId:PAY.price[plan],quantity:1}],...(cloudSt.user.email?{customer:{email:cloudSt.user.email}}:{}),customData:{user_id:cloudSt.user.id}});}
+ P.Checkout.open({items:[{priceId:PAY.price[plan],quantity:1}],...(cloudSt.user.email?{customer:{email:cloudSt.user.email}}:{}),...(linkIn.code?{discountCode:linkIn.code}:{}),customData:{user_id:cloudSt.user.id}});}
 function payEvent(e){if(e&&e.name=='checkout.completed')premWait(e.data&&(e.data.transaction_id||e.data.id));}
 // B-1097: right after the payment the game tells the paddle-confirm function (the signed-in player's token and the transaction id); it checks the payment with Paddle and
 // writes the entitlement at once. Meanwhile the game asks the server every 0.5 s for 10 s, then every 2 s (the webhook is the fallback), and the Premium screen says "Unlocking...".
@@ -3888,7 +3894,7 @@ addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloud
 $('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
 $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.13 · fa7a899';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.13 · f1f15a7';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
 function openScr(k){if(k!='online')onlineBack();scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',ear:'practice',onb:'settings',feedback:fbBack,shop:'club',online:'club',league:'club'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
@@ -4290,7 +4296,7 @@ SCR.premium=B=>{$('scrT').textContent='Tavi Premium';const ctx=premCtx||premCtxL
  const plan=(k,name,extra,cls)=>{const [pr,rest]=priceOf(PAY.label[k]);return btn(el('span',{class:'plan'},el('i',{},name),el('b',{},pr),el('small',{},rest),el('small',{class:'eq'},extra)),()=>payBuy(k),cls);};
  if(!cloudSt.user)B.append(el('p',{class:'note'},'Premium belongs to your account, so it works on every device. Sign in first:'),btn('Sign in with Google',cloudSignIn,'go'));
  else B.append(el('div',{class:'premBuy'},plan('monthly','MONTHLY','cancel anytime','ghost'),el('div',{class:'bestWrap'},el('em',{class:'best'},'BEST VALUE'),plan('lifetime','LIFETIME','costs like 4 months of Monthly','go'))));
- cA.append(el('p',{class:'note premSell'},'Less than one piano lesson. 14-day money-back guarantee.'));
+ cA.append(el('p',{class:'note premSell'},(linkIn.code?PROMOS[linkIn.code]+'% off with code '+linkIn.code+'.':'Less than one piano lesson.')+' 14-day money-back guarantee.'));
  if(launchLeft()>0)B.append(el('div',{class:'founder launch'},el('img',{src:badgeIcon('founder'),alt:''}),el('span',{},el('b',{id:'premLaunch'},'Launch bonus ends in '+fmtLeft(launchLeft())),' Buy now for the Founder badge.')));
  B.append(btn('Continue free',()=>ctx.from&&ctx.from!='premium'?openScr(ctx.from):toMenu(),'ghost premFree'));
  const lk=(u,t)=>el('a',{href:u,target:'_blank',rel:'noopener'},t),rs=cloudSt.user?el('button',{class:'premLinkBtn',type:'button'},'Restore purchases'):null;if(rs)rs.onclick=premRestore;

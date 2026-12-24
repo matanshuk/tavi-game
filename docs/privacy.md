@@ -8,7 +8,7 @@ Your progress, chord stats, settings and the streak are saved in your browser (`
 
 ## What is sent
 
-- **Anonymous play numbers (everyone):** when the game has a backend, it sends small events: a visit, when a run starts and ends (mode, world or chapter, stage, difficulty, input, result, stars, misses, seconds, and how many times each chord was asked and played right), and the result of a mic check (how many chords were heard). They carry a **random device code** kept in the browser, so we can count returning players. No name, no email, no IP address is stored by us. Only the game's admins can read them.
+- **Anonymous play numbers (everyone):** when the game has a backend, it sends small events: a visit, when a run starts and ends (mode, world or chapter, stage, difficulty, input, result, stars, misses, seconds, and how many times each chord was asked and played right), and the result of a mic check (how many chords were heard), and which of our links brought you (for example our Instagram page). They carry a **random device code** kept in the browser, so we can count returning players. No name, no email, no IP address is stored by us. Only the game's admins can read them.
 - **Progress for signed-in players:** if you choose "Sign in with Google", your stars, badges, streak and chord stats are saved to your account so they follow you to other devices. We see your Google email only to sign you in and to know whether you are an admin; we do not use it for anything else. Settings are not saved to the cloud.
 
 ## What is never stored
