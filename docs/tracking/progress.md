@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-24 20:15 | feature | Payments are open to everyone (v0.12.3), after a real purchase, a cancel at period end and an immediate cancel were tested on the live Paddle account; the test discount is archived | Matan | B-1156 #32 |
 | 2026-12-24 19:20 | bug | No text lies on the frame of its button any more, on any screen (home, Settings, Ear training, Practice, pause, results board on a phone, Premium); a new check measures it. "Tell us what you think" is a small one-line button | Matan | B-1155 #31 |
 | 2026-12-24 18:36 | bug | First live purchase: the server could not save it (the payment functions had no write right on `entitlements`), so nobody who paid would have become Premium after the free week. Right granted in Supabase and in `db/schema.sql`, with a check. Also: a late retry from Paddle can no longer bring a canceled plan back, and a booked cancel says "ends", not "renews" | Matan | B-1154 #31 |
 | 2026-12-24 18:36 | feature | It is clear that you are Premium (v0.12.2): "You're Premium!" on the home screen right after paying, a gold Premium line there, a Premium screen with the plan and no prices, no second payment | Matan | B-1154 #31 |
