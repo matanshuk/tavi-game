@@ -460,7 +460,7 @@ SCR.premium=B=>{$('scrT').textContent='Tavi Premium';const ctx=premCtx||premCtxL
  const plan=(k,name,extra,cls)=>{const [pr,rest]=priceOf(PAY.label[k]);return btn(el('span',{class:'plan'},el('i',{},name),el('b',{},pr),el('small',{},rest),el('small',{class:'eq'},extra)),()=>payBuy(k),cls);};
  if(!cloudSt.user)B.append(el('p',{class:'note'},'Premium belongs to your account, so it works on every device. Sign in first:'),btn('Sign in with Google',cloudSignIn,'go'));
  else B.append(el('div',{class:'premBuy'},plan('monthly','MONTHLY','cancel anytime','ghost'),el('div',{class:'bestWrap'},el('em',{class:'best'},'BEST VALUE'),plan('lifetime','LIFETIME','costs like 4 months of Monthly','go'))));
- cA.append(el('p',{class:'note premSell'},'Less than one piano lesson. 14-day money-back guarantee.'));
+ cA.append(el('p',{class:'note premSell'},(linkIn.code?PROMOS[linkIn.code]+'% off with code '+linkIn.code+'.':'Less than one piano lesson.')+' 14-day money-back guarantee.'));
  if(launchLeft()>0)B.append(el('div',{class:'founder launch'},el('img',{src:badgeIcon('founder'),alt:''}),el('span',{},el('b',{id:'premLaunch'},'Launch bonus ends in '+fmtLeft(launchLeft())),' Buy now for the Founder badge.')));
  B.append(btn('Continue free',()=>ctx.from&&ctx.from!='premium'?openScr(ctx.from):toMenu(),'ghost premFree'));
  const lk=(u,t)=>el('a',{href:u,target:'_blank',rel:'noopener'},t),rs=cloudSt.user?el('button',{class:'premLinkBtn',type:'button'},'Restore purchases'):null;if(rs)rs.onclick=premRestore;

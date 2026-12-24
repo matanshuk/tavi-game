@@ -117,7 +117,7 @@ async function playersLoad(){if(!cloudOn())return;let c=null;try{c=JSON.parse(lo
 function cloudInit(){if(!cloudOn())return;
  try{cloudSess=JSON.parse(localStorage.getItem('tavi-auth')||'null');}catch(e){cloudSess=null;}
  cloudReadHash();trialInit();playersLoad();setInterval(premTick,30000);
- cloudEvent('visit',{ver:TAVI_VERSION,tier:opt.tier,input:opt.input,play:opt.play||'piano'});
+ cloudEvent('visit',{ver:TAVI_VERSION,tier:opt.tier,input:opt.input,play:opt.play||'piano',...(linkIn.src?{src:linkIn.src}:{})});
  if(cloudSess)cloudStart();
  addEventListener('online',()=>{if(cloudSt.dirty)cloudSync();});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!='hidden')return;cloudFlush();if(cloudSt.dirty)cloudPush(null,true);});}
@@ -129,6 +129,12 @@ function cloudInit(){if(!cloudOn())return;
 const PAY=(typeof window!='undefined'&&window.__TAVI_PAY)||{mode:'live',env:'production',token:'live_c7e7f11ad5d292e227a84471f0b',
  price:{monthly:'pri_01majgtf1k9nea3h0as11t65ac',lifetime:'pri_01majgvq027ctrg8ped8400w0f'},label:{monthly:'$4.99 a month',lifetime:'$19.99 once, forever'}};
 const payTest=(()=>{try{const q=new URLSearchParams(location.search).get('paytest');if(q=='1')localStorage.setItem('tavi-paytest','1');else if(q=='0')localStorage.removeItem('tavi-paytest');return localStorage.getItem('tavi-paytest')=='1';}catch(e){return false;}})();
+// B-1157: links from our posts. ?code=TAVI10 keeps a discount code for the checkout (only the codes listed here, which exist in Paddle), ?s=ig says which network the visit came from
+// (letters and digits only, sent once with the anonymous visit event). Both stay on the device; the first network wins, the last code wins.
+const PROMOS={TAVI10:10};// code: percent off, the same as in Paddle
+const linkIn=(()=>{const o={code:'',src:''};try{const q=new URLSearchParams(location.search),c=(q.get('code')||'').toUpperCase(),s=(q.get('s')||'').toLowerCase();
+ if(PROMOS[c])localStorage.setItem('tavi-code',c);if(/^[a-z0-9]{1,12}$/.test(s)&&!localStorage.getItem('tavi-src'))localStorage.setItem('tavi-src',s);
+ o.code=localStorage.getItem('tavi-code')||'';if(!PROMOS[o.code])o.code='';o.src=localStorage.getItem('tavi-src')||'';}catch(e){}return o;})();
 const PADDLE_JS='https://cdn.paddle.com/paddle/v2/paddle.js';
 const premSt={on:false,plan:'',status:'',exp:null,ending:false,checked:false,msg:'',founder:false};
 const payOn=()=>cloudOn()&&!!PAY.token&&!!PAY.price.monthly&&!!PAY.price.lifetime&&(PAY.mode=='live'||payTest);
@@ -177,7 +183,7 @@ function payLoad(){return paddleP||(paddleP=new Promise((res,rej)=>{if(window.Pa
  .catch(e=>{paddleP=null;throw e;}));}
 async function payBuy(plan){if(!payOn()||!PAY.price[plan]||premSt.on||premBusy)return;if(!cloudSt.user){cloudSignIn();return;}
  let P;try{P=await payLoad();}catch(e){premSt.msg='Could not open the checkout. Check your connection and try again.';cloudChanged();return;}
- P.Checkout.open({items:[{priceId:PAY.price[plan],quantity:1}],...(cloudSt.user.email?{customer:{email:cloudSt.user.email}}:{}),customData:{user_id:cloudSt.user.id}});}
+ P.Checkout.open({items:[{priceId:PAY.price[plan],quantity:1}],...(cloudSt.user.email?{customer:{email:cloudSt.user.email}}:{}),...(linkIn.code?{discountCode:linkIn.code}:{}),customData:{user_id:cloudSt.user.id}});}
 function payEvent(e){if(e&&e.name=='checkout.completed')premWait(e.data&&(e.data.transaction_id||e.data.id));}
 // B-1097: right after the payment the game tells the paddle-confirm function (the signed-in player's token and the transaction id); it checks the payment with Paddle and
 // writes the entitlement at once. Meanwhile the game asks the server every 0.5 s for 10 s, then every 2 s (the webhook is the fallback), and the Premium screen says "Unlocking...".

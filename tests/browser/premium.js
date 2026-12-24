@@ -351,6 +351,23 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     await S.ctx.close();
   });
 
+  // ---- B-1157: links from our posts: the discount code reaches the checkout, the network reaches the visit event, unknown values are ignored ----
+  {
+    const S = await open(b, { session: true }), p = S.p;
+    await p.goto(URL + '?code=tavi10&s=ig'); await p.waitForFunction(() => window.__m && __m.cloudSt.user && __m.premSt.checked, null, { timeout: 30000 });
+    await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(200);
+    ok(/10% off with code TAVI10\./.test(await txt(p)), 'B-1157: the Premium screen names the code from the link');
+    await p.evaluate(() => __m.payBuy('monthly')); await p.waitForFunction(() => window.Paddle && Paddle.opened.length, null, { timeout: 10000 });
+    ok(await p.evaluate(() => Paddle.opened[0].discountCode) == 'TAVI10', 'B-1157: the checkout opens with the code');
+    await p.waitForTimeout(3500);
+    ok(S.events.some(e => e.kind == 'visit' && e.data.src == 'ig'), 'B-1157: the visit says which network it came from');
+    await p.goto(URL + '?code=FREE100&s=%3Cb%3E'); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
+    ok(await p.evaluate(() => localStorage.getItem('tavi-code') == 'TAVI10' && localStorage.getItem('tavi-src') == 'ig'), 'B-1157: an unknown code or source changes nothing');
+    await S.ctx.close();
+    const N = await open(b, { session: true }); await N.p.waitForFunction(() => __m.premSt.checked); await N.p.evaluate(() => __m.payBuy('monthly')); await N.p.waitForFunction(() => window.Paddle && Paddle.opened.length, null, { timeout: 10000 });
+    ok(await N.p.evaluate(() => !('discountCode' in Paddle.opened[0])), 'B-1157: no link, no code'); await N.ctx.close();
+  }
+
   // ---- layout ----
   await sideBySide([[320, 640], [375, 700], [430, 900], [1280, 800]], async ([w, h]) => {
     const S = await open(b, { session: true }, { vw: w, vh: h }), p = S.p;
