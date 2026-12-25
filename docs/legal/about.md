@@ -15,12 +15,12 @@ Tavi is made and sold by **Matan Shuker**, a sole proprietor in Israel. Play it 
 | All other practice worlds | no | yes |
 | Daily run and Speed Climb | no | yes |
 
-New players get a **free 7-day Premium week**, no card needed.
+You can try Premium **free for 7 days**, once per account: it starts the monthly plan, needs a payment method, and costs nothing if you cancel before the week ends.
 
 ## Prices
 
 - **Free:** $0, no account needed.
-- **Premium monthly:** $4.99 a month. Cancel any time; Premium stays active until the end of the month you paid for.
+- **Premium monthly:** 7 days free, then $4.99 a month. Cancel any time; Premium stays active until the end of the month you paid for.
 - **Premium lifetime:** $19.99, paid once.
 
 **14-day money-back guarantee** on your first payment. Payments are handled by our reseller Paddle.com, the Merchant of Record for all orders.

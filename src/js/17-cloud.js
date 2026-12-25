@@ -20,7 +20,7 @@ function mergeProgress(l,r){
  const pa=(l&&l.prog)||{},pb=(r&&r.prog)||{},p=mergeBest(pa,pb),bg={};
  for(const k of Object.keys({...pa.badges,...pb.badges})){const x=(pa.badges||{})[k],y=(pb.badges||{})[k];bg[k]=x&&y?Math.min(x,y):x||y;}
  if(Object.keys(bg).length)p.badges=bg;
- if(pa.trial0&&pb.trial0)p.trial0=Math.min(pa.trial0,pb.trial0);// B-1100: the free week counts from the earliest first visit on any device (the larger-number rule would give a second device a new week)
+ if(pa.trial0&&pb.trial0)p.trial0=Math.min(pa.trial0,pb.trial0);// B-1100: the old free week counts from the earliest first visit on any device (the larger-number rule would give a second device a new week)
  const sa=(l&&l.stats)||{},sb=(r&&r.stats)||{},s={},n=v=>Array.isArray(v)?(v[0]||0)+(v[1]||0):-1;
  for(const k of new Set([...Object.keys(sa),...Object.keys(sb)]))s[k]=n(sb[k])>n(sa[k])?sb[k]:sa[k];
  return {prog:p,stats:s};}
@@ -57,8 +57,12 @@ async function cloudAdminCheck(){cloudSt.admin=false;const t=await cloudToken();
 // signed in (or still signed in from before): who, whether admin, then the merge with the cloud copy
 async function cloudStart(){cloudSt.user=cloudSess&&cloudSess.user||null;cloudChanged();await cloudWho();if(!cloudSt.user)return;
  const ow=cloudOwner();if(ow&&ow!=cloudSt.user.id){try{for(const k of CLOUD_LOCAL)localStorage.removeItem(k);}catch(e){}cloudSetOwner('');location.reload();return;}// another account's progress is on this device (its session ended without a sign-out): start this account from its own cloud copy
- cloudChanged();await Promise.all([cloudAdminCheck(),cloudSync(),premCheck()]);cloudChanged();premCele();}
+ cloudChanged();await Promise.all([cloudAdminCheck(),cloudSync(),premCheck()]);cloudChanged();premCele();premBack();}
 function premCele(){if(document.documentElement.classList.contains('boot')){setTimeout(premCele,300);return;}if((prog.celeQ||[]).some(q=>q[0]=='prem')&&$('askO').hidden)celeShow();}// B-1154: bought on another device or in a closed tab: said on the home screen as soon as it is known
+// B-1159: signing in from the Premium screen leaves the page; the player comes back to that screen, not to the menu
+function premSignIn(){try{sessionStorage.setItem('tavi-prem','1');}catch(e){}cloudSignIn();}
+function premBack(){let on=false;try{on=!!sessionStorage.getItem('tavi-prem');}catch(e){}if(!on)return;if(document.documentElement.classList.contains('boot')){setTimeout(premBack,300);return;}
+ try{sessionStorage.removeItem('tavi-prem');}catch(e){}if(payOn()&&!premSt.on&&!$('menu').hidden&&$('askO').hidden)openScr('premium');}
 // ---------- progress: pull, merge, apply, push ----------
 const cloudCopy=()=>({v:1,prog:JSON.parse(JSON.stringify(prog)),stats:JSON.parse(JSON.stringify(stats))});
 function cloudApply(m){for(const k of Object.keys(prog))delete prog[k];Object.assign(prog,JSON.parse(JSON.stringify(m.prog)));
@@ -116,18 +120,18 @@ async function playersLoad(){if(!cloudOn())return;let c=null;try{c=JSON.parse(lo
 // ---------- startup (called from 99-start.js) ----------
 function cloudInit(){if(!cloudOn())return;
  try{cloudSess=JSON.parse(localStorage.getItem('tavi-auth')||'null');}catch(e){cloudSess=null;}
- cloudReadHash();trialInit();playersLoad();setInterval(premTick,30000);
+ cloudReadHash();playersLoad();setInterval(premTick,30000);
  cloudEvent('visit',{ver:TAVI_VERSION,tier:opt.tier,input:opt.input,play:opt.play||'piano',...(linkIn.src?{src:linkIn.src}:{})});
  if(cloudSess)cloudStart();
  addEventListener('online',()=>{if(cloudSt.dirty)cloudSync();});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!='hidden')return;cloudFlush();if(cloudSt.dirty)cloudPush(null,true);});}
 // ---------- Premium (B-1093): what is paid, the player's state, the Paddle checkout ----------
-// Prices are set in Paddle; the labels here only have to match them. Nothing is locked unless PAY is complete and on (mode below).
+// Prices are set in Paddle; the labels here only have to match them. price.trial (B-1159) = the monthly price with 7 free days in Paddle (a card is needed, Paddle charges it when the week ends); empty: no free week is offered. Nothing is locked unless PAY is complete and on (mode below).
 // The client-side token is public by design (like the Supabase publishable key). The webhook secret and the API key never come here.
 // mode 'test': payments are on only in a browser that opened the game with ?paytest=1 (?paytest=0 turns it off), so a new setup can be tried on the live site
 // while every other player sees the game unchanged. 'live' = on for everyone (only with a live Paddle account and env 'production').
 const PAY=(typeof window!='undefined'&&window.__TAVI_PAY)||{mode:'live',env:'production',token:'live_c7e7f11ad5d292e227a84471f0b',
- price:{monthly:'pri_01majgtf1k9nea3h0as11t65ac',lifetime:'pri_01majgvq027ctrg8ped8400w0f'},label:{monthly:'$4.99 a month',lifetime:'$19.99 once, forever'}};
+ price:{monthly:'pri_01majgtf1k9nea3h0as11t65ac',trial:'',lifetime:'pri_01majgvq027ctrg8ped8400w0f'},label:{monthly:'$4.99 a month',lifetime:'$19.99 once, forever'}};
 const payTest=(()=>{try{const q=new URLSearchParams(location.search).get('paytest');if(q=='1')localStorage.setItem('tavi-paytest','1');else if(q=='0')localStorage.removeItem('tavi-paytest');return localStorage.getItem('tavi-paytest')=='1';}catch(e){return false;}})();
 // B-1157: links from our posts. ?code=TAVI10 keeps a discount code for the checkout (only the codes listed here, which exist in Paddle), ?s=ig says which network the visit came from
 // (letters and digits only, sent once with the anonymous visit event). Both stay on the device; the first network wins, the last code wins.
@@ -136,52 +140,52 @@ const linkIn=(()=>{const o={code:'',src:''};try{const q=new URLSearchParams(loca
  if(PROMOS[c])localStorage.setItem('tavi-code',c);if(/^[a-z0-9]{1,12}$/.test(s)&&!localStorage.getItem('tavi-src'))localStorage.setItem('tavi-src',s);
  o.code=localStorage.getItem('tavi-code')||'';if(!PROMOS[o.code])o.code='';o.src=localStorage.getItem('tavi-src')||'';}catch(e){}return o;})();
 const PADDLE_JS='https://cdn.paddle.com/paddle/v2/paddle.js';
-const premSt={on:false,plan:'',status:'',exp:null,ending:false,checked:false,msg:'',founder:false};
+const premSt={on:false,plan:'',status:'',exp:null,ending:false,checked:false,msg:'',founder:false,tried:true};
 const payOn=()=>cloudOn()&&!!PAY.token&&!!PAY.price.monthly&&!!PAY.price.lifetime&&(PAY.mode=='live'||payTest);
-const premium=()=>!payOn()||premSt.on||trialLeft()>0;// access: everything while payments are off, once paid, and during the free week (B-1100)
+const premium=()=>!payOn()||premSt.on||trialLeft()>0;// access: everything while payments are off, once Premium started (paid or in its free week, B-1159), and in a free week from before B-1159
 const FREE_CHAPTERS=3;// story chapters 1-3 are free
 // what needs Premium: story chapters 4-7, the practice worlds except the first (Free practice, the weak-chord drill and the first, Easy world stay free: B-1118), the daily run, Speed Climb
 function needsPremium(cfg){if(!cfg)return false;const m=cfg.mode;
  return (m=='story'&&cfg.ch>FREE_CHAPTERS)||(m=='practice'&&!!cfg.world&&cfg.world!='free'&&cfg.world!=PWORLDS[0].id)||m=='daily'||m=='speed';}
-// ---------- the free week, the launch bonus and when Premium is offered (B-1100, B-1109) ----------
+// ---------- the free week, the launch bonus and when Premium is offered (B-1100, B-1109, B-1159) ----------
 // LAUNCH_END: the one fixed end of the launch bonus (2026-12-31 23:59 Israel time, the same for everyone, never resets). The server has the same date (launch_end() in db/schema.sql); check-data.js keeps the two equal.
 // Whoever bought Premium before it is a Founder: the server decides (my_premium().founder, from the purchase time); the page only shows the badge it is told about.
 // TODO (art, from PixelLab): a Founder skin for the hero. Only the badge exists today; when the skin exists, grant it from premSt.founder like the badge.
 const LAUNCH_END=Date.parse('2026-12-31T23:59:00+02:00'),TRIAL_DAYS=7,TRIAL_MS=TRIAL_DAYS*86400000;
-// reverse trial: everything is open for 7 days from the first visit with payments on (prog.trial0), then it locks. It lives on the device (and the earliest date wins when accounts merge); a purchase is what the server holds.
-function trialInit(){if(payOn()&&!prog.trial0){prog.trial0=Date.now();saveProg();}}
+// B-1159: the free week starts Premium, like in other apps: the player starts it at the Paddle checkout with a card, and pays when it ends unless they cancel. One for each account: the server says whether
+// this account had Premium or a free week before (my_premium().trial_used). A guest sees the offer too and signs in first.
+const trialOffer=()=>payOn()&&!!PAY.price.trial&&!premSt.on&&(!cloudSess||(premSt.checked&&!premSt.tried)),trialing=()=>premSt.on&&premSt.status=='trialing';
+const dayText=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+// Before B-1159 every new player got a week by itself from the first visit (prog.trial0). Nobody gets one any more; whoever has one running keeps it to its end.
 const trialLeft=()=>payOn()&&prog.trial0?Math.max(0,prog.trial0+TRIAL_MS-Date.now()):0;
-const trialOver=()=>payOn()&&!premSt.on&&!!prog.trial0&&trialLeft()==0;
 const launchLeft=()=>payOn()?Math.max(0,LAUNCH_END-Date.now()):0;
 // "3d 4h", "5h 10m", "12m": a real countdown to a real end (never a timer that restarts)
 function fmtLeft(ms){const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d>0?d+'d '+h+'h':h>0?h+'h '+m+'m':Math.max(1,m)+'m';}
 // the offers: at most one automatic one a day (prog.offerDay), each kind once (prog.off), only when the player comes back to the main menu (never in a run or a story scene), and only for a player who is not Premium.
-//  end: the free week is over · boss3: the chapter 3 boss fell and chapter 4 needs Premium (a player still in the free week gets a note on the results panel instead) · day0: the first boss fell, the free week is running
-let premCtx=null,premCtxLast=null;// what opened the Premium screen: {k:'day0'|'boss3'|'end'|'lock', ch (the chapter tapped), from (the screen to go back to)}
+//  boss3: the chapter 3 boss fell and chapter 4 needs Premium (a player still in an old free week gets a note on the results panel instead)
+let premCtx=null,premCtxLast=null;// what opened the Premium screen: {k:'boss3'|'lock', ch (the chapter tapped), from (the screen to go back to)}
 function offerDue(){if(!payOn()||premSt.on||!opt.onb||prog.offerDay==dayNum())return '';const o=prog.off||{};
- if(trialOver()&&!o.end&&(prog.played||prog.tot>0))return 'end';
  if(!premium()&&chBeaten(FREE_CHAPTERS)&&!o.b3)return 'boss3';
- if(trialLeft()>0&&chBeaten(1)&&!o.d0)return 'day0';
  return '';}
 function offerMark(k,auto){prog.off=prog.off||{};prog.off[k]=1;if(auto)prog.offerDay=dayNum();saveProg();}
-function offerAuto(){const k=offerDue();if(!k)return false;premCtx={k:k=='boss3'?'boss3':k=='end'?'end':'day0'};offerMark(k=='day0'?'d0':k,true);openScr('premium');return true;}
+function offerAuto(){const k=offerDue();if(!k)return false;premCtx={k};offerMark('b3',true);openScr('premium');return true;}
 // a real purchase (not an admin), and: is this account's state still unknown (signed in, the server has not answered yet)
 const premPaid=()=>payOn()&&premSt.on&&premSt.plan!='admin',premAsking=()=>payOn()&&!!cloudSess&&!premSt.checked;
-// B-1154: the gold line on the home screen: "Premium" once it is on, else the free week's countdown (not while the server is still being asked, so a paying player never sees a countdown)
+// B-1154: the gold line on the home screen: "Premium" once it is on, else the countdown of a free week from before B-1159 (not while the server is still being asked, so a paying player never sees a countdown)
 function trialShow(){const e=$('trialLine');if(!e)return;const on=payOn()&&premSt.on,t=on?'Premium':trialLeft()>0&&!premAsking()?'Free Premium ends in '+fmtLeft(trialLeft()):'';
  e.replaceChildren(...(on?[premStar(),t]:[t]));e.classList.toggle('isPrem',on);e.hidden=!t;}
 function premTick(){trialShow();const a=$('premTrial');if(a&&trialLeft()>0)a.textContent='Your free Premium ends in '+fmtLeft(trialLeft());const b=$('premLaunch');if(b&&launchLeft()>0)b.textContent='Launch bonus ends in '+fmtLeft(launchLeft());}
 async function premCheck(){const t=await cloudToken();if(!t){premSt.on=false;return;}
  const r=await cloudReq('POST','/rest/v1/rpc/my_premium',{tok:t,body:{}});if(!r||!r.ok)return;// offline: keep what we knew
  let j={};try{j=await r.json()||{};}catch(e){}
- premSt.on=!!j.premium;premSt.plan=j.plan||'';premSt.status=j.status||'';premSt.exp=j.expires_at||null;premSt.ending=!!j.ending;premSt.checked=true;premSt.founder=!!j.founder;
+ premSt.on=!!j.premium;premSt.plan=j.plan||'';premSt.status=j.status||'';premSt.exp=j.expires_at||null;premSt.ending=!!j.ending;premSt.checked=true;premSt.founder=!!j.founder;premSt.tried=j.trial_used!==false;
  if(premSt.on)premUnconfirmed=false;if(premSt.founder)badge('founder');if(premPaid())celeAdd('prem');trialShow();}// B-1100: the server says whether this account bought before LAUNCH_END; the badge follows
 let paddleP=null;
 function payLoad(){return paddleP||(paddleP=new Promise((res,rej)=>{if(window.Paddle)return res(window.Paddle);
   const s=document.createElement('script');s.src=PADDLE_JS;s.onload=()=>window.Paddle?res(window.Paddle):rej(new Error('paddle'));s.onerror=()=>rej(new Error('paddle'));document.head.append(s);})
  .then(P=>{if(PAY.env=='sandbox')P.Environment.set('sandbox');P.Initialize({token:PAY.token,eventCallback:payEvent});return P;})
  .catch(e=>{paddleP=null;throw e;}));}
-async function payBuy(plan){if(!payOn()||!PAY.price[plan]||premSt.on||premBusy)return;if(!cloudSt.user){cloudSignIn();return;}
+async function payBuy(plan){if(!payOn()||!PAY.price[plan]||premSt.on||premBusy||(plan=='trial'&&cloudSt.user&&!trialOffer()))return;if(!cloudSt.user){premSignIn();return;}
  let P;try{P=await payLoad();}catch(e){premSt.msg='Could not open the checkout. Check your connection and try again.';cloudChanged();return;}
  P.Checkout.open({items:[{priceId:PAY.price[plan],quantity:1}],...(cloudSt.user.email?{customer:{email:cloudSt.user.email}}:{}),...(linkIn.code?{discountCode:linkIn.code}:{}),customData:{user_id:cloudSt.user.id}});}
 function payEvent(e){if(e&&e.name=='checkout.completed')premWait(e.data&&(e.data.transaction_id||e.data.id));}
@@ -193,11 +197,11 @@ async function premConfirm(txn){if(!txn)return false;// asks again (up to 4 time
   const r=await cloudReq('POST','/functions/v1/paddle-confirm',{tok:t,body:{txn}});if(!r)return false;let j={};try{j=await r.json();}catch(e){}
   if(j.ok){await premCheck();return true;}if(!j.pending)return false;}
  return false;}
-async function premWait(txn){if(premBusy)return;premBusy=true;premSt.msg='Payment received. Unlocking Premium...';delete (prog.cele||{}).prem;cloudChanged();if(scrKey=='premium'&&!$('scr').hidden)openScr('premium');
+async function premWait(txn){if(premBusy)return;premBusy=true;premSt.msg='Thank you! Unlocking Premium...';delete (prog.cele||{}).prem;cloudChanged();if(scrKey=='premium'&&!$('scr').hidden)openScr('premium');
  try{const cf=premConfirm(txn);
   for(let i=0;i<40;i++){if(i>0)await new Promise(r=>setTimeout(r,i<=20?500:2000));await premCheck();
    if(premSt.on){premSt.msg='';try{window.Paddle&&window.Paddle.Checkout.close();}catch(e){}cloudChanged();if(!playing())toMenu();return;}}// B-1154: home, where the "You're Premium!" celebration opens (87-celebrate.js)
   await cf;
-  premUnconfirmed=true;premSt.msg='Payment received. Premium can take a minute: tap Check again.';cloudChanged();}finally{premBusy=false;if(!premSt.on&&scrKey=='premium'&&!$('scr').hidden)openScr('premium');}}
+  premUnconfirmed=true;premSt.msg='Thank you! Premium can take a minute: tap Check again.';cloudChanged();}finally{premBusy=false;if(!premSt.on&&scrKey=='premium'&&!$('scr').hidden)openScr('premium');}}
 async function premRestore(){premSt.msg='Checking...';cloudChanged();await premCheck();premSt.msg=premSt.on?'Premium is active.':'No Premium found on this account.';cloudChanged();}
 

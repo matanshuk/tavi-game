@@ -12,6 +12,7 @@ You can sign in with Google to save your progress. Keep your Google account secu
 
 ## 3. Tavi Premium
 - Premium unlocks the parts of the game marked as Premium (for example story chapters 4 to 7, practice worlds, the daily run and Speed Climb). What is free and what is Premium may change over time; things you have already paid for stay available while your Premium is active.
+- **Free week:** new customers can start the monthly plan with 7 free days, once per account. You enter a payment method, pay nothing for 7 days, and are then charged the monthly price shown at checkout, every month until you cancel. Cancel before the 7 days end and you pay nothing.
 - **Monthly:** renews every month until you cancel. You can cancel at any time; Premium stays active until the end of the month you paid for.
 - **Lifetime:** one payment, Premium for as long as Tavi is offered.
 - Prices are shown before you pay and may change. A price change never affects a period you already paid for; for a monthly plan it applies from the next renewal, and you will be told before it does.

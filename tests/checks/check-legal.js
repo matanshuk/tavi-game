@@ -20,6 +20,9 @@ for (const p of ['about', 'terms']) if (text[p] && !text[p].includes('https://ta
 for (const p of PAGES) if (text[p] && /github\.io/.test(text[p])) errs.push(p + '.html still has the old github.io address');
 if (text.refunds && !text.refunds.includes('14-day money-back guarantee')) errs.push('refunds.html lacks the refund sentence');
 if (text.about && !/\$4\.99/.test(text.about) || text.about && !/\$19\.99/.test(text.about)) errs.push('about.html lacks the two Premium prices');
+// B-1159: the free week that turns into a paid month must be spelled out on the three pages
+for (const p of ['about', 'terms', 'refunds']) if (text[p] && !(/7 (free )?days/.test(text[p]) && /cancel/i.test(text[p]))) errs.push(p + '.html does not explain the free week and how to cancel it');
+if (text.about && /no card needed/i.test(text.about)) errs.push('about.html still promises a free week without a card');
 // the game: page.html (loading screen and main menu) and 90-menus.js (Premium screen, Settings)
 const page = read('src', 'page.html'), menus = read('src', 'js', '90-menus.js');
 const boot = (/<div id="boot"[\s\S]*?<div id="stage">/.exec(page) || [''])[0], menu = (/id="menuLegal"[^]*?<\/p>/.exec(page) || [''])[0];

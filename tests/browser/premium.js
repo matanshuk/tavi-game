@@ -7,8 +7,9 @@
 //  B-1104: the players line on the Premium screen (hidden below the threshold)
 //  layout: the Premium screen fits at 320, 375, 430 and desktop
 //  B-1098: the prices are the big line of each plan, both buttons the same height (screenshots in docs/qa/items/B-1098/)
-//  B-1109: the Free vs Premium table, Continue free on every Premium screen, one automatic offer a day, only back on the menu (never in a run), the day-0 offer after the first boss
-//  B-1100: the free week (7 days from prog.trial0, then locked, "Your free week is over"), its countdown on the home screen and the Premium screen, the launch bonus timer before and
+//  B-1109: the Free vs Premium table, Continue free on every Premium screen, one automatic offer a day, only back on the menu (never in a run)
+//  B-1159: the free week starts Premium at the checkout (trial price, card needed): the offer for a guest and a new account, no second one, the free week's state, a cancel inside it; nobody gets a week by itself any more
+//  B-1100: a free week from before B-1159 (7 days from prog.trial0) runs to its end, with its countdown on the home screen and the Premium screen; the launch bonus timer before and
 //          after LAUNCH_END, the Founder badge (the server's word), the paywall after boss 3 with the chapter 4 teaser (a note instead during the free week)
 //  B-1154: after paying: "You're Premium!" on the home screen, the Premium line there, a Premium screen without prices, no second payment, "ends" for a booked cancel
 //  B-1118: the weak-chord drill, Free practice and the first practice world stay free
@@ -22,15 +23,16 @@ const onArt = require('./onArt');
 const fails = [], errs = [];
 require('fs').mkdirSync(path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1098'), { recursive: true });require('fs').mkdirSync(path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1126'), { recursive: true });
 const SHOTS = path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1154'); require('fs').mkdirSync(SHOTS, { recursive: true });
+const WEEK = path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1159'); require('fs').mkdirSync(WEEK, { recursive: true });
 const ok = (c, msg) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails.push(msg); };
 const OPT = { input: 'keys', tier: 1, onb: true, tips: { off: 1 }, goal: 40 };// goal: the daily-goal question (B-1120) comes before the first offer, so these tests start with a goal chosen; firstrun.js checks the question
-const PAY = { mode: 'live', env: 'sandbox', token: 'test_token', price: { monthly: 'pri_month', lifetime: 'pri_life' }, label: { monthly: '$4.99 a month', lifetime: '$19.99 once, forever' } };
+const PAY = { mode: 'live', env: 'sandbox', token: 'test_token', price: { monthly: 'pri_month', trial: 'pri_trial', lifetime: 'pri_life' }, label: { monthly: '$4.99 a month', lifetime: '$19.99 once, forever' } };
 const NOPAY = { mode: 'off', env: 'sandbox', token: '', price: {}, label: {} };// payments switched off
 // a fake Paddle.js: records Checkout.open and lets the test fire checkout.completed
 const FAKE_PADDLE = `window.Paddle={_cb:null,opened:[],Environment:{set(e){Paddle.env=e;}},Initialize(o){Paddle.token=o.token;Paddle._cb=o.eventCallback;},Checkout:{open(o){Paddle.opened.push(o);},close(){Paddle.closed=true;}}};`;
 const DAY = 86400000;
 const offFrame = async (p, what) => { const art = await p.evaluate(onArt); ok(!art.length, 'button art, ' + what + ': every text stays off the frame of its button' + (art.length ? ': ' + art.map(x => x.join(' ')).join(' | ') : '')); };// B-1155
-// prog on the device: by default the free week is long over (so the locks are tested); {trial0: Date.now()} starts it now; null leaves a brand new player
+// prog on the device: by default an old free week that is long over; {trial0: Date.now()} = an old one that runs; null leaves a brand new player
 const OLD = () => ({ trial0: Date.now() - 30 * DAY, lk: 1, played: true, tot: 50 });
 // screen sizes run three at a time, so the whole file stays well inside the guard's time limit
 async function sideBySide(list, f) { const q = [...list]; await Promise.all([0, 1, 2].map(async () => { while (q.length) await f(q.shift()); })); }
@@ -65,14 +67,15 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     await S.ctx.close();
   }
 
-  // ---- the real config (mode 'live', B-1156): payments on for everyone, open during the free week ----
+  // ---- the real config (mode 'live', B-1156): payments on for everyone ----
   {
     const ctx = await b.newContext({ viewport: { width: 960, height: 640 } }); await mock.install(ctx, { session: true });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e)));
     await p.addInitScript(opt => { if (!localStorage.getItem('tavi-ch1')) localStorage.setItem('tavi-ch1', JSON.stringify(opt)); }, OPT);
     await p.goto(URL); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
-    ok(await p.evaluate(() => __m.PAY.mode == 'live' && __m.PAY.env == 'production' && __m.payOn() && __m.premium()), 'real config: payments on for everyone, and a new player has the free week');
-    ok(await p.evaluate(() => (__m.PAY.env == 'production' ? /^live_/ : /^test_/).test(__m.PAY.token) && /^pri_/.test(__m.PAY.price.monthly) && /^pri_/.test(__m.PAY.price.lifetime) && __m.PAY.price.monthly != __m.PAY.price.lifetime), 'real config: the token belongs to the same Paddle side (live or sandbox) as env');
+    ok(await p.evaluate(() => __m.PAY.mode == 'live' && __m.PAY.env == 'production' && __m.payOn() && !__m.premium() && !__m.prog.trial0), 'real config: payments on for everyone, and a new player gets no free week by itself (B-1159)');
+    if (await p.evaluate(() => !__m.PAY.price.trial)) console.log('NOTE price.trial is empty');
+    ok(await p.evaluate(() => (__m.PAY.env == 'production' ? /^live_/ : /^test_/).test(__m.PAY.token) && /^pri_/.test(__m.PAY.price.monthly) && /^pri_/.test(__m.PAY.price.lifetime) && /^pri_/.test(__m.PAY.price.trial) && new Set(Object.values(__m.PAY.price)).size == 3), 'real config: the token belongs to the same Paddle side (live or sandbox) as env');
     await ctx.close();
   }
 
@@ -194,7 +197,7 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     await S.ctx.close();
   }
 
-  // ---- B-1098 + B-1109: prices, table, Continue free (signed in, free week over) ----
+  // ---- B-1098 + B-1109: prices, table, Continue free (signed in, free week used) ----
   {
     const S = await open(b, { session: true }), p = S.p; await p.waitForFunction(() => __m.cloudSt.user, null, { timeout: 10000 });
     await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(300);
@@ -227,46 +230,69 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     await S.ctx.close();
   }
 
-  // ---- B-1100: the free week ----
+  // ---- B-1159: the free week starts Premium at the checkout ----
   {
-    const S = await open(b, {}, { prog: null }), p = S.p;   // a brand new player
-    const t0 = await p.evaluate(() => __m.prog.trial0);
-    ok(Math.abs(Date.now() - t0) < 60000, 'free week: a new player gets prog.trial0 = now');
-    ok(await p.evaluate(() => __m.payOn() && __m.premium() && !__m.premSt.on && __m.trialLeft() > 6.99 * 864e5), 'free week: 7 days, Premium access without paying');
-    for (const c of LOCKED) ok(!(await p.evaluate(c => __m.needsPremium(c) && !__m.premium(), c)), 'free week: ' + JSON.stringify(c) + ' is open');
-    const r = await tryStart(p, LOCKED[0]); ok(r.s != 'Tavi Premium', 'free week: chapter 4 starts');
+    const S = await open(b, {}, { prog: null }), p = S.p;   // a brand new player: the free part only
+    ok(await p.evaluate(() => !__m.prog.trial0 && !__m.premium() && __m.offerDue() == ''), 'B-1159: a new player gets no free week by itself, and no offer on the first visit');
+    ok(await p.evaluate(() => document.getElementById('trialLine').hidden), 'B-1159: no countdown on the home screen');
+    const r = await tryStart(p, LOCKED[0]); ok(r.s == 'Tavi Premium', 'B-1159: chapter 4 opens the Premium screen');
+    await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(200); const t = await txt(p);
+    ok(/Try Premium free for 7 days/.test(t) && /7 days free, then \$4\.99 a month\. Cancel anytime\./.test(t) && /Sign in with Google/.test(t), 'B-1159: a guest sees the offer with its price, and signs in first');
+    await S.ctx.close();
+  }
+  {
+    const S = await open(b, { session: true, premium: { premium: false, trial_used: false } }), p = S.p; await p.waitForFunction(() => __m.premSt.checked, null, { timeout: 10000 });
+    await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(200); let t = await txt(p);
+    const day = await p.evaluate(() => new Date(Date.now() + 7 * 864e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+    ok(/Try Premium free for 7 days/.test(t) && /7 DAYSFREEthen \$4\.99 a monthcancel anytime/.test(t) && !/MONTHLY/.test(t), 'B-1159: the first button is the free week, with the price after it: ' + t.slice(0, 40));
+    ok(t.includes('$0 today, $4.99 on ' + day), 'B-1159: the day and the sum of the first payment are written under the buttons (' + day + ')');
+    ok(/LIFETIME/.test(t) && /\$19\.99/.test(t), 'B-1159: Lifetime stays a normal purchase');
+    await p.click('.premBuy button.go'); await p.waitForFunction(() => window.Paddle && Paddle.opened.length, null, { timeout: 10000 });
+    ok(await p.evaluate(() => Paddle.opened[0].items[0].priceId == 'pri_trial' && !!Paddle.opened[0].customData.user_id), 'B-1159: the button opens the checkout with the trial price');
+    const exp = new Date(Date.now() + 7 * DAY).toISOString(), on = { premium: true, plan: 'monthly', status: 'trialing', expires_at: exp, ending: false, trial_used: true, founder: false };
+    S.o.confirm = { status: 200, body: { ok: true, plan: 'monthly' }, premium: on };
+    await p.evaluate(() => Paddle._cb({ name: 'checkout.completed', data: { transaction_id: 'txn_01hv8wptq8987qeqzq7xyl3bnb' } }));
+    ok(!/Payment received/.test(await txt(p)), 'B-1159: nothing was paid yet, so the screen does not say so');
+    await p.waitForFunction(() => __m.premium(), null, { timeout: 10000 }); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => !__m.needsPremium({ mode: 'daily' }) || __m.premium()), 'B-1159: everything opens at once');
+    await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(300); t = await txt(p);
+    ok(t.includes('Free until ' + day + ', then $4.99 a month') && /Manage subscription/.test(t) && !/renews/.test(t), 'B-1159: the Premium screen says until when it is free and what comes after');
+    await p.evaluate(() => { Paddle.opened.length = 0; return __m.payBuy('trial'); }); ok(await p.evaluate(() => !Paddle.opened.length), 'B-1159: no second checkout while the week runs');
+    // canceled inside the week: open to its end, and says so; then locked, and no second free week
+    S.o.premium = { ...on, ending: true }; await p.evaluate(() => __m.premRestore()); await p.waitForTimeout(300); t = await txt(p);
+    ok(t.includes('Free until ' + day + ', then it ends') && await p.evaluate(() => __m.premium()), 'B-1159: canceled inside the week: still open, "then it ends"');
+    S.o.premium = { premium: false, trial_used: true }; await p.evaluate(() => __m.premRestore()); await p.waitForTimeout(300); await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(200); t = await txt(p);
+    ok(!/free for 7 days|7 DAYS|\$0 today/.test(t) && /MONTHLY\$4\.99a month/.test(t), 'B-1159: after the week the account sees the normal monthly price');
+    await p.evaluate(() => { Paddle.opened.length = 0; return __m.payBuy('trial'); }); ok(await p.evaluate(() => !Paddle.opened.length), 'B-1159: a second free week is refused');
+    await p.click('.premBuy button.ghost'); await p.waitForFunction(() => Paddle.opened.length, null, { timeout: 5000 });
+    ok(await p.evaluate(() => Paddle.opened[0].items[0].priceId) == 'pri_month', 'B-1159: the monthly button uses the price without a free week');
+    await S.ctx.close();
+  }
+  { // signing in from the Premium screen comes back to it
+    const S = await open(b, { session: true, premium: { premium: false, trial_used: false } }), p = S.p; await p.evaluate(() => sessionStorage.setItem('tavi-prem', '1')); await p.reload();
+    await p.waitForFunction(() => window.__m && !document.getElementById('scr').hidden, null, { timeout: 30000 }).catch(() => {});
+    ok(await scr(p) == 'Tavi Premium' && await p.evaluate(() => !sessionStorage.getItem('tavi-prem')), 'B-1159: after signing in from the Premium screen the player is back on it, once');
+    await S.ctx.close();
+  }
+
+  // ---- B-1100: a free week from before B-1159 runs to its end ----
+  {
+    const S = await open(b, {}, { prog: { trial0: Date.now() - 60000, lk: 1 } }), p = S.p;
+    ok(await p.evaluate(() => __m.payOn() && __m.premium() && !__m.premSt.on), 'old free week: access without paying');
+    const r = await tryStart(p, LOCKED[0]); ok(r.s != 'Tavi Premium', 'old free week: chapter 4 starts');
     await p.evaluate(() => __m.openScr('story')); await p.waitForTimeout(300);
-    ok((await p.evaluate(() => document.querySelectorAll('#scrB .premTag').length)) == 0, 'free week: no PREMIUM tags on the map');
+    ok((await p.evaluate(() => document.querySelectorAll('#scrB .premTag').length)) == 0, 'old free week: no PREMIUM tags on the map');
     await p.evaluate(() => __m.toMenu()); await p.waitForTimeout(200);
     const home = await p.evaluate(() => { const e = document.getElementById('trialLine'); return !e.hidden && e.getClientRects().length ? e.textContent : ''; });
-    ok(/^Free Premium ends in 6d 23h$|^Free Premium ends in 7d 0h$/.test(home), 'free week: the home screen counts down: "' + home + '"');
+    ok(/^Free Premium ends in 6d 23h$/.test(home), 'old free week: the home screen counts down: "' + home + '"');
     await p.click('#trialLine'); await p.waitForTimeout(300);
-    ok(await scr(p) == 'Tavi Premium' && /Your free Premium ends in \d+d \d+h/.test(await txt(p)), 'free week: the countdown opens the Premium screen, which shows it too');
-    // day 6 and a half is on, day 7 and a bit is over; paying ends the countdown
+    ok(await scr(p) == 'Tavi Premium' && /Your free Premium ends in \d+d \d+h/.test(await txt(p)), 'old free week: the countdown opens the Premium screen, which shows it too');
     for (const [ago, on] of [[6.5, true], [7.01, false]]) {
       await p.evaluate(a => { __m.prog.trial0 = Date.now() - a * 864e5; }, ago);
-      ok(await p.evaluate(() => __m.premium()) == on, 'free week: ' + ago + ' days in, Premium access is ' + on);
+      ok(await p.evaluate(() => __m.premium()) == on, 'old free week: ' + ago + ' days in, Premium access is ' + on);
     }
-    ok(await p.evaluate(() => __m.trialOver() && __m.needsPremium({ mode: 'daily' }) && !__m.premium()), 'free week over: locked again');
-    await p.evaluate(() => { __m.premSt.on = true; });
-    ok(await p.evaluate(() => !__m.trialOver()), 'paid: no "free week is over"');
-    await S.ctx.close();
-  }
-  { // the free week survives reloads, and the earliest first visit wins when accounts merge (see check-data.js for the pure part)
-    const S = await open(b, {}, { prog: null }), p = S.p; const a = await p.evaluate(() => __m.prog.trial0);
-    ok(await p.evaluate(a => { __m.trialInit(); return __m.prog.trial0 == a && JSON.parse(localStorage.getItem('tavi-ch1-prog')).trial0 == a; }, a), 'free week: saved on the device, and starting up again does not restart it');
-    await S.ctx.close();
-  }
-  { // "Your free week is over": shown once, on the main menu, with what stays free
-    const S = await open(b, {}), p = S.p;
-    await p.evaluate(() => __m.toMenu()); await p.waitForTimeout(400);
-    ok(await scr(p) == 'Tavi Premium' && /Your free week is over/.test(await txt(p)), 'free week over: the first time back on the menu shows "Your free week is over"');
-    ok(await p.evaluate(() => __m.prog.off.end == 1 && __m.prog.offerDay > 0), 'free week over: remembered (once, and today\'s offer is used)');
-    ok(/Continue free/.test(await txt(p)), 'free week over: Continue free is there');
-    await p.click('.premFree'); await p.waitForTimeout(400);
-    ok(await scr(p) === false && await p.evaluate(() => !document.getElementById('menu').hidden), 'free week over: Continue free goes to the menu and the offer does not come back');
-    await p.evaluate(() => { delete __m.prog.offerDay; __m.toMenu(); }); await p.waitForTimeout(400);
-    ok(await scr(p) === false, 'free week over: never shown a second time');
+    await p.evaluate(() => __m.toMenu()); await p.waitForTimeout(300);
+    ok(await scr(p) === false && await p.evaluate(() => document.getElementById('trialLine').hidden), 'old free week over: locked again, no countdown, no screen on its own');
     await S.ctx.close();
   }
 
@@ -298,22 +324,20 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
 
   // ---- B-1109 + B-1100: when Premium is offered automatically ----
   {
-    const S = await open(b, {}, { prog: { ...OLD(), trial0: Date.now() - DAY, ch: { 1: { 1: { stars: 3, best: 100 } } }, off: {} } }), p = S.p;   // free week running, the first boss beaten
-    ok(await p.evaluate(() => __m.offerDue()) == 'day0', 'day-0 offer is due after the first boss (free week running)');
+    const ch = { 1: { 1: { stars: 3, best: 1 } }, 2: { 1: { stars: 3, best: 1 } }, 3: { 1: { stars: 1, best: 1 } } };
+    const S = await open(b, {}, { prog: { lk: 1, played: true, tot: 50, ch: { 1: ch[1] }, off: {} } }), p = S.p;
+    ok(await p.evaluate(() => __m.offerDue()) == '', 'no offer after the first boss');
+    await p.evaluate(c => { __m.prog.ch = c; }, ch);
+    ok(await p.evaluate(() => __m.offerDue()) == 'boss3', 'the offer is due after the chapter 3 boss');
     // never in a run, never in a story scene
     await p.evaluate(() => __m.begin({ mode: 'story', ch: 1, how: 'story' })); await p.waitForTimeout(1500);
     ok(await scr(p) === false && await p.evaluate(() => __m.G.state != 'menu' || !document.getElementById('story').hidden), 'no offer while a story scene or a run is on');
-    await p.evaluate(() => __m.toMenu()); await p.waitForTimeout(400);
-    ok(await scr(p) == 'Tavi Premium' && /You got a free week of Premium/.test(await txt(p)), 'day 0: back on the menu after the first boss: "You got a free week of Premium!"');
-    ok(/Your free Premium ends in/.test(await txt(p)) && /Continue free/.test(await txt(p)), 'day 0: the countdown and Continue free');
-    await p.evaluate(() => __m.toMenu()); await p.waitForTimeout(400);
-    ok(await scr(p) === false, 'at most one automatic offer a day: the menu stays');
-    // another kind is due the same day: still nothing; the next day it comes
-    await p.evaluate(() => { __m.prog.trial0 = Date.now() - 9 * 864e5; __m.prog.ch[3] = { 1: { stars: 1, best: 1 } }; });
-    await p.evaluate(() => __m.toMenu()); await p.waitForTimeout(400);
-    ok(await scr(p) === false, 'two offers due on one day: only the first showed, the second waits');
-    await p.evaluate(() => { __m.prog.offerDay = __m.prog.offerDay - 1; }); await p.evaluate(() => __m.toMenu()); await p.waitForTimeout(400);
-    ok(await scr(p) == 'Tavi Premium' && /Your free week is over/.test(await txt(p)), 'next day: "Your free week is over"');
+    await p.evaluate(() => { delete __m.prog.offerDay; __m.toMenu(); }); await p.waitForTimeout(400);
+    ok(await scr(p) == 'Tavi Premium' && /Try Premium free for 7 days/.test(await txt(p)) && /Continue free/.test(await txt(p)), 'back on the menu: the free week is offered, with Continue free');
+    await p.click('.premFree'); await p.waitForTimeout(400);
+    ok(await scr(p) === false && await p.evaluate(() => !document.getElementById('menu').hidden), 'Continue free goes to the menu');
+    await p.evaluate(() => { delete __m.prog.offerDay; __m.toMenu(); }); await p.waitForTimeout(400);
+    ok(await scr(p) === false, 'the offer is never shown a second time by itself');
     await S.ctx.close();
   }
   {
@@ -385,22 +409,23 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
 
   // B-1126: bigger readable text must not bring scrolling back: the Premium screen and the home screen fit without scrolling (Matan asked for this explicitly) at every size that matters
   await sideBySide([[1280, 720], [960, 640], [844, 390], [667, 375], [430, 932], [375, 667], [320, 568]], async ([w, h]) => {
-    for (const [what, prog] of [['free week over', { ...OLD(), off: { end: 1, d0: 1, b3: 1 }, offerDay: Math.floor(Date.now() / DAY) }], ['inside the free week', { trial0: Date.now() - 4 * DAY + 3600000, lk: 1, played: true, tot: 50, off: { d0: 1 } }]]) {
-      const S = await open(b, { session: true }, { vw: w, vh: h, prog }), p = S.p;
-      await p.waitForFunction(() => __m.cloudSt.user, null, { timeout: 10000 });
+    for (const [what, prog, used] of [['free week used', { ...OLD(), off: { end: 1, d0: 1, b3: 1 }, offerDay: Math.floor(Date.now() / DAY) }, true], ['free week offered', { ...OLD(), off: { b3: 1 } }, false], ['free week offered, chapter 4', { ...OLD(), off: { b3: 1 } }, false], ['inside an old free week', { trial0: Date.now() - 4 * DAY + 3600000, lk: 1, played: true, tot: 50, off: { b3: 1 } }, false]]) {
+      const S = await open(b, { session: true, premium: { premium: false, trial_used: used } }, { vw: w, vh: h, prog }), p = S.p;
+      await p.waitForFunction(() => __m.cloudSt.user && __m.premSt.checked, null, { timeout: 10000 });
       await p.evaluate(() => { __m.toMenu(); }); await p.waitForTimeout(400);
       const hm = await p.evaluate(() => { const pn = document.querySelector('#menu .panel'); return { vis: !document.getElementById('menu').hidden, sh: pn.scrollHeight, ch: pn.clientHeight }; });
       ok(!hm.vis || hm.sh <= hm.ch + 1, 'no scroll ' + w + 'x' + h + ' (' + what + '): the home screen fits (' + hm.sh + ' <= ' + hm.ch + ')');
-      await p.evaluate(() => __m.openScr('premium')); await p.waitForTimeout(400);
+      await p.evaluate(c4 => c4 ? __m.begin({ mode: 'story', ch: 4, how: 'play' }) : __m.openScr('premium'), /chapter 4/.test(what)); await p.waitForTimeout(400);
       await offFrame(p, 'Premium ' + w + 'x' + h + ' (' + what + ')');
       const pm = await p.evaluate(() => { const pn = document.querySelector('#scr .panel'); return { sh: pn.scrollHeight, ch: pn.clientHeight, t: document.getElementById('scrT').textContent }; });
       ok(pm.t == 'Tavi Premium' && pm.sh <= pm.ch + 1, 'no scroll ' + w + 'x' + h + ' (' + what + '): the Premium screen fits (' + pm.sh + ' <= ' + pm.ch + ')');
-      if (what == 'free week over') await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1126', 'premium-' + w + 'x' + h + '.png') });
+      if (/offered/.test(what)) await p.screenshot({ path: path.resolve(WEEK, (/chapter 4/.test(what) ? 'chapter4-' : 'offer-') + w + 'x' + h + '.png') });
+      if (what == 'free week used') await p.screenshot({ path: path.resolve(__dirname, '..', '..', 'docs', 'qa', 'items', 'B-1126', 'premium-' + w + 'x' + h + '.png') });
       await S.ctx.close();
     }
   });
 
-  // the free-week line on the home screen fits (B-1100)
+  // the countdown of an old free week fits on the home screen (B-1100)
   await sideBySide([[320, 640], [375, 700], [430, 900], [1280, 800]], async ([w, h]) => {
     const S = await open(b, {}, { vw: w, vh: h, prog: { trial0: Date.now() - 4 * DAY + 3600000, lk: 1 } }), p = S.p; await p.evaluate(() => __m.toMenu()); await p.waitForTimeout(300);
     const r = await p.evaluate(() => { const e = document.getElementById('trialLine'), q = e.getBoundingClientRect(), pn = document.querySelector('#menu .panel').getBoundingClientRect(); return { t: e.textContent, over: e.scrollWidth > e.clientWidth + 1 || q.right > pn.right + 1 || q.left < pn.left - 1, vis: !e.hidden && q.height > 0, side: document.documentElement.scrollWidth > innerWidth }; });
