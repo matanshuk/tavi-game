@@ -74,7 +74,6 @@ const FREE = [{ mode: 'story', ch: 1, how: 'play' }, { mode: 'story', ch: 3, how
     await p.addInitScript(opt => { if (!localStorage.getItem('tavi-ch1')) localStorage.setItem('tavi-ch1', JSON.stringify(opt)); }, OPT);
     await p.goto(URL); await p.waitForFunction(() => window.__m && !document.documentElement.classList.contains('boot'), null, { timeout: 30000 });
     ok(await p.evaluate(() => __m.PAY.mode == 'live' && __m.PAY.env == 'production' && __m.payOn() && !__m.premium() && !__m.prog.trial0), 'real config: payments on for everyone, and a new player gets no free week by itself (B-1159)');
-    if (await p.evaluate(() => !__m.PAY.price.trial)) console.log('NOTE price.trial is empty');
     ok(await p.evaluate(() => (__m.PAY.env == 'production' ? /^live_/ : /^test_/).test(__m.PAY.token) && /^pri_/.test(__m.PAY.price.monthly) && /^pri_/.test(__m.PAY.price.lifetime) && /^pri_/.test(__m.PAY.price.trial) && new Set(Object.values(__m.PAY.price)).size == 3), 'real config: the token belongs to the same Paddle side (live or sandbox) as env');
     await ctx.close();
   }

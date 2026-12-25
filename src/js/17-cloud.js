@@ -131,7 +131,7 @@ function cloudInit(){if(!cloudOn())return;
 // mode 'test': payments are on only in a browser that opened the game with ?paytest=1 (?paytest=0 turns it off), so a new setup can be tried on the live site
 // while every other player sees the game unchanged. 'live' = on for everyone (only with a live Paddle account and env 'production').
 const PAY=(typeof window!='undefined'&&window.__TAVI_PAY)||{mode:'live',env:'production',token:'live_c7e7f11ad5d292e227a84471f0b',
- price:{monthly:'pri_01majgtf1k9nea3h0as11t65ac',trial:'',lifetime:'pri_01majgvq027ctrg8ped8400w0f'},label:{monthly:'$4.99 a month',lifetime:'$19.99 once, forever'}};
+ price:{monthly:'pri_01majgtf1k9nea3h0as11t65ac',trial:'pri_01maq0x53wr32fwjf51e0nyvg7',lifetime:'pri_01majgvq027ctrg8ped8400w0f'},label:{monthly:'$4.99 a month',lifetime:'$19.99 once, forever'}};
 const payTest=(()=>{try{const q=new URLSearchParams(location.search).get('paytest');if(q=='1')localStorage.setItem('tavi-paytest','1');else if(q=='0')localStorage.removeItem('tavi-paytest');return localStorage.getItem('tavi-paytest')=='1';}catch(e){return false;}})();
 // B-1157: links from our posts. ?code=TAVI10 keeps a discount code for the checkout (only the codes listed here, which exist in Paddle), ?s=ig says which network the visit came from
 // (letters and digits only, sent once with the anonymous visit event). Both stay on the device; the first network wins, the last code wins.
