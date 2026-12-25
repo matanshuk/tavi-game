@@ -42,9 +42,11 @@ export function route(ev) {
     const user = userOf(d); if (!user) return { op: 'ignore', why: 'no user id' };
     const period = d.current_billing_period && d.current_billing_period.ends_at;
     const status = d.status || 'active';
-    // a canceled subscription stays Premium to the end of what was paid; Paddle sends canceled_at / the period end
-    const expires = status === 'canceled' ? (period || d.canceled_at || null) : (period || null);
-    return { op: 'upsert', row: { id: d.id, user_id: user, product: 'premium', plan: 'monthly', status, expires_at: expires, cancel_at: (d.scheduled_change && d.scheduled_change.action === 'cancel' && d.scheduled_change.effective_at) || null, paddle_customer: d.customer_id || null, paddle_txn: d.transaction_id || null, ...((d.first_billed_at || d.started_at || d.created_at) ? { purchased_at: d.first_billed_at || d.started_at || d.created_at } : {}) } };
+    // B-1159: a subscription may start with a free week; until Paddle bills it for the first time nothing was paid (first_billed_at is null during a trial)
+    const started = d.started_at || d.first_billed_at || d.created_at, unpaid = status === 'trialing' || d.first_billed_at === null;
+    // a canceled subscription stays Premium to the end of what was paid (nothing paid: until the cancel); Paddle sends canceled_at / the period end
+    const expires = status === 'canceled' ? ((unpaid ? null : period) || d.canceled_at || null) : (period || null);
+    return { op: 'upsert', row: { id: d.id, user_id: user, product: 'premium', plan: 'monthly', status, expires_at: expires, unpaid, cancel_at: (d.scheduled_change && d.scheduled_change.action === 'cancel' && d.scheduled_change.effective_at) || null, paddle_customer: d.customer_id || null, paddle_txn: d.transaction_id || null, ...(started ? { purchased_at: started } : {}) } };
   }
   if (t === 'adjustment.created' || t === 'adjustment.updated') {
     if (d.action === 'refund' || d.action === 'chargeback') {

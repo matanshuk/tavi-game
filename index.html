@@ -489,7 +489,7 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .premTbl{width:100%;border-collapse:collapse;margin:0 0 6px;font-size:var(--fs);line-height:1.25;text-align:left}
 .premTbl th{padding:2px 4px;text-align:center;font-size:var(--fs);color:#7a2408;width:4.4em}.premTbl th:first-child{width:auto}
 .premTbl td{padding:3px 4px;border-top:1px solid rgba(43,26,18,.22);text-align:left;overflow-wrap:anywhere}.premTbl td.y,.premTbl td.n{text-align:center}.premTbl td.y{color:#1f5a28;font-weight:700}.premTbl td.n{color:#5a3418}
-.premBuy{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 0;align-items:stretch}
+.premBuy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 0;align-items:stretch}
 .premBuy>button,.premBuy .bestWrap>button{width:100%;height:100%;min-height:112px;padding:15px 12px}/* B-1129: room inside the card art's thick bevel and corner ornaments, so every line sits in the middle */
 .premBuy .bestWrap{position:relative;display:flex;flex-direction:column}.premBuy .bestWrap>button{flex:1 1 auto}
 .premBuy .plan{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;text-align:center}
@@ -504,10 +504,12 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .premCols,.premCol{display:contents}
 #premMsg:empty{display:none}
 /* stacked: the sale line and the small print come after the buy area although they live in the left column (for the side-by-side layout) */
-.premBuy{order:1}.premSell{order:2}.premCol .founder.launch{order:3}.premFree{order:4}#premMsg{order:5}.premFine{order:6}
-@media (orientation:portrait) and (max-height:600px){.premHead p{display:none}}
+.premBuy,.premWhen{order:1}.premWhen{margin:0;text-align:center;font-size:var(--fs);color:#7a2408}.premSell{order:2}.premCol .founder.launch{order:3}.premFree{order:4}#premMsg{order:5}.premFine{order:6}
+@media (orientation:portrait) and (max-height:600px){.premHead p,.premTeaser small:first-of-type{display:none}}
 .premShort{display:none;margin:0 0 4px;text-align:center;line-height:1.3;font-size:var(--fs)}.premShort b{color:#7a2408}
 @media (orientation:portrait) and (max-height:760px){.premTbl{display:none}.premShort{display:block}}/* B-1129: a short phone shows what Premium opens in one line instead of the table, so the screen fits */
+.premTbl.tz{display:none}.premTbl.tz+.premShort{display:block}/* B-1159: a screen opened for chapter 4 shows that chapter, and what else opens in one line */
+@media (max-height:680px){.premTbl.tz+.premShort{display:none}}
 .premFine{line-height:1.35;margin:0;font-size:var(--fs)}
 .premLinkBtn{display:inline;min-height:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;text-shadow:none}
 #scr .panel:has(.premCols)>#scrB{gap:6px!important}
@@ -559,7 +561,7 @@ html.big .hub{grid-template-columns:1fr}
 @media (orientation:landscape) and (max-height:520px){#menu .fbLink{min-height:30px;margin-top:2px}#menu .trialLink{min-height:32px;margin-top:2px}}
 @media (orientation:landscape) and (max-height:520px){#menu .panel{padding-bottom:1px}#menu .card img{width:22px;height:22px}}
 @media (orientation:portrait) and (max-height:600px){#scr .panel:has(.premCols){gap:4px}#scr .panel:has(.premCols) .top{row-gap:2px}.premBuy>button,.premBuy .bestWrap>button{min-height:96px;padding:13px 10px}.premBuy{margin-top:4px}.premFine{line-height:1.25}.premSell{margin:0 0 2px}.founder{margin:0 0 3px;padding:3px 8px}.premFree{margin:0 0 3px}}/* B-1126: the Premium screen on a 568 px phone */
-.premBuy{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}/* the longer price ($19.99) gets the wider plank */
+@media (max-width:360px){.premBuy{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}/* on the narrowest phones the longer price ($19.99) gets the wider plank; elsewhere both are equal */
 @media (max-width:360px){.premBuy>button,.premBuy .bestWrap>button{padding-left:4px;padding-right:4px}}
 /* B-1128: Large text: what the bigger words need beyond the type scale */
 .card.hot{padding-right:22px}
@@ -930,7 +932,7 @@ function mergeProgress(l,r){
  const pa=(l&&l.prog)||{},pb=(r&&r.prog)||{},p=mergeBest(pa,pb),bg={};
  for(const k of Object.keys({...pa.badges,...pb.badges})){const x=(pa.badges||{})[k],y=(pb.badges||{})[k];bg[k]=x&&y?Math.min(x,y):x||y;}
  if(Object.keys(bg).length)p.badges=bg;
- if(pa.trial0&&pb.trial0)p.trial0=Math.min(pa.trial0,pb.trial0);// B-1100: the free week counts from the earliest first visit on any device (the larger-number rule would give a second device a new week)
+ if(pa.trial0&&pb.trial0)p.trial0=Math.min(pa.trial0,pb.trial0);// B-1100: the old free week counts from the earliest first visit on any device (the larger-number rule would give a second device a new week)
  const sa=(l&&l.stats)||{},sb=(r&&r.stats)||{},s={},n=v=>Array.isArray(v)?(v[0]||0)+(v[1]||0):-1;
  for(const k of new Set([...Object.keys(sa),...Object.keys(sb)]))s[k]=n(sb[k])>n(sa[k])?sb[k]:sa[k];
  return {prog:p,stats:s};}
@@ -967,8 +969,12 @@ async function cloudAdminCheck(){cloudSt.admin=false;const t=await cloudToken();
 // signed in (or still signed in from before): who, whether admin, then the merge with the cloud copy
 async function cloudStart(){cloudSt.user=cloudSess&&cloudSess.user||null;cloudChanged();await cloudWho();if(!cloudSt.user)return;
  const ow=cloudOwner();if(ow&&ow!=cloudSt.user.id){try{for(const k of CLOUD_LOCAL)localStorage.removeItem(k);}catch(e){}cloudSetOwner('');location.reload();return;}// another account's progress is on this device (its session ended without a sign-out): start this account from its own cloud copy
- cloudChanged();await Promise.all([cloudAdminCheck(),cloudSync(),premCheck()]);cloudChanged();premCele();}
+ cloudChanged();await Promise.all([cloudAdminCheck(),cloudSync(),premCheck()]);cloudChanged();premCele();premBack();}
 function premCele(){if(document.documentElement.classList.contains('boot')){setTimeout(premCele,300);return;}if((prog.celeQ||[]).some(q=>q[0]=='prem')&&$('askO').hidden)celeShow();}// B-1154: bought on another device or in a closed tab: said on the home screen as soon as it is known
+// B-1159: signing in from the Premium screen leaves the page; the player comes back to that screen, not to the menu
+function premSignIn(){try{sessionStorage.setItem('tavi-prem','1');}catch(e){}cloudSignIn();}
+function premBack(){let on=false;try{on=!!sessionStorage.getItem('tavi-prem');}catch(e){}if(!on)return;if(document.documentElement.classList.contains('boot')){setTimeout(premBack,300);return;}
+ try{sessionStorage.removeItem('tavi-prem');}catch(e){}if(payOn()&&!premSt.on&&!$('menu').hidden&&$('askO').hidden)openScr('premium');}
 // ---------- progress: pull, merge, apply, push ----------
 const cloudCopy=()=>({v:1,prog:JSON.parse(JSON.stringify(prog)),stats:JSON.parse(JSON.stringify(stats))});
 function cloudApply(m){for(const k of Object.keys(prog))delete prog[k];Object.assign(prog,JSON.parse(JSON.stringify(m.prog)));
@@ -1026,18 +1032,18 @@ async function playersLoad(){if(!cloudOn())return;let c=null;try{c=JSON.parse(lo
 // ---------- startup (called from 99-start.js) ----------
 function cloudInit(){if(!cloudOn())return;
  try{cloudSess=JSON.parse(localStorage.getItem('tavi-auth')||'null');}catch(e){cloudSess=null;}
- cloudReadHash();trialInit();playersLoad();setInterval(premTick,30000);
+ cloudReadHash();playersLoad();setInterval(premTick,30000);
  cloudEvent('visit',{ver:TAVI_VERSION,tier:opt.tier,input:opt.input,play:opt.play||'piano',...(linkIn.src?{src:linkIn.src}:{})});
  if(cloudSess)cloudStart();
  addEventListener('online',()=>{if(cloudSt.dirty)cloudSync();});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!='hidden')return;cloudFlush();if(cloudSt.dirty)cloudPush(null,true);});}
 // ---------- Premium (B-1093): what is paid, the player's state, the Paddle checkout ----------
-// Prices are set in Paddle; the labels here only have to match them. Nothing is locked unless PAY is complete and on (mode below).
+// Prices are set in Paddle; the labels here only have to match them. price.trial (B-1159) = the monthly price with 7 free days in Paddle (a card is needed, Paddle charges it when the week ends); empty: no free week is offered. Nothing is locked unless PAY is complete and on (mode below).
 // The client-side token is public by design (like the Supabase publishable key). The webhook secret and the API key never come here.
 // mode 'test': payments are on only in a browser that opened the game with ?paytest=1 (?paytest=0 turns it off), so a new setup can be tried on the live site
 // while every other player sees the game unchanged. 'live' = on for everyone (only with a live Paddle account and env 'production').
 const PAY=(typeof window!='undefined'&&window.__TAVI_PAY)||{mode:'live',env:'production',token:'live_c7e7f11ad5d292e227a84471f0b',
- price:{monthly:'pri_01majgtf1k9nea3h0as11t65ac',lifetime:'pri_01majgvq027ctrg8ped8400w0f'},label:{monthly:'$4.99 a month',lifetime:'$19.99 once, forever'}};
+ price:{monthly:'pri_01majgtf1k9nea3h0as11t65ac',trial:'pri_01maq0x53wr32fwjf51e0nyvg7',lifetime:'pri_01majgvq027ctrg8ped8400w0f'},label:{monthly:'$4.99 a month',lifetime:'$19.99 once, forever'}};
 const payTest=(()=>{try{const q=new URLSearchParams(location.search).get('paytest');if(q=='1')localStorage.setItem('tavi-paytest','1');else if(q=='0')localStorage.removeItem('tavi-paytest');return localStorage.getItem('tavi-paytest')=='1';}catch(e){return false;}})();
 // B-1157: links from our posts. ?code=TAVI10 keeps a discount code for the checkout (only the codes listed here, which exist in Paddle), ?s=ig says which network the visit came from
 // (letters and digits only, sent once with the anonymous visit event). Both stay on the device; the first network wins, the last code wins.
@@ -1046,52 +1052,52 @@ const linkIn=(()=>{const o={code:'',src:''};try{const q=new URLSearchParams(loca
  if(PROMOS[c])localStorage.setItem('tavi-code',c);if(/^[a-z0-9]{1,12}$/.test(s)&&!localStorage.getItem('tavi-src'))localStorage.setItem('tavi-src',s);
  o.code=localStorage.getItem('tavi-code')||'';if(!PROMOS[o.code])o.code='';o.src=localStorage.getItem('tavi-src')||'';}catch(e){}return o;})();
 const PADDLE_JS='https://cdn.paddle.com/paddle/v2/paddle.js';
-const premSt={on:false,plan:'',status:'',exp:null,ending:false,checked:false,msg:'',founder:false};
+const premSt={on:false,plan:'',status:'',exp:null,ending:false,checked:false,msg:'',founder:false,tried:true};
 const payOn=()=>cloudOn()&&!!PAY.token&&!!PAY.price.monthly&&!!PAY.price.lifetime&&(PAY.mode=='live'||payTest);
-const premium=()=>!payOn()||premSt.on||trialLeft()>0;// access: everything while payments are off, once paid, and during the free week (B-1100)
+const premium=()=>!payOn()||premSt.on||trialLeft()>0;// access: everything while payments are off, once Premium started (paid or in its free week, B-1159), and in a free week from before B-1159
 const FREE_CHAPTERS=3;// story chapters 1-3 are free
 // what needs Premium: story chapters 4-7, the practice worlds except the first (Free practice, the weak-chord drill and the first, Easy world stay free: B-1118), the daily run, Speed Climb
 function needsPremium(cfg){if(!cfg)return false;const m=cfg.mode;
  return (m=='story'&&cfg.ch>FREE_CHAPTERS)||(m=='practice'&&!!cfg.world&&cfg.world!='free'&&cfg.world!=PWORLDS[0].id)||m=='daily'||m=='speed';}
-// ---------- the free week, the launch bonus and when Premium is offered (B-1100, B-1109) ----------
+// ---------- the free week, the launch bonus and when Premium is offered (B-1100, B-1109, B-1159) ----------
 // LAUNCH_END: the one fixed end of the launch bonus (2026-12-31 23:59 Israel time, the same for everyone, never resets). The server has the same date (launch_end() in db/schema.sql); check-data.js keeps the two equal.
 // Whoever bought Premium before it is a Founder: the server decides (my_premium().founder, from the purchase time); the page only shows the badge it is told about.
 // TODO (art, from PixelLab): a Founder skin for the hero. Only the badge exists today; when the skin exists, grant it from premSt.founder like the badge.
 const LAUNCH_END=Date.parse('2026-12-31T23:59:00+02:00'),TRIAL_DAYS=7,TRIAL_MS=TRIAL_DAYS*86400000;
-// reverse trial: everything is open for 7 days from the first visit with payments on (prog.trial0), then it locks. It lives on the device (and the earliest date wins when accounts merge); a purchase is what the server holds.
-function trialInit(){if(payOn()&&!prog.trial0){prog.trial0=Date.now();saveProg();}}
+// B-1159: the free week starts Premium, like in other apps: the player starts it at the Paddle checkout with a card, and pays when it ends unless they cancel. One for each account: the server says whether
+// this account had Premium or a free week before (my_premium().trial_used). A guest sees the offer too and signs in first.
+const trialOffer=()=>payOn()&&!!PAY.price.trial&&!premSt.on&&(!cloudSess||(premSt.checked&&!premSt.tried)),trialing=()=>premSt.on&&premSt.status=='trialing';
+const dayText=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+// Before B-1159 every new player got a week by itself from the first visit (prog.trial0). Nobody gets one any more; whoever has one running keeps it to its end.
 const trialLeft=()=>payOn()&&prog.trial0?Math.max(0,prog.trial0+TRIAL_MS-Date.now()):0;
-const trialOver=()=>payOn()&&!premSt.on&&!!prog.trial0&&trialLeft()==0;
 const launchLeft=()=>payOn()?Math.max(0,LAUNCH_END-Date.now()):0;
 // "3d 4h", "5h 10m", "12m": a real countdown to a real end (never a timer that restarts)
 function fmtLeft(ms){const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d>0?d+'d '+h+'h':h>0?h+'h '+m+'m':Math.max(1,m)+'m';}
 // the offers: at most one automatic one a day (prog.offerDay), each kind once (prog.off), only when the player comes back to the main menu (never in a run or a story scene), and only for a player who is not Premium.
-//  end: the free week is over · boss3: the chapter 3 boss fell and chapter 4 needs Premium (a player still in the free week gets a note on the results panel instead) · day0: the first boss fell, the free week is running
-let premCtx=null,premCtxLast=null;// what opened the Premium screen: {k:'day0'|'boss3'|'end'|'lock', ch (the chapter tapped), from (the screen to go back to)}
+//  boss3: the chapter 3 boss fell and chapter 4 needs Premium (a player still in an old free week gets a note on the results panel instead)
+let premCtx=null,premCtxLast=null;// what opened the Premium screen: {k:'boss3'|'lock', ch (the chapter tapped), from (the screen to go back to)}
 function offerDue(){if(!payOn()||premSt.on||!opt.onb||prog.offerDay==dayNum())return '';const o=prog.off||{};
- if(trialOver()&&!o.end&&(prog.played||prog.tot>0))return 'end';
  if(!premium()&&chBeaten(FREE_CHAPTERS)&&!o.b3)return 'boss3';
- if(trialLeft()>0&&chBeaten(1)&&!o.d0)return 'day0';
  return '';}
 function offerMark(k,auto){prog.off=prog.off||{};prog.off[k]=1;if(auto)prog.offerDay=dayNum();saveProg();}
-function offerAuto(){const k=offerDue();if(!k)return false;premCtx={k:k=='boss3'?'boss3':k=='end'?'end':'day0'};offerMark(k=='day0'?'d0':k,true);openScr('premium');return true;}
+function offerAuto(){const k=offerDue();if(!k)return false;premCtx={k};offerMark('b3',true);openScr('premium');return true;}
 // a real purchase (not an admin), and: is this account's state still unknown (signed in, the server has not answered yet)
 const premPaid=()=>payOn()&&premSt.on&&premSt.plan!='admin',premAsking=()=>payOn()&&!!cloudSess&&!premSt.checked;
-// B-1154: the gold line on the home screen: "Premium" once it is on, else the free week's countdown (not while the server is still being asked, so a paying player never sees a countdown)
+// B-1154: the gold line on the home screen: "Premium" once it is on, else the countdown of a free week from before B-1159 (not while the server is still being asked, so a paying player never sees a countdown)
 function trialShow(){const e=$('trialLine');if(!e)return;const on=payOn()&&premSt.on,t=on?'Premium':trialLeft()>0&&!premAsking()?'Free Premium ends in '+fmtLeft(trialLeft()):'';
  e.replaceChildren(...(on?[premStar(),t]:[t]));e.classList.toggle('isPrem',on);e.hidden=!t;}
 function premTick(){trialShow();const a=$('premTrial');if(a&&trialLeft()>0)a.textContent='Your free Premium ends in '+fmtLeft(trialLeft());const b=$('premLaunch');if(b&&launchLeft()>0)b.textContent='Launch bonus ends in '+fmtLeft(launchLeft());}
 async function premCheck(){const t=await cloudToken();if(!t){premSt.on=false;return;}
  const r=await cloudReq('POST','/rest/v1/rpc/my_premium',{tok:t,body:{}});if(!r||!r.ok)return;// offline: keep what we knew
  let j={};try{j=await r.json()||{};}catch(e){}
- premSt.on=!!j.premium;premSt.plan=j.plan||'';premSt.status=j.status||'';premSt.exp=j.expires_at||null;premSt.ending=!!j.ending;premSt.checked=true;premSt.founder=!!j.founder;
+ premSt.on=!!j.premium;premSt.plan=j.plan||'';premSt.status=j.status||'';premSt.exp=j.expires_at||null;premSt.ending=!!j.ending;premSt.checked=true;premSt.founder=!!j.founder;premSt.tried=j.trial_used!==false;
  if(premSt.on)premUnconfirmed=false;if(premSt.founder)badge('founder');if(premPaid())celeAdd('prem');trialShow();}// B-1100: the server says whether this account bought before LAUNCH_END; the badge follows
 let paddleP=null;
 function payLoad(){return paddleP||(paddleP=new Promise((res,rej)=>{if(window.Paddle)return res(window.Paddle);
   const s=document.createElement('script');s.src=PADDLE_JS;s.onload=()=>window.Paddle?res(window.Paddle):rej(new Error('paddle'));s.onerror=()=>rej(new Error('paddle'));document.head.append(s);})
  .then(P=>{if(PAY.env=='sandbox')P.Environment.set('sandbox');P.Initialize({token:PAY.token,eventCallback:payEvent});return P;})
  .catch(e=>{paddleP=null;throw e;}));}
-async function payBuy(plan){if(!payOn()||!PAY.price[plan]||premSt.on||premBusy)return;if(!cloudSt.user){cloudSignIn();return;}
+async function payBuy(plan){if(!payOn()||!PAY.price[plan]||premSt.on||premBusy||(plan=='trial'&&cloudSt.user&&!trialOffer()))return;if(!cloudSt.user){premSignIn();return;}
  let P;try{P=await payLoad();}catch(e){premSt.msg='Could not open the checkout. Check your connection and try again.';cloudChanged();return;}
  P.Checkout.open({items:[{priceId:PAY.price[plan],quantity:1}],...(cloudSt.user.email?{customer:{email:cloudSt.user.email}}:{}),...(linkIn.code?{discountCode:linkIn.code}:{}),customData:{user_id:cloudSt.user.id}});}
 function payEvent(e){if(e&&e.name=='checkout.completed')premWait(e.data&&(e.data.transaction_id||e.data.id));}
@@ -1103,12 +1109,12 @@ async function premConfirm(txn){if(!txn)return false;// asks again (up to 4 time
   const r=await cloudReq('POST','/functions/v1/paddle-confirm',{tok:t,body:{txn}});if(!r)return false;let j={};try{j=await r.json();}catch(e){}
   if(j.ok){await premCheck();return true;}if(!j.pending)return false;}
  return false;}
-async function premWait(txn){if(premBusy)return;premBusy=true;premSt.msg='Payment received. Unlocking Premium...';delete (prog.cele||{}).prem;cloudChanged();if(scrKey=='premium'&&!$('scr').hidden)openScr('premium');
+async function premWait(txn){if(premBusy)return;premBusy=true;premSt.msg='Thank you! Unlocking Premium...';delete (prog.cele||{}).prem;cloudChanged();if(scrKey=='premium'&&!$('scr').hidden)openScr('premium');
  try{const cf=premConfirm(txn);
   for(let i=0;i<40;i++){if(i>0)await new Promise(r=>setTimeout(r,i<=20?500:2000));await premCheck();
    if(premSt.on){premSt.msg='';try{window.Paddle&&window.Paddle.Checkout.close();}catch(e){}cloudChanged();if(!playing())toMenu();return;}}// B-1154: home, where the "You're Premium!" celebration opens (87-celebrate.js)
   await cf;
-  premUnconfirmed=true;premSt.msg='Payment received. Premium can take a minute: tap Check again.';cloudChanged();}finally{premBusy=false;if(!premSt.on&&scrKey=='premium'&&!$('scr').hidden)openScr('premium');}}
+  premUnconfirmed=true;premSt.msg='Thank you! Premium can take a minute: tap Check again.';cloudChanged();}finally{premBusy=false;if(!premSt.on&&scrKey=='premium'&&!$('scr').hidden)openScr('premium');}}
 async function premRestore(){premSt.msg='Checking...';cloudChanged();await premCheck();premSt.msg=premSt.on?'Premium is active.':'No Premium found on this account.';cloudChanged();}
 
 // 20-audio.js (audio/input): Web Audio: the audio context, piano samples, note and noise voices, sound effects, volume and mute.
@@ -3894,7 +3900,7 @@ addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloud
 $('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
 $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.13 · 3e4347a';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.14 · 39396b5';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
 function openScr(k){if(k!='online')onlineBack();scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',ear:'practice',onb:'settings',feedback:fbBack,shop:'club',online:'club',league:'club'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
@@ -4261,10 +4267,11 @@ function acctRows(){const rows=[el('div',{class:'lab'},'Account')];
 const TERMS_URL='terms.html',REFUNDS_URL='refunds.html';
 const premTag=()=>premium()?null:el('span',{class:'premTag'},'PREMIUM');// a small gold tag on what needs Premium
 function premPlanText(){if(!premSt.on)return 'Free';if(premSt.plan=='admin')return 'Premium (admin)';if(premSt.plan=='lifetime')return 'Premium, lifetime';
+ if(trialing())return 'Premium, free'+(premSt.exp?' until '+dayText(premSt.exp):' week')+(premSt.ending?', then it ends':', then '+PAY.label.monthly);// B-1159
  const d=premSt.exp?new Date(premSt.exp).toLocaleDateString():'';return 'Premium, monthly'+(d?(premSt.status=='canceled'||premSt.ending?' · ends '+d:' · renews '+d):'');}
 function premRows(){return [el('p',{class:'note'},'Plan: '+premPlanText()),el('p',{class:'note',id:'premMsg'},premSt.msg),
  el('div',{class:'row'},premSt.on?el('a',{class:'ghost btnLink',href:'https://paddle.net',target:'_blank',rel:'noopener'},'Manage subscription'):btn('Get Premium',()=>openScr('premium'),'go'),btn('Restore purchases',premRestore))];}
-// B-1098 / B-1109 / B-1100: one Premium screen for every way in (a locked item, the free week, the chapter 3 high point, the end of the free week):
+// B-1098 / B-1109 / B-1159: one Premium screen for every way in (a locked item, the chapter 3 high point, the menu):
 // a headline for why it opened, a Free vs Premium table, the two prices (large), the launch bonus, "Continue free" (always), then the small print.
 const premHead=(t,sub,id)=>el('div',{class:'premHead'},el('b',{},t),sub?el('p',{id:id||null},sub):null);
 const priceOf=l=>{const m=/^(\S+)\s*(.*)$/.exec(l||'')||['',l||'',''];return [m[1],m[2]];};
@@ -4283,27 +4290,28 @@ SCR.premium=B=>{$('scrT').textContent='Tavi Premium';const ctx=premCtx||premCtxL
  // B-1129: two columns (why + table | the buy area) that sit side by side on short landscape screens, so the whole screen fits without scrolling
  const Bo=B,cA=el('div',{class:'premCol'}),cB=el('div',{class:'premCol premBuyCol'});Bo.append(el('div',{class:'premCols'},cA,cB));B=cA;
  // why this screen opened
- if(ctx.k=='day0')B.append(premHead('You got a free week of Premium!','Everything is open, no card needed.'),el('p',{class:'premClock',id:'premTrial'},'Your free Premium ends in '+fmtLeft(tl)));
- else if(trialOver())B.append(premHead('Your free week is over','What you have stays free. Premium opens the rest:'));
- else if(tl>0)B.append(el('p',{class:'premClock',id:'premTrial'},'Your free Premium ends in '+fmtLeft(tl)));
+ const free=trialOffer();if(free&&!tl)B.append(premHead('Try Premium free for '+TRIAL_DAYS+' days'));
+ if(tl>0)B.append(el('p',{class:'premClock',id:'premTrial'},'Your free Premium ends in '+fmtLeft(tl)));
  if(teaser&&CHAPTERS[4]){const C=CHAPTERS[4];B.append(el('div',{class:'premTeaser'},el('b',{},'Next: Chapter 4, '+C.title),el('small',{},'Boss: '+tc(C.bossName)),el('small',{},'You learn: '+C.learn[tdx(opt.tier)])));}
  B.append(el('p',{class:'note',id:'premPlayers',hidden:''}));playersShow();// B-1104: only above the threshold
  // Free vs Premium
  const rows=[['Story chapters 1-3',1,1],['Chapters 4-7 and bosses',0,1],['Mic, MIDI, keys, guitar',1,1],['Weak drill, Free practice, 1st world',1,1],[(PWORLDS.length-1)+' more practice worlds',0,1],['Daily run, Speed Climb',0,1]];
- B.append(el('table',{class:'premTbl'},el('thead',{},el('tr',{},el('th',{},''),el('th',{},'Free'),el('th',{},'Premium'))),el('tbody',{},...rows.map(([t,f,p])=>el('tr',{},el('td',{},t),el('td',{class:f?'y':'n','aria-label':f?'yes':'no'},f?'\u2713':'\u2013'),el('td',{class:'y','aria-label':'yes'},'\u2713'))))));
+ B.append(el('table',{class:'premTbl'+(teaser?' tz':'')},el('thead',{},el('tr',{},el('th',{},''),el('th',{},'Free'),el('th',{},'Premium'))),el('tbody',{},...rows.map(([t,f,p])=>el('tr',{},el('td',{},t),el('td',{class:f?'y':'n','aria-label':f?'yes':'no'},f?'\u2713':'\u2013'),el('td',{class:'y','aria-label':'yes'},'\u2713'))))));
  B.append(el('p',{class:'note premShort'},el('b',{},'Premium opens: '),'chapters 4-7 and their bosses, '+(PWORLDS.length-1)+' more practice worlds, Daily run and Speed Climb.'));
  B=cB;// the plans: the price is the main line, the same height
- const plan=(k,name,extra,cls)=>{const [pr,rest]=priceOf(PAY.label[k]);return btn(el('span',{class:'plan'},el('i',{},name),el('b',{},pr),el('small',{},rest),el('small',{class:'eq'},extra)),()=>payBuy(k),cls);};
- if(!cloudSt.user)B.append(el('p',{class:'note'},'Premium belongs to your account, so it works on every device. Sign in first:'),btn('Sign in with Google',cloudSignIn,'go'));
- else B.append(el('div',{class:'premBuy'},plan('monthly','MONTHLY','cancel anytime','ghost'),el('div',{class:'bestWrap'},el('em',{class:'best'},'BEST VALUE'),plan('lifetime','LIFETIME','costs like 4 months of Monthly','go'))));
- cA.append(el('p',{class:'note premSell'},(linkIn.code?PROMOS[linkIn.code]+'% off with code '+linkIn.code+'.':'Less than one piano lesson.')+' 14-day money-back guarantee.'));
+ const plan=(k,name,extra,cls)=>{const [pr,rest]=k=='trial'?['FREE','then '+PAY.label.monthly]:priceOf(PAY.label[k]);return btn(el('span',{class:'plan'},el('i',{},name),el('b',{},pr),el('small',{},rest),el('small',{class:'eq'},extra)),()=>payBuy(k),cls);};
+ if(!cloudSt.user)B.append(el('p',{class:'note'},'Premium belongs to your account, so it works on every device. Sign in first:'),btn('Sign in with Google',premSignIn,'go'));
+ else B.append(el('div',{class:'premBuy'},free?plan('trial',TRIAL_DAYS+' DAYS','cancel anytime','go'):plan('monthly','MONTHLY','cancel anytime','ghost'),el('div',{class:'bestWrap'},el('em',{class:'best'},'BEST VALUE'),plan('lifetime','LIFETIME',free?'no renewals':'costs like 4 months of Monthly','go'))));
+ // B-1159: what the free week costs and when, right under the button
+ if(free)B.append(el('p',{class:'note premWhen'},cloudSt.user?'$0 today, '+priceOf(PAY.label.monthly)[0]+' on '+dayText(Date.now()+TRIAL_MS):TRIAL_DAYS+' days free, then '+PAY.label.monthly+'. Cancel anytime.'));
+ cA.append(el('p',{class:'note premSell'},(linkIn.code?PROMOS[linkIn.code]+'% off with code '+linkIn.code+'.':free?'':'Less than one piano lesson.')+' 14-day money-back guarantee.'));
  if(launchLeft()>0)B.append(el('div',{class:'founder launch'},el('img',{src:badgeIcon('founder'),alt:''}),el('span',{},el('b',{id:'premLaunch'},'Launch bonus ends in '+fmtLeft(launchLeft())),' Buy now for the Founder badge.')));
  B.append(btn('Continue free',()=>ctx.from&&ctx.from!='premium'?openScr(ctx.from):toMenu(),'ghost premFree'));
  const lk=(u,t)=>el('a',{href:u,target:'_blank',rel:'noopener'},t),rs=cloudSt.user?el('button',{class:'premLinkBtn',type:'button'},'Restore purchases'):null;if(rs)rs.onclick=premRestore;
  B.append(el('p',{class:'note',id:'premMsg'},premSt.msg));cA.append(el('p',{class:'note premFine'},'Under 18? Ask a parent. Paid via Paddle. ',lk(TERMS_URL,'Terms'),' · ',lk(REFUNDS_URL,'Refunds'),' · ',lk(ABOUT_URL,'About'),' · ',lk(PRIVACY_URL,'Privacy'),...(rs?[' · ',rs]:[])));};
 // the screens that show different things for a signed-in player or an admin are built again when that changes
 function cloudChanged(){metaSync();const c=$('adminCard');if(c)c.hidden=!cloudAdmin();const fh=$('fbHome');if(fh)fh.hidden=!cloudOn()||cloudAdmin();
- const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin()+'|'+premium()+'|'+premSt.on+premSt.plan+premSt.ending+premAsking();const pm=$('premMsg');if(pm)pm.textContent=premSt.msg;const was=cloudSt.sig;cloudSt.sig=sig;
+ const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin()+'|'+premium()+'|'+premSt.on+premSt.plan+premSt.status+premSt.ending+premAsking()+trialOffer();const pm=$('premMsg');if(pm)pm.textContent=premSt.msg;const was=cloudSt.sig;cloudSt.sig=sig;
  const s=$('acctSync');if(s)s.textContent=syncText();
  if(sig!=was&&was!==''&&!$('scr').hidden&&!setOver&&(scrKey=='settings'||scrKey=='story'||scrKey=='premium'||scrKey=='practice'||scrKey=='chal')){const p=$('scr').querySelector('.panel'),y=p.scrollTop;openScr(scrKey);p.scrollTop=y;}}
 // B-1111: "Tell us what you think": one box, sent anonymously with a device code (nothing is sent for an empty box)
@@ -4340,7 +4348,7 @@ function adminView(s){if(!s)return [el('p',{class:'note'},'Could not load the nu
  const gone=(s.lastseen||[]).map(g=>el('div',{class:'crow wk'},el('b',{},lastSeenText(g)),el('span',{class:'vd'},n(g.n)+' players')));
  if(s.lastseen)out.push(el('div',{class:'lab'},'Where players who never came back were last seen'),gone.length?el('div',{class:'crows',id:'adminGone'},...gone):el('p',{class:'note'},'Nobody yet.'));
  const Pm=s.premium;
- if(Pm)out.push(el('div',{class:'lab'},'Premium'),el('div',{class:'pstat',id:'adminPrem'},el('div',{},el('b',{},n(Pm.monthly)),el('small',{},'monthly')),el('div',{},el('b',{},n(Pm.lifetime)),el('small',{},'lifetime')),el('div',{},el('b',{},n(Pm.new)),el('small',{},'new this period'))),el('p',{class:'note'},'Cancellations: '+n(Pm.canceled)+' · Refunds: '+n(Pm.refunded)+' (last 14 days)'));
+ if(Pm)out.push(el('div',{class:'lab'},'Premium'),el('div',{class:'pstat',id:'adminPrem'},el('div',{},el('b',{},n(Pm.monthly)),el('small',{},'monthly')),el('div',{},el('b',{},n(Pm.lifetime)),el('small',{},'lifetime')),el('div',{},el('b',{},n(Pm.new)),el('small',{},'new this period'))),el('p',{class:'note'},'Free weeks now: '+n(Pm.trial)+' · Cancellations: '+n(Pm.canceled)+' · Refunds: '+n(Pm.refunded)+' (last 14 days)'));
  out.push(el('p',{class:'note',id:'adminInstalls'},'Added to the home screen: '+n(s.installs)+' (this period)'));
  const M=s.mic||{};out.push(el('p',{class:'note'},'Mic checks: '+n(M.checks)+(M.checks?' · chords heard on average: '+Math.round((M.heard_avg||0)*10)/10:'')));
  return out;}
@@ -4846,7 +4854,7 @@ requestAnimationFrame(frame);
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={earWin,earLose,startFinale,startCage,bossGeo,SHOP,tryLook(id){tryOn=id;},ATKS,ATK_FLY,ATK_LAND,atkCols,shotSkin,lands,metaOn,metaSync,metaFreeze,metaEv,metaDraw,qToday,qList,questPick,xpLevel,xpFor,xpAdd,weekOf,utcDay,raceCode,raceRead,raceStart,raceAuto,raceSrc,lookStrip,heroSkin,nickOf,linkOpen,get WAL(){return WAL;},get RACE(){return RACE;},get ROOM(){return ROOM;},get linkLast(){return LINK_LAST;},im,earStart,EAR,earPick,earOn,buddySync,homeBuddySpot,hbAt,get OXY(){return [OX,OY,LW]},CHAPTERS,badgeChord,dayNum,buddyGoal,get hb(){return HB},celeAdd,celeShow,celeInfo,shareCard,drawCard,bossCardSpec,celeCardSpec,skRisk,bstate,endPanel,get card(){return CARD;},stageCleared,chBeaten,storyLock,offerDue,offerAuto,trialLeft,trialOver,trialInit,launchLeft,fmtLeft,LAUNCH_END,PWORLDS,cloudFeedback,playersText,PLAYERS_MIN,premWait,premium,needsPremium,premSt,payOn,payBuy,premCheck,premRestore,PAY,weakList,wkRemove,wkMastered,cloudSt,cloudOn,mergeProgress,cloudSync,cloudDirty,cloudStageClear,cloudEvent,nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachLeave,coachSay,hintFor,nextStory,firstRun,levelAsk,goalAsk,pops,stageDone,a2hShow,a2hDue,get a2hEvt(){return a2hEvt;},set a2hEvt(v){a2hEvt=v;},isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={earWin,earLose,startFinale,startCage,bossGeo,SHOP,tryLook(id){tryOn=id;},ATKS,ATK_FLY,ATK_LAND,atkCols,shotSkin,lands,metaOn,metaSync,metaFreeze,metaEv,metaDraw,qToday,qList,questPick,xpLevel,xpFor,xpAdd,weekOf,utcDay,raceCode,raceRead,raceStart,raceAuto,raceSrc,lookStrip,heroSkin,nickOf,linkOpen,get WAL(){return WAL;},get RACE(){return RACE;},get ROOM(){return ROOM;},get linkLast(){return LINK_LAST;},im,earStart,EAR,earPick,earOn,buddySync,homeBuddySpot,hbAt,get OXY(){return [OX,OY,LW]},CHAPTERS,badgeChord,dayNum,buddyGoal,get hb(){return HB},celeAdd,celeShow,celeInfo,shareCard,drawCard,bossCardSpec,celeCardSpec,skRisk,bstate,endPanel,get card(){return CARD;},stageCleared,chBeaten,storyLock,offerDue,offerAuto,trialLeft,trialOffer,trialing,launchLeft,fmtLeft,LAUNCH_END,PWORLDS,cloudFeedback,playersText,PLAYERS_MIN,premWait,premium,needsPremium,premSt,payOn,payBuy,premCheck,premRestore,PAY,weakList,wkRemove,wkMastered,cloudSt,cloudOn,mergeProgress,cloudSync,cloudDirty,cloudStageClear,cloudEvent,nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachLeave,coachSay,hintFor,nextStory,firstRun,levelAsk,goalAsk,pops,stageDone,a2hShow,a2hDue,get a2hEvt(){return a2hEvt;},set a2hEvt(v){a2hEvt=v;},isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>

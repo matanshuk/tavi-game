@@ -141,7 +141,8 @@ begin
       'checks', (select count(*) from events where kind = 'mic_check' and at >= since),
       'heard_avg', (select coalesce(avg((data ->> 'heard')::numeric) filter (where (data ->> 'heard') ~ '^\d{1,3}$'), 0) from events where kind = 'mic_check' and at >= since)),
     'premium', jsonb_build_object(   -- B-1095: from entitlements
-      'monthly', (select count(*) from entitlements where product = 'premium' and plan = 'monthly' and status in ('active', 'trialing', 'past_due')),
+      'monthly', (select count(*) from entitlements where product = 'premium' and plan = 'monthly' and status in ('active', 'past_due') and not unpaid),
+      'trial', (select count(*) from entitlements where product = 'premium' and status = 'trialing'),   -- B-1159: free weeks running now
       'lifetime', (select count(*) from entitlements where product = 'premium' and plan = 'lifetime' and status = 'active'),
       'new', (select count(*) from entitlements where product = 'premium' and created_at >= since and status <> 'revoked'),
       'canceled', (select count(*) from entitlements where product = 'premium' and status = 'canceled' and updated_at >= since),
@@ -228,7 +229,10 @@ grant select, insert, update on public.entitlements to service_role;   -- B-1154
 alter table public.entitlements add column if not exists event_at timestamptz;    -- B-1154: when Paddle's last applied event happened; an older event that arrives late (a retry) never overwrites a newer one
 alter table public.entitlements add column if not exists cancel_at timestamptz;   -- B-1154: the player asked to cancel at the end of the period: still active until then, will not renew
 
+alter table public.entitlements add column if not exists unpaid boolean not null default false;   -- B-1159: a subscription in its free week (or canceled in it): nothing was charged yet
+
 -- B-1100 Founder: whoever bought Premium (either plan) before the launch bonus ended is a Founder, for good (even after a cancel; not after a refund).
+-- A free week counts once it is paid for (B-1159): started before the end and charged after it is a Founder, canceled inside the week is not.
 -- The decision is made here, on the server, from the purchase time: purchased_at is Paddle's own time (the webhook and paddle-confirm fill it); rows without it use created_at.
 -- launch_end() is the one place on the server for the date; the page has the same date in LAUNCH_END (src/js/17-cloud.js), and tests/checks/check-data.js checks the two agree.
 alter table public.entitlements add column if not exists purchased_at timestamptz;
@@ -237,24 +241,24 @@ language sql immutable as $$ select timestamptz '2026-12-31 23:59:00+02' $$;   -
 create or replace function public.is_founder(p_user uuid) returns boolean
 language sql security definer stable set search_path = public as $$
   select exists (select 1 from public.entitlements e
-    where e.user_id = p_user and e.product = 'premium' and e.status <> 'revoked'
+    where e.user_id = p_user and e.product = 'premium' and e.status <> 'revoked' and not e.unpaid
       and coalesce(e.purchased_at, e.created_at) < public.launch_end());
 $$;
 revoke execute on function public.is_founder(uuid) from public, anon, authenticated;   -- only my_premium() calls it
 
 -- The player's Premium state. Admins count as Premium (testing). `founder` is true for a Founder (see above), Premium or not.
 -- Premium while: a lifetime purchase is active, a subscription is active / trialing / past due (Paddle retries the card), or a canceled one is still inside its paid period.
--- The free week (reverse trial) is not here: it is counted on the device from prog.trial0 and never grants a purchase.
+-- B-1159: a free week whose first charge failed (past due, nothing ever paid) is not Premium. trial_used: this account had Premium or a free week before, so the page offers the normal monthly price.
 create or replace function public.my_premium() returns jsonb
 language sql security definer stable set search_path = public as $$
   select case when public.is_admin() then jsonb_build_object('premium', true, 'plan', 'admin', 'founder', false)
   else coalesce((
-    select jsonb_build_object('premium', true, 'plan', e.plan, 'status', e.status, 'expires_at', e.expires_at, 'ending', e.cancel_at is not null, 'founder', public.is_founder(auth.uid()))
+    select jsonb_build_object('premium', true, 'plan', e.plan, 'status', e.status, 'expires_at', e.expires_at, 'ending', e.cancel_at is not null, 'trial_used', true, 'founder', public.is_founder(auth.uid()))
     from public.entitlements e
-    where e.user_id = auth.uid() and e.product = 'premium' and e.status <> 'revoked'
+    where e.user_id = auth.uid() and e.product = 'premium' and e.status <> 'revoked' and not (e.unpaid and e.status = 'past_due')
       and (e.status in ('active', 'trialing', 'past_due') or e.expires_at > now())
     order by (e.plan = 'lifetime') desc, e.expires_at desc nulls first limit 1),
-    jsonb_build_object('premium', false, 'founder', public.is_founder(auth.uid()))) end;
+    jsonb_build_object('premium', false, 'trial_used', exists (select 1 from public.entitlements u where u.user_id = auth.uid() and u.product = 'premium'), 'founder', public.is_founder(auth.uid()))) end;
 $$;
 revoke execute on function public.my_premium() from public, anon;
 grant execute on function public.my_premium() to authenticated;

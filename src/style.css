@@ -459,7 +459,7 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .premTbl{width:100%;border-collapse:collapse;margin:0 0 6px;font-size:var(--fs);line-height:1.25;text-align:left}
 .premTbl th{padding:2px 4px;text-align:center;font-size:var(--fs);color:#7a2408;width:4.4em}.premTbl th:first-child{width:auto}
 .premTbl td{padding:3px 4px;border-top:1px solid rgba(43,26,18,.22);text-align:left;overflow-wrap:anywhere}.premTbl td.y,.premTbl td.n{text-align:center}.premTbl td.y{color:#1f5a28;font-weight:700}.premTbl td.n{color:#5a3418}
-.premBuy{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 0;align-items:stretch}
+.premBuy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 0;align-items:stretch}
 .premBuy>button,.premBuy .bestWrap>button{width:100%;height:100%;min-height:112px;padding:15px 12px}/* B-1129: room inside the card art's thick bevel and corner ornaments, so every line sits in the middle */
 .premBuy .bestWrap{position:relative;display:flex;flex-direction:column}.premBuy .bestWrap>button{flex:1 1 auto}
 .premBuy .plan{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;text-align:center}
@@ -474,10 +474,12 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .premCols,.premCol{display:contents}
 #premMsg:empty{display:none}
 /* stacked: the sale line and the small print come after the buy area although they live in the left column (for the side-by-side layout) */
-.premBuy{order:1}.premSell{order:2}.premCol .founder.launch{order:3}.premFree{order:4}#premMsg{order:5}.premFine{order:6}
-@media (orientation:portrait) and (max-height:600px){.premHead p{display:none}}
+.premBuy,.premWhen{order:1}.premWhen{margin:0;text-align:center;font-size:var(--fs);color:#7a2408}.premSell{order:2}.premCol .founder.launch{order:3}.premFree{order:4}#premMsg{order:5}.premFine{order:6}
+@media (orientation:portrait) and (max-height:600px){.premHead p,.premTeaser small:first-of-type{display:none}}
 .premShort{display:none;margin:0 0 4px;text-align:center;line-height:1.3;font-size:var(--fs)}.premShort b{color:#7a2408}
 @media (orientation:portrait) and (max-height:760px){.premTbl{display:none}.premShort{display:block}}/* B-1129: a short phone shows what Premium opens in one line instead of the table, so the screen fits */
+.premTbl.tz{display:none}.premTbl.tz+.premShort{display:block}/* B-1159: a screen opened for chapter 4 shows that chapter, and what else opens in one line */
+@media (max-height:680px){.premTbl.tz+.premShort{display:none}}
 .premFine{line-height:1.35;margin:0;font-size:var(--fs)}
 .premLinkBtn{display:inline;min-height:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;text-shadow:none}
 #scr .panel:has(.premCols)>#scrB{gap:6px!important}
@@ -529,7 +531,7 @@ html.big .hub{grid-template-columns:1fr}
 @media (orientation:landscape) and (max-height:520px){#menu .fbLink{min-height:30px;margin-top:2px}#menu .trialLink{min-height:32px;margin-top:2px}}
 @media (orientation:landscape) and (max-height:520px){#menu .panel{padding-bottom:1px}#menu .card img{width:22px;height:22px}}
 @media (orientation:portrait) and (max-height:600px){#scr .panel:has(.premCols){gap:4px}#scr .panel:has(.premCols) .top{row-gap:2px}.premBuy>button,.premBuy .bestWrap>button{min-height:96px;padding:13px 10px}.premBuy{margin-top:4px}.premFine{line-height:1.25}.premSell{margin:0 0 2px}.founder{margin:0 0 3px;padding:3px 8px}.premFree{margin:0 0 3px}}/* B-1126: the Premium screen on a 568 px phone */
-.premBuy{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}/* the longer price ($19.99) gets the wider plank */
+@media (max-width:360px){.premBuy{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}/* on the narrowest phones the longer price ($19.99) gets the wider plank; elsewhere both are equal */
 @media (max-width:360px){.premBuy>button,.premBuy .bestWrap>button{padding-left:4px;padding-right:4px}}
 /* B-1128: Large text: what the bigger words need beyond the type scale */
 .card.hot{padding-right:22px}

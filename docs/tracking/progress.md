@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2026-12-25 18:35 | feature | The free week starts Premium, like in other apps (v0.14): 7 days free with a card at the Paddle checkout, then $4.99 a month unless canceled, once per account; nobody gets a week by itself any more, a week already running goes on to its end. Terms, refunds and about say so | Matan | B-1159 #35 |
 | 2026-12-24 23:13 | workflow | `npm run deploy` relies on the full CI run that passed on GitHub on the same files, instead of running the tests again locally (WebKit is missing in the cloud containers, so v0.12.2, v0.12.3 and v0.13 had been pushed to `deploy` by hand) | Matan | B-1158 #34 |
 | 2026-12-24 20:45 | feature | Links from our posts: `?code=TAVI10` puts the 10% code into the Paddle checkout and names it on the Premium screen, `?s=ig` (tt, yt) says in the anonymous visit event which network the player came from | Matan | B-1157 |
 | 2026-12-24 20:15 | feature | Payments are open to everyone (v0.12.3), after a real purchase, a cancel at period end and an immediate cancel were tested on the live Paddle account; the test discount is archived | Matan | B-1156 #32 |

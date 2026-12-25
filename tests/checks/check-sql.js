@@ -120,6 +120,19 @@ ok(fnd(4) === 'f', 'founder: a refunded purchase does not count');
 ok(fnd(5) === 't', 'founder: a row without purchased_at falls back to created_at');
 ok(psql('select public.is_founder(\'00000000-0000-4000-8000-0000000000f1\');', 'authenticated', 'x@y.com').status !== 0, 'founder: is_founder() cannot be called by a player (only my_premium() does)');
 x = psql('select public.my_premium();', 'authenticated', 'x@y.com'); ok(!x.status && /"premium": false/.test(x.out) && /"founder": false/.test(x.out), 'my_premium() answers {premium:false, founder:false} for no purchase: ' + (x.out + x.err));
+// ---- B-1159: the free week that starts Premium ----
+must(`insert into auth.users (id, email) select ('00000000-0000-4000-8000-0000000000e' || g)::uuid, 'e' || g || '@w.com' from generate_series(1, 4) g;
+ insert into entitlements (id, user_id, plan, status, expires_at, purchased_at, unpaid, cancel_at) values
+ ('w1', '00000000-0000-4000-8000-0000000000e1', 'monthly', 'trialing', now() + interval '5 days', timestamptz '2026-12-20 10:00Z', true, null),
+ ('w2', '00000000-0000-4000-8000-0000000000e2', 'monthly', 'canceled', now() - interval '1 day', timestamptz '2026-12-20 10:00Z', true, null),
+ ('w3', '00000000-0000-4000-8000-0000000000e3', 'monthly', 'past_due', now() + interval '20 days', timestamptz '2026-12-20 10:00Z', true, null);
+ create or replace function auth.uid() returns uuid language sql stable security definer as $$ select id from auth.users where email = auth.jwt() ->> 'email' $$;`);
+const mine = n => JSON.parse(psql('select public.my_premium();', 'authenticated', `e${n}@w.com`).out.split('\n').pop());
+let W = mine(1); ok(W.premium && W.status === 'trialing' && W.trial_used && !W.founder, 'free week: Premium, not a Founder before the first payment: ' + JSON.stringify(W));
+W = mine(2); ok(!W.premium && W.trial_used && !W.founder, 'free week canceled: locked, no second week, not a Founder: ' + JSON.stringify(W));
+W = mine(3); ok(!W.premium && W.trial_used, 'free week whose first charge failed: locked: ' + JSON.stringify(W));
+W = mine(4); ok(!W.premium && W.trial_used === false, 'a new account may start a free week: ' + JSON.stringify(W));
+must(`update entitlements set status = 'active', unpaid = false where id = 'w1';`); ok(mine(1).founder, 'free week started before launch_end() and paid later: a Founder');
 // ---- XP rewards, shop, invites, league (B-1140 to B-1146) ----
 // auth.uid() reads the email's row here, so each call below is made by a real player
 must(`create or replace function auth.uid() returns uuid language sql stable security definer as $$ select id from auth.users where email = auth.jwt() ->> 'email' $$;

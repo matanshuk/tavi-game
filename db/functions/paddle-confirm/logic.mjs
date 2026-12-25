@@ -31,7 +31,9 @@ export function decide(txn, userId) {
   }
   // monthly: the row is keyed by the subscription id (like the subscription events); it may not exist for a few seconds after the payment
   if (!txn.subscription_id) return { op: 'pending', why: 'subscription not created yet' };
+  // B-1159: the free week is a completed transaction of 0 for a price with a trial; its billing period is the week itself
+  const totals = txn.details && txn.details.totals, trial = !!totals && String(totals.total) === '0' && txn.items.some(i => i && i.price && i.price.trial_period);
   const ends = txn.billing_period && txn.billing_period.ends_at;
   if (!ends) return { op: 'pending', why: 'no billing period yet' };
-  return { op: 'upsert', row: { id: txn.subscription_id, user_id: userId.toLowerCase(), product: 'premium', plan: 'monthly', status: 'active', expires_at: ends, paddle_customer: txn.customer_id || null, paddle_txn: txn.id, ...((txn.billed_at || txn.created_at) ? { purchased_at: txn.billed_at || txn.created_at } : {}) } };
+  return { op: 'upsert', row: { id: txn.subscription_id, user_id: userId.toLowerCase(), product: 'premium', plan: 'monthly', status: trial ? 'trialing' : 'active', expires_at: ends, unpaid: trial, paddle_customer: txn.customer_id || null, paddle_txn: txn.id, ...((txn.billed_at || txn.created_at) ? { purchased_at: txn.billed_at || txn.created_at } : {}) } };
 }

@@ -10,6 +10,10 @@ ok(a.op === 'upsert' && a.row.plan === 'lifetime' && a.row.id === one.id && a.ro
 ok(decide({ ...one, status: 'paid' }, U).op === 'upsert', 'paid counts too');
 a = decide(mon, U);
 ok(a.op === 'upsert' && a.row.plan === 'monthly' && a.row.id === 'sub_1' && a.row.expires_at === '2027-01-14T00:00:00Z' && a.row.status === 'active', 'a paid subscription gives the monthly row keyed by the subscription id');
+ok(a.row.unpaid === false, 'a paid month is not marked unpaid');
+const wk = { ...mon, items: [{ price: { billing_cycle: { interval: 'month', frequency: 1 }, trial_period: { interval: 'day', frequency: 7 } } }], details: { totals: { total: '0' } } };
+a = decide(wk, U); ok(a.op === 'upsert' && a.row.status === 'trialing' && a.row.unpaid === true, 'B-1159: the free week gives a trialing row, marked unpaid');
+a = decide({ ...wk, details: { totals: { total: '499' } } }, U); ok(a.row.status === 'active' && a.row.unpaid === false, 'B-1159: the first payment after the week is a normal active month');
 ok(decide({ ...mon, subscription_id: null }, U).op === 'pending', 'a subscription payment without a subscription id yet waits (the webhook and the game poll will catch it)');
 ok(decide({ ...mon, billing_period: null }, U).op === 'pending', 'no billing period yet waits');
 ok(decide(one, OTHER).op === 'refuse', "someone else's transaction is refused");

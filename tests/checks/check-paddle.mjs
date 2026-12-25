@@ -37,6 +37,15 @@ a = route({ event_type: 'subscription.created', data: { id: 'sub_9', status: 'ac
 ok(a.row.purchased_at === '2026-12-21T08:00:00Z', 'monthly row carries the start time');
 a = route(sub('updated'));
 ok(!('purchased_at' in a.row), 'an event without a time does not overwrite the stored purchase time with null');
+// B-1159: the free week: nothing paid until the first bill; the start of the week is the purchase time
+const week = { id: 'sub_7', status: 'trialing', started_at: '2026-12-29T08:00:00Z', first_billed_at: null, created_at: '2026-12-29T08:00:01Z', current_billing_period: { ends_at: '2027-01-05T08:00:00Z' }, custom_data: { user_id: U } };
+a = route({ event_type: 'subscription.trialing', data: week });
+ok(a.row.status === 'trialing' && a.row.unpaid === true && a.row.expires_at === '2027-01-05T08:00:00Z' && a.row.purchased_at === '2026-12-29T08:00:00Z', 'free week: trialing, unpaid, ends with the week');
+a = route({ event_type: 'subscription.activated', data: { ...week, status: 'active', first_billed_at: '2027-01-05T08:00:00Z' } });
+ok(a.row.status === 'active' && a.row.unpaid === false && a.row.purchased_at === '2026-12-29T08:00:00Z', 'free week paid: active, and the start stays the purchase time');
+a = route({ event_type: 'subscription.canceled', data: { ...week, status: 'canceled', canceled_at: '2026-12-30T08:00:00Z' } });
+ok(a.row.status === 'canceled' && a.row.unpaid === true && a.row.expires_at === '2026-12-30T08:00:00Z', 'free week canceled at once: ends at the cancel, still unpaid');
+ok(route(sub('created')).row.unpaid === false, 'a normal subscription is not unpaid');
 // B-1154: a cancel booked for the end of the period; an immediate cancel ends now; late events are filtered by time
 a = route({ event_type: 'subscription.updated', data: { ...sub('updated').data, status: 'active', scheduled_change: { action: 'cancel', effective_at: '2027-01-14T00:00:00Z' } } });
 ok(a.row.status === 'active' && a.row.cancel_at === '2027-01-14T00:00:00Z' && route(sub('created')).row.cancel_at === null, 'cancel at period end: still active, marked as ending');

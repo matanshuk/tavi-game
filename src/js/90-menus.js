@@ -425,10 +425,11 @@ function acctRows(){const rows=[el('div',{class:'lab'},'Account')];
 const TERMS_URL='terms.html',REFUNDS_URL='refunds.html';
 const premTag=()=>premium()?null:el('span',{class:'premTag'},'PREMIUM');// a small gold tag on what needs Premium
 function premPlanText(){if(!premSt.on)return 'Free';if(premSt.plan=='admin')return 'Premium (admin)';if(premSt.plan=='lifetime')return 'Premium, lifetime';
+ if(trialing())return 'Premium, free'+(premSt.exp?' until '+dayText(premSt.exp):' week')+(premSt.ending?', then it ends':', then '+PAY.label.monthly);// B-1159
  const d=premSt.exp?new Date(premSt.exp).toLocaleDateString():'';return 'Premium, monthly'+(d?(premSt.status=='canceled'||premSt.ending?' · ends '+d:' · renews '+d):'');}
 function premRows(){return [el('p',{class:'note'},'Plan: '+premPlanText()),el('p',{class:'note',id:'premMsg'},premSt.msg),
  el('div',{class:'row'},premSt.on?el('a',{class:'ghost btnLink',href:'https://paddle.net',target:'_blank',rel:'noopener'},'Manage subscription'):btn('Get Premium',()=>openScr('premium'),'go'),btn('Restore purchases',premRestore))];}
-// B-1098 / B-1109 / B-1100: one Premium screen for every way in (a locked item, the free week, the chapter 3 high point, the end of the free week):
+// B-1098 / B-1109 / B-1159: one Premium screen for every way in (a locked item, the chapter 3 high point, the menu):
 // a headline for why it opened, a Free vs Premium table, the two prices (large), the launch bonus, "Continue free" (always), then the small print.
 const premHead=(t,sub,id)=>el('div',{class:'premHead'},el('b',{},t),sub?el('p',{id:id||null},sub):null);
 const priceOf=l=>{const m=/^(\S+)\s*(.*)$/.exec(l||'')||['',l||'',''];return [m[1],m[2]];};
@@ -447,27 +448,28 @@ SCR.premium=B=>{$('scrT').textContent='Tavi Premium';const ctx=premCtx||premCtxL
  // B-1129: two columns (why + table | the buy area) that sit side by side on short landscape screens, so the whole screen fits without scrolling
  const Bo=B,cA=el('div',{class:'premCol'}),cB=el('div',{class:'premCol premBuyCol'});Bo.append(el('div',{class:'premCols'},cA,cB));B=cA;
  // why this screen opened
- if(ctx.k=='day0')B.append(premHead('You got a free week of Premium!','Everything is open, no card needed.'),el('p',{class:'premClock',id:'premTrial'},'Your free Premium ends in '+fmtLeft(tl)));
- else if(trialOver())B.append(premHead('Your free week is over','What you have stays free. Premium opens the rest:'));
- else if(tl>0)B.append(el('p',{class:'premClock',id:'premTrial'},'Your free Premium ends in '+fmtLeft(tl)));
+ const free=trialOffer();if(free&&!tl)B.append(premHead('Try Premium free for '+TRIAL_DAYS+' days'));
+ if(tl>0)B.append(el('p',{class:'premClock',id:'premTrial'},'Your free Premium ends in '+fmtLeft(tl)));
  if(teaser&&CHAPTERS[4]){const C=CHAPTERS[4];B.append(el('div',{class:'premTeaser'},el('b',{},'Next: Chapter 4, '+C.title),el('small',{},'Boss: '+tc(C.bossName)),el('small',{},'You learn: '+C.learn[tdx(opt.tier)])));}
  B.append(el('p',{class:'note',id:'premPlayers',hidden:''}));playersShow();// B-1104: only above the threshold
  // Free vs Premium
  const rows=[['Story chapters 1-3',1,1],['Chapters 4-7 and bosses',0,1],['Mic, MIDI, keys, guitar',1,1],['Weak drill, Free practice, 1st world',1,1],[(PWORLDS.length-1)+' more practice worlds',0,1],['Daily run, Speed Climb',0,1]];
- B.append(el('table',{class:'premTbl'},el('thead',{},el('tr',{},el('th',{},''),el('th',{},'Free'),el('th',{},'Premium'))),el('tbody',{},...rows.map(([t,f,p])=>el('tr',{},el('td',{},t),el('td',{class:f?'y':'n','aria-label':f?'yes':'no'},f?'\u2713':'\u2013'),el('td',{class:'y','aria-label':'yes'},'\u2713'))))));
+ B.append(el('table',{class:'premTbl'+(teaser?' tz':'')},el('thead',{},el('tr',{},el('th',{},''),el('th',{},'Free'),el('th',{},'Premium'))),el('tbody',{},...rows.map(([t,f,p])=>el('tr',{},el('td',{},t),el('td',{class:f?'y':'n','aria-label':f?'yes':'no'},f?'\u2713':'\u2013'),el('td',{class:'y','aria-label':'yes'},'\u2713'))))));
  B.append(el('p',{class:'note premShort'},el('b',{},'Premium opens: '),'chapters 4-7 and their bosses, '+(PWORLDS.length-1)+' more practice worlds, Daily run and Speed Climb.'));
  B=cB;// the plans: the price is the main line, the same height
- const plan=(k,name,extra,cls)=>{const [pr,rest]=priceOf(PAY.label[k]);return btn(el('span',{class:'plan'},el('i',{},name),el('b',{},pr),el('small',{},rest),el('small',{class:'eq'},extra)),()=>payBuy(k),cls);};
- if(!cloudSt.user)B.append(el('p',{class:'note'},'Premium belongs to your account, so it works on every device. Sign in first:'),btn('Sign in with Google',cloudSignIn,'go'));
- else B.append(el('div',{class:'premBuy'},plan('monthly','MONTHLY','cancel anytime','ghost'),el('div',{class:'bestWrap'},el('em',{class:'best'},'BEST VALUE'),plan('lifetime','LIFETIME','costs like 4 months of Monthly','go'))));
- cA.append(el('p',{class:'note premSell'},(linkIn.code?PROMOS[linkIn.code]+'% off with code '+linkIn.code+'.':'Less than one piano lesson.')+' 14-day money-back guarantee.'));
+ const plan=(k,name,extra,cls)=>{const [pr,rest]=k=='trial'?['FREE','then '+PAY.label.monthly]:priceOf(PAY.label[k]);return btn(el('span',{class:'plan'},el('i',{},name),el('b',{},pr),el('small',{},rest),el('small',{class:'eq'},extra)),()=>payBuy(k),cls);};
+ if(!cloudSt.user)B.append(el('p',{class:'note'},'Premium belongs to your account, so it works on every device. Sign in first:'),btn('Sign in with Google',premSignIn,'go'));
+ else B.append(el('div',{class:'premBuy'},free?plan('trial',TRIAL_DAYS+' DAYS','cancel anytime','go'):plan('monthly','MONTHLY','cancel anytime','ghost'),el('div',{class:'bestWrap'},el('em',{class:'best'},'BEST VALUE'),plan('lifetime','LIFETIME',free?'no renewals':'costs like 4 months of Monthly','go'))));
+ // B-1159: what the free week costs and when, right under the button
+ if(free)B.append(el('p',{class:'note premWhen'},cloudSt.user?'$0 today, '+priceOf(PAY.label.monthly)[0]+' on '+dayText(Date.now()+TRIAL_MS):TRIAL_DAYS+' days free, then '+PAY.label.monthly+'. Cancel anytime.'));
+ cA.append(el('p',{class:'note premSell'},(linkIn.code?PROMOS[linkIn.code]+'% off with code '+linkIn.code+'.':free?'':'Less than one piano lesson.')+' 14-day money-back guarantee.'));
  if(launchLeft()>0)B.append(el('div',{class:'founder launch'},el('img',{src:badgeIcon('founder'),alt:''}),el('span',{},el('b',{id:'premLaunch'},'Launch bonus ends in '+fmtLeft(launchLeft())),' Buy now for the Founder badge.')));
  B.append(btn('Continue free',()=>ctx.from&&ctx.from!='premium'?openScr(ctx.from):toMenu(),'ghost premFree'));
  const lk=(u,t)=>el('a',{href:u,target:'_blank',rel:'noopener'},t),rs=cloudSt.user?el('button',{class:'premLinkBtn',type:'button'},'Restore purchases'):null;if(rs)rs.onclick=premRestore;
  B.append(el('p',{class:'note',id:'premMsg'},premSt.msg));cA.append(el('p',{class:'note premFine'},'Under 18? Ask a parent. Paid via Paddle. ',lk(TERMS_URL,'Terms'),' · ',lk(REFUNDS_URL,'Refunds'),' · ',lk(ABOUT_URL,'About'),' · ',lk(PRIVACY_URL,'Privacy'),...(rs?[' · ',rs]:[])));};
 // the screens that show different things for a signed-in player or an admin are built again when that changes
 function cloudChanged(){metaSync();const c=$('adminCard');if(c)c.hidden=!cloudAdmin();const fh=$('fbHome');if(fh)fh.hidden=!cloudOn()||cloudAdmin();
- const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin()+'|'+premium()+'|'+premSt.on+premSt.plan+premSt.ending+premAsking();const pm=$('premMsg');if(pm)pm.textContent=premSt.msg;const was=cloudSt.sig;cloudSt.sig=sig;
+ const sig=(cloudSt.user?cloudSt.user.id:'')+'|'+cloudAdmin()+'|'+premium()+'|'+premSt.on+premSt.plan+premSt.status+premSt.ending+premAsking()+trialOffer();const pm=$('premMsg');if(pm)pm.textContent=premSt.msg;const was=cloudSt.sig;cloudSt.sig=sig;
  const s=$('acctSync');if(s)s.textContent=syncText();
  if(sig!=was&&was!==''&&!$('scr').hidden&&!setOver&&(scrKey=='settings'||scrKey=='story'||scrKey=='premium'||scrKey=='practice'||scrKey=='chal')){const p=$('scr').querySelector('.panel'),y=p.scrollTop;openScr(scrKey);p.scrollTop=y;}}
 // B-1111: "Tell us what you think": one box, sent anonymously with a device code (nothing is sent for an empty box)
@@ -504,7 +506,7 @@ function adminView(s){if(!s)return [el('p',{class:'note'},'Could not load the nu
  const gone=(s.lastseen||[]).map(g=>el('div',{class:'crow wk'},el('b',{},lastSeenText(g)),el('span',{class:'vd'},n(g.n)+' players')));
  if(s.lastseen)out.push(el('div',{class:'lab'},'Where players who never came back were last seen'),gone.length?el('div',{class:'crows',id:'adminGone'},...gone):el('p',{class:'note'},'Nobody yet.'));
  const Pm=s.premium;
- if(Pm)out.push(el('div',{class:'lab'},'Premium'),el('div',{class:'pstat',id:'adminPrem'},el('div',{},el('b',{},n(Pm.monthly)),el('small',{},'monthly')),el('div',{},el('b',{},n(Pm.lifetime)),el('small',{},'lifetime')),el('div',{},el('b',{},n(Pm.new)),el('small',{},'new this period'))),el('p',{class:'note'},'Cancellations: '+n(Pm.canceled)+' · Refunds: '+n(Pm.refunded)+' (last 14 days)'));
+ if(Pm)out.push(el('div',{class:'lab'},'Premium'),el('div',{class:'pstat',id:'adminPrem'},el('div',{},el('b',{},n(Pm.monthly)),el('small',{},'monthly')),el('div',{},el('b',{},n(Pm.lifetime)),el('small',{},'lifetime')),el('div',{},el('b',{},n(Pm.new)),el('small',{},'new this period'))),el('p',{class:'note'},'Free weeks now: '+n(Pm.trial)+' · Cancellations: '+n(Pm.canceled)+' · Refunds: '+n(Pm.refunded)+' (last 14 days)'));
  out.push(el('p',{class:'note',id:'adminInstalls'},'Added to the home screen: '+n(s.installs)+' (this period)'));
  const M=s.mic||{};out.push(el('p',{class:'note'},'Mic checks: '+n(M.checks)+(M.checks?' · chords heard on average: '+Math.round((M.heard_avg||0)*10)/10:'')));
  return out;}
