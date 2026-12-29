@@ -83,7 +83,8 @@ async function begin(cfg){
  ensureAudio();try{await ac.resume();}catch(e){}
  if(opt.input=='midi')initMidi();
  inputNow=cfg.mode=='micstage'?'mic':opt.input=='demo'?'demo':opt.input=='keys'?'keys':opt.input=='midi'?'midi':'mic';
- if(inputNow=='mic'){try{await startMic();}catch(err){beginBusy=false;toMenu(micErrText(err));return;}}
+ if(inputNow=='mic'){try{await startMic();}catch(err){beginBusy=false;micFail(err,cfg);return;}}
+ if(cfg.first&&!frWant){frWant=true;syncRot();}// B-1160: turning the phone is asked after the microphone, not under its question
  loadLate();
  // B-24: the late bundle (practice worlds, bosses) may still be loading: show the loading screen at once instead of leaving the tapped button looking dead
  if(!allLoaded){document.documentElement.classList.add('boot');try{await ready;}finally{document.documentElement.classList.remove('boot');}}
@@ -172,11 +173,28 @@ function toMenu(warn){raceLeave();onlineBack();cloudRunEnd('quit');setOver=null;
 
 // ---------- B-1114: the first run, the "too easy?" question after stage 1; B-1120: the daily-goal question after the first boss ----------
 // One small overlay (#askO): a title, a line and a few buttons, built by the caller.
-function ask(title,text,...kids){$('askT').textContent=title;$('askS').textContent=text;const b=$('askB');b.replaceChildren(...kids);$('askO').hidden=false;}
+function ask(title,text,...kids){$('askT').textContent=title;$('askS').textContent=text;const b=$('askB');b.replaceChildren(...kids.filter(Boolean));$('askO').hidden=false;}
 const askClose=()=>{$('askO').hidden=true;};
+// B-1160: the microphone did not start. Nobody is thrown back to the menu with a line of text: one small question offers the on-screen keys, or another try.
+// again: what starts the mic once more; keys: goes on with the on-screen keys; menu: only when a menu makes sense (the first run has none yet).
+function micAsk(err,{keys,again,menu}){
+ const no=err?.message=='nomedia',b=(t,f,c)=>el('button',{class:c,type:'button',on:{click:()=>{askClose();f();}}},t);
+ cloudEvent('mic_fail',{name:no?'nomedia':String(err?.name||'error').slice(0,40)});
+ ask(no||err?.name=='NotFoundError'?'No microphone found':err?.name=='NotAllowedError'?'The microphone is off':'The microphone is busy',micErrText(err),
+  b('Play on the screen',()=>{opt.input='keys';opt.inPick=true;saveOpt();hubInfo();keys();},'go wide'),
+  no?null:b('Try again',again,'ghost'+(menu?'':' wide')),menu?b('Main menu',menu,'ghost'+(no?' wide':'')):null);}
+function micFail(err,cfg){
+ if(cfg.mode=='micstage'||cfg.mode=='race'){toMenu(micErrText(err));return;}// the mic check needs the mic; a duel has another player waiting
+ if(!cfg.first)toMenu(micErrText(err));
+ micAsk(err,{keys:()=>{if(cfg.first)frWant=true;begin(cfg);},again:()=>begin(cfg),menu:cfg.first?null:()=>{}});}
+// the mic was lost in the middle of a run (another app took it): the run stays, paused, and can go on with the on-screen keys
+function micLostAsk(err){
+ if(!playing()||G.mode=='micstage'||G.mode=='race'){toMenu(micErrText(err));return;}
+ pause(true);$('pz').hidden=true;
+ micAsk(err,{keys:()=>{inputNow='keys';buildKb();showKb(true);relayout();pause(false);},again:async()=>{try{await startMic();pause(false);}catch(e){micLostAsk(e);}},menu:()=>toMenu()});}
 // The one question of the first run is answered: straight into chapter 1, stage 1, at Easy (no level picker, no map first).
 // while the model loads ("Getting ready to listen...", 65-draw.js) the hero plays his listening animation.
-function firstRun(inp){opt.input=inp;opt.inPick=true;opt.tier=0;opt.onb=true;saveOpt();hubInfo();frWant=true;syncRot();begin({mode:'story',ch:1,how:'story',first:true});}
+function firstRun(inp){opt.input=inp;opt.inPick=true;opt.tier=0;opt.onb=true;saveOpt();hubInfo();cloudEvent('pick',{in:inp});if(inp!='mic'){frWant=true;syncRot();}begin({mode:'story',ch:1,how:'story',first:true});}
 // After stage 1 of the first run: keep going, jump to Medium or Hard (the run restarts at stage 2 with the story that was owed), or take the 1-minute test.
 function levelAsk(keep){
  G.state='story';$('btns').hidden=true;if(kb.classList.contains('on')){storyKb=true;showKb(false);}// frozen like a story scene; the on-screen keys come back with the next run or scene

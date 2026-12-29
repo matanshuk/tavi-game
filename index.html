@@ -533,8 +533,6 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .a2hT{margin:0;display:grid;gap:3px;color:var(--ink);font:var(--fs)/1.35 var(--pf)}.a2hT b{font:600 var(--fbtn)/1.25 var(--pf)}
 .a2hB{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,200px));justify-content:center;gap:6px}.a2hB button{min-height:36px;font-size:var(--fbtn)}.a2hB button[hidden]{display:none}
 .a2h[data-k=ios] .a2hB{grid-template-columns:minmax(0,200px)}
-.list.lvls.fr{grid-auto-rows:auto}.list.lvls.fr .card.lvl small{margin-top:2px}
-.list.lvls.fr .card.lvl{padding-top:35px;padding-bottom:35px}/* CI found the second line 1 px inside the bottom bevel at 932x430 */
 /* B-1119: six cards on the home screen. The odd card out (Settings, no Admin) is a slim wide plank; a short portrait phone drops the tagline so Continue and every card stay on one screen */
 .card.wide:not(.hot){grid-template-columns:auto auto;justify-content:center;justify-items:start;min-height:0;padding:8px 10px;gap:10px}
 .card.wide:not(.hot) img{width:32px;height:32px}
@@ -567,7 +565,7 @@ html.big .hub{grid-template-columns:1fr}
 .card.hot{padding-right:22px}
 html.big .chips button{padding:0 22px}
 html.big .row{grid-template-columns:1fr}
-html.big .card.lvl{padding-top:48px;padding-bottom:48px}html.big .list.lvls.fr .card.lvl{padding-top:52px;padding-bottom:52px}
+html.big .card.lvl{padding-top:48px;padding-bottom:48px}
 html.big #scr .top{grid-template-rows:auto auto;row-gap:6px}html.big #scr .top>h2{grid-area:2/1/3/-1}
 html.big .badges{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
 html.big #oBd h1{font-size:22.6px}html.big #over #oBd h1{font-size:22.6px}
@@ -763,6 +761,22 @@ html.big #menu .trialLink{padding-left:12px;padding-right:12px}
 #scrB .clubHub .card,#menu .clubHub .card{border-image-width:9px;padding-top:11px;padding-bottom:9px}
 #menu #pvBtn,#menu .card[data-go=admin]{border-image-width:8px}
 @media (min-width:700px) and (min-height:521px){html.big #scrB .clubHub .card{padding-top:15px}}@media (max-width:360px){#scrB .clubHub .card{border-image-width:7px}}
+/* B-1160: the first question. Upright: one column, icon beside the text. Sideways and on a computer: one row, icon on top. All cards the same size, nothing scrolls. */
+.list.lvls.fr{gap:10px;width:100%;max-width:400px;justify-self:center}
+.list.lvls.fr .card.lvl{width:100%;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;justify-content:stretch;justify-items:start;text-align:left;column-gap:12px;row-gap:2px;padding:34px 28px}
+.list.lvls.fr .card.lvl img{grid-row:1/3;align-self:center;width:40px;height:40px}
+.list.lvls.fr .card.lvl b{align-self:end;font-size:var(--fbtn);line-height:1.25}.list.lvls.fr .card.lvl small{align-self:start;line-height:1.25}
+@media (orientation:landscape){.list.lvls.fr{max-width:760px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+ .list.lvls.fr .card.lvl{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;justify-items:center;text-align:center;row-gap:4px;padding:38px 24px 34px}
+ .list.lvls.fr .card.lvl img{grid-row:auto}.list.lvls.fr .card.lvl b,.list.lvls.fr .card.lvl small{align-self:center}}
+@media (min-width:900px){#scr .panel:has(.list.lvls.fr){max-width:760px}}
+#scr:has(.list.lvls.fr) #scrT{text-wrap:balance}
+.list.lvls.fr .card.hot{background:none}.list.lvls.fr .card.hot small{text-shadow:none}
+#scr:has(.list.lvls.fr) #bBack{display:none}/* a new player has no menu to go back to yet */
+@media (orientation:landscape) and (max-height:360px){.list.lvls.fr .card.lvl img{width:32px;height:32px}.list.lvls.fr .card.lvl{row-gap:0}}
+html.big #scr:has(.list.lvls.fr) #scrT{font-size:16px}
+@media (orientation:landscape){html.big .list.lvls.fr .card.lvl{padding-top:49px;padding-bottom:45px}}
+@media (orientation:portrait){html.big .list.lvls.fr .card.lvl{column-gap:6px;padding-left:24px}}
 </style>
 </head>
 <body>
@@ -1125,7 +1139,7 @@ function ensureAudio(){if(ac)return;ac=new (window.AudioContext||window.webkitAu
 // iOS audio session: in 'playback' Safari refuses the microphone without even asking, so switch around the mic (B-36)
 function setSession(t){try{if(navigator.audioSession)navigator.audioSession.type=t;}catch(e){}}
 // what to tell the player when the mic can't start
-function micErrText(e){if(e?.message=='nomedia')return 'This browser cannot use a microphone. Choose Keys or Demo in Settings.';
+function micErrText(e){if(e?.message=='nomedia')return 'This browser cannot use a microphone.';
  if(e?.name=='NotAllowedError')return /iPhone|iPad|iPod/.test(navigator.userAgent)?'The microphone is blocked for this site. In Safari tap "aA" in the address bar, then Website Settings, Microphone: Ask or Allow. Then try again.':'The microphone is blocked for this site. Allow it in the browser (the icon next to the address), then try again.';
  return 'Could not start the microphone ('+(e?.name||'error')+'). Close other apps using it and try again.';}
 // Volume (B-22): master = everything, music = the backing groove (bass, drums). Both 0 to 1, saved in opt. The groove is routed through musicBus and boosted: measured
@@ -1271,7 +1285,7 @@ let waking=false;
 async function wakeAudio(e){if(!ac)return;
  if(micLost&&e&&e.isTrusted!==false&&e.type!='pageshow'){// a tap: the only place the mic may be asked for again (a resume() still waiting for this tap must not block it)
   micLost=false;let bad=null;try{await startMic();}catch(err){bad=err;}
-  if(!bad){if(G.paused&&playing())pause(false);}else toMenu(micErrText(bad));
+  if(!bad){if(G.paused&&playing())pause(false);}else micLostAsk(bad);
   try{if(ac.state!='running')await ac.resume();}catch(err){}
   syncSnd();return;}
  if(waking||!sndOff())return;waking=true;
@@ -1940,6 +1954,7 @@ const pick=a=>a[Math.random()*a.length|0];
 function startStage(i){
  Object.assign(G,{state:'play',dieT:0,stage:i,obs:[],done:0,lives:G.run.lives,maxLives:G.run.lives,combo:0,queue:[],lastCh:null,boss:null,paused:false,armed:null,last:null,last2:null,beat0:T,nextArr:0,gi:0,spawned:0,prevSp:null,pendGap:null,hold:false,wasHold:false,next:0,ev:null});
  earBarSync();// the answer bar of the last run never shows in this one
+ if(G.lastCfg&&G.lastCfg.first&&i==0)cloudEvent('first_sign');// B-1160: the new player got through the story to the first chord
  if(G.run.warp){G.grey=1;G.warpI=0;setBpm(G.run.bpm);setStageWorld(i,0);G.staticT=0;}
  if(G.mode=='story'||G.mode=='party')G.color=G.colorT=Math.max(G.color,i/3*.85);Object.assign(hero,{hurt:0,jt:-1,y:0,atk:0,kx:0,kt:-1,win:0});
  {const bn=G.run.banner?G.run.banner[i]:[G.run.title,G.mode=='speed'?'It gets faster every 4 chords':G.mode=='daily'?G.run.fam.name+' · 3 hearts':'Play the chord on each sign'];const b=bannerTip(i,typeof bn=='function'?bn():bn);G.banner={t:T,a:b[0],b:b[1]};}$('btns').hidden=false;syncPractice();toastPark();
@@ -3338,7 +3353,7 @@ function resize(){
 }
 // Phones only (touch screen, short side 500 px or less): menus work in both orientations with no prompt (B-32); only a stage or boss fight needs landscape.
 // A phone held upright when a stage starts gets the full-screen rotate screen, and the run pauses until it is turned; once sideways it can stay sideways.
-const coarse=matchMedia('(pointer:coarse)');let rotPaused=false,frWant=false;// frWant (B-1114): the first tap of the first run, before the story: a phone held upright is asked to turn it now
+const coarse=matchMedia('(pointer:coarse)');let rotPaused=false,frWant=false,turnT=0;// frWant (B-1114): the first tap of the first run, before the story: a phone held upright is asked to turn it now
 // Everything that belongs to a stage or boss wants landscape: play, story scenes, the results board, the pause and chord-help screens (B-27). The menu screens want nothing.
 const wantsLandscape=()=>!!setOver||frWant||playing()||G.state=='story'||G.state=='dying'||G.state=='win'||G.state=='over'||!$('story').hidden||!$('over').hidden||!$('pz').hidden||!$('cp').hidden;
 // Android Chrome: in full-screen the page can lock landscape for the run (iOS Safari can't). It needs a recent tap, so it is tried as the stage starts; every failure is ignored.
@@ -3348,7 +3363,8 @@ function lockLandscape(on){if(!ANDROID||!screen.orientation||!screen.orientation
  else{screen.orientation.unlock();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}}catch(e){orLocked=false;}}
 function syncRot(){const phone=coarse.matches&&Math.min(innerWidth,innerHeight)<=500,port=innerHeight>innerWidth,play=playing(),land=wantsLandscape();
  const need=phone&&land&&port,r=$('rot');
- if(r.classList.contains('show')!=need)r.classList.toggle('show',need);
+ if(r.classList.contains('show')!=need){r.classList.toggle('show',need);
+  if(need&&frWant&&!turnT){turnT=performance.now();cloudEvent('turn_ask');}else if(!need&&turnT>0&&!port){cloudEvent('turn_ok',{secs:Math.round((performance.now()-turnT)/1000)});turnT=-1;}}// B-1160: how many new players leave at this screen
  if(r.dataset.want!='landscape'){r.dataset.want='landscape';$('rotT').innerHTML='<b>Turn your phone sideways</b>to play (landscape)';}
  if(phone)lockLandscape(land);
  if(need&&play&&!G.paused){G.paused=true;rotPaused=true;$('pz').hidden=true;releaseAll();}
@@ -3572,7 +3588,8 @@ async function begin(cfg){
  ensureAudio();try{await ac.resume();}catch(e){}
  if(opt.input=='midi')initMidi();
  inputNow=cfg.mode=='micstage'?'mic':opt.input=='demo'?'demo':opt.input=='keys'?'keys':opt.input=='midi'?'midi':'mic';
- if(inputNow=='mic'){try{await startMic();}catch(err){beginBusy=false;toMenu(micErrText(err));return;}}
+ if(inputNow=='mic'){try{await startMic();}catch(err){beginBusy=false;micFail(err,cfg);return;}}
+ if(cfg.first&&!frWant){frWant=true;syncRot();}// B-1160: turning the phone is asked after the microphone, not under its question
  loadLate();
  // B-24: the late bundle (practice worlds, bosses) may still be loading: show the loading screen at once instead of leaving the tapped button looking dead
  if(!allLoaded){document.documentElement.classList.add('boot');try{await ready;}finally{document.documentElement.classList.remove('boot');}}
@@ -3661,11 +3678,28 @@ function toMenu(warn){raceLeave();onlineBack();cloudRunEnd('quit');setOver=null;
 
 // ---------- B-1114: the first run, the "too easy?" question after stage 1; B-1120: the daily-goal question after the first boss ----------
 // One small overlay (#askO): a title, a line and a few buttons, built by the caller.
-function ask(title,text,...kids){$('askT').textContent=title;$('askS').textContent=text;const b=$('askB');b.replaceChildren(...kids);$('askO').hidden=false;}
+function ask(title,text,...kids){$('askT').textContent=title;$('askS').textContent=text;const b=$('askB');b.replaceChildren(...kids.filter(Boolean));$('askO').hidden=false;}
 const askClose=()=>{$('askO').hidden=true;};
+// B-1160: the microphone did not start. Nobody is thrown back to the menu with a line of text: one small question offers the on-screen keys, or another try.
+// again: what starts the mic once more; keys: goes on with the on-screen keys; menu: only when a menu makes sense (the first run has none yet).
+function micAsk(err,{keys,again,menu}){
+ const no=err?.message=='nomedia',b=(t,f,c)=>el('button',{class:c,type:'button',on:{click:()=>{askClose();f();}}},t);
+ cloudEvent('mic_fail',{name:no?'nomedia':String(err?.name||'error').slice(0,40)});
+ ask(no||err?.name=='NotFoundError'?'No microphone found':err?.name=='NotAllowedError'?'The microphone is off':'The microphone is busy',micErrText(err),
+  b('Play on the screen',()=>{opt.input='keys';opt.inPick=true;saveOpt();hubInfo();keys();},'go wide'),
+  no?null:b('Try again',again,'ghost'+(menu?'':' wide')),menu?b('Main menu',menu,'ghost'+(no?' wide':'')):null);}
+function micFail(err,cfg){
+ if(cfg.mode=='micstage'||cfg.mode=='race'){toMenu(micErrText(err));return;}// the mic check needs the mic; a duel has another player waiting
+ if(!cfg.first)toMenu(micErrText(err));
+ micAsk(err,{keys:()=>{if(cfg.first)frWant=true;begin(cfg);},again:()=>begin(cfg),menu:cfg.first?null:()=>{}});}
+// the mic was lost in the middle of a run (another app took it): the run stays, paused, and can go on with the on-screen keys
+function micLostAsk(err){
+ if(!playing()||G.mode=='micstage'||G.mode=='race'){toMenu(micErrText(err));return;}
+ pause(true);$('pz').hidden=true;
+ micAsk(err,{keys:()=>{inputNow='keys';buildKb();showKb(true);relayout();pause(false);},again:async()=>{try{await startMic();pause(false);}catch(e){micLostAsk(e);}},menu:()=>toMenu()});}
 // The one question of the first run is answered: straight into chapter 1, stage 1, at Easy (no level picker, no map first).
 // while the model loads ("Getting ready to listen...", 65-draw.js) the hero plays his listening animation.
-function firstRun(inp){opt.input=inp;opt.inPick=true;opt.tier=0;opt.onb=true;saveOpt();hubInfo();frWant=true;syncRot();begin({mode:'story',ch:1,how:'story',first:true});}
+function firstRun(inp){opt.input=inp;opt.inPick=true;opt.tier=0;opt.onb=true;saveOpt();hubInfo();cloudEvent('pick',{in:inp});if(inp!='mic'){frWant=true;syncRot();}begin({mode:'story',ch:1,how:'story',first:true});}
 // After stage 1 of the first run: keep going, jump to Medium or Hard (the run restarts at stage 2 with the story that was owed), or take the 1-minute test.
 function levelAsk(keep){
  G.state='story';$('btns').hidden=true;if(kb.classList.contains('on')){storyKb=true;showKb(false);}// frozen like a story scene; the on-screen keys come back with the next run or scene
@@ -3900,7 +3934,7 @@ addEventListener('appinstalled',()=>{opt.a2hDone=1;opt.a2hSent=1;saveOpt();cloud
 $('a2hGo').onclick=async()=>{const e=a2hEvt;if(!e)return;a2hEvt=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome=='accepted'){opt.a2hDone=1;saveOpt();}else{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();}}catch(err){}a2hHid=true;a2hShow();};
 $('a2hX').onclick=()=>{opt.a2hNo=(opt.a2hNo||0)+1;saveOpt();a2hHid=true;a2hShow();};
 const SCR={},LAND_Q='(orientation:landscape) and (max-height:520px)';// a phone held sideways (or any short, wide window): B-32 layouts
-const TAVI_VERSION='v0.14 · 39396b5';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
+const TAVI_VERSION='v0.15 · 21d0539';$('ver').textContent=TAVI_VERSION;// written by build.py: round version + short commit (B-26)
 let scrKey='',fbBack='';// fbBack: where the feedback screen was opened from ('settings' or '' for the main menu)
 function openScr(k){if(k!='online')onlineBack();scrKey=k;$('askO').hidden=true;if(k!='premium')premCtxLast=null;if(k!='settings')mc.leave();$('menu').hidden=true;$('scr').hidden=false;$('warn').hidden=true;const B=$('scrB');B.innerHTML='';$('bBack').hidden=k=='onb'&&!opt.onb;const backTo={free:'practice',ear:'practice',onb:'settings',feedback:fbBack,shop:'club',online:'club',league:'club'}[k];$('bBack').textContent=backTo?'‹ Back':'‹ Menu';$('bBack').onclick=()=>backTo?openScr(backTo):toMenu();if(setOver&&k=='settings'){$('bBack').textContent='‹ Back';$('bBack').onclick=closeSettingsOver;}$('scr').querySelector('.panel').scrollTop=0;SCR[k](B);coachLeave();hintFor(k);}// reset the scroll first, so a screen can scroll itself (the story map scrolls to the player)
 document.querySelectorAll('#menu [data-go]').forEach(b=>b.onclick=()=>{ensureAudio();openScr(b.dataset.go);});
@@ -4353,19 +4387,20 @@ function adminView(s){if(!s)return [el('p',{class:'note'},'Could not load the nu
  const M=s.mic||{};out.push(el('p',{class:'note'},'Mic checks: '+n(M.checks)+(M.checks?' · chords heard on average: '+Math.round((M.heard_avg||0)*10)/10:'')));
  return out;}
 function lastSeenText(g){const st=g.stage==null?'':(+g.stage==3?'boss':'stage '+(+g.stage+1)),at=g.ch?' · ch '+g.ch+(st?' '+st:''):'';
- return g.kind=='visit'?'Menu, never started a run':g.kind=='run_start'?'Started a run'+at:g.kind=='stage_clear'?'Cleared'+at:g.kind=='run_end'?({win:'Won',lose:'Lost',quit:'Left'}[g.result]||'Ended')+(at||' a run'):g.kind=='mic_check'?'Mic check':String(g.kind||'?');}
+ return g.kind=='visit'?'Menu, never started a run':g.kind=='run_start'?'Started a run'+at:g.kind=='stage_clear'?'Cleared'+at:g.kind=='run_end'?({win:'Won',lose:'Lost',quit:'Left'}[g.result]||'Ended')+(at||' a run'):g.kind=='mic_check'?'Mic check':g.kind=='pick'?'Picked what to play on':g.kind=='mic_fail'?'Microphone did not start':g.kind=='turn_ask'?'Asked to turn the phone':g.kind=='turn_ok'?'Turned the phone':g.kind=='first_sign'?'Saw the first chord':String(g.kind||'?');}
 // B-1111: the latest feedback, newest first (admins only: the table is closed to everyone else)
 function adminFeedback(fb){if(!fb)return [];
  const rows=fb.map(f=>el('div',{class:'fbRow'},el('small',{},String(f.at||'').slice(0,10)+(f.chapter?' · ch '+f.chapter:'')+(f.screen?' · '+f.screen:'')+(f.ver?' · '+f.ver:'')),el('p',{},String(f.txt||''))));
  return [el('div',{class:'lab'},'Latest feedback'),rows.length?el('div',{class:'fbList',id:'adminFeedback'},...rows):el('p',{class:'note'},'No feedback yet.')];}
 // B-1114: the one question of the first run, and the only thing between opening the game and playing. The level picker is gone (Settings has the level, and the 1-minute test).
-SCR.onb=B=>{$('scrT').textContent='Welcome to TAVI';
- B.append(el('img',{class:'onbLogo',src:'logo.png',alt:'TAVI'}),el('p',{class:'sub'},'What will you play on?'));// B-1139: the logo lives here and on the loading screen, not on the home screen
+// B-1160: the on-screen keys come first and golden (most people who open a link on a phone have no piano next to them); one row sideways, one column upright, never a scroll.
+SCR.onb=B=>{$('scrT').textContent='What will you play on?';
+ B.append(el('img',{class:'onbLogo',src:'logo.png',alt:'TAVI'}));// B-1139: the logo lives here and on the loading screen, not on the home screen
  const L=el('div',{class:'list lvls fr'});
- for(const [v,t,d] of [['mic','A piano or keyboard near me','The game listens with your microphone. It will ask to use it.'],
-   ...(NO_MIDI?[]:[['midi','A MIDI keyboard','Plug it in, the game finds it.']]),['keys','No piano right now','Play on the keys on the screen.']])
-  L.append(el('button',{class:'card lvl',type:'button','data-in':v,on:{click:()=>firstRun(v)}},el('b',{},t),el('small',{},d)));
- B.append(L,el('p',{class:'note frNote'},'You can change this any time in Settings.'));};
+ for(const [v,ic,t,d] of [['keys','icon_keyboard','No piano right now','Play on the screen'],['mic','icon_mic','A piano near me','Uses the microphone'],
+   ...(NO_MIDI?[]:[['midi','icon_midi','MIDI keyboard','Plug it in']])])
+  L.append(el('button',{class:'card lvl'+(v=='keys'?' hot':''),type:'button','data-in':v,on:{click:()=>firstRun(v)}},el('img',{src:UIK[ic],alt:''}),el('b',{},t),el('small',{},d)));
+ B.append(L);};
 // 91-ear.js (gameplay): B-1138 Ear training (Practice > Ear training) as a game stage. Each sign shows "?" and Tavi plays its chord; the player answers, a right answer reveals the
 // chord and attacks, a miss reveals the chord. "Play it": play what you heard (mic, MIDI or keys). "Guess it": tap the answer in a bar under the stage, no piano needed.
 // What you hear: chord types the player picks (major, minor, sus, dim...), or chords of a key by degree (1-7, the 1 chord sounds first each time). Tables in 35-data.js (EAR_*).
@@ -4854,7 +4889,7 @@ requestAnimationFrame(frame);
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }
-window.__m={earWin,earLose,startFinale,startCage,bossGeo,SHOP,tryLook(id){tryOn=id;},ATKS,ATK_FLY,ATK_LAND,atkCols,shotSkin,lands,metaOn,metaSync,metaFreeze,metaEv,metaDraw,qToday,qList,questPick,xpLevel,xpFor,xpAdd,weekOf,utcDay,raceCode,raceRead,raceStart,raceAuto,raceSrc,lookStrip,heroSkin,nickOf,linkOpen,get WAL(){return WAL;},get RACE(){return RACE;},get ROOM(){return ROOM;},get linkLast(){return LINK_LAST;},im,earStart,EAR,earPick,earOn,buddySync,homeBuddySpot,hbAt,get OXY(){return [OX,OY,LW]},CHAPTERS,badgeChord,dayNum,buddyGoal,get hb(){return HB},celeAdd,celeShow,celeInfo,shareCard,drawCard,bossCardSpec,celeCardSpec,skRisk,bstate,endPanel,get card(){return CARD;},stageCleared,chBeaten,storyLock,offerDue,offerAuto,trialLeft,trialOffer,trialing,launchLeft,fmtLeft,LAUNCH_END,PWORLDS,cloudFeedback,playersText,PLAYERS_MIN,premWait,premium,needsPremium,premSt,payOn,payBuy,premCheck,premRestore,PAY,weakList,wkRemove,wkMastered,cloudSt,cloudOn,mergeProgress,cloudSync,cloudDirty,cloudStageClear,cloudEvent,nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachLeave,coachSay,hintFor,nextStory,firstRun,levelAsk,goalAsk,pops,stageDone,a2hShow,a2hDue,get a2hEvt(){return a2hEvt;},set a2hEvt(v){a2hEvt=v;},isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
+window.__m={micLostAsk,earWin,earLose,startFinale,startCage,bossGeo,SHOP,tryLook(id){tryOn=id;},ATKS,ATK_FLY,ATK_LAND,atkCols,shotSkin,lands,metaOn,metaSync,metaFreeze,metaEv,metaDraw,qToday,qList,questPick,xpLevel,xpFor,xpAdd,weekOf,utcDay,raceCode,raceRead,raceStart,raceAuto,raceSrc,lookStrip,heroSkin,nickOf,linkOpen,get WAL(){return WAL;},get RACE(){return RACE;},get ROOM(){return ROOM;},get linkLast(){return LINK_LAST;},im,earStart,EAR,earPick,earOn,buddySync,homeBuddySpot,hbAt,get OXY(){return [OX,OY,LW]},CHAPTERS,badgeChord,dayNum,buddyGoal,get hb(){return HB},celeAdd,celeShow,celeInfo,shareCard,drawCard,bossCardSpec,celeCardSpec,skRisk,bstate,endPanel,get card(){return CARD;},stageCleared,chBeaten,storyLock,offerDue,offerAuto,trialLeft,trialOffer,trialing,launchLeft,fmtLeft,LAUNCH_END,PWORLDS,cloudFeedback,playersText,PLAYERS_MIN,premWait,premium,needsPremium,premSt,payOn,payBuy,premCheck,premRestore,PAY,weakList,wkRemove,wkMastered,cloudSt,cloudOn,mergeProgress,cloudSync,cloudDirty,cloudStageClear,cloudEvent,nextChord,micStage,micHud,ai,aiOn,aiActive,aiPending,aiSpeedText,micAge,aiFits,scaleChords,chordVerdict,tipSeen,tipsAgain,coachLeave,coachSay,hintFor,nextStory,firstRun,levelAsk,goalAsk,pops,stageDone,a2hShow,a2hDue,get a2hEvt(){return a2hEvt;},set a2hEvt(v){a2hEvt=v;},isGtr,mcSteps,micKey,prismTrio,prismEcho,bossPhase,staticMech,badge,BADGES,MUSIC,musicWanted,musicTick,musicScreen,musicPlayer,MUSIC_BOOST,get master(){return master;},wakeAudio,get ac(){return ac;},stopMic,micMatch,micErrText,mc,logDay,BUD,HELP,PARTY,prog,splats,G,det,press,release,front,startStage,startBoss,hero,opt,story,storyTap,begin,toMenu,openScr,CH,stats,get T(){return T;},get inputNow(){return inputNow;},set inputNow(v){inputNow=v;},get STAGES(){return STAGES;},get BPM(){return BPM;},get BEAT(){return BEAT;},beatOff,wallNow,set ts(v){TS=v;},drawHud,storySrc,worldShot,openChord,signAt,streakScreen,get PB(){return PB;},get SQ(){return SQ;},endPanel,runEnd,victory,stars};
 }
 </script>
 </body>

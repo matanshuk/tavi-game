@@ -18,7 +18,7 @@ function resize(){
 }
 // Phones only (touch screen, short side 500 px or less): menus work in both orientations with no prompt (B-32); only a stage or boss fight needs landscape.
 // A phone held upright when a stage starts gets the full-screen rotate screen, and the run pauses until it is turned; once sideways it can stay sideways.
-const coarse=matchMedia('(pointer:coarse)');let rotPaused=false,frWant=false;// frWant (B-1114): the first tap of the first run, before the story: a phone held upright is asked to turn it now
+const coarse=matchMedia('(pointer:coarse)');let rotPaused=false,frWant=false,turnT=0;// frWant (B-1114): the first tap of the first run, before the story: a phone held upright is asked to turn it now
 // Everything that belongs to a stage or boss wants landscape: play, story scenes, the results board, the pause and chord-help screens (B-27). The menu screens want nothing.
 const wantsLandscape=()=>!!setOver||frWant||playing()||G.state=='story'||G.state=='dying'||G.state=='win'||G.state=='over'||!$('story').hidden||!$('over').hidden||!$('pz').hidden||!$('cp').hidden;
 // Android Chrome: in full-screen the page can lock landscape for the run (iOS Safari can't). It needs a recent tap, so it is tried as the stage starts; every failure is ignored.
@@ -28,7 +28,8 @@ function lockLandscape(on){if(!ANDROID||!screen.orientation||!screen.orientation
  else{screen.orientation.unlock();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}}catch(e){orLocked=false;}}
 function syncRot(){const phone=coarse.matches&&Math.min(innerWidth,innerHeight)<=500,port=innerHeight>innerWidth,play=playing(),land=wantsLandscape();
  const need=phone&&land&&port,r=$('rot');
- if(r.classList.contains('show')!=need)r.classList.toggle('show',need);
+ if(r.classList.contains('show')!=need){r.classList.toggle('show',need);
+  if(need&&frWant&&!turnT){turnT=performance.now();cloudEvent('turn_ask');}else if(!need&&turnT>0&&!port){cloudEvent('turn_ok',{secs:Math.round((performance.now()-turnT)/1000)});turnT=-1;}}// B-1160: how many new players leave at this screen
  if(r.dataset.want!='landscape'){r.dataset.want='landscape';$('rotT').innerHTML='<b>Turn your phone sideways</b>to play (landscape)';}
  if(phone)lockLandscape(land);
  if(need&&play&&!G.paused){G.paused=true;rotPaused=true;$('pz').hidden=true;releaseAll();}

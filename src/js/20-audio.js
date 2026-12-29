@@ -6,7 +6,7 @@ function ensureAudio(){if(ac)return;ac=new (window.AudioContext||window.webkitAu
 // iOS audio session: in 'playback' Safari refuses the microphone without even asking, so switch around the mic (B-36)
 function setSession(t){try{if(navigator.audioSession)navigator.audioSession.type=t;}catch(e){}}
 // what to tell the player when the mic can't start
-function micErrText(e){if(e?.message=='nomedia')return 'This browser cannot use a microphone. Choose Keys or Demo in Settings.';
+function micErrText(e){if(e?.message=='nomedia')return 'This browser cannot use a microphone.';
  if(e?.name=='NotAllowedError')return /iPhone|iPad|iPod/.test(navigator.userAgent)?'The microphone is blocked for this site. In Safari tap "aA" in the address bar, then Website Settings, Microphone: Ask or Allow. Then try again.':'The microphone is blocked for this site. Allow it in the browser (the icon next to the address), then try again.';
  return 'Could not start the microphone ('+(e?.name||'error')+'). Close other apps using it and try again.';}
 // Volume (B-22): master = everything, music = the backing groove (bass, drums). Both 0 to 1, saved in opt. The groove is routed through musicBus and boosted: measured
@@ -152,7 +152,7 @@ let waking=false;
 async function wakeAudio(e){if(!ac)return;
  if(micLost&&e&&e.isTrusted!==false&&e.type!='pageshow'){// a tap: the only place the mic may be asked for again (a resume() still waiting for this tap must not block it)
   micLost=false;let bad=null;try{await startMic();}catch(err){bad=err;}
-  if(!bad){if(G.paused&&playing())pause(false);}else toMenu(micErrText(bad));
+  if(!bad){if(G.paused&&playing())pause(false);}else micLostAsk(bad);
   try{if(ac.state!='running')await ac.resume();}catch(err){}
   syncSnd();return;}
  if(waking||!sndOff())return;waking=true;

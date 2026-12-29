@@ -83,7 +83,7 @@ async function open(b,{init,midi}={}){
    ok(await p.evaluate(()=>!document.querySelector('#scrB input.tempo')&&!/Story tempo/.test(document.getElementById('scrB').textContent)&&__m.opt.bpm==0),'B-1133: Settings has no Story tempo slider; the difficulty sets the tempo');
    await p.close();}
   {const p=await open(b);   // fresh player: the welcome screen is the one question of B-1114 (no level cards)
-   const r=await p.evaluate(()=>{const cs=[...document.querySelectorAll('#scrB .card.lvl')];return {n:cs.length,names:cs.map(c=>c.querySelector('b').textContent),small:cs.every(c=>!!c.querySelector('small')),tier:!!document.querySelector('#scrB .tierNote'),go:!!document.querySelector('#scrB .go'),q:document.querySelector('#scrB .sub').textContent};});
+   const r=await p.evaluate(()=>{const cs=[...document.querySelectorAll('#scrB .card.lvl')];return {n:cs.length,names:cs.map(c=>c.querySelector('b').textContent),small:cs.every(c=>!!c.querySelector('small')),tier:!!document.querySelector('#scrB .tierNote'),go:!!document.querySelector('#scrB .go'),q:document.getElementById('scrT').textContent};});
    ok(r.q=='What will you play on?'&&r.n==3&&r.small&&!r.tier&&!r.go&&!r.names.some(x=>/chords/i.test(x)),'welcome: one question with three answers and a line under each, no level cards ('+r.names.join(' / ')+')');
    await p.close();}
 
