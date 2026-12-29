@@ -746,3 +746,4 @@ html.big #menu .trialLink{padding-left:12px;padding-right:12px}
 @media (orientation:landscape) and (max-height:360px){.list.lvls.fr .card.lvl img{width:32px;height:32px}.list.lvls.fr .card.lvl{row-gap:0}}
 html.big #scr:has(.list.lvls.fr) #scrT{font-size:16px}
 @media (orientation:landscape){html.big .list.lvls.fr .card.lvl{padding-top:49px;padding-bottom:45px}}
+@media (orientation:portrait){html.big .list.lvls.fr .card.lvl{column-gap:6px;padding-left:24px}}
