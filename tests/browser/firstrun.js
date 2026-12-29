@@ -3,6 +3,7 @@
 //          the no-piano path lights the on-screen keys; an upright phone is asked to turn on the first tap, before the story; two story lines, then the chord;
 //          after stage 1: "Too easy?" (keep going / Medium / Hard / the 1-minute test), the rest of the opening story, then stage 2 goes straight on (no map, no menu).
 //  B-1117: a new player never meets the mic check (no stage, no text).
+//  B-1160: the question fits every size with equal cards; a refused, missing or lost microphone offers the on-screen keys instead of the menu.
 //  (B-1119, the home Continue button, is checked in ui6.js.)
 //  B-1120: "How much a day?" once after the first boss; the choice sets opt.goal and the daily-goal toast; the home info line shows today's progress.
 // Screenshots of each step go to docs/qa/items/B-1114/. Usage: node tests/browser/firstrun.js
@@ -43,10 +44,10 @@ async function toFirstSign(p,sel,touch,tag){
   // ---- mic path on a phone held sideways (iPhone shim, fake mic) ----
   {const {ctx,p}=await open(b,{phone:true,mic:true});
    const s=await p.evaluate(()=>({scr:!document.getElementById('scr').hidden,t:document.getElementById('scrT').textContent,cards:[...document.querySelectorAll('#scrB .card')].map(c=>c.querySelector('b').textContent),lvl:/New to chords|I know some chords|level test/i.test(document.getElementById('scr').textContent)}));
-   ok(s.scr&&/Welcome/.test(s.t)&&/What will you play on/.test(await text(p)),'a fresh player sees one question: "What will you play on?"');
-   ok(s.cards.length==2&&/piano or keyboard near me/i.test(s.cards[0])&&/No piano/i.test(s.cards[1]),'two answers on an iPhone (no Web MIDI there): a piano near me, no piano right now ('+s.cards.join(' / ')+')');
+   ok(s.scr&&/What will you play on/.test(await text(p)),'a fresh player sees one question: "What will you play on?"');
+   ok(s.cards.length==2&&/No piano/i.test(s.cards[0])&&/A piano near me/i.test(s.cards[1]),'two answers on an iPhone (no Web MIDI there): no piano right now comes first, then a piano near me ('+s.cards.join(' / ')+')');
    ok(!s.lvl,'no level picker and no level test on the welcome screen');
-   ok(/microphone/i.test(await p.evaluate(()=>document.querySelector('#scrB .card small').textContent)),'the mic answer says why the microphone is used');
+   ok(/microphone/i.test(await p.evaluate(()=>document.querySelector('#scrB .card[data-in="mic"] small').textContent)),'the mic answer says why the microphone is used');
    await shot(p,'0-question-phone.png');
    const r=await toFirstSign(p,'#scrB .card[data-in="mic"]',true,'mic');
    ok(r.taps<=4&&r.ms<=15000,'mic path, phone sideways: first chord sign after '+r.taps+' taps and '+(r.ms/1000).toFixed(1)+' s (at most 4 taps, 15 s)');
@@ -88,7 +89,7 @@ async function toFirstSign(p,sel,touch,tag){
   // ---- no piano right now: the on-screen keys light up (desktop) ----
   {const {ctx,p}=await open(b,{view:{width:960,height:600}});
    const cards=await p.evaluate(()=>[...document.querySelectorAll('#scrB .card')].map(c=>c.dataset.in));
-   ok(cards.join()=='mic,midi,keys','on a computer with Web MIDI: piano near me, a MIDI keyboard, no piano ('+cards+')');
+   ok(cards.join()=='keys,mic,midi','on a computer with Web MIDI: no piano, a piano near me, a MIDI keyboard ('+cards+')');
    await shot(p,'0-question-desktop.png');
    const r=await toFirstSign(p,'#scrB .card[data-in="keys"]',false,'keys');
    ok(r.taps<=4&&r.ms<=15000,'no-piano path: first chord sign after '+r.taps+' taps and '+(r.ms/1000).toFixed(1)+' s');
@@ -110,6 +111,36 @@ async function toFirstSign(p,sel,touch,tag){
    await p.waitForFunction(()=>!document.getElementById('sTip').hidden||document.getElementById('sTxt').textContent.length>3,null,{timeout:8000});
    ok(await p.evaluate(()=>!document.getElementById('rot').classList.contains('show')&&document.getElementById('sTxt').textContent.length>0),'turned sideways: the story starts');
    await ctx.close();}
+
+  // ---- B-1160: the question never scrolls, its cards are the same size, and one row sideways ----
+  for(const [w,h] of [[320,568],[375,553],[430,740],[568,320],[667,331],[844,340],[1280,720]]){
+   const {ctx,p}=await open(b,{phone:w<1000,view:{width:w,height:h}});
+   const s=await p.evaluate(()=>{const pn=document.querySelector('#scr .panel'),r=[...document.querySelectorAll('#scrB .card')].map(c=>c.getBoundingClientRect());
+    return {fit:pn.scrollHeight<=pn.clientHeight+1&&r.every(q=>q.bottom<=innerHeight&&q.top>=0),same:r.every(q=>Math.abs(q.width-r[0].width)<1.5&&Math.abs(q.height-r[0].height)<1.5),row:r.every(q=>Math.abs(q.top-r[0].top)<1.5)};});
+   ok(s.fit&&s.same&&s.row==(w>h),'the question at '+w+'x'+h+': no scrolling, equal cards, '+(w>h?'one row':'one column')+' ('+JSON.stringify(s)+')');await ctx.close();}
+
+  // ---- B-1160: the microphone is refused in the first run: a question over the same screen, never the menu; Try again and the on-screen keys both work ----
+  {const {ctx,p}=await open(b,{phone:true,mic:true,view:PORT});
+   const st=()=>p.evaluate(()=>({ask:!document.getElementById('askO').hidden,b:[...document.querySelectorAll('#askB button')].map(x=>x.textContent).join('|'),menu:!document.getElementById('menu').hidden,scr:!document.getElementById('scr').hidden,rot:document.getElementById('rot').classList.contains('show'),input:__m.opt.input,st:__m.G.state}));
+   await p.evaluate(()=>{__ios.gumFail='NotAllowedError';});await tap(p,'#scrB .card[data-in="mic"]',true);await p.waitForTimeout(500);let s=await st();
+   ok(s.ask&&s.b=='Play on the screen|Try again'&&s.scr&&!s.menu&&!s.rot,'microphone refused: "Play on the screen" or "Try again", no menu, no turn-your-phone screen over it ('+JSON.stringify(s)+')');
+   await tap(p,'#askB button:nth-child(2)',true);await p.waitForTimeout(500);s=await st();ok(s.ask&&!s.menu,'Try again, refused again: the same question');
+   await tap(p,'#askB button:nth-child(1)',true);await p.waitForFunction(()=>__m.G.state=='story',null,{timeout:15000});await p.waitForTimeout(200);s=await st();
+   ok(!s.ask&&s.input=='keys'&&s.rot,'Play on the screen: the first run goes on with the keys, and now the phone is asked to turn');await ctx.close();}
+  {const {ctx,p}=await open(b,{phone:true,mic:true,view:PORT});
+   await p.evaluate(()=>{__ios.gumFail='NotAllowedError';});await tap(p,'#scrB .card[data-in="mic"]',true);await p.waitForTimeout(500);
+   await p.evaluate(()=>{__ios.gumFail=null;});await tap(p,'#askB button:nth-child(2)',true);await p.waitForFunction(()=>__m.G.state=='story',null,{timeout:15000});await p.waitForTimeout(200);
+   ok(await p.evaluate(()=>__m.inputNow=='mic'&&__m.det.on&&document.getElementById('rot').classList.contains('show')),'Try again, allowed now: the run starts with the mic and only then asks to turn the phone');await ctx.close();}
+  // a later run, and a mic lost in the middle of a run
+  {const {ctx,p}=await open(b,{phone:true,mic:true});
+   await p.evaluate(()=>{__m.opt.onb=true;__m.opt.input='mic';__m.toMenu();});await p.touchscreen.tap(5,5);
+   await p.evaluate(()=>{__ios.gumFail='NotFoundError';__m.begin({mode:'story',ch:1,how:'play',stage:0});});await p.waitForTimeout(500);
+   ok(await p.evaluate(()=>!document.getElementById('askO').hidden&&document.getElementById('askT').textContent=='No microphone found'&&document.querySelectorAll('#askB button').length==3),'a later run without a microphone: the same question, with Main menu');
+   await p.evaluate(()=>{__ios.gumFail=null;});await tap(p,'#askB button:nth-child(2)',true);await p.waitForFunction(()=>__m.G.state=='play',null,{timeout:15000});await p.waitForTimeout(600);
+   const n=await p.evaluate(()=>{window.__run=__m.G.run;__ios.gumFail='NotReadableError';__m.micLostAsk(new DOMException('x','NotReadableError'));return __m.G.paused;});
+   ok(n,'the microphone is lost in a run: the run waits');
+   await tap(p,'#askB button:nth-child(1)',true);await p.waitForTimeout(400);
+   ok(await p.evaluate(()=>__m.G.run===window.__run&&__m.G.state=='play'&&!__m.G.paused&&__m.inputNow=='keys'&&document.getElementById('kb').classList.contains('on')),'Play on the screen: the same run goes on with the on-screen keys');await ctx.close();}
 
   // ---- B-1120: the daily goal, once after the first boss ----
   {const {ctx,p}=await open(b,{view:{width:960,height:600}});

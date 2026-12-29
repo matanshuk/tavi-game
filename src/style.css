@@ -503,8 +503,6 @@ a.btnLink{display:inline-flex;align-items:center;justify-content:center;text-dec
 .a2hT{margin:0;display:grid;gap:3px;color:var(--ink);font:var(--fs)/1.35 var(--pf)}.a2hT b{font:600 var(--fbtn)/1.25 var(--pf)}
 .a2hB{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,200px));justify-content:center;gap:6px}.a2hB button{min-height:36px;font-size:var(--fbtn)}.a2hB button[hidden]{display:none}
 .a2h[data-k=ios] .a2hB{grid-template-columns:minmax(0,200px)}
-.list.lvls.fr{grid-auto-rows:auto}.list.lvls.fr .card.lvl small{margin-top:2px}
-.list.lvls.fr .card.lvl{padding-top:35px;padding-bottom:35px}/* CI found the second line 1 px inside the bottom bevel at 932x430 */
 /* B-1119: six cards on the home screen. The odd card out (Settings, no Admin) is a slim wide plank; a short portrait phone drops the tagline so Continue and every card stay on one screen */
 .card.wide:not(.hot){grid-template-columns:auto auto;justify-content:center;justify-items:start;min-height:0;padding:8px 10px;gap:10px}
 .card.wide:not(.hot) img{width:32px;height:32px}
@@ -537,7 +535,7 @@ html.big .hub{grid-template-columns:1fr}
 .card.hot{padding-right:22px}
 html.big .chips button{padding:0 22px}
 html.big .row{grid-template-columns:1fr}
-html.big .card.lvl{padding-top:48px;padding-bottom:48px}html.big .list.lvls.fr .card.lvl{padding-top:52px;padding-bottom:52px}
+html.big .card.lvl{padding-top:48px;padding-bottom:48px}
 html.big #scr .top{grid-template-rows:auto auto;row-gap:6px}html.big #scr .top>h2{grid-area:2/1/3/-1}
 html.big .badges{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
 html.big #oBd h1{font-size:22.6px}html.big #over #oBd h1{font-size:22.6px}
@@ -733,3 +731,18 @@ html.big #menu .trialLink{padding-left:12px;padding-right:12px}
 #scrB .clubHub .card,#menu .clubHub .card{border-image-width:9px;padding-top:11px;padding-bottom:9px}
 #menu #pvBtn,#menu .card[data-go=admin]{border-image-width:8px}
 @media (min-width:700px) and (min-height:521px){html.big #scrB .clubHub .card{padding-top:15px}}@media (max-width:360px){#scrB .clubHub .card{border-image-width:7px}}
+/* B-1160: the first question. Upright: one column, icon beside the text. Sideways and on a computer: one row, icon on top. All cards the same size, nothing scrolls. */
+.list.lvls.fr{gap:10px;width:100%;max-width:400px;justify-self:center}
+.list.lvls.fr .card.lvl{width:100%;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;justify-content:stretch;justify-items:start;text-align:left;column-gap:12px;row-gap:2px;padding:34px 28px}
+.list.lvls.fr .card.lvl img{grid-row:1/3;align-self:center;width:40px;height:40px}
+.list.lvls.fr .card.lvl b{align-self:end;font-size:var(--fbtn);line-height:1.25}.list.lvls.fr .card.lvl small{align-self:start;line-height:1.25}
+@media (orientation:landscape){.list.lvls.fr{max-width:760px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+ .list.lvls.fr .card.lvl{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;justify-items:center;text-align:center;row-gap:4px;padding:38px 24px 34px}
+ .list.lvls.fr .card.lvl img{grid-row:auto}.list.lvls.fr .card.lvl b,.list.lvls.fr .card.lvl small{align-self:center}}
+@media (min-width:900px){#scr .panel:has(.list.lvls.fr){max-width:760px}}
+#scr:has(.list.lvls.fr) #scrT{text-wrap:balance}
+.list.lvls.fr .card.hot{background:none}.list.lvls.fr .card.hot small{text-shadow:none}
+#scr:has(.list.lvls.fr) #bBack{display:none}/* a new player has no menu to go back to yet */
+@media (orientation:landscape) and (max-height:360px){.list.lvls.fr .card.lvl img{width:32px;height:32px}.list.lvls.fr .card.lvl{row-gap:0}}
+html.big #scr:has(.list.lvls.fr) #scrT{font-size:16px}
+@media (orientation:landscape){html.big .list.lvls.fr .card.lvl{padding-top:49px;padding-bottom:45px}}

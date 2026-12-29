@@ -511,16 +511,17 @@ function adminView(s){if(!s)return [el('p',{class:'note'},'Could not load the nu
  const M=s.mic||{};out.push(el('p',{class:'note'},'Mic checks: '+n(M.checks)+(M.checks?' · chords heard on average: '+Math.round((M.heard_avg||0)*10)/10:'')));
  return out;}
 function lastSeenText(g){const st=g.stage==null?'':(+g.stage==3?'boss':'stage '+(+g.stage+1)),at=g.ch?' · ch '+g.ch+(st?' '+st:''):'';
- return g.kind=='visit'?'Menu, never started a run':g.kind=='run_start'?'Started a run'+at:g.kind=='stage_clear'?'Cleared'+at:g.kind=='run_end'?({win:'Won',lose:'Lost',quit:'Left'}[g.result]||'Ended')+(at||' a run'):g.kind=='mic_check'?'Mic check':String(g.kind||'?');}
+ return g.kind=='visit'?'Menu, never started a run':g.kind=='run_start'?'Started a run'+at:g.kind=='stage_clear'?'Cleared'+at:g.kind=='run_end'?({win:'Won',lose:'Lost',quit:'Left'}[g.result]||'Ended')+(at||' a run'):g.kind=='mic_check'?'Mic check':g.kind=='pick'?'Picked what to play on':g.kind=='mic_fail'?'Microphone did not start':g.kind=='turn_ask'?'Asked to turn the phone':g.kind=='turn_ok'?'Turned the phone':g.kind=='first_sign'?'Saw the first chord':String(g.kind||'?');}
 // B-1111: the latest feedback, newest first (admins only: the table is closed to everyone else)
 function adminFeedback(fb){if(!fb)return [];
  const rows=fb.map(f=>el('div',{class:'fbRow'},el('small',{},String(f.at||'').slice(0,10)+(f.chapter?' · ch '+f.chapter:'')+(f.screen?' · '+f.screen:'')+(f.ver?' · '+f.ver:'')),el('p',{},String(f.txt||''))));
  return [el('div',{class:'lab'},'Latest feedback'),rows.length?el('div',{class:'fbList',id:'adminFeedback'},...rows):el('p',{class:'note'},'No feedback yet.')];}
 // B-1114: the one question of the first run, and the only thing between opening the game and playing. The level picker is gone (Settings has the level, and the 1-minute test).
-SCR.onb=B=>{$('scrT').textContent='Welcome to TAVI';
- B.append(el('img',{class:'onbLogo',src:'logo.png',alt:'TAVI'}),el('p',{class:'sub'},'What will you play on?'));// B-1139: the logo lives here and on the loading screen, not on the home screen
+// B-1160: the on-screen keys come first and golden (most people who open a link on a phone have no piano next to them); one row sideways, one column upright, never a scroll.
+SCR.onb=B=>{$('scrT').textContent='What will you play on?';
+ B.append(el('img',{class:'onbLogo',src:'logo.png',alt:'TAVI'}));// B-1139: the logo lives here and on the loading screen, not on the home screen
  const L=el('div',{class:'list lvls fr'});
- for(const [v,t,d] of [['mic','A piano or keyboard near me','The game listens with your microphone. It will ask to use it.'],
-   ...(NO_MIDI?[]:[['midi','A MIDI keyboard','Plug it in, the game finds it.']]),['keys','No piano right now','Play on the keys on the screen.']])
-  L.append(el('button',{class:'card lvl',type:'button','data-in':v,on:{click:()=>firstRun(v)}},el('b',{},t),el('small',{},d)));
- B.append(L,el('p',{class:'note frNote'},'You can change this any time in Settings.'));};
+ for(const [v,ic,t,d] of [['keys','icon_keyboard','No piano right now','Play on the screen'],['mic','icon_mic','A piano near me','Uses the microphone'],
+   ...(NO_MIDI?[]:[['midi','icon_midi','MIDI keyboard','Plug it in']])])
+  L.append(el('button',{class:'card lvl'+(v=='keys'?' hot':''),type:'button','data-in':v,on:{click:()=>firstRun(v)}},el('img',{src:UIK[ic],alt:''}),el('b',{},t),el('small',{},d)));
+ B.append(L);};
