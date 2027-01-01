@@ -9,7 +9,7 @@ requestAnimationFrame(frame);
  const BOOT_TIMEOUT=8000;
  const fontsReady=Promise.all(['9px "Press Start 2P"','12px Silkscreen','bold 12px Silkscreen','600 20px "Pixelify Sans"','700 20px "Pixelify Sans"'].map(f=>document.fonts.load(f).catch(()=>{})));
  const uiDecoded=Promise.all([...Object.values(UIIMG),...document.querySelectorAll('img[data-ui]')].map(i=>i.decode?i.decode().catch(()=>{}):0));
- const shown=()=>{drawLogo();document.documentElement.classList.remove('boot');loadLate();if(opt.input=='mic')setTimeout(aiPreload,1200);};// drawLogo again: the emblem may not have been decoded at the first draw (blank logo on an iPhone)
+ const shown=()=>{drawLogo();document.documentElement.classList.remove('boot');cloudHere();loadLate();if(opt.input=='mic')setTimeout(aiPreload,1200);};// drawLogo again: the emblem may not have been decoded at the first draw (blank logo on an iPhone)
  Promise.race([Promise.all([coreReady,uiDecoded,fontsReady]),new Promise(r=>setTimeout(r,BOOT_TIMEOUT))])
   .then(()=>requestAnimationFrame(()=>requestAnimationFrame(shown)));
 }

@@ -117,6 +117,12 @@ async function playersLoad(){if(!cloudOn())return;let c=null;try{c=JSON.parse(lo
  if(c&&typeof c.n=='number'){playersSt.n=c.n;playersShow();if(Date.now()-c.t<PLAYERS_TTL)return;}
  const r=await cloudReq('POST','/rest/v1/rpc/player_count',{body:{}});if(!r||!r.ok)return;let n=0;try{n=await r.json();}catch(e){}
  n=Number.isFinite(+n)&&+n>0?Math.floor(+n):0;playersSt.n=n;try{localStorage.setItem('tavi-players',JSON.stringify({n,t:Date.now()}));}catch(e){}playersShow();}
+// B-1161: people or link scanners? Security scanners open every new link too and never touch the page, so a visit alone is not a person. Once per page:
+// 'menu' when the first screen shows, 'tap' at the first real touch or key, 'leave' when the page is hidden before any touch.
+function cloudHere(){if(!cloudOn())return;const secs=()=>Math.round(performance.now()/1000),evs=['pointerdown','keydown'];let over=false;
+ const stop=()=>{over=true;evs.forEach(e=>removeEventListener(e,tap,true));document.removeEventListener('visibilitychange',gone,true);};
+ const tap=e=>{if(over||!e.isTrusted)return;stop();cloudEvent('tap',{secs:secs()});},gone=()=>{if(over||document.visibilityState!='hidden')return;stop();cloudEvent('leave',{secs:secs()});cloudFlush();};
+ cloudEvent('menu',{ms:Math.round(performance.now())});evs.forEach(e=>addEventListener(e,tap,true));document.addEventListener('visibilitychange',gone,true);}
 // ---------- startup (called from 99-start.js) ----------
 function cloudInit(){if(!cloudOn())return;
  try{cloudSess=JSON.parse(localStorage.getItem('tavi-auth')||'null');}catch(e){cloudSess=null;}
