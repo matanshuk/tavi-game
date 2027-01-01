@@ -136,11 +136,15 @@ async function playRun(p, n, end) {
   // ---- events ----
   {
     const S = await open(b, {}), p = S.p;
+    // B-1161: the first screen showed, and only a real touch counts as a person
+    await p.evaluate(() => document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))); await p.keyboard.press('Shift'); await p.keyboard.press('Shift');
     await playRun(p, 3, 'win'); await p.evaluate(() => __m.toMenu());
     await playRun(p, 1, 'menu');
     await p.waitForTimeout(3600);
     const ev = S.events, kinds = ev.map(e => e.kind);
     ok(kinds.includes('visit') && ev.find(e => e.kind == 'visit').data.ver, 'event: visit with the version');
+    const tp = ev.filter(e => e.kind == 'tap');
+    ok(kinds.filter(k => k == 'menu').length == 1 && ev.find(e => e.kind == 'menu').data.ms > 0 && tp.length == 1 && tp[0].data.secs >= 0 && !kinds.includes('leave'), 'event: menu and the first real touch, once each (' + JSON.stringify(tp.map(e => e.data)) + ')');
     const rs = ev.find(e => e.kind == 'run_start'), re = ev.find(e => e.kind == 'run_end');
     ok(rs && rs.data.mode == 'practice' && rs.data.input == 'keys' && rs.data.tier == 1 && rs.data.bpm > 0, 'event: run_start has mode, tier, input and bpm (' + JSON.stringify(rs && rs.data) + ')');
     ok(re && re.data.result == 'win' && re.data.ok >= 2 && re.data.secs >= 1 && Object.keys(re.data.chords).length >= 1 && Object.values(re.data.chords).every(a => a[1] <= a[0]), 'event: run_end has result, ok, seconds and per-chord asked/hit (' + JSON.stringify(re && re.data).slice(0, 160) + ')');
@@ -148,6 +152,15 @@ async function playRun(p, n, end) {
     ok(ev.every(e => /^[0-9a-f]{16}$/.test(e.did) && e.did == ev[0].did), 'events carry one random device id and nothing else personal (' + ev[0].did + ')');
     ok(JSON.stringify(ev).indexOf('example.com') < 0 && !ev.some(e => e.user_id || e.email), 'events hold no email or user id');
     ok(S.reqs.filter(r => r.path == '/rest/v1/events').every(r => r.auth == '' && r.apikey == mock.CFG.key), 'events go out with the publishable key only (no user token)');
+    await S.ctx.close();
+  }
+  // B-1161: a page that is hidden before any touch says so, and a touch after that changes nothing
+  {
+    const S = await open(b, {}), p = S.p;
+    await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await p.keyboard.press('Shift'); await p.waitForTimeout(3600);
+    const k = S.events.map(e => e.kind);
+    ok(k.filter(x => x == 'leave').length == 1 && !k.includes('tap'), 'event: leave when the page is hidden before any touch (' + k.join(',') + ')');
     await S.ctx.close();
   }
   // events: a story run's stage clear and the mic check are sent

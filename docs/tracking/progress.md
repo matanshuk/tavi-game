@@ -11,6 +11,7 @@
 
 | When | Type | What | Who | Ref |
 |---|---|---|---|---|
+| 2027-01-01 03:11 | feature | Count people, not link scanners (v0.15.1): anonymous events for the first screen, the first real touch, and leaving without one; the privacy note says so | Matan | B-1161 |
 | 2026-12-29 07:04 | feature | The first question (v0.15): "No piano right now" comes first, nothing scrolls, and a refused, missing or lost microphone offers the on-screen keys or another try instead of the menu; anonymous events show where new players leave | Matan | #36, B-1160 |
 | 2026-12-25 19:23 | feature | The free week starts Premium, like in other apps (v0.14): 7 days free with a card at the Paddle checkout, then $4.99 a month unless canceled, once per account; nobody gets a week by itself any more, a week already running goes on to its end. Terms, refunds and about say so | Matan | B-1159 #35 |
 | 2026-12-24 23:13 | workflow | `npm run deploy` relies on the full CI run that passed on GitHub on the same files, instead of running the tests again locally (WebKit is missing in the cloud containers, so v0.12.2, v0.12.3 and v0.13 had been pushed to `deploy` by hand) | Matan | B-1158 #34 |
